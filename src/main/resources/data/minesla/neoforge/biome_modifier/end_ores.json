@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": [
+    "minesla:astralite_ore",
+    "minesla:voidite_ore",
+    "minesla:star_crystal_ore"
+  ],
+  "step": "underground_ores"
+}

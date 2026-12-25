@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat.skill;
 
+import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -27,19 +28,28 @@ public abstract class SkillCast {
 
     protected abstract boolean tick(ServerPlayer player, int age);
 
-    /** Inimigos à vista dentro da caixa. Aliados, o dono e os animais domesticados dele ficam de fora. */
-    protected static Iterable<LivingEntity> targets(ServerPlayer player, AABB area) {
-        return player.level().getEntitiesOfClass(LivingEntity.class, area, entity -> entity != player
-                && entity.isAlive() && entity.isAttackable() && !entity.isSpectator()
+    /** Inimigos à vista dentro da caixa. */
+    public static List<LivingEntity> targets(ServerPlayer player, AABB area) {
+        return player.level().getEntitiesOfClass(LivingEntity.class, area,
+                entity -> isEnemy(player, entity) && player.hasLineOfSight(entity));
+    }
+
+    /** Inimigos dentro da caixa, mesmo atrás de paredes. */
+    public static List<LivingEntity> enemies(ServerPlayer player, AABB area) {
+        return player.level().getEntitiesOfClass(LivingEntity.class, area, entity -> isEnemy(player, entity));
+    }
+
+    /** Aliados, o próprio jogador e os animais domesticados dele ficam de fora. */
+    public static boolean isEnemy(ServerPlayer player, LivingEntity entity) {
+        return entity != player && entity.isAlive() && entity.isAttackable() && !entity.isSpectator()
                 && !(entity instanceof ArmorStand)
                 && !player.isAlliedTo(entity) && !player.isPassengerOfSameVehicle(entity)
                 && !(entity instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID()))
-                && !(entity instanceof Player other && !player.canHarmPlayer(other))
-                && player.hasLineOfSight(entity));
+                && !(entity instanceof Player other && !player.canHarmPlayer(other));
     }
 
     /** Dano da arma, com Força e encantamentos, vezes {@code multiplier}. */
-    protected static boolean hit(ServerPlayer player, LivingEntity target, float multiplier) {
+    public static boolean hit(ServerPlayer player, LivingEntity target, float multiplier) {
         ItemStack weapon = player.getMainHandItem();
         DamageSource source = player.damageSources().playerAttack(player);
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -53,11 +63,11 @@ public abstract class SkillCast {
         return true;
     }
 
-    protected static void wearWeapon(ServerPlayer player, int amount) {
+    public static void wearWeapon(ServerPlayer player, int amount) {
         player.getMainHandItem().hurtAndBreak(amount, player, EquipmentSlot.MAINHAND);
     }
 
-    protected static void pushAway(Vec3 from, Entity target, double strength, double up) {
+    public static void pushAway(Vec3 from, Entity target, double strength, double up) {
         double resistance = target instanceof LivingEntity living
                 ? living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0;
         Vec3 away = target.position().subtract(from).multiply(1, 0, 1).normalize();
@@ -67,18 +77,18 @@ public abstract class SkillCast {
     }
 
     /** Impulso no próprio jogador; o cliente dele recebe o novo movimento. */
-    protected static void launch(ServerPlayer player, Vec3 motion) {
+    public static void launch(ServerPlayer player, Vec3 motion) {
         player.setDeltaMovement(motion);
         player.hurtMarked = true;
         player.fallDistance = 0;
     }
 
-    protected static void particles(ServerPlayer player, ParticleOptions particle, Vec3 at, int count,
+    public static void particles(ServerPlayer player, ParticleOptions particle, Vec3 at, int count,
             double spread, double speed) {
         player.serverLevel().sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
-    protected static void ring(ServerPlayer player, ParticleOptions particle, Vec3 center, double radius, int count) {
+    public static void ring(ServerPlayer player, ParticleOptions particle, Vec3 center, double radius, int count) {
         for (int i = 0; i < count; i++) {
             double angle = Mth.TWO_PI * i / count;
             // Com contagem 0, os três valores seguintes são a direção em que a partícula sai.

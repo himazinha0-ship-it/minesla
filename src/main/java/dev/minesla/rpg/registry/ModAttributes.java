@@ -23,6 +23,9 @@ public final class ModAttributes {
     /** Multiplicador do poder das magias; 1 é o valor normal. */
     public static final DeferredHolder<Attribute, Attribute> SPELL_POWER = ATTRIBUTES.register("spell_power",
             () -> new PercentageAttribute("attribute.minesla.spell_power", 1.0, 0.0, 100.0).setSyncable(true));
+    /** Velocidade de regeneração da mana; 1 é o valor normal. */
+    public static final DeferredHolder<Attribute, Attribute> MANA_REGEN = ATTRIBUTES.register("mana_regen",
+            () -> new PercentageAttribute("attribute.minesla.mana_regen", 1.0, 0.0, 100.0).setSyncable(true));
     public static final DeferredHolder<Attribute, Attribute> MAX_ENERGY = ATTRIBUTES.register("max_energy",
             () -> new RangedAttribute("attribute.minesla.max_energy", 100.0, 0.0, 10000.0).setSyncable(true));
 

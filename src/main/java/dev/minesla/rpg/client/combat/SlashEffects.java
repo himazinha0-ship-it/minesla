@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.minesla.rpg.combat.CombatAction;
+import dev.minesla.rpg.combat.skill.SwordWaveCast;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -19,7 +20,9 @@ import org.joml.Matrix4f;
 public final class SlashEffects {
     /** Golpes comuns, com a animação e o formato do rastro de cada um. */
     enum Swing {
-        SLASH("slash", 28), BACKHAND("backhand", -22), CHOP("chop", 84), THRUST("thrust", 0);
+        SLASH("slash", 28), BACKHAND("backhand", -22), CHOP("chop", 84), THRUST("thrust", 0),
+        STAB("stab", 0), SMASH("smash", 88), CLEAVE("cleave", 34), CLEAVE_BACK("cleave_back", -30), LUNGE("lunge", 0),
+        SCYTHE("scythe", 10), SCYTHE_BACK("scythe_back", -8);
 
         private final String animation;
         private final float tilt;
@@ -38,6 +41,9 @@ public final class SlashEffects {
     private static final int GOLD = 0xFFD27A;
     private static final int EMBER = 0xFF9448;
     private static final int STORM = 0x6FD8FF;
+    private static final int SOUL = 0x8DF5C8;
+    private static final int SHADOW = 0xB08CFF;
+    private static final int EARTH = 0xD9A066;
     private static final int SEGMENTS = 28;
 
     private static final List<Trail> TRAILS = new ArrayList<>();
@@ -50,21 +56,41 @@ public final class SlashEffects {
      * @param tilt    inclinação do plano do golpe, em graus
      * @param from    ângulo inicial da varredura; 0 é à frente, positivo é à direita
      * @param sweep   quanto a varredura gira, em graus
+     * @param velocity deslocamento por tick de um rastro solto no mundo
      * @param growth  quanto o raio cresce até o fim, em blocos
      */
     private record Trail(AbstractClientPlayer follow, Vec3 origin, float yaw, float pitch, float start, int delay,
-            int life, float tilt, float from, float sweep, float inner, float outer, float growth, int color) {}
+            int life, float tilt, float from, float sweep, float inner, float outer, float growth, int color, Vec3 velocity) {}
 
     private SlashEffects() {}
 
     static void swing(AbstractClientPlayer player, Swing swing, boolean leftArm) {
         float side = leftArm ? -1 : 1;
+        if (swing == Swing.STAB) {
+            add(player, 1, 5, 60, -7, 14, 0.5F, 2.0F, 0.3F, SHADOW);
+            return;
+        }
+        if (swing == Swing.LUNGE) {
+            add(player, 2, 7, 90, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
+            add(player, 2, 7, 0, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
+            return;
+        }
         if (swing == Swing.THRUST) {
             add(player, 1, 6, 90, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
             add(player, 1, 6, 0, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
             return;
         }
-        float direction = swing == Swing.BACKHAND ? -side : side;
+        boolean back = swing == Swing.BACKHAND || swing == Swing.CLEAVE_BACK || swing == Swing.SCYTHE_BACK;
+        float direction = back ? -side : side;
+        switch (swing) {
+            case SMASH -> add(player, 3, 8, swing.tilt * side, 95 * direction, -160 * direction, 1.6F, 2.9F, 0.2F, EARTH);
+            case CLEAVE, CLEAVE_BACK -> add(player, 2, 9, swing.tilt * side, 95 * direction, -190 * direction, 1.7F, 3.5F, 0.2F, STEEL);
+            case SCYTHE, SCYTHE_BACK -> add(player, 2, 9, swing.tilt * side, 110 * direction, -220 * direction, 2.0F, 3.3F, 0.1F, SOUL);
+            default -> { }
+        }
+        if (swing.ordinal() > Swing.THRUST.ordinal()) {
+            return;
+        }
         int color = swing == Swing.CHOP ? GOLD : STEEL;
         add(player, 1, 7, swing.tilt * side, 75 * direction, -150 * direction, 1.6F, 2.4F, 0.1F, color);
     }
@@ -92,18 +118,55 @@ public final class SlashEffects {
                 }
             }
             case STORM_DASH_IMPACT -> shockwave(player.position(), 10, 0.3F, 1.0F, 3.0F, STORM);
-            case ROLL, PARRY -> { }
+            case BACKSTAB -> {
+                add(player, 3, 7, 50, -60, 120, 0.5F, 1.9F, 0.6F, SHADOW);
+                add(player, 4, 7, -50, -60, 120, 0.5F, 1.9F, 0.6F, SHADOW);
+            }
+            case BLADE_RUSH -> {
+                add(player, 3, 9, 12, 80, -160, 1.2F, 3.0F, 0.3F, STEEL);
+                add(player, 9, 7, 55, 80, -200, 1.4F, 2.8F, 0.5F, 0xFFB3C8);
+                add(player, 9, 7, -55, -80, 200, 1.4F, 2.8F, 0.5F, 0xFFB3C8);
+            }
+            case FISSURE -> add(player, 5, 8, 88, 100, -170, 1.3F, 2.8F, 0.2F, EARTH);
+            case FISSURE_IMPACT -> shockwave(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(1.5)),
+                    9, 0.2F, 0.8F, 2.2F, EARTH);
+            case QUAKE -> add(player, 9, 9, 88, 110, -190, 1.6F, 3.4F, 0.2F, GOLD);
+            case QUAKE_IMPACT -> {
+                Vec3 center = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(2));
+                shockwave(center, 16, 0.6F, 2.0F, 5.5F, EMBER);
+                shockwave(center, 12, 0.2F, 1.0F, 4.0F, GOLD);
+                shockwave(center, 9, 0.1F, 0.5F, 2.5F, STEEL);
+            }
+            case SWORD_WAVE_RELEASE -> {
+                add(player, 0, 9, 70, 95, -190, 1.7F, 3.7F, 0.3F, STEEL);
+                Vec3 velocity = SwordWaveCast.aim(player).scale(SwordWaveCast.SPEED);
+                Vec3 origin = player.position().add(0, 1, 0).subtract(velocity);
+                for (int tilt : new int[] {0, 70}) {
+                    TRAILS.add(new Trail(null, origin, player.getYRot(), player.getXRot(), now(0), 0, SwordWaveCast.FLIGHT + 3,
+                            tilt, 70, -140, 1.2F, 2.6F, 0.6F, tilt == 0 ? STORM : STEEL, velocity));
+                }
+            }
+            case IMPALE -> {
+                for (int tilt = 0; tilt < 180; tilt += 45) {
+                    add(player, 3, 11, tilt, -6, 12, 0.5F, 4.0F, 0.3F, STEEL);
+                }
+            }
+            case REAP -> {
+                add(player, 2, 7, 0, 180, 360, 3.5F, 5.5F, -3.5F, SOUL);
+                add(player, 7, 10, 6, 150, -330, 2.0F, 4.1F, 0.3F, SOUL);
+            }
+            case ROLL, PARRY, SWORD_WAVE -> { }
         }
     }
 
     private static void add(AbstractClientPlayer player, int delay, int life, float tilt, float from, float sweep,
             float inner, float outer, float growth, int color) {
         TRAILS.add(new Trail(player, null, player.getYRot(), player.getXRot(), now(0), delay, life, tilt, from, sweep,
-                inner, outer, growth, color));
+                inner, outer, growth, color, Vec3.ZERO));
     }
 
     private static void shockwave(Vec3 center, int life, float inner, float outer, float growth, int color) {
-        TRAILS.add(new Trail(null, center.add(0, 0.12, 0), 0, 0, now(0), 0, life, 0, 0, 360, inner, outer, growth, color));
+        TRAILS.add(new Trail(null, center.add(0, 0.12, 0), 0, 0, now(0), 0, life, 0, 0, 360, inner, outer, growth, color, Vec3.ZERO));
     }
 
     private static float now(float partialTick) {
@@ -133,7 +196,7 @@ public final class SlashEffects {
 
     private static void render(Trail trail, float progress, float partialTick, PoseStack pose, VertexConsumer buffer,
             Vec3 camera) {
-        Vec3 origin = trail.follow == null ? trail.origin
+        Vec3 origin = trail.follow == null ? trail.origin.add(trail.velocity.scale(progress * trail.life))
                 : trail.follow.getPosition(partialTick).add(0, trail.follow.getEyeHeight() * 0.78, 0);
         pose.pushPose();
         pose.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
@@ -145,7 +208,7 @@ public final class SlashEffects {
         reached = 1 - (1 - reached) * (1 - reached);
         float fade = 1 - Mth.clamp((progress - 0.35F) / 0.65F, 0, 1);
         float grow = trail.growth * (1 - (1 - progress) * (1 - progress));
-        boolean closed = trail.follow == null;
+        boolean closed = trail.follow == null && trail.sweep == 360;
         Matrix4f matrix = pose.last().pose();
         for (int i = 0; i < SEGMENTS; i++) {
             float a = (float) i / SEGMENTS;

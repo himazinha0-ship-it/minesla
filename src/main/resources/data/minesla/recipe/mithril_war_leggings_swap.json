@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:mithril_arcane_leggings"
+  },
+  "addition": {
+    "item": "minesla:war_core"
+  },
+  "result": {
+    "id": "minesla:mithril_war_leggings",
+    "count": 1
+  }
+}

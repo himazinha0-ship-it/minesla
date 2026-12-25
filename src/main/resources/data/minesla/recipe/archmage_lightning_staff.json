@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " XC",
+    " TX",
+    "C  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:lightning_rod"
+    },
+    "C": {
+      "item": "minesla:star_crystal"
+    },
+    "T": {
+      "item": "minesla:master_lightning_staff"
+    }
+  },
+  "result": {
+    "id": "minesla:archmage_lightning_staff",
+    "count": 1
+  }
+}

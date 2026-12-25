@@ -1,12 +1,28 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.gear.ArmorPieceItem;
+import dev.minesla.rpg.gear.GearFocus;
+import dev.minesla.rpg.gear.OreMaterial;
+import dev.minesla.rpg.gear.WeaponItem;
+import dev.minesla.rpg.gear.WeaponType;
+import dev.minesla.rpg.magic.School;
+import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.Tier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -14,11 +30,60 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Minesla.MOD_ID);
+    private static final DeferredRegister<ArmorMaterial> ARMOR =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, Minesla.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Minesla.MOD_ID);
 
     public static final DeferredItem<OblivionOrbItem> OBLIVION_ORB = ITEMS.registerItem("oblivion_orb",
             OblivionOrbItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+
+    /** Barra de cada metal e o próprio cristal. */
+    private static final Map<OreMaterial, DeferredItem<Item>> MATERIALS = new EnumMap<>(OreMaterial.class);
+
+    static {
+        ModBlocks.WITH_ITEM.forEach((name, block) -> ITEMS.registerSimpleBlockItem(block));
+        for (OreMaterial ore : OreMaterial.values()) {
+            if (ore.isMetal()) {
+                ITEMS.registerSimpleItem("raw_" + ore.id(), material(ore, false));
+            }
+            MATERIALS.put(ore, ITEMS.registerSimpleItem(ore.isMetal() ? ore.id() + "_ingot" : ore.id(), material(ore, false)));
+        }
+        ITEMS.registerSimpleItem("war_core", new Item.Properties().rarity(Rarity.UNCOMMON));
+        ITEMS.registerSimpleItem("arcane_core", new Item.Properties().rarity(Rarity.UNCOMMON));
+        for (OreMaterial ore : OreMaterial.values()) {
+            if (!ore.isMetal()) {
+                continue;
+            }
+            for (WeaponType type : WeaponType.values()) {
+                ITEMS.registerItem(ore.id() + "_" + type.id(), properties -> new WeaponItem(ore, type, properties), material(ore, true));
+            }
+            Tier tier = ore.tier();
+            ITEMS.registerItem(ore.id() + "_pickaxe", properties -> new PickaxeItem(tier,
+                    properties.attributes(DiggerItem.createAttributes(tier, 1, -2.8F))), material(ore, true));
+            ITEMS.registerItem(ore.id() + "_axe", properties -> new AxeItem(tier,
+                    properties.attributes(DiggerItem.createAttributes(tier, 5, -3.0F))), material(ore, true));
+            ITEMS.registerItem(ore.id() + "_shovel", properties -> new ShovelItem(tier,
+                    properties.attributes(DiggerItem.createAttributes(tier, 1.5F, -3.0F))), material(ore, true));
+        }
+        for (School school : School.values()) {
+            for (StaffItem.Tier tier : StaffItem.Tier.values()) {
+                ITEMS.registerItem(tier.id() + "_" + school.id() + "_staff", properties -> new StaffItem(school, tier, properties),
+                        new Item.Properties().rarity(Rarity.values()[tier.ordinal()]));
+            }
+        }
+        for (OreMaterial ore : OreMaterial.values()) {
+            for (GearFocus focus : GearFocus.values()) {
+                DeferredHolder<ArmorMaterial, ArmorMaterial> armor =
+                        ARMOR.register(ore.id() + "_" + focus.id(), () -> ore.armor(focus));
+                for (ArmorItem.Type type : new ArmorItem.Type[] {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
+                        ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
+                    ITEMS.registerItem(ore.id() + "_" + focus.id() + "_" + type.getName(),
+                            properties -> new ArmorPieceItem(ore, focus, armor, type, properties), material(ore, true));
+                }
+            }
+        }
+    }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
@@ -29,7 +94,21 @@ public final class ModItems {
 
     private ModItems() {}
 
+    /** Os minérios do Nether e do End não queimam em lava, como a netherita. */
+    private static Item.Properties material(OreMaterial ore, boolean gear) {
+        Item.Properties properties = new Item.Properties();
+        if (ore.rank() >= 2 && ore != OreMaterial.MANA_CRYSTAL) {
+            properties.fireResistant();
+        }
+        return gear && ore.rank() >= 4 ? properties.rarity(Rarity.RARE) : properties;
+    }
+
+    public static Item material(OreMaterial ore) {
+        return MATERIALS.get(ore).get();
+    }
+
     public static void register(IEventBus modBus) {
+        ARMOR.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
     }

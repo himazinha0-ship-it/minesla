@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": [
+    "minesla:sangrite_ore",
+    "minesla:infernite_ore",
+    "minesla:ember_crystal_ore"
+  ],
+  "step": "underground_ores"
+}

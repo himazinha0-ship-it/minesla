@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:mana_crystal_war_helmet"
+  },
+  "addition": {
+    "item": "minesla:arcane_core"
+  },
+  "result": {
+    "id": "minesla:mana_crystal_arcane_helmet",
+    "count": 1
+  }
+}

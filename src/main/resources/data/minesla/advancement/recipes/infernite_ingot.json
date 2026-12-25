@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:infernite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:infernite_war_helmet",
+      "minesla:infernite_arcane_helmet",
+      "minesla:infernite_war_chestplate",
+      "minesla:infernite_arcane_chestplate",
+      "minesla:infernite_war_leggings",
+      "minesla:infernite_arcane_leggings",
+      "minesla:infernite_war_boots",
+      "minesla:infernite_arcane_boots",
+      "minesla:infernite_sword",
+      "minesla:infernite_dagger",
+      "minesla:infernite_katana",
+      "minesla:infernite_battle_axe",
+      "minesla:infernite_hammer",
+      "minesla:infernite_greatsword",
+      "minesla:infernite_spear",
+      "minesla:infernite_scythe",
+      "minesla:infernite_pickaxe",
+      "minesla:infernite_axe",
+      "minesla:infernite_shovel"
+    ]
+  }
+}

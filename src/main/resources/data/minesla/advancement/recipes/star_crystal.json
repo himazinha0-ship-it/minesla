@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:star_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:star_crystal_from_smelting",
+      "minesla:star_crystal_from_blasting",
+      "minesla:star_crystal_war_helmet",
+      "minesla:star_crystal_arcane_helmet",
+      "minesla:star_crystal_war_chestplate",
+      "minesla:star_crystal_arcane_chestplate",
+      "minesla:star_crystal_war_leggings",
+      "minesla:star_crystal_arcane_leggings",
+      "minesla:star_crystal_war_boots",
+      "minesla:star_crystal_arcane_boots",
+      "minesla:archmage_fire_staff",
+      "minesla:archmage_ice_staff",
+      "minesla:archmage_lightning_staff",
+      "minesla:archmage_void_staff"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minesla:mithril_ore",
+    "minesla:deepslate_mithril_ore",
+    "minesla:orichalcum_ore",
+    "minesla:deepslate_orichalcum_ore",
+    "minesla:sangrite_ore",
+    "minesla:infernite_ore",
+    "minesla:astralite_ore",
+    "minesla:voidite_ore",
+    "minesla:mana_crystal_ore",
+    "minesla:deepslate_mana_crystal_ore",
+    "minesla:ember_crystal_ore",
+    "minesla:star_crystal_ore"
+  ]
+}

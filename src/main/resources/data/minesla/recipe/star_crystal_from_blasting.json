@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:star_crystal_ore"
+    }
+  ],
+  "result": {
+    "id": "minesla:star_crystal"
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

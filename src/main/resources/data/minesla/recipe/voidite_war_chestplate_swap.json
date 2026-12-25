@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:voidite_arcane_chestplate"
+  },
+  "addition": {
+    "item": "minesla:war_core"
+  },
+  "result": {
+    "id": "minesla:voidite_war_chestplate",
+    "count": 1
+  }
+}

@@ -5,21 +5,37 @@ import java.util.function.IntFunction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
+import org.jetbrains.annotations.Nullable;
 
 /** Ações que os clientes precisam mostrar. */
 public enum CombatAction {
-    ROLL, PARRY, PARRY_SUCCESS, WHIRLWIND, GROUND_SLAM, GROUND_SLAM_IMPACT, STORM_DASH, STORM_DASH_IMPACT;
+    ROLL, PARRY, PARRY_SUCCESS,
+    WHIRLWIND(WeaponSkill.WHIRLWIND), GROUND_SLAM(WeaponSkill.GROUND_SLAM), STORM_DASH(WeaponSkill.STORM_DASH),
+    BACKSTAB(WeaponSkill.BACKSTAB), BLADE_RUSH(WeaponSkill.BLADE_RUSH), FISSURE(WeaponSkill.FISSURE),
+    QUAKE(WeaponSkill.QUAKE), SWORD_WAVE(WeaponSkill.SWORD_WAVE), IMPALE(WeaponSkill.IMPALE), REAP(WeaponSkill.REAP),
+    GROUND_SLAM_IMPACT, STORM_DASH_IMPACT, FISSURE_IMPACT, QUAKE_IMPACT, SWORD_WAVE_RELEASE;
 
     private static final IntFunction<CombatAction> BY_ID =
             ByIdMap.continuous(CombatAction::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StreamCodec<ByteBuf, CombatAction> STREAM_CODEC =
             ByteBufCodecs.idMapper(BY_ID, CombatAction::ordinal);
 
+    private final @Nullable WeaponSkill skill;
+
+    CombatAction() {
+        this(null);
+    }
+
+    CombatAction(@Nullable WeaponSkill skill) {
+        this.skill = skill;
+    }
+
+    /** A habilidade que começa com esta ação, se houver. */
+    public @Nullable WeaponSkill skill() {
+        return skill;
+    }
+
     static CombatAction startOf(WeaponSkill skill) {
-        return switch (skill) {
-            case WHIRLWIND -> WHIRLWIND;
-            case GROUND_SLAM -> GROUND_SLAM;
-            case STORM_DASH -> STORM_DASH;
-        };
+        return valueOf(skill.name());
     }
 }

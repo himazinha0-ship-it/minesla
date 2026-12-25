@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:orichalcum_ore"
+    },
+    {
+      "item": "minesla:deepslate_orichalcum_ore"
+    },
+    {
+      "item": "minesla:raw_orichalcum"
+    }
+  ],
+  "result": {
+    "id": "minesla:orichalcum_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

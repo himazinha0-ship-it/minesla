@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " XC",
+    " TX",
+    "C  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:blue_ice"
+    },
+    "C": {
+      "item": "minesla:ember_crystal"
+    },
+    "T": {
+      "item": "minesla:adept_ice_staff"
+    }
+  },
+  "result": {
+    "id": "minesla:master_ice_staff",
+    "count": 1
+  }
+}

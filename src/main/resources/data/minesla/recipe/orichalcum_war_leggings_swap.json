@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:orichalcum_arcane_leggings"
+  },
+  "addition": {
+    "item": "minesla:war_core"
+  },
+  "result": {
+    "id": "minesla:orichalcum_war_leggings",
+    "count": 1
+  }
+}

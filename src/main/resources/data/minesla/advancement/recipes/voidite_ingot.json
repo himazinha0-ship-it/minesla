@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:voidite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:voidite_war_helmet",
+      "minesla:voidite_arcane_helmet",
+      "minesla:voidite_war_chestplate",
+      "minesla:voidite_arcane_chestplate",
+      "minesla:voidite_war_leggings",
+      "minesla:voidite_arcane_leggings",
+      "minesla:voidite_war_boots",
+      "minesla:voidite_arcane_boots",
+      "minesla:voidite_sword",
+      "minesla:voidite_dagger",
+      "minesla:voidite_katana",
+      "minesla:voidite_battle_axe",
+      "minesla:voidite_hammer",
+      "minesla:voidite_greatsword",
+      "minesla:voidite_spear",
+      "minesla:voidite_scythe",
+      "minesla:voidite_pickaxe",
+      "minesla:voidite_axe",
+      "minesla:voidite_shovel"
+    ]
+  }
+}

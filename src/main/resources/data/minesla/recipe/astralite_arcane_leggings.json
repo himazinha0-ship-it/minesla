@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MCM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:astralite_ingot"
+    },
+    "C": {
+      "item": "minesla:arcane_core"
+    }
+  },
+  "result": {
+    "id": "minesla:astralite_arcane_leggings",
+    "count": 1
+  }
+}

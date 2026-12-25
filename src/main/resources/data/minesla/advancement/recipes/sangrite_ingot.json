@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:sangrite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:sangrite_war_helmet",
+      "minesla:sangrite_arcane_helmet",
+      "minesla:sangrite_war_chestplate",
+      "minesla:sangrite_arcane_chestplate",
+      "minesla:sangrite_war_leggings",
+      "minesla:sangrite_arcane_leggings",
+      "minesla:sangrite_war_boots",
+      "minesla:sangrite_arcane_boots",
+      "minesla:sangrite_sword",
+      "minesla:sangrite_dagger",
+      "minesla:sangrite_katana",
+      "minesla:sangrite_battle_axe",
+      "minesla:sangrite_hammer",
+      "minesla:sangrite_greatsword",
+      "minesla:sangrite_spear",
+      "minesla:sangrite_scythe",
+      "minesla:sangrite_pickaxe",
+      "minesla:sangrite_axe",
+      "minesla:sangrite_shovel"
+    ]
+  }
+}

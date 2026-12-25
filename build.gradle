@@ -66,12 +66,21 @@ repositories {
         }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+        }
+        filter { includeGroup 'software.bernie.geckolib' }
+    }
 }
 
 dependencies {
     // Player Animation Library 1.1.7, licença MIT. Vai dentro do nosso .jar.
     implementation "maven.modrinth:player-animation-library:${player_animation_library_version}"
     jarJar "maven.modrinth:player-animation-library:${player_animation_library_version}"
+    // GeckoLib, licença MIT. Modelos e animações de armaduras e bosses. Também vai dentro do .jar.
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    jarJar "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

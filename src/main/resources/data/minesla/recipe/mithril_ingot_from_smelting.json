@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:mithril_ore"
+    },
+    {
+      "item": "minesla:deepslate_mithril_ore"
+    },
+    {
+      "item": "minesla:raw_mithril"
+    }
+  ],
+  "result": {
+    "id": "minesla:mithril_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:mithril_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:mithril_war_helmet",
+      "minesla:mithril_arcane_helmet",
+      "minesla:mithril_war_chestplate",
+      "minesla:mithril_arcane_chestplate",
+      "minesla:mithril_war_leggings",
+      "minesla:mithril_arcane_leggings",
+      "minesla:mithril_war_boots",
+      "minesla:mithril_arcane_boots",
+      "minesla:mithril_sword",
+      "minesla:mithril_dagger",
+      "minesla:mithril_katana",
+      "minesla:mithril_battle_axe",
+      "minesla:mithril_hammer",
+      "minesla:mithril_greatsword",
+      "minesla:mithril_spear",
+      "minesla:mithril_scythe",
+      "minesla:mithril_pickaxe",
+      "minesla:mithril_axe",
+      "minesla:mithril_shovel"
+    ]
+  }
+}

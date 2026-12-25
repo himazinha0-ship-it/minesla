@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:astralite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:astralite_war_helmet",
+      "minesla:astralite_arcane_helmet",
+      "minesla:astralite_war_chestplate",
+      "minesla:astralite_arcane_chestplate",
+      "minesla:astralite_war_leggings",
+      "minesla:astralite_arcane_leggings",
+      "minesla:astralite_war_boots",
+      "minesla:astralite_arcane_boots",
+      "minesla:astralite_sword",
+      "minesla:astralite_dagger",
+      "minesla:astralite_katana",
+      "minesla:astralite_battle_axe",
+      "minesla:astralite_hammer",
+      "minesla:astralite_greatsword",
+      "minesla:astralite_spear",
+      "minesla:astralite_scythe",
+      "minesla:astralite_pickaxe",
+      "minesla:astralite_axe",
+      "minesla:astralite_shovel"
+    ]
+  }
+}

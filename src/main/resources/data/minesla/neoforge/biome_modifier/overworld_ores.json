@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "minesla:mithril_ore",
+    "minesla:orichalcum_ore",
+    "minesla:mana_crystal_ore"
+  ],
+  "step": "underground_ores"
+}

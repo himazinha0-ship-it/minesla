@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:mana_crystal_ore"
+    },
+    {
+      "item": "minesla:deepslate_mana_crystal_ore"
+    }
+  ],
+  "result": {
+    "id": "minesla:mana_crystal"
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

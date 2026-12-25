@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat;
 
+import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.network.CombatActionPayload;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModEffects;
@@ -38,7 +39,7 @@ public final class CombatService {
         return player.getData(ModAttachments.COMBAT_STATE);
     }
 
-    private static boolean canAct(Player player) {
+    public static boolean canAct(Player player) {
         return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSleeping()
                 && !player.isFallFlying() && !player.hasEffect(ModEffects.STUNNED);
     }
@@ -91,16 +92,26 @@ public final class CombatService {
     public static void useSkill(ServerPlayer player) {
         CombatState state = state(player);
         WeaponSkill skill = usableSkill(player);
-        if (skill == null || state.busy(player) || !pay(player, skill.cost())) {
+        if (skill == null || state.busy(player) || state.cast != null || !pay(player, skill.cost())) {
             return;
         }
         if (!player.getAbilities().instabuild) {
             CombatStatus.startCooldown(player, skill);
         }
-        state.busyUntil = player.tickCount + skill.duration();
-        state.cast = skill.newCast();
-        player.stopUsingItem();
+        begin(player, skill.duration(), skill.newCast());
         broadcast(player, CombatAction.startOf(skill), player.getYRot());
+    }
+
+    /** Prende o jogador a uma habilidade ou magia, se ele não estiver no meio de outra ação. */
+    public static boolean begin(ServerPlayer player, int duration, SkillCast cast) {
+        CombatState state = state(player);
+        if (state.busy(player) || state.cast != null) {
+            return false;
+        }
+        state.busyUntil = player.tickCount + duration;
+        state.cast = cast;
+        player.stopUsingItem();
+        return true;
     }
 
     /** Golpe defendido na hora certa: devolve a energia, solta o jogador para revidar e atordoa quem bateu. */
