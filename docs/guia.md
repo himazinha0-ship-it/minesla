@@ -1,6 +1,6 @@
 # Guia do Minesla RPG
 
-O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para as versões 0.4.x do mod.
+O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.4.1 do mod.
 
 ## Instalação
 
@@ -96,6 +96,7 @@ O roll custa 25 de energia e anda cerca de 4 blocos. Nos primeiros 0,35 s, golpe
 O parry custa 15 de energia e defende o que vem pela frente.
 
 - **Na hora certa** (primeiros 0,3 s): anula o golpe, devolve a energia e atordoa quem bateu por 2 s. Bosses ficam atordoados por 0,75 s, e o golpe deles é interrompido.
+- **Vários golpes no mesmo parry:** todos são anulados e quem bateu de perto fica atordoado, mas a energia volta uma vez só.
 - **Atrasado** (até 0,7 s): corta o dano pela metade.
 - Projéteis também podem ser anulados, mas quem atirou não fica atordoado. Explosões são só reduzidas pela metade.
 
@@ -543,5 +544,5 @@ Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo 
 | A magia não sai | Veja se há mana e se a recarga acabou |
 | A câmera treme demais | Diminua `tremorDaCamera` na configuração |
 | A sala do boss não abre | Vença o boss. Se todos morrerem, ela reabre em 3 s |
-| O jogo fecha ao aparar um golpe de boss | É um erro conhecido da versão 0.4.0. Enquanto usa essa versão, prefira o roll contra bosses e troque o mod quando sair uma mais nova |
+| O jogo fecha ao aparar um golpe de boss | Era um erro da versão 0.4.0. Troque o mod pela versão 0.4.1 ou mais nova |
 | O jogo fechou sozinho | Guarde o arquivo mais novo da pasta `.minecraft/crash-reports` e o `.minecraft/logs/latest.log`, e conte o que você estava fazendo |
