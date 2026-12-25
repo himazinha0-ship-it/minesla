@@ -83,6 +83,7 @@ public final class CombatService {
             return;
         }
         state.parryStart = player.tickCount;
+        state.parryRewarded = false;
         state.busyUntil = player.tickCount + PARRY_TICKS;
         player.stopUsingItem();
         broadcast(player, CombatAction.PARRY, player.getYRot());
@@ -117,6 +118,17 @@ public final class CombatService {
     /** Golpe defendido na hora certa: devolve a energia, solta o jogador para revidar e atordoa quem bateu. */
     static void parrySucceeded(ServerPlayer player, @Nullable LivingEntity attacker) {
         CombatState state = state(player);
+        if (attacker != null) {
+            boolean boss = attacker.getType().is(Tags.EntityTypes.BOSSES);
+            attacker.addEffect(new MobEffectInstance(ModEffects.STUNNED, boss ? BOSS_STUN_TICKS : STUN_TICKS,
+                    0, false, false, true), player);
+            attacker.knockback(0.5, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
+        }
+        // Vários golpes no mesmo parry: todos são anulados, mas a recompensa, o som e o brilho saem uma vez só.
+        if (state.parryRewarded) {
+            return;
+        }
+        state.parryRewarded = true;
         state.busyUntil = player.tickCount;
         CombatStatus.refund(player, PARRY_COST);
         broadcast(player, CombatAction.PARRY_SUCCESS, player.getYRot());
@@ -125,12 +137,6 @@ public final class CombatService {
         Vec3 spark = player.getEyePosition().add(player.getLookAngle().scale(0.9)).subtract(0, 0.3, 0);
         player.serverLevel().sendParticles(ParticleTypes.CRIT, spark.x, spark.y, spark.z, 18, 0.1, 0.1, 0.1, 0.5);
         player.serverLevel().sendParticles(ParticleTypes.FLASH, spark.x, spark.y, spark.z, 1, 0, 0, 0, 0);
-        if (attacker != null) {
-            boolean boss = attacker.getType().is(Tags.EntityTypes.BOSSES);
-            attacker.addEffect(new MobEffectInstance(ModEffects.STUNNED, boss ? BOSS_STUN_TICKS : STUN_TICKS,
-                    0, false, false, true), player);
-            attacker.knockback(0.5, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
-        }
     }
 
     private static boolean pay(ServerPlayer player, float cost) {

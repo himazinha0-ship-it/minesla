@@ -12,6 +12,7 @@ import dev.minesla.rpg.magic.Spell;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
@@ -23,11 +24,13 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -60,6 +63,8 @@ final class SmokeClient {
             gearScript();
         } else if (script.startsWith("bosses")) {
             bossScript();
+        } else if (script.equals("parry")) {
+            parryScript();
         } else if (script.equals("dungeons")) {
             dungeonScript();
         } else if (script.equals("magias")) {
@@ -194,6 +199,50 @@ final class SmokeClient {
             Minecraft.getInstance().setScreen(inventory);
         });
         shot(5, "17-inventario");
+    }
+
+    /** Mede o tempo de cada quadro e de cada tick enquanto o parry é usado muitas vezes. */
+    private static void parryScript() {
+        prepareStudio();
+        FrameTimes.start();
+        command(1, "gamemode survival");
+        command(1, "effect give @s resistance infinite 4 true");
+        command(1, "effect give @s regeneration infinite 4 true");
+        for (String weapon : new String[] {"diamond_sword", "minesla:voidite_greatsword", "minesla:kings_ruin"}) {
+            scene(0.5, weapon, "air");
+            firstPerson();
+            step(60, () -> FrameTimes.phase("parado"));
+            step(100, () -> FrameTimes.phase(weapon + ", primeiro parry"));
+            parries(1);
+            step(16, () -> FrameTimes.phase(weapon + ", parry sem mobs"));
+            parries(12);
+            step(1, () -> FrameTimes.phase("preparo"));
+            for (int i = 0; i < 6; i++) {
+                command(1, "summon husk ~" + (i - 2.5) + " ~ ~4");
+            }
+            step(1, () -> FrameTimes.phase(weapon + ", parry contra 6 mobs"));
+            parries(20);
+        }
+        for (BossKind kind : BossKind.values()) {
+            command(1, "kill @e[type=!player]");
+            command(1, "summon minesla:" + kind.id() + " ~ ~ ~5");
+            step(BossEntity.INTRO_TICKS + 5, () -> FrameTimes.phase(kind.id() + ", parry"));
+            parries(20);
+            step(1, () -> FrameTimes.phase("preparo"));
+        }
+        step(5, FrameTimes::report);
+    }
+
+    private static void parries(int times) {
+        for (int i = 0; i < times; i++) {
+            step(16, () -> {
+                Minecraft minecraft = Minecraft.getInstance();
+                minecraft.level.getEntitiesOfClass(Mob.class, minecraft.player.getBoundingBox().inflate(12)).stream()
+                        .min(Comparator.comparingDouble(minecraft.player::distanceToSqr))
+                        .ifPresent(mob -> minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getEyePosition()));
+                click(ClientCombat.PARRY_KEY);
+            });
+        }
     }
 
     private static void prepareStudio() {

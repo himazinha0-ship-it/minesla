@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 /** Anima o corpo dos jogadores. As animações ficam em {@code assets/minesla/player_animations}. */
 public final class CombatAnimations {
@@ -42,6 +43,11 @@ public final class CombatAnimations {
     public static void register() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY,
                 player -> new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP));
+    }
+
+    /** O primeiro corpo animado em primeira pessoa demora a carregar; aqui isso acontece ainda na tela de entrada. */
+    public static void warmUp(ClientPlayerNetworkEvent.LoggingIn event) {
+        trigger(event.getPlayer(), "parry", true);
     }
 
     static void play(AbstractClientPlayer player, CombatAction action, float yaw) {
