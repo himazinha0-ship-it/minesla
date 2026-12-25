@@ -1,0 +1,36 @@
+package dev.minesla.rpg;
+
+import dev.minesla.rpg.command.MineslaCommands;
+import dev.minesla.rpg.network.ModNetwork;
+import dev.minesla.rpg.registry.ModAttachments;
+import dev.minesla.rpg.registry.ModAttributes;
+import dev.minesla.rpg.registry.ModDataMaps;
+import dev.minesla.rpg.registry.ModItems;
+import dev.minesla.rpg.stats.StatEvents;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(Minesla.MOD_ID)
+public final class Minesla {
+    public static final String MOD_ID = "minesla";
+
+    public Minesla(IEventBus modBus, ModContainer container) {
+        ModAttributes.register(modBus);
+        ModAttachments.register(modBus);
+        ModItems.register(modBus);
+        modBus.addListener(ModDataMaps::register);
+        modBus.addListener(ModNetwork::register);
+        container.registerConfig(ModConfig.Type.SERVER, MineslaConfig.SPEC);
+
+        NeoForge.EVENT_BUS.register(StatEvents.class);
+        NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+}
