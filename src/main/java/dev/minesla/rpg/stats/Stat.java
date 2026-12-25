@@ -14,18 +14,18 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-/** Os seis atributos em que o jogador gasta pontos, e o que cada ponto faz. */
+/** Os seis atributos em que o jogador gasta pontos, e o que cada um faz. */
 public enum Stat implements StringRepresentable {
-    STRENGTH(() -> List.of(new Bonus(Attributes.ATTACK_DAMAGE, Operation.ADD_MULTIPLIED_TOTAL, 0.02))),
-    DEFENSE(() -> List.of(new Bonus(ModAttributes.DAMAGE_REDUCTION, Operation.ADD_VALUE, 0.008))),
-    DEXTERITY(() -> List.of(new Bonus(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_TOTAL, 0.012))),
-    VITALITY(() -> List.of(new Bonus(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 0.8))),
+    STRENGTH(() -> List.of(new Bonus(Attributes.ATTACK_DAMAGE, Operation.ADD_MULTIPLIED_TOTAL, 5.0))),
+    DEFENSE(() -> List.of(new Bonus(ModAttributes.RESISTANCE, Operation.ADD_VALUE, 5.0))),
+    DEXTERITY(() -> List.of(new Bonus(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_TOTAL, 5.0))),
+    VITALITY(() -> List.of(new Bonus(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 120.0))),
     MAGIC(() -> List.of(
-            new Bonus(ModAttributes.MAX_MANA, Operation.ADD_VALUE, 4.0),
-            new Bonus(ModAttributes.SPELL_POWER, Operation.ADD_VALUE, 0.02))),
-    VIGOR(() -> List.of(new Bonus(ModAttributes.MAX_ENERGY, Operation.ADD_VALUE, 2.0)));
+            new Bonus(ModAttributes.MAX_MANA, Operation.ADD_VALUE, 500.0),
+            new Bonus(ModAttributes.SPELL_POWER, Operation.ADD_VALUE, 5.0))),
+    VIGOR(() -> List.of(new Bonus(ModAttributes.MAX_ENERGY, Operation.ADD_VALUE, 500.0)));
 
-    public static final int MAX_POINTS = 50;
+    public static final int MAX_POINTS = 150;
     public static final Codec<Stat> CODEC = StringRepresentable.fromEnum(Stat::values);
 
     private final String name = name().toLowerCase(Locale.ROOT);
@@ -67,15 +67,20 @@ public enum Stat implements StringRepresentable {
         return name;
     }
 
-    public record Bonus(Holder<Attribute> attribute, Operation operation, double perPoint) {
+    /** @param atMax bônus com {@link #MAX_POINTS} pontos; cresce por igual a cada ponto */
+    public record Bonus(Holder<Attribute> attribute, Operation operation, double atMax) {
+        public double amount(int points) {
+            return atMax * points / MAX_POINTS;
+        }
+
         private String format(Stat stat, int points) {
-            double total = perPoint * points;
-            if (stat == VITALITY) {
-                total /= 2; // mostrado em corações
-            } else if (operation != Operation.ADD_VALUE || perPoint < 0.1) {
-                total *= 100; // mostrado em porcentagem
-            }
-            String text = String.format(Locale.ROOT, "%.1f", total);
+            double amount = amount(points);
+            double shown = switch (stat) {
+                case VITALITY -> amount / 2; // corações
+                case DEFENSE -> 100 * (1 - 1 / (1 + amount)); // dano evitado
+                default -> atMax < 100 ? amount * 100 : amount; // porcentagem, ou valor direto
+            };
+            String text = String.format(Locale.ROOT, stat != VITALITY && shown >= 10 ? "%.0f" : "%.1f", shown);
             return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
         }
     }

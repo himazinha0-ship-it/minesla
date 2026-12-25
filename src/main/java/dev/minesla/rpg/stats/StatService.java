@@ -68,7 +68,7 @@ public final class StatService {
                     instance.removeModifier(stat.modifierId());
                 } else {
                     instance.addOrReplacePermanentModifier(new AttributeModifier(
-                            stat.modifierId(), bonus.perPoint() * points, bonus.operation()));
+                            stat.modifierId(), bonus.amount(points), bonus.operation()));
                 }
             }
         }

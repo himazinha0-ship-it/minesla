@@ -33,18 +33,19 @@ final class SmokeClient {
         shot(20, "1-hud-inicial");
         command(5, "minesla xp @s 200");
         shot(20, "2-subiu-de-nivel");
-        command(60, "minesla nivel @s 30");
+        command(60, "minesla nivel @s 300");
         command(5, "give @s minesla:oblivion_orb 3");
         command(5, "give @s diamond_sword");
         step(80, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
         shot(20, "3-tela-de-status");
         // Botoes na ordem: menos e mais de cada atributo, depois confirmar e desfazer.
-        step(5, () -> press(1, 14));
-        step(5, () -> press(7, 20));
+        step(5, () -> press(1, 150));
+        step(5, () -> { press(3, 148); press(5, 150); press(7, 150); });
         shot(10, "4-pontos-pendentes");
         step(5, () -> press(12, 1));
         shot(20, "5-pontos-confirmados");
         step(5, () -> Minecraft.getInstance().setScreen(null));
+        command(5, "give @s minecraft:diamond_chestplate");
         command(5, "effect give @s instant_health 1 10");
         shot(30, "6-hud-com-vida");
         step(5, () -> Minecraft.getInstance().stop());

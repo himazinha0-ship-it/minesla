@@ -6,6 +6,7 @@ import dev.minesla.rpg.registry.ModDataMaps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -20,6 +21,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 public final class StatEvents {
+    /** O jogo bloqueia golpes enquanto o contador do alvo está acima deste valor. */
+    private static final int VANILLA_BLOCKED_TICKS = 10;
+
     private StatEvents() {}
 
     @SubscribeEvent
@@ -42,8 +46,11 @@ public final class StatEvents {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof Player player
                 && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            double reduction = player.getAttributeValue(ModAttributes.DAMAGE_REDUCTION);
-            event.setAmount((float) (event.getAmount() * (1.0 - reduction)));
+            event.setAmount((float) (event.getAmount() / (1.0 + player.getAttributeValue(ModAttributes.RESISTANCE))));
+        }
+        if (event.getSource().getDirectEntity() instanceof ServerPlayer attacker
+                && event.getSource().is(DamageTypes.PLAYER_ATTACK)) {
+            event.setInvulnerabilityTicks(VANILLA_BLOCKED_TICKS + blockedTicks(attacker));
         }
     }
 
@@ -67,6 +74,14 @@ public final class StatEvents {
         if (xp != null && !event.getDrops().isEmpty() && !droppedItself) {
             award(player, xp);
         }
+    }
+
+    /**
+     * O alvo ignora golpes por 10 ticks, o que anularia a Destreza acima de 2 golpes por segundo.
+     * Aqui a espera cai junto com o tempo de recarga do atacante, sem nunca passar da vanilla.
+     */
+    private static int blockedTicks(ServerPlayer attacker) {
+        return Math.clamp(Mth.floor(attacker.getCurrentItemAttackStrengthDelay()), 1, VANILLA_BLOCKED_TICKS);
     }
 
     /** Metade da vida máxima mais o dano de ataque; criaturas pacíficas valem um quinto disso. */

@@ -29,7 +29,7 @@
   "stat.minesla.vigor": "Vigor",
   "stat.minesla.vigor.effect": "+%s de energia",
   "stat.minesla.vigor.desc": "Aumenta a energia para roll, parry e habilidades. Eles chegam na fase 2 do mod.",
-  "attribute.minesla.damage_reduction": "Redução de dano",
+  "attribute.minesla.resistance": "Resistência",
   "attribute.minesla.max_mana": "Mana máxima",
   "attribute.minesla.spell_power": "Poder mágico",
   "attribute.minesla.max_energy": "Energia máxima",

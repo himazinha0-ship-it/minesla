@@ -15,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
  * @param bonusPoints pontos dados por comando, além dos ganhos por nível
  */
 public record PlayerStats(int level, int xp, int bonusPoints, Map<Stat, Integer> allocated) {
-    public static final int MAX_LEVEL = 100;
+    public static final int MAX_LEVEL = 300;
     public static final int POINTS_PER_LEVEL = 2;
     public static final int MAX_BONUS_POINTS = 10_000;
     public static final PlayerStats NEW = new PlayerStats(1, 0, 0, Map.of());
@@ -38,7 +38,7 @@ public record PlayerStats(int level, int xp, int bonusPoints, Map<Stat, Integer>
 
     /** XP necessário para sair de {@code level} e chegar ao próximo. */
     public static int xpToNext(int level) {
-        return 25 + 5 * level + 3 * level * level / 20;
+        return 25 + 5 * level;
     }
 
     public boolean isMaxLevel() {

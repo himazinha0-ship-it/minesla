@@ -26,11 +26,15 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   altera o progresso de um jogador.
 - **Progresso:** `PlayerStats` é imutável e fica em um data attachment salvo, mantido na morte e sincronizado
   só com o dono. Os pontos livres são calculados (nível, bônus e gastos), nunca guardados.
-- **Números:** nível máximo 100, 2 pontos por nível, 50 por atributo. Não dá para maximizar tudo, de propósito.
-  XP para o próximo nível: `25 + 5n + 3n²/20`.
+- **Números (pedido do Ever em 25/12/2026):** nível máximo 300, 2 pontos por nível, 150 por atributo. O máximo
+  de tudo é +500% (6x o original); Vida dá +60 corações (6 barras), chegando a 65. São 598 pontos para 900 vagas:
+  não dá para maximizar tudo, de propósito. XP para o próximo nível: `25 + 5n`.
+- **Destreza** também encurta a invulnerabilidade do alvo após um golpe do jogador. Sem isso, o jogo aceitaria só
+  2 golpes por segundo e o atributo pararia de fazer efeito cedo.
 - **5 corações:** modificador de -10 na vida máxima. Os modificadores são permanentes porque o jogo carrega a
   vida salva antes do evento de login; com modificadores temporários ela seria cortada.
-- **Defesa** reduz o dano antes da armadura e não vale para vazio e `/kill`.
+- **Defesa** é resistência: o dano é dividido por 1 + resistência, então +500% deixa passar um sexto (-83%).
+  Age antes da armadura e não vale para vazio e `/kill`.
 - **XP de RPG** é separado do vanilla. Mobs: metade da vida mais o ataque (pacíficos valem um quinto).
   Minérios: data map `data/minesla/data_maps/block/mining_xp.json`; sem XP se o próprio bloco cair, o que
   impede recolocar e minerar de novo com toque suave.

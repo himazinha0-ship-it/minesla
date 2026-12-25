@@ -15,9 +15,9 @@ public final class ModAttributes {
     private static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, Minesla.MOD_ID);
 
-    /** Fração do dano recebido que é ignorada: 0,4 significa 40% a menos. */
-    public static final DeferredHolder<Attribute, Attribute> DAMAGE_REDUCTION = ATTRIBUTES.register("damage_reduction",
-            () -> new PercentageAttribute("attribute.minesla.damage_reduction", 0.0, 0.0, 0.8).setSyncable(true));
+    /** Divide o dano recebido por 1 + resistência: com 5 (+500%), chega um sexto do dano. */
+    public static final DeferredHolder<Attribute, Attribute> RESISTANCE = ATTRIBUTES.register("resistance",
+            () -> new PercentageAttribute("attribute.minesla.resistance", 0.0, 0.0, 100.0).setSyncable(true));
     public static final DeferredHolder<Attribute, Attribute> MAX_MANA = ATTRIBUTES.register("max_mana",
             () -> new RangedAttribute("attribute.minesla.max_mana", 100.0, 0.0, 10000.0).setSyncable(true));
     /** Multiplicador do poder das magias; 1 é o valor normal. */

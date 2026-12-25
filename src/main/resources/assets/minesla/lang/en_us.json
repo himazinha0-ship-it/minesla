@@ -29,7 +29,7 @@
   "stat.minesla.vigor": "Vigor",
   "stat.minesla.vigor.effect": "+%s energy",
   "stat.minesla.vigor.desc": "Raises energy for rolls, parries and skills. They arrive in phase 2 of the mod.",
-  "attribute.minesla.damage_reduction": "Damage Reduction",
+  "attribute.minesla.resistance": "Resistance",
   "attribute.minesla.max_mana": "Max Mana",
   "attribute.minesla.spell_power": "Spell Power",
   "attribute.minesla.max_energy": "Max Energy",

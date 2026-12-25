@@ -1,5 +1,7 @@
 package dev.minesla.rpg.test;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -11,6 +13,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,8 +26,12 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -39,7 +46,7 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 @PrefixGameTestTemplate(false)
 public final class StatTests {
     private static final String PLATFORM = "platform";
-    private static final PlayerStats LEVEL_50 = PlayerStats.NEW.withLevel(50);
+    private static final PlayerStats LEVEL_100 = PlayerStats.NEW.withLevel(100);
 
     private static ServerPlayer player(GameTestHelper helper) {
         // O jogador simulado do Minecraft é sempre criativo e recusa pacotes de mods.
@@ -81,7 +88,7 @@ public final class StatTests {
         helper.assertValueEqual(stats.freePoints(), 4, "pontos");
         PlayerStats max = stats.withXp(Integer.MAX_VALUE);
         helper.assertValueEqual(max.level(), PlayerStats.MAX_LEVEL, "nivel maximo");
-        helper.assertValueEqual(max.freePoints(), 198, "pontos no nivel maximo");
+        helper.assertValueEqual(max.freePoints(), 598, "pontos no nivel maximo");
         helper.assertValueEqual(max.xp(), 0, "xp no nivel maximo");
         helper.succeed();
     }
@@ -89,10 +96,10 @@ public final class StatTests {
     @GameTest(template = PLATFORM)
     public static void rejectsInvalidSpending(GameTestHelper helper) {
         helper.assertTrue(PlayerStats.NEW.spend(Map.of(Stat.MAGIC, 1)) == PlayerStats.NEW, "gastou sem ter pontos");
-        helper.assertTrue(LEVEL_50.spend(Map.of(Stat.MAGIC, 51)) == LEVEL_50, "passou do maximo");
-        helper.assertTrue(LEVEL_50.spend(Map.of(Stat.MAGIC, -1)) == LEVEL_50, "aceitou valor negativo");
-        helper.assertTrue(LEVEL_50.spend(Map.of(Stat.MAGIC, 50, Stat.VIGOR, 49)) == LEVEL_50, "gastou mais do que tinha");
-        PlayerStats spent = LEVEL_50.spend(Map.of(Stat.MAGIC, 50, Stat.VIGOR, 48));
+        helper.assertTrue(LEVEL_100.spend(Map.of(Stat.MAGIC, 151)) == LEVEL_100, "passou do maximo");
+        helper.assertTrue(LEVEL_100.spend(Map.of(Stat.MAGIC, -1)) == LEVEL_100, "aceitou valor negativo");
+        helper.assertTrue(LEVEL_100.spend(Map.of(Stat.MAGIC, 150, Stat.VIGOR, 49)) == LEVEL_100, "gastou mais do que tinha");
+        PlayerStats spent = LEVEL_100.spend(Map.of(Stat.MAGIC, 150, Stat.VIGOR, 48));
         helper.assertValueEqual(spent.freePoints(), 0, "pontos livres");
         helper.assertValueEqual(spent.withLevel(10).spentPoints(), 0, "pontos devolvidos ao baixar o nivel");
         helper.succeed();
@@ -100,7 +107,7 @@ public final class StatTests {
 
     @GameTest(template = PLATFORM)
     public static void codecRoundTrip(GameTestHelper helper) {
-        PlayerStats stats = LEVEL_50.withXp(7).spend(Map.of(Stat.DEXTERITY, 3));
+        PlayerStats stats = LEVEL_100.withXp(7).spend(Map.of(Stat.DEXTERITY, 3));
         var json = PlayerStats.CODEC.encodeStart(JsonOps.INSTANCE, stats).getOrThrow();
         helper.assertValueEqual(PlayerStats.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(), stats, "progresso salvo");
         helper.succeed();
@@ -111,18 +118,18 @@ public final class StatTests {
         ServerPlayer player = player(helper);
         double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double speed = player.getAttributeValue(Attributes.ATTACK_SPEED);
-        PlayerStats all = PlayerStats.NEW.withBonusPoints(300).spend(Map.of(Stat.STRENGTH, 50, Stat.DEFENSE, 50,
-                Stat.DEXTERITY, 50, Stat.VITALITY, 50, Stat.MAGIC, 50, Stat.VIGOR, 50));
+        PlayerStats all = PlayerStats.NEW.withBonusPoints(900).spend(Map.of(Stat.STRENGTH, 150, Stat.DEFENSE, 150,
+                Stat.DEXTERITY, 150, Stat.VITALITY, 150, Stat.MAGIC, 150, Stat.VIGOR, 150));
         StatService.set(player, all);
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), damage * 2, "dano");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED), speed * 1.6, "velocidade de ataque");
-        near(helper, player.getAttributeValue(ModAttributes.DAMAGE_REDUCTION), 0.4, "reducao de dano");
-        near(helper, player.getMaxHealth(), 50, "vida");
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA), 300, "mana");
-        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER), 2, "poder magico");
-        near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY), 200, "energia");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), damage * 6, "dano");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED), speed * 6, "velocidade de ataque");
+        near(helper, player.getAttributeValue(ModAttributes.RESISTANCE), 5, "resistencia");
+        near(helper, player.getMaxHealth(), 130, "vida");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA), 600, "mana");
+        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER), 6, "poder magico");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY), 600, "energia");
 
-        player.setHealth(50);
+        player.setHealth(130);
         StatService.set(player, all.withoutAllocation());
         near(helper, player.getMaxHealth(), 10, "vida sem pontos");
         near(helper, player.getHealth(), 10, "vida atual sem pontos");
@@ -132,43 +139,77 @@ public final class StatTests {
     @GameTest(template = PLATFORM)
     public static void defenseReducesDamage(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        StatService.set(player, LEVEL_50.spend(Map.of(Stat.DEFENSE, 50)));
+        StatService.set(player, LEVEL_100.spend(Map.of(Stat.DEFENSE, 150)));
         // Jogadores recem-chegados ficam invulneraveis por 60 ticks.
         helper.runAfterDelay(65, () -> {
             player.doTick();
             float before = player.getHealth();
             player.invulnerableTime = 0;
-            boolean hurt = player.hurt(helper.getLevel().damageSources().magic(), 5);
+            boolean hurt = player.hurt(helper.getLevel().damageSources().magic(), 6);
             if (!hurt) {
                 for (int i = 0; i < 60; i++) {
                     player.tick();
                 }
                 before = player.getHealth();
-                player.hurt(helper.getLevel().damageSources().magic(), 5);
+                player.hurt(helper.getLevel().damageSources().magic(), 6);
             }
-            near(helper, before - player.getHealth(), 3, "dano recebido");
+            near(helper, before - player.getHealth(), 1, "dano recebido");
             finish(helper, player);
         });
+    }
+
+    private static Multimap<Holder<Attribute>, AttributeModifier> attackSpeedOf(Item item) {
+        Multimap<Holder<Attribute>, AttributeModifier> modifiers = HashMultimap.create();
+        new ItemStack(item).forEachModifier(EquipmentSlot.MAINHAND, modifiers::put);
+        return modifiers;
+    }
+
+    /** Golpes de 1 de dano, um por tick, durante 20 ticks: conta quantos o alvo sentiu. */
+    private static int hitsInOneSecond(GameTestHelper helper, ServerPlayer player) {
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        int hits = 0;
+        for (int tick = 0; tick < 20; tick++) {
+            zombie.setHealth(zombie.getMaxHealth());
+            if (zombie.hurt(helper.getLevel().damageSources().playerAttack(player), 1)) {
+                hits++;
+            }
+            if (zombie.invulnerableTime > 0) {
+                zombie.invulnerableTime--;
+            }
+        }
+        zombie.discard();
+        return hits;
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void dexterityLandsMoreHits(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        player.getAttributes().addTransientAttributeModifiers(attackSpeedOf(Items.DIAMOND_SWORD));
+        helper.assertValueEqual(hitsInOneSecond(helper, player), 2, "golpes sem Destreza");
+        StatService.set(player, LEVEL_100.spend(Map.of(Stat.DEXTERITY, 150)));
+        helper.assertValueEqual(hitsInOneSecond(helper, player), 10, "golpes com Destreza maxima");
+        finish(helper, player);
     }
 
     @GameTest(template = PLATFORM)
     public static void progressSurvivesDeath(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        PlayerStats stats = LEVEL_50.withXp(9).spend(Map.of(Stat.VITALITY, 50));
+        PlayerStats stats = LEVEL_100.withXp(9).spend(Map.of(Stat.VITALITY, 150));
         StatService.set(player, stats);
         player.setHealth(0);
         ServerPlayer reborn = helper.getLevel().getServer().getPlayerList()
                 .respawn(player, false, Entity.RemovalReason.KILLED);
         helper.assertValueEqual(StatService.get(reborn), stats, "progresso apos a morte");
-        near(helper, reborn.getMaxHealth(), 50, "vida maxima apos a morte");
-        near(helper, reborn.getHealth(), 50, "vida atual apos a morte");
+        near(helper, reborn.getMaxHealth(), 130, "vida maxima apos a morte");
+        near(helper, reborn.getHealth(), 130, "vida atual apos a morte");
         finish(helper, reborn);
     }
 
     @GameTest(template = PLATFORM)
     public static void healthSurvivesReload(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        StatService.set(player, LEVEL_50.spend(Map.of(Stat.VITALITY, 50)));
+        StatService.set(player, LEVEL_100.spend(Map.of(Stat.VITALITY, 150)));
         player.setHealth(45);
         CompoundTag saved = player.saveWithoutId(new CompoundTag());
         ServerPlayer loaded = player(helper);
@@ -219,9 +260,9 @@ public final class StatTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, orbs);
         orbs.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertValueEqual(orbs.getCount(), 2, "orbes sem nada para devolver");
-        StatService.set(player, LEVEL_50.spend(Map.of(Stat.STRENGTH, 30)));
+        StatService.set(player, LEVEL_100.spend(Map.of(Stat.STRENGTH, 30)));
         orbs.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertValueEqual(StatService.get(player).freePoints(), 98, "pontos devolvidos");
+        helper.assertValueEqual(StatService.get(player).freePoints(), 198, "pontos devolvidos");
         finish(helper, player);
     }
 

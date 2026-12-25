@@ -23,7 +23,7 @@ public final class StatusScreen extends Screen {
     private static final int LEFT_COLUMN = 92;
     private static final int ROW_HEIGHT = 25;
     private static final int ROWS_TOP = 28;
-    private static final int SHIFT_AMOUNT = 5;
+    private static final int SHIFT_AMOUNT = 10;
 
     private final Map<Stat, Integer> pending = new EnumMap<>(Stat.class);
     private int left;
