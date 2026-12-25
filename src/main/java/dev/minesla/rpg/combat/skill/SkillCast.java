@@ -1,6 +1,9 @@
 package dev.minesla.rpg.combat.skill;
 
+import dev.minesla.rpg.network.ImpactPayload;
+import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -16,6 +19,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /** Uma habilidade em andamento. Roda só no servidor, um passo por tick. */
 public abstract class SkillCast {
@@ -36,7 +42,51 @@ public abstract class SkillCast {
 
     /** Inimigos dentro da caixa, mesmo atrás de paredes. */
     public static List<LivingEntity> enemies(ServerPlayer player, AABB area) {
-        return player.level().getEntitiesOfClass(LivingEntity.class, area, entity -> isEnemy(player, entity));
+        List<LivingEntity> found = new ArrayList<>(
+                player.level().getEntitiesOfClass(LivingEntity.class, area, entity -> isEnemy(player, entity)));
+        // Corpos feitos de várias partes contam mesmo se a cabeça estiver longe.
+        for (PartEntity<?> part : player.serverLevel().getPartEntities()) {
+            if (part.getBoundingBox().intersects(area) && body(part) instanceof LivingEntity body && !found.contains(body)
+                    && isEnemy(player, body)) {
+                found.add(body);
+            }
+        }
+        return found;
+    }
+
+    /** A criatura dona de uma parte do corpo, ou a própria entidade. */
+    public static Entity body(Entity entity) {
+        return entity instanceof PartEntity<?> part ? part.getParent() : entity;
+    }
+
+    /** Dano da arma na mão, já com a Força. */
+    public static float power(ServerPlayer player) {
+        return (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+    }
+
+    /** Inimigo mais perto da linha da mira, para disparos que perseguem. */
+    static @Nullable LivingEntity inSight(ServerPlayer player, double range) {
+        LivingEntity best = null;
+        double closest = 0.85;
+        for (LivingEntity target : targets(player, player.getBoundingBox().inflate(range))) {
+            double match = target.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize().dot(player.getLookAngle());
+            if (match > closest) {
+                closest = match;
+                best = target;
+            }
+        }
+        return best;
+    }
+
+    static void impact(ServerPlayer player, Vec3 at, float shake, float radius, int color) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ImpactPayload(at, shake, radius, color));
+    }
+
+    /** O ponto no chão a certa distância à frente do jogador. */
+    static Vec3 groundAhead(ServerPlayer player, float turn, double distance) {
+        Vec3 point = player.position().add(Vec3.directionFromRotation(0, player.getYRot() + turn).scale(distance));
+        BlockPos ground = TerrainBreaker.groundBelow(player.level(), point);
+        return ground == null ? point : new Vec3(point.x, ground.getY() + 1, point.z);
     }
 
     /** Aliados, o próprio jogador e os animais domesticados dele ficam de fora. */

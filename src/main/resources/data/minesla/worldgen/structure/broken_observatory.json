@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "broken_observatory",
+  "biomes": "#minesla:has_structure/broken_observatory",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

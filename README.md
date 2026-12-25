@@ -1,6 +1,7 @@
 # Minesla RPG
 
-Mod de RPG para Minecraft Java 1.21.1 com NeoForge. Em desenvolvimento: as fases 1 (status e níveis), 2 (combate) e 3 (itens e magias) estão em teste.
+Mod de RPG para Minecraft Java 1.21.1 com NeoForge. Em desenvolvimento: as fases 1 (status e níveis), 2 (combate), 3 (itens e magias) e 4 (dungeons e bosses)
+estão em teste.
 
 ## Instalar
 
@@ -89,6 +90,44 @@ A mana volta sozinha, do zero ao máximo em 30 s.
 | Adepto | 4 | 140% | Muralha de Chamas, Lança Ígnea | Escudo Glacial, Prisão de Gelo | Corrente de Raios, Campo Estático | Atração, Drenar Vida |
 | Mestre | 5 | 190% | Erupção | Nevasca | Tempestade | Fenda |
 | Arquimago | 6 | 250% | Meteoro | Avalanche | Julgamento | Buraco Negro |
+
+## Dungeons e bosses
+
+As dungeons aparecem sozinhas em terreno novo. Em um mundo antigo, é preciso andar até regiões ainda não exploradas. As salas
+mudam a cada vez.
+
+| Dungeon | Onde | Boss | Armas que ele usa e solta |
+| --- | --- | --- | --- |
+| `forgotten_crypt`: Cripta Esquecida | Overworld, no subsolo, com uma entrada de pedra na superfície | Rei Sepulcral | Ruína do Rei (espadão) |
+| `arcane_tower`: Torre Arcana | Overworld, em montanhas e colinas | Arquimago Corrompido | Olho do Arquimago (cajado) e Lâmina Arcana |
+| `infernal_forge`: Forja Infernal | Nether | Colosso de Magma | Coração da Forja (marreta) |
+| `cathedral_of_ashes`: Catedral das Cinzas | Nether, no vale das almas e na floresta distorcida | Sacerdotisa das Cinzas | Ceifadora de Cinzas (foice) e Adaga do Ritual |
+| `void_sanctuary`: Santuário do Vazio | Ilhas externas do End | Guardião do Vazio | Lança do Horizonte e Fragmento do Vazio |
+| `broken_observatory`: Observatório Partido | Ilhas externas do End | Serpente Astral | Presas Astrais (o par) |
+
+- A luta começa quando alguém entra na sala do altar. A sala se fecha, e nada dentro dela quebra até o fim. Se todos morrerem ou saírem, ela
+  reabre e o boss volta com a vida cheia.
+- Com metade da vida, o boss ruge e ganha golpes novos. O círculo no chão mostra onde o próximo golpe cai.
+- Os bosses acompanham o nível dos jogadores e ficam mais resistentes a cada jogador a mais.
+- Um boss com duas armas solta uma delas ou, em cerca de um terço das vezes, as duas. Para lutar de novo, use um Núcleo Arcano no
+  altar apagado.
+
+| Arma | Habilidade (`R`) |
+| --- | --- |
+| Ruína do Rei | Ruína: lança os inimigos e ergue uma fileira de lápides |
+| Olho do Arquimago | Olhar Arcano: orbes das quatro escolas perseguem o alvo. Também conjura as 6 magias do Vazio |
+| Lâmina Arcana | Lâmina Voadora: voa até o alvo e volta para a mão |
+| Coração da Forja | Coração Partido: o impacto abre três fendas de lava |
+| Ceifadora de Cinzas | Ceifa Ardente: arco largo que deixa cinzas queimando |
+| Adaga do Ritual | Pacto de Sangue: gasta 15% da vida e dá +40% de dano por 12 s |
+| Lança do Horizonte | Além do Horizonte: leva você até onde a lança cair |
+| Fragmento do Vazio | Rasgo no Ar: abre uma fenda que suga os inimigos |
+| Presa Astral | Bote Estelar: seis golpes rápidos que envenenam com luz |
+
+Há também 6 ruínas menores, com baús e mobs: `ruined_shrine` e `lost_camp` (Overworld), `cracked_obelisk` e `ash_outpost` (Nether),
+`broken_gate` e `crystal_garden` (End).
+
+Para testar: `/locate structure minesla:forgotten_crypt` acha a mais próxima, e os ovos dos bosses estão na aba criativa do mod.
 
 ## Comandos de administrador
 

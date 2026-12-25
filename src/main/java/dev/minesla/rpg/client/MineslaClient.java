@@ -2,6 +2,9 @@ package dev.minesla.rpg.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.boss.BossRenderer;
+import dev.minesla.rpg.client.boss.BossShotRenderer;
+import dev.minesla.rpg.client.boss.HazardRenderer;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.combat.CombatAnimations;
 import dev.minesla.rpg.client.combat.CombatHud;
@@ -54,6 +57,10 @@ public final class MineslaClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
             event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), SpellZoneRenderer::new);
+            event.registerEntityRenderer(ModEntities.HAZARD.get(), HazardRenderer::new);
+            event.registerEntityRenderer(ModEntities.BOSS_SHOT.get(), BossShotRenderer::new);
+            ModEntities.BOSSES.forEach((kind, type) ->
+                    event.registerEntityRenderer(type.get(), context -> new BossRenderer(context, kind)));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();

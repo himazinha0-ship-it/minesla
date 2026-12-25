@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "crystal_garden",
+  "biomes": "#minesla:has_structure/crystal_garden",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

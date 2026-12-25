@@ -1,6 +1,7 @@
 package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModDataMaps;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +24,9 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 public final class StatEvents {
     /** O jogo bloqueia golpes enquanto o contador do alvo está acima deste valor. */
     private static final int VANILLA_BLOCKED_TICKS = 10;
+
+    /** Um boss vale várias vezes o que a vida dele sugere. */
+    private static final int BOSS_XP = 5;
 
     private StatEvents() {}
 
@@ -89,6 +93,9 @@ public final class StatEvents {
         double attack = victim.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
                 ? victim.getAttributeValue(Attributes.ATTACK_DAMAGE) : 0.0;
         double value = victim.getMaxHealth() / 2.0 + attack;
+        if (victim instanceof BossEntity) {
+            value *= BOSS_XP;
+        }
         return Math.max(1, Mth.floor(victim instanceof Enemy ? value : value / 5.0));
     }
 

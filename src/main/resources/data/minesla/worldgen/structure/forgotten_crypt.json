@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "forgotten_crypt",
+  "biomes": "#minesla:has_structure/forgotten_crypt",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

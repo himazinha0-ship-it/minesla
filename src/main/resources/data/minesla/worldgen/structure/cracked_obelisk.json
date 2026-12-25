@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "cracked_obelisk",
+  "biomes": "#minesla:has_structure/cracked_obelisk",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -104,7 +104,12 @@ public final class CombatAnimations {
             case SWORD_WAVE -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
             case IMPALE -> SlashEffects.Swing.LUNGE;
             case REAP -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
-            case WHIRLWIND, BLADE_RUSH -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
+            case KINGS_RUIN -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
+            case FORGE_HEART -> SlashEffects.Swing.SMASH;
+            case ASH_HARVEST -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
+            case RITUAL, ASTRAL_FANGS -> SlashEffects.Swing.STAB;
+            case HORIZON -> SlashEffects.Swing.LUNGE;
+            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
         };
         if (!offhand) {
             tracker.backhand = !tracker.backhand;

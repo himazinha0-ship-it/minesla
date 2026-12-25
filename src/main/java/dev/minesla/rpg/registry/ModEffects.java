@@ -1,10 +1,14 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,6 +22,21 @@ public final class ModEffects {
 
     public static final DeferredHolder<MobEffect, GlacialShieldEffect> GLACIAL_SHIELD =
             EFFECTS.register("glacial_shield", GlacialShieldEffect::new);
+
+    /** Preço da Adaga do Ritual já pago: mais dano com armas e magias. */
+    public static final DeferredHolder<MobEffect, MobEffect> BLOOD_PACT = EFFECTS.register("blood_pact", () ->
+            new SimpleEffect(MobEffectCategory.BENEFICIAL, 0xC8283C)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, Minesla.id("blood_pact"), 0.4, Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(ModAttributes.SPELL_POWER, Minesla.id("blood_pact"), 0.4, Operation.ADD_MULTIPLIED_TOTAL));
+
+    /** Veneno das Presas Astrais. */
+    public static final DeferredHolder<MobEffect, StarlightEffect> STARLIGHT = EFFECTS.register("starlight", StarlightEffect::new);
+
+    private static final class SimpleEffect extends MobEffect {
+        private SimpleEffect(MobEffectCategory category, int color) {
+            super(category, color);
+        }
+    }
 
     private ModEffects() {}
 

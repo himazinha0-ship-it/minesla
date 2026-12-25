@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "lost_camp",
+  "biomes": "#minesla:has_structure/lost_camp",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

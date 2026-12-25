@@ -9,6 +9,7 @@ import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.ArmorSet;
+import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.OreMaterial;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
@@ -61,7 +62,8 @@ public final class GearTests {
         List<Item> items = ours();
         near(helper, items.stream().filter(WeaponItem.class::isInstance).count(), 48, "armas");
         near(helper, items.stream().filter(ArmorPieceItem.class::isInstance).count(), 72, "pecas de armadura");
-        near(helper, items.stream().filter(StaffItem.class::isInstance).count(), 16, "cajados");
+        near(helper, items.stream().filter(StaffItem.class::isInstance).count(), 17, "cajados, com o do Arquimago");
+        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 8, "armas de boss, sem o cajado");
         near(helper, items.stream().filter(DiggerItem.class::isInstance).count(), 18, "ferramentas");
         helper.succeed();
     }
@@ -73,7 +75,8 @@ public final class GearTests {
                 made.add(recipe.value().getResultItem(helper.getLevel().registryAccess()).getItem()));
         for (Item item : ours()) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
-            if (!name.endsWith("_ore") && !name.startsWith("raw_") && !name.endsWith("_boss")) {
+            if (!name.endsWith("_ore") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
+                    && !(item instanceof BossWeaponItem) && !name.equals("archmage_eye")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }
         }

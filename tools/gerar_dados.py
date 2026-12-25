@@ -117,6 +117,109 @@ def loot():
                   f"minesla/loot_table/blocks/{block}.json")
 
 
+# Bosses, dungeons e ruínas
+
+# boss: armas que ele solta. Com duas, sai uma delas, e às vezes as duas.
+BOSS_DROPS = {
+    "tomb_king": (["kings_ruin"], "overworld"), "corrupted_archmage": (["archmage_eye", "arcane_blade"], "overworld"),
+    "magma_colossus": (["forge_heart"], "nether"), "ash_priestess": (["ash_reaper", "ritual_dagger"], "nether"),
+    "void_guardian": (["horizon_spear", "void_fragment"], "end"), "astral_serpent": (["astral_fang"], "end"),
+}
+BOSS_WEAPONS = [weapon for weapons, _ in BOSS_DROPS.values() for weapon in weapons]
+BOTH_WEIGHT, ONE_WEIGHT = 35, 33
+
+# estrutura: (dimensão, altura de geração, espaçamento, separação, sal, biomas)
+STRUCTURES = {
+    "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
+                        "#minecraft:is_badlands", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert",
+                        "minecraft:meadow", "minecraft:swamp"]),
+    "arcane_tower": ("overworld", "surface_structures", 26, 9, 720229, ["#minecraft:is_mountain", "#minecraft:is_hill", "minecraft:windswept_savanna"]),
+    "infernal_forge": ("nether", "surface_structures", 22, 8, 720331, ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:basalt_deltas"]),
+    "cathedral_of_ashes": ("nether", "surface_structures", 24, 9, 720431, ["minecraft:soul_sand_valley", "minecraft:warped_forest"]),
+    "void_sanctuary": ("end", "surface_structures", 24, 9, 720541, ["minecraft:end_highlands", "minecraft:end_midlands"]),
+    "broken_observatory": ("end", "surface_structures", 28, 10, 720647, ["minecraft:end_highlands", "minecraft:end_midlands"]),
+    "ruined_shrine": ("overworld", "surface_structures", 22, 8, 720743, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_jungle", "minecraft:plains",
+                      "minecraft:meadow", "minecraft:swamp"]),
+    "lost_camp": ("overworld", "surface_structures", 24, 9, 720847, ["#minecraft:is_savanna", "#minecraft:is_forest", "minecraft:plains", "minecraft:desert",
+                  "minecraft:snowy_plains", "#minecraft:is_badlands"]),
+    "cracked_obelisk": ("nether", "surface_structures", 14, 5, 720953, ["#minecraft:is_nether"]),
+    "ash_outpost": ("nether", "surface_structures", 16, 6, 721051, ["#minecraft:is_nether"]),
+    "broken_gate": ("end", "surface_structures", 16, 6, 721157, ["minecraft:end_highlands", "minecraft:end_midlands", "minecraft:end_barrens"]),
+    "crystal_garden": ("end", "surface_structures", 18, 7, 721267, ["minecraft:end_highlands", "minecraft:end_midlands", "minecraft:end_barrens"]),
+}
+DUNGEONS = list(STRUCTURES)[:6]
+COMMON_LOOT = {
+    "overworld": [("minecraft:iron_ingot", 12, 2, 6), ("minecraft:gold_ingot", 8, 2, 5), ("minecraft:bread", 10, 2, 5), ("minecraft:lapis_lazuli", 6, 3, 9),
+                  ("minecraft:emerald", 5, 1, 4), ("minecraft:diamond", 3, 1, 2)],
+    "nether": [("minecraft:gold_ingot", 12, 3, 8), ("minecraft:blaze_rod", 7, 1, 3), ("minecraft:quartz", 10, 4, 12), ("minecraft:golden_carrot", 8, 2, 6),
+               ("minecraft:magma_cream", 6, 1, 4), ("minecraft:diamond", 5, 1, 3)],
+    "end": [("minecraft:ender_pearl", 9, 1, 4), ("minecraft:diamond", 9, 2, 5), ("minecraft:chorus_fruit", 10, 3, 9), ("minecraft:golden_carrot", 9, 3, 8),
+            ("minecraft:experience_bottle", 7, 2, 6), ("minecraft:shulker_shell", 2, 1, 1)],
+}
+STAFF_LOOT = {"overworld": "apprentice", "nether": "adept", "end": "master"}
+
+
+def entry(item, weight=1, low=1, high=1, *functions):
+    result = {"type": "minecraft:item", "name": item, "weight": weight}
+    count = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}] if high > 1 else []
+    if count or functions:
+        result["functions"] = count + list(functions)
+    return result
+
+
+def pool(entries, low=1, high=None, chance=None):
+    result = {"rolls": low if high is None else {"type": "minecraft:uniform", "min": low, "max": high}, "entries": entries}
+    if chance:
+        result["conditions"] = [{"condition": "minecraft:random_chance", "chance": chance}]
+    return result
+
+
+ENCHANT = {"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 15, "max": 30}, "options": "#minecraft:on_random_loot"}
+
+
+def dungeon_loot():
+    for name, (dimension, *_) in STRUCTURES.items():
+        ores = [ore for ore in ORES if ore.dimension == dimension]
+        metals = [ore for ore in ores if ore.metal]
+        materials = [entry(MOD + ore.item, 5, 1, 4) for ore in ores]
+        gear = [entry(f"{MOD}{ore.id}_{kind}", 1, 1, 1, ENCHANT) for ore in metals for kind in WEAPONS]
+        gear += [entry(f"{MOD}{ore.id}_{focus}_{piece}", 1, 1, 1, ENCHANT) for ore in ores for focus in CORES for piece in PIECES]
+        staves = [entry(f"{MOD}{STAFF_LOOT[dimension]}_{school.id}_staff") for school in SCHOOLS]
+        common = [entry(*row) for row in COMMON_LOOT[dimension]]
+        cores = [entry(core, 1, 1, 2) for core in CORES.values()]
+        write({"type": "minecraft:chest", "pools": [pool(common, 3, 5), pool(materials, 1, 2), pool(cores, chance=0.3), pool(gear, chance=0.2)]},
+              f"minesla/loot_table/chests/{name}.json")
+        if name in DUNGEONS:
+            write({"type": "minecraft:chest", "pools": [pool(common, 3, 5), pool(materials, 3, 4), pool(cores), pool(gear, chance=0.8),
+                   pool(staves, chance=0.5), pool([entry(MOD + "oblivion_orb")], chance=0.2)]}, f"minesla/loot_table/chests/{name}_treasure.json")
+    for boss, (weapons, dimension) in BOSS_DROPS.items():
+        if len(weapons) == 2:
+            both = f"minesla/loot_table/entities/{boss}_both.json"
+            write({"type": "minecraft:entity", "pools": [pool([entry(MOD + weapon)]) for weapon in weapons]}, both)
+            unique = pool([entry(MOD + weapon, ONE_WEIGHT) for weapon in weapons]
+                          + [{"type": "minecraft:loot_table", "value": f"{MOD}entities/{boss}_both", "weight": BOTH_WEIGHT}])
+        elif weapons[0] == "astral_fang":
+            # As presas são um par: uma para cada mão.
+            unique = pool([entry(MOD + "astral_fang")], 2)
+        else:
+            unique = pool([entry(MOD + weapons[0])])
+        materials = [entry(MOD + ore.item, 1, 4, 9) for ore in ORES if ore.dimension == dimension]
+        write({"type": "minecraft:entity", "pools": [unique, pool(materials, 3), pool([entry(MOD + "arcane_core", 1, 1, 2)]),
+               pool([entry("minecraft:golden_apple", 1, 1, 3)]), pool([entry(MOD + "oblivion_orb")], chance=0.5)]},
+              f"minesla/loot_table/entities/{boss}.json")
+
+
+def structures():
+    for name, (_, step, spacing, separation, salt, biomes) in STRUCTURES.items():
+        tag(f"worldgen/biome/has_structure/{name}", *biomes, namespace="minesla")
+        write({"type": MOD + "dungeon", "theme": name, "biomes": f"#minesla:has_structure/{name}", "spawn_overrides": {}, "step": step,
+               "terrain_adaptation": "none"}, f"minesla/worldgen/structure/{name}.json")
+        write({"structures": [{"structure": MOD + name, "weight": 1}],
+               "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}},
+              f"minesla/worldgen/structure_set/{name}.json")
+    tag("entity_type/bosses", *[MOD + boss for boss in BOSS_DROPS], namespace="c")
+
+
 # id: (tamanho do veio, veios por chunk, altura mínima, altura máxima, distribuição, XP de RPG)
 VEINS = {
     "mithril": (6, 6, -60, 24, "trapezoid", 25), "orichalcum": (5, 5, -64, 0, "trapezoid", 30),
@@ -159,6 +262,9 @@ def worldgen():
 
 SKILL_OF = {"sword": "whirlwind", "dagger": "backstab", "katana": "blade_rush", "battle_axe": "fissure",
             "hammer": "quake", "greatsword": "sword_wave", "spear": "impale", "scythe": "reap"}
+BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcane_blade": "arcane_blade", "forge_heart": "forge_heart",
+               "ash_reaper": "ash_harvest", "ritual_dagger": "ritual", "horizon_spear": "horizon", "void_fragment": "void_rift",
+               "astral_fang": "astral_fangs"}
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -189,13 +295,17 @@ def tags():
         tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES])
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
-    tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], namespace="minesla")
+    tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", namespace="minesla")
+    tag("item/weapon/boss", *[MOD + weapon for weapon in BOSS_WEAPONS], namespace="minesla")
     skills = {name: list(items) for name, items in VANILLA_SKILLS.items()}
     for kind, skill in SKILL_OF.items():
         skills.setdefault(skill, []).append(f"#{MOD}weapon/{kind}")
+    for weapon in BOSS_WEAPONS:
+        skills[BOSS_SKILLS[weapon]] = [MOD + weapon]
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang")],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -242,7 +352,41 @@ SKILLS = {
     "impale": ("Empalar", "Corre com a lança, arrasta e arremessa.", "Impale", "Charges with the spear, dragging and throwing."),
     "reap": ("Colheita", "Puxa os inimigos, corta e recupera vida.", "Reap", "Pulls enemies in, cuts and restores health."),
 }
+SKILLS |= {
+    "kings_ruin": ("Ruína", "Lança os inimigos e ergue uma fileira de lápides.", "Ruin", "Launches enemies and raises a row of tombstones."),
+    "arcane_gaze": ("Olhar Arcano", "Orbes das quatro escolas perseguem o alvo.", "Arcane Gaze", "Orbs of all four schools chase the target."),
+    "arcane_blade": ("Lâmina Voadora", "A lâmina voa até o alvo e volta para a mão.", "Flying Blade", "The blade flies to the target and returns."),
+    "forge_heart": ("Coração Partido", "O impacto abre três fendas de lava.", "Broken Heart", "The impact opens three lava fissures."),
+    "ash_harvest": ("Ceifa Ardente", "Um arco largo que deixa cinzas queimando.", "Burning Harvest", "A wide arc that leaves burning ash."),
+    "ritual": ("Pacto de Sangue", "Gasta 15% da vida: +40% de dano por 12 s.", "Blood Pact", "Spends 15% health: +40% damage for 12 s."),
+    "horizon": ("Além do Horizonte", "Arremessa a lança e leva você até onde ela cair.", "Beyond the Horizon", "Throws the spear and takes you where it lands."),
+    "void_rift": ("Rasgo no Ar", "Abre uma fenda que suga os inimigos.", "Torn Air", "Opens a rift that sucks enemies in."),
+    "astral_fangs": ("Bote Estelar", "Seis golpes rápidos que envenenam com luz.", "Star Strike", "Six quick strikes that poison with light."),
+}
+# arma: nome e frase em português, nome e frase em inglês
+BOSS_TEXT = {
+    "kings_ruin": ("Ruína do Rei", "Forjada com as lápides do próprio reino.", "King's Ruin", "Forged from the tombstones of his own kingdom."),
+    "archmage_eye": ("Olho do Arquimago", "Ele ainda olha em volta.", "Archmage's Eye", "It still looks around."),
+    "arcane_blade": ("Lâmina Arcana", "Nunca toca a mão que a segura.", "Arcane Blade", "It never touches the hand that holds it."),
+    "forge_heart": ("Coração da Forja", "Bate uma vez por minuto.", "Forge Heart", "It beats once a minute."),
+    "ash_reaper": ("Ceifadora de Cinzas", "O fio nunca esfriou.", "Ash Reaper", "The edge never went cold."),
+    "ritual_dagger": ("Adaga do Ritual", "Cobra antes de dar.", "Ritual Dagger", "It charges before it gives."),
+    "horizon_spear": ("Lança do Horizonte", "Está sempre um pouco mais adiante.", "Horizon Spear", "Always a little further ahead."),
+    "void_fragment": ("Fragmento do Vazio", "A ponta quebrou, mas não caiu.", "Void Fragment", "The tip broke, but it never fell."),
+    "astral_fang": ("Presa Astral", "Uma de um par. Use as duas.", "Astral Fang", "One of a pair. Use both."),
+}
+BOSS_NAMES = {
+    "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
+    "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),
+    "void_guardian": ("Guardião do Vazio", "Void Guardian"), "astral_serpent": ("Serpente Astral", "Astral Serpent"),
+}
 OTHER = {
+    "block.minesla.boss_altar": ("Altar do Boss", "Boss Altar"),
+    "block.minesla.arena_barrier": ("Barreira da Arena", "Arena Barrier"),
+    "effect.minesla.blood_pact": ("Pacto de Sangue", "Blood Pact"),
+    "effect.minesla.starlight": ("Luz Estelar", "Starlight"),
+    "entity.minesla.hazard": ("Perigo", "Hazard"),
+    "entity.minesla.boss_shot": ("Disparo", "Shot"),
     "item.minesla.war_core": ("Núcleo de Guerra", "War Core"),
     "item.minesla.arcane_core": ("Núcleo Arcano", "Arcane Core"),
     "key.minesla.spell_wheel": ("Roda de magias (segurar)", "Spell wheel (hold)"),
@@ -280,6 +424,12 @@ def lang():
         text[f"school.minesla.{school.id}"] = (school.pt, school.en)
         for tier, pt, en in STAFF_TIERS:
             text[f"item.minesla.{tier}_{school.id}_staff"] = (f"Cajado de {school.pt} do {pt}", f"{en}'s {school.en} Staff")
+    for name, (pt, pt_lore, en, en_lore) in BOSS_TEXT.items():
+        text[f"item.minesla.{name}"] = (pt, en)
+        text[f"item.minesla.{name}.lore"] = (pt_lore, en_lore)
+    for name, (pt, en) in BOSS_NAMES.items():
+        text[f"entity.minesla.{name}"] = (pt, en)
+        text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
     for prefix, table in (("spell", SPELLS), ("skill", SKILLS)):
         for name, (pt, pt_desc, en, en_desc) in table.items():
             text[f"{prefix}.minesla.{name}"] = (pt, en)
@@ -295,6 +445,8 @@ if __name__ == "__main__":
     shutil.rmtree(DATA / "minesla/advancement/recipes", ignore_errors=True)
     recipes()
     loot()
+    dungeon_loot()
+    structures()
     worldgen()
     tags()
     lang()

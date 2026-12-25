@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "arcane_tower",
+  "biomes": "#minesla:has_structure/arcane_tower",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

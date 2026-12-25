@@ -1,6 +1,7 @@
 package dev.minesla.rpg;
 
 import dev.minesla.rpg.combat.CombatEvents;
+import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.command.MineslaCommands;
@@ -13,6 +14,7 @@ import dev.minesla.rpg.registry.ModDataMaps;
 import dev.minesla.rpg.registry.ModEffects;
 import dev.minesla.rpg.registry.ModGameRules;
 import dev.minesla.rpg.registry.ModItems;
+import dev.minesla.rpg.registry.ModStructures;
 import dev.minesla.rpg.stats.StatEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +22,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Mod(Minesla.MOD_ID)
 public final class Minesla {
@@ -33,6 +36,7 @@ public final class Minesla {
         ModItems.register(modBus);
         ModEntities.register(modBus);
         ModEffects.register(modBus);
+        ModStructures.register(modBus);
         ModGameRules.register();
         modBus.addListener(ModDataMaps::register);
         modBus.addListener(ModNetwork::register);
@@ -41,6 +45,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(StatEvents.class);
         NeoForge.EVENT_BUS.register(CombatEvents.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
+        NeoForge.EVENT_BUS.register(Arenas.class);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

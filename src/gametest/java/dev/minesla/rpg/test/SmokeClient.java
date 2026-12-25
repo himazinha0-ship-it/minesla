@@ -1,5 +1,10 @@
 package dev.minesla.rpg.test;
 
+import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.boss.BossEntity;
+import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.boss.BossMoves;
+import dev.minesla.rpg.boss.Move;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
@@ -8,6 +13,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -17,14 +23,21 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -45,6 +58,10 @@ final class SmokeClient {
             combatScript();
         } else if (script.equals("itens")) {
             gearScript();
+        } else if (script.startsWith("bosses")) {
+            bossScript();
+        } else if (script.equals("dungeons")) {
+            dungeonScript();
         } else if (script.equals("magias")) {
             magicScript();
         } else {
@@ -79,10 +96,22 @@ final class SmokeClient {
     /** Câmera parada no mundo, para ver as animações de lado; {@code null} usa a câmera normal. */
     private static Vec3 studio;
     private static float studioYaw;
+    private static boolean followBoss;
 
     private static void studioCamera(ViewportEvent.ComputeCameraAngles event) {
         if (studio == null) {
             return;
+        }
+        float pitch = 12;
+        if (followBoss) {
+            Minecraft minecraft = Minecraft.getInstance();
+            for (BossEntity boss : minecraft.level.getEntitiesOfClass(BossEntity.class, minecraft.player.getBoundingBox().inflate(60))) {
+                Vec3 middle = boss.getPosition((float) event.getPartialTick()).add(0, boss.getBbHeight() / 2, 0);
+                double distance = boss.kind() == BossKind.ASTRAL_SERPENT ? 15 : 8.5;
+                studio = new Vec3(middle.x - distance * 0.75, Math.max(-58.5, middle.y + 1.5), middle.z - distance * 0.66);
+                studioYaw = (float) Math.toDegrees(Math.atan2(middle.z - studio.z, middle.x - studio.x)) - 90;
+                pitch = (float) Math.toDegrees(Math.atan2(studio.y - middle.y, distance));
+            }
         }
         try {
             Method move = Camera.class.getDeclaredMethod("setPosition", Vec3.class);
@@ -92,7 +121,7 @@ final class SmokeClient {
             throw new IllegalStateException(exception);
         }
         event.setYaw(studioYaw);
-        event.setPitch(12);
+        event.setPitch(pitch);
     }
 
     /** Leva o jogador a um lugar limpo e põe a câmera na diagonal da frente dele. */
@@ -253,6 +282,159 @@ final class SmokeClient {
         shot(10, "31-roda");
     }
 
+    /** Cada boss parado e em todos os golpes; depois, as armas deles nas mãos do jogador. */
+    private static void bossScript() {
+        prepareStudio();
+        command(1, "gamemode creative");
+        int index = 0;
+        String only = System.getProperty("minesla.smoke").replaceFirst("bosses:?", "");
+        for (BossKind kind : BossKind.values()) {
+            if (!only.isEmpty() && !only.equals(kind.id())) {
+                continue;
+            }
+            double x = 0.5 + 45 * index++;
+            command(1, "kill @e[type=!player]");
+            command(1, "gamemode creative");
+            command(1, "tp @s " + x + " -60 -9 0 0");
+            command(1, "summon minesla:" + kind.id() + " " + x + (kind == BossKind.ASTRAL_SERPENT ? " -54 4" : " -60 4") + " {Rotation:[180f,0f]}");
+            step(1, () -> {
+                Minecraft.getInstance().options.hideGui = true;
+                Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                studio = Vec3.ZERO;
+                followBoss = true;
+            });
+            shot(30, kind.id() + "-00-entrada");
+            shot(50, kind.id() + "-01-parado");
+            command(1, "gamemode survival");
+            command(1, "effect give @s resistance infinite 4 true");
+            for (Move move : BossMoves.of(kind)) {
+                command(4, "execute as @e[type=minesla:" + kind.id() + "] at @s run tp @s " + x + " ~ 4 180 0");
+                step(1, () -> onBoss(boss -> boss.begin(move)));
+                int frames = Math.min(8, move.length() / 7 + 2);
+                for (int frame = 0; frame < frames; frame++) {
+                    shot(7, kind.id() + "-" + move.animation() + "-" + (char) ('a' + frame));
+                }
+                command(1, "tp @s " + x + " -60 -2 0 0");
+            }
+        }
+        step(1, () -> followBoss = false);
+        if (!only.isEmpty()) {
+            return;
+        }
+        command(1, "gamemode creative");
+        String[] weapons = {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger", "horizon_spear",
+                "void_fragment", "astral_fang"};
+        for (int i = 0; i < weapons.length; i++) {
+            double x = 0.5 + 14 * i;
+            scene(x, "minesla:" + weapons[i], weapons[i].equals("astral_fang") ? "minesla:astral_fang" : "air", "~ ~ ~5", "~1.6 ~ ~6");
+            step(1, () -> {
+                studio = new Vec3(x + 6, -57, 2);
+                studioYaw = 85;
+            });
+            shot(15, "arma-" + weapons[i] + "-parado");
+            burst("arma-" + weapons[i] + "-habilidade", 14, () -> click(ClientCombat.SKILL_KEY));
+        }
+        scene(0.5, "minesla:kings_ruin", "air", "~ ~ ~6");
+        firstPerson();
+        for (String weapon : weapons) {
+            command(1, "item replace entity @s weapon.mainhand with minesla:" + weapon);
+            shot(15, "primeira-pessoa-" + weapon);
+        }
+        step(5, () -> Minecraft.getInstance().setScreen(new SpellWheelScreen()));
+        shot(10, "roda");
+    }
+
+    private static void onBoss(Consumer<BossEntity> action) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().getAllEntities().forEach(entity -> {
+            if (entity instanceof BossEntity boss) {
+                action.accept(boss);
+            }
+        }));
+    }
+
+    /** Constrói cada estrutura no mundo normal, no Nether e no End e fotografa por fora e por dentro. */
+    private static void dungeonScript() {
+        prepareStudio();
+        command(1, "gamemode spectator");
+        command(1, "difficulty peaceful");
+        String[][] places = {{"overworld", "forgotten_crypt", "arcane_tower", "ruined_shrine", "lost_camp"},
+                {"the_nether", "infernal_forge", "cathedral_of_ashes", "cracked_obelisk", "ash_outpost"},
+                {"the_end", "void_sanctuary", "broken_observatory", "broken_gate", "crystal_garden"}};
+        for (String[] place : places) {
+            for (int i = 1; i < place.length; i++) {
+                String name = place[i];
+                int x = 3000 * i;
+                command(5, "execute in " + place[0] + " run tp @s " + x + " 100 1200");
+                step(5, () -> locate(name));
+                step(100, SmokeClient::lookOutside);
+                command(1, "effect give @s night_vision infinite 0 true");
+                shot(260, name + "-fora");
+                step(2, () -> lookInside(0));
+                shot(25, name + "-entrada");
+                for (int room = 1; i <= 2 && room <= 7; room++) {
+                    int index = room;
+                    step(2, () -> lookInside(index));
+                    shot(25, name + "-sala-" + room);
+                }
+            }
+        }
+    }
+
+    private static StructureStart built;
+
+    /** Usa a mesma busca de {@code /locate}: só acha o que o mundo gera sozinho. */
+    private static void locate(String name) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.serverLevel();
+            var holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                    .getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, Minesla.id(name)));
+            var found = level.getChunkSource().getGenerator()
+                    .findNearestMapStructure(level, HolderSet.direct(holder), player.blockPosition(), 100, false);
+            built = found == null ? StructureStart.INVALID_START
+                    : level.getChunk(new ChunkPos(found.getFirst()).x, new ChunkPos(found.getFirst()).z, ChunkStatus.STRUCTURE_STARTS)
+                            .getStartForStructure(holder.value());
+            System.out.println("[smoke] " + name + ": " + (found == null ? "sem lugar" : built.getPieces().size() + " pecas em "
+                    + built.getBoundingBox() + ", a " + (int) Math.sqrt(player.blockPosition().distSqr(found.getFirst())) + " blocos"));
+            if (found != null) {
+                BlockPos center = built.getBoundingBox().getCenter();
+                player.teleportTo(center.getX(), center.getY() + 20, center.getZ());
+            }
+        });
+    }
+
+    private static void lookOutside() {
+        if (built.isValid()) {
+            BoundingBox box = built.getPieces().getFirst().getBoundingBox();
+            BoundingBox all = built.getBoundingBox();
+            boolean tall = all.getYSpan() > 40;
+            view(new Vec3(all.minX() - (tall ? 26 : 14), all.maxY() + (tall ? 0 : 5), box.minZ() - (tall ? 26 : 14)), all.getCenter().above(tall ? 4 : all.getYSpan() / 3));
+        }
+    }
+
+    /** Fica em um canto da peça, olhando para o canto oposto. A última é sempre a sala do boss ou a escada. */
+    private static void lookInside(int index) {
+        if (!built.isValid()) {
+            return;
+        }
+        var pieces = built.getPieces();
+        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : index == 6 ? Math.max(0, pieces.size() - 2) : Math.min(index, pieces.size() - 1)).getBoundingBox();
+        BlockPos center = box.getCenter();
+        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 20 ? 6 : 2.5);
+        view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));
+    }
+
+    private static void view(Vec3 from, BlockPos to) {
+        Minecraft.getInstance().options.hideGui = true;
+        Vec3 way = Vec3.atCenterOf(to).subtract(from);
+        double yaw = Math.toDegrees(Math.atan2(way.z, way.x)) - 90;
+        double pitch = -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+        Minecraft.getInstance().player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f",
+                from.x, from.y - 1.6, from.z, yaw, pitch));
+    }
+
     private static void click(KeyMapping key) {
         KeyMapping.click(key.getKey());
     }
@@ -296,9 +478,9 @@ final class SmokeClient {
                 minecraft.createWorldOpenFlows().createFreshLevel("smoke-" + System.currentTimeMillis(),
                         new LevelSettings("Smoke", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true,
                                 new GameRules(), WorldDataConfiguration.DEFAULT),
-                        new WorldOptions(1234L, false, false),
+                        new WorldOptions(1234L, System.getProperty("minesla.smoke").equals("dungeons"), false),
                         registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
-                                .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                                .getHolderOrThrow(System.getProperty("minesla.smoke").equals("dungeons") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                         minecraft.screen);
             }
             return;

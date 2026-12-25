@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.minesla.rpg.combat.CombatAction;
 import dev.minesla.rpg.combat.skill.SwordWaveCast;
+import dev.minesla.rpg.network.ArcPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -51,7 +53,7 @@ public final class SlashEffects {
     /**
      * Um arco preso ao jogador ou parado no mundo.
      *
-     * @param follow  jogador que o rastro acompanha, ou {@code null} se ele fica em {@code origin}
+     * @param follow  quem o rastro acompanha, ou {@code null} se ele fica em {@code origin}
      * @param delay   ticks antes de aparecer
      * @param tilt    inclinação do plano do golpe, em graus
      * @param from    ângulo inicial da varredura; 0 é à frente, positivo é à direita
@@ -59,7 +61,7 @@ public final class SlashEffects {
      * @param velocity deslocamento por tick de um rastro solto no mundo
      * @param growth  quanto o raio cresce até o fim, em blocos
      */
-    private record Trail(AbstractClientPlayer follow, Vec3 origin, float yaw, float pitch, float start, int delay,
+    private record Trail(LivingEntity follow, Vec3 origin, float yaw, float pitch, float start, int delay,
             int life, float tilt, float from, float sweep, float inner, float outer, float growth, int color, Vec3 velocity) {}
 
     private SlashEffects() {}
@@ -155,7 +157,21 @@ public final class SlashEffects {
                 add(player, 2, 7, 0, 180, 360, 3.5F, 5.5F, -3.5F, SOUL);
                 add(player, 7, 10, 6, 150, -330, 2.0F, 4.1F, 0.3F, SOUL);
             }
-            case ROLL, PARRY, SWORD_WAVE -> { }
+            case KINGS_RUIN -> add(player, 10, 9, 88, 115, -195, 1.8F, 4.6F, 0.2F, SOUL);
+            case FORGE_HEART -> add(player, 10, 9, 88, 115, -195, 1.6F, 4.0F, 0.2F, EMBER);
+            case ASH_HARVEST -> {
+                add(player, 4, 10, 8, 130, -260, 2.2F, 4.6F, 0.3F, EMBER);
+                add(player, 6, 10, -6, 130, -260, 1.4F, 3.6F, 0.5F, 0xFFD0A0);
+            }
+            case VOID_RIFT -> add(player, 4, 9, 55, 100, -200, 1.6F, 3.8F, 0.3F, SHADOW);
+            case RITUAL -> add(player, 4, 9, 0, 180, 360, 0.6F, 1.8F, 0.8F, 0xFF4A5C);
+            case ASTRAL_FANGS -> {
+                for (int i = 0; i < 6; i++) {
+                    float side = i % 2 == 0 ? 1 : -1;
+                    add(player, 1 + i * 2, 6, side * (25 + i * 9), 70 * side, -140 * side, 0.9F, 2.8F, 0.3F, i % 2 == 0 ? STORM : STEEL);
+                }
+            }
+            case ROLL, PARRY, SWORD_WAVE, ARCANE_GAZE, ARCANE_BLADE, HORIZON -> { }
         }
     }
 
@@ -165,7 +181,13 @@ public final class SlashEffects {
                 inner, outer, growth, color, Vec3.ZERO));
     }
 
-    private static void shockwave(Vec3 center, int life, float inner, float outer, float growth, int color) {
+    /** Rastro de um boss: maior, na altura do peito dele e sempre deitado. */
+    static void arc(LivingEntity entity, ArcPayload arc) {
+        TRAILS.add(new Trail(entity, null, entity.getYRot(), 0, now(0), 0, 11, arc.tilt(), arc.from(), arc.sweep(),
+                arc.inner(), arc.outer(), 0.3F, arc.color(), Vec3.ZERO));
+    }
+
+    static void shockwave(Vec3 center, int life, float inner, float outer, float growth, int color) {
         TRAILS.add(new Trail(null, center.add(0, 0.12, 0), 0, 0, now(0), 0, life, 0, 0, 360, inner, outer, growth, color, Vec3.ZERO));
     }
 
@@ -197,7 +219,7 @@ public final class SlashEffects {
     private static void render(Trail trail, float progress, float partialTick, PoseStack pose, VertexConsumer buffer,
             Vec3 camera) {
         Vec3 origin = trail.follow == null ? trail.origin.add(trail.velocity.scale(progress * trail.life))
-                : trail.follow.getPosition(partialTick).add(0, trail.follow.getEyeHeight() * 0.78, 0);
+                : trail.follow.getPosition(partialTick).add(0, (trail.follow instanceof AbstractClientPlayer ? trail.follow.getEyeHeight() * 0.78 : trail.follow.getBbHeight() * 0.42), 0);
         pose.pushPose();
         pose.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
         pose.mulPose(Axis.YP.rotationDegrees(-trail.yaw));

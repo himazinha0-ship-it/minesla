@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "ash_outpost",
+  "biomes": "#minesla:has_structure/ash_outpost",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}
