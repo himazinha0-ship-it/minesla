@@ -5,11 +5,14 @@ import static dev.minesla.leve.medidas.Roteiro.foto;
 import static dev.minesla.leve.medidas.Roteiro.passo;
 
 import dev.minesla.leve.Ajustes;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.MobCategory;
 
 /** Cenas iguais em toda execução. Cada uma é medida com a melhoria desligada e ligada, em rodadas alternadas. */
 final class Cenas {
@@ -133,11 +136,15 @@ final class Cenas {
         comando(1, "fill -388 202 -48 -388 202 -44 oak_leaves[persistent=true]");
         comando(1, "fill -404 206 -44 -402 206 -42 air");
         String[] mobs = {"zombie", "cow", "villager", "skeleton", "creeper", "item_frame", "armor_stand", "chicken"};
+        // Com o RPG instalado, a casa se enche dos mobs das dungeons dele.
+        List<String> dungeons = BuiltInRegistries.ENTITY_TYPE.holders().filter(tipo -> tipo.key().location().getNamespace().equals("minesla")
+                && tipo.value().canSummon() && tipo.value().getCategory() == MobCategory.MONSTER).map(tipo -> tipo.key().location().toString()).toList();
         String[] blocos = {"chest", "red_bed", "white_banner", "oak_sign", "shulker_box", "skeleton_skull", "ender_chest", "bell"};
         for (int i = 0; i < 64; i++) {
             int x = -410 + i % 8 * 3 - (i % 8 > 3 ? 1 : 0);
             int z = -54 + i / 8 * 3;
-            comando(0, "summon " + mobs[i % 8] + " " + x + ".5 201 " + z + ".5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[" + i * 37 % 360 + "f,0f]}");
+            String mob = dungeons.isEmpty() ? mobs[i % 8] : dungeons.get(i % dungeons.size());
+            comando(0, "summon " + mob + " " + x + ".5 201 " + z + ".5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[" + i * 37 % 360 + "f,0f]}");
             comando(0, "setblock " + (x + 1) + " 201 " + (z + 1) + " " + blocos[(i / 8 + i) % 8]);
         }
         comando(20, "tick freeze");

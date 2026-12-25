@@ -29,8 +29,14 @@ final class Roteiro {
 
     private Roteiro() {}
 
-    static void iniciar(String roteiro) {
+    static void iniciar() {
         Tempos.iniciar();
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+    }
+
+    /** Só depois de o jogo abrir, porque as cenas consultam os mobs registrados. */
+    private static void montar() {
+        String roteiro = System.getProperty("minesla_leve.medir");
         passo(0, () -> {
             Minecraft jogo = Minecraft.getInstance();
             jogo.options.tutorialStep = TutorialSteps.NONE;
@@ -48,7 +54,6 @@ final class Roteiro {
         passo(5, Tempos::relatorio);
         // Sem desenho, o driver quebra ao fechar o jogo; sair direto basta para uma medição.
         passo(5, () -> new Thread(() -> System.exit(0)).start());
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
 
     static void passo(int espera, Runnable acao) {
@@ -86,6 +91,7 @@ final class Roteiro {
         if (!pediuMundo) {
             if (jogo.screen instanceof TitleScreen && jogo.getOverlay() == null) {
                 pediuMundo = true;
+                montar();
                 jogo.createWorldOpenFlows().createFreshLevel("medir-" + System.currentTimeMillis(),
                         new LevelSettings("Medir", GameType.CREATIVE, false, Difficulty.HARD, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                         new WorldOptions(1234L, true, false),
