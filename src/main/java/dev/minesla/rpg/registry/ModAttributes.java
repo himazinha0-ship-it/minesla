@@ -1,0 +1,39 @@
+package dev.minesla.rpg.registry;
+
+import dev.minesla.rpg.Minesla;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.PercentageAttribute;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModAttributes {
+    private static final DeferredRegister<Attribute> ATTRIBUTES =
+            DeferredRegister.create(Registries.ATTRIBUTE, Minesla.MOD_ID);
+
+    /** Fração do dano recebido que é ignorada: 0,4 significa 40% a menos. */
+    public static final DeferredHolder<Attribute, Attribute> DAMAGE_REDUCTION = ATTRIBUTES.register("damage_reduction",
+            () -> new PercentageAttribute("attribute.minesla.damage_reduction", 0.0, 0.0, 0.8).setSyncable(true));
+    public static final DeferredHolder<Attribute, Attribute> MAX_MANA = ATTRIBUTES.register("max_mana",
+            () -> new RangedAttribute("attribute.minesla.max_mana", 100.0, 0.0, 10000.0).setSyncable(true));
+    /** Multiplicador do poder das magias; 1 é o valor normal. */
+    public static final DeferredHolder<Attribute, Attribute> SPELL_POWER = ATTRIBUTES.register("spell_power",
+            () -> new PercentageAttribute("attribute.minesla.spell_power", 1.0, 0.0, 100.0).setSyncable(true));
+    public static final DeferredHolder<Attribute, Attribute> MAX_ENERGY = ATTRIBUTES.register("max_energy",
+            () -> new RangedAttribute("attribute.minesla.max_energy", 100.0, 0.0, 10000.0).setSyncable(true));
+
+    private ModAttributes() {}
+
+    public static void register(IEventBus modBus) {
+        ATTRIBUTES.register(modBus);
+        modBus.addListener(ModAttributes::addToPlayer);
+    }
+
+    private static void addToPlayer(EntityAttributeModificationEvent event) {
+        ATTRIBUTES.getEntries().forEach(attribute -> event.add(EntityType.PLAYER, attribute));
+    }
+}

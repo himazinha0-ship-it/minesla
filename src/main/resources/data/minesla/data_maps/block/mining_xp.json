@@ -1,0 +1,13 @@
+{
+  "values": {
+    "#c:ores/coal": 3,
+    "#c:ores/copper": 3,
+    "#c:ores/quartz": 3,
+    "#c:ores/iron": 5,
+    "#c:ores/redstone": 6,
+    "#c:ores/lapis": 6,
+    "#c:ores/gold": 8,
+    "#c:ores/diamond": 20,
+    "#c:ores/emerald": 25
+  }
+}
