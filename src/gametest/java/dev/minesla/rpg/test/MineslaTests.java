@@ -7,8 +7,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod("minesla_tests")
 public final class MineslaTests {
     public MineslaTests() {
-        if (FMLEnvironment.dist == Dist.CLIENT && Boolean.getBoolean("minesla.smoke")) {
-            SmokeClient.start();
+        if (FMLEnvironment.dist == Dist.CLIENT && System.getProperty("minesla.smoke") != null) {
+            SmokeClient.start(System.getProperty("minesla.smoke"));
         }
     }
 }

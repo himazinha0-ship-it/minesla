@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#c:ores",
+    "#minecraft:wither_immune",
+    "#minecraft:features_cannot_replace",
+    "#minecraft:beds",
+    "#minecraft:doors",
+    "minecraft:crafting_table",
+    "minecraft:amethyst_block",
+    "minecraft:budding_amethyst"
+  ]
+}

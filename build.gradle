@@ -52,10 +52,26 @@ neoForge {
         smokeClient {
             client()
             gameDirectory = file('runs/smoke')
-            systemProperty 'minesla.smoke', 'true'
+            // -Proteiro=status (padrao) ou -Proteiro=combate
+            systemProperty 'minesla.smoke', project.findProperty('roteiro') ?: 'status'
             loadedMods = [mods.minesla, mods.minesla_tests]
         }
     }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // Player Animation Library 1.1.7, licença MIT. Vai dentro do nosso .jar.
+    implementation "maven.modrinth:player-animation-library:${player_animation_library_version}"
+    jarJar "maven.modrinth:player-animation-library:${player_animation_library_version}"
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

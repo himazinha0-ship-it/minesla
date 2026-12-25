@@ -48,7 +48,7 @@ public final class StatTests {
     private static final String PLATFORM = "platform";
     private static final PlayerStats LEVEL_100 = PlayerStats.NEW.withLevel(100);
 
-    private static ServerPlayer player(GameTestHelper helper) {
+    static ServerPlayer player(GameTestHelper helper) {
         // O jogador simulado do Minecraft é sempre criativo e recusa pacotes de mods.
         MinecraftServer server = helper.getLevel().getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
@@ -63,11 +63,11 @@ public final class StatTests {
         return player;
     }
 
-    private static void near(GameTestHelper helper, double actual, double expected, String what) {
+    static void near(GameTestHelper helper, double actual, double expected, String what) {
         helper.assertTrue(Math.abs(actual - expected) < 0.01, what + ": esperado " + expected + ", veio " + actual);
     }
 
-    private static void finish(GameTestHelper helper, ServerPlayer player) {
+    static void finish(GameTestHelper helper, ServerPlayer player) {
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }

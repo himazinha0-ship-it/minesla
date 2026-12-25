@@ -127,13 +127,90 @@ kkkuuvvwwvvuukkk
 }
 
 
-def icon(name, art):
-    rows = art.strip("\n").split("\n")
-    image = Image.new("RGBA", (16, 16))
-    for y, row in enumerate(rows[:16]):
-        for x, key in enumerate(row[:16]):
+SKILL_ICONS = {
+    # laminas em espiral
+    "whirlwind": """
+................
+.....kkkkkk.....
+...kkwwwwsskk...
+..kwwsskkkkssk..
+.kwskk....kksk..
+.kwk...kkk..ksk.
+kwsk.kkwwskk.kk.
+kwk.kwwskkwsk...
+ksk.kwskgkkwsk..
+kdk.kskggk.kwk..
+.kdk.kkkk..kwk..
+.kddk....kkwsk..
+..kdddkkkwwsk...
+...kkddssssk....
+.....kkkkkk.....
+................""",
+    # machado rachando o chao
+    "ground_slam": """
+...kkkk.........
+..kwsssk.kk.....
+.kwsssddkbk.....
+.kssddkbbk......
+.ksddkbbk.......
+.kddkbbkk.......
+..kkbbkddk......
+..kbbk.kkk......
+.kbbk...........
+.kkkkkk.kkkkkkk.
+kffeeek.keeefffk
+kbboookykooobbbk
+kbbookyyykoobbbk
+.kbbokygykobbbk.
+..kkkkygykkkkk..
+.....kkkk.......""",
+    # tridente com raios
+    "storm_dash": """
+.........kk.kkk.
+...kk...kck.kcck
+..kywk..kcnkccnk
+..kyk....kcccnk.
+.kyyyk.kkkcnnk..
+..kyk.kccccnkkk.
+..kk...kkkncccck
+........kcnkkkk.
+.......kcnk.kk..
+......kcnk.kywk.
+.....kcnk..kyk..
+....kcnk..kyyyk.
+...kcnk....kyk..
+..kcnk......k...
+.kcnk...........
+..kk............""",
+}
+
+STUNNED = """
+..................
+........kk........
+.......kyyk.......
+.......kyyk.......
+...kkkkyyyykkkk...
+...kyyyywwyyyyk...
+....kyyywwyyyk....
+.....kyyyyyyk.....
+.....kyyggyyk.....
+....kyyykkyyyk....
+....kyyk..kyyk....
+....kkk....kkk....
+.kk............kk.
+kyyk..kkkkkk..kyyk
+kygk.kooooook.kygk
+.kk..kkkkkkkk..kk.
+..................
+.................."""
+
+
+def pixels(art, size, path):
+    image = Image.new("RGBA", (size, size))
+    for y, row in enumerate(art.strip("\n").split("\n")[:size]):
+        for x, key in enumerate(row[:size]):
             image.putpixel((x, y), COLORS[key])
-    save(image, f"gui/stat/{name}.png")
+    save(image, path)
 
 
 def oblivion_orb():
@@ -159,5 +236,8 @@ def save(image, path):
 
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
-        icon(icon_name, icon_art)
+        pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
+    for icon_name, icon_art in SKILL_ICONS.items():
+        pixels(icon_art, 16, f"gui/skill/{icon_name}.png")
+    pixels(STUNNED, 18, "mob_effect/stunned.png")
     oblivion_orb()
