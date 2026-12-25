@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.minesla.leve.mixin",
+  "plugin": "dev.minesla.leve.mixin.EscolhaDeMixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["StateDefinitionMixin", "StateHolderMixin"],
+  "client": [
+    "client.BlockEntityMixin",
+    "client.BlockEntityRenderDispatcherMixin",
+    "client.EntityMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.BlockStateBaseMixin",
+    "client.MinecraftMixin",
+    "client.ParticleEngineMixin",
+    "client.ParticleMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

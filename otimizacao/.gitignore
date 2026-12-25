@@ -1,0 +1,11 @@
+.gradle/
+build/
+runs/
+run/
+.idea/
+*.iml
+.vscode/
+bin/
+out/
+__pycache__/
+/libs-teste/
