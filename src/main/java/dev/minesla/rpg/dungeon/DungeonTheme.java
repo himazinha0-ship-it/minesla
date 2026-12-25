@@ -18,30 +18,24 @@ import org.jetbrains.annotations.Nullable;
 public enum DungeonTheme implements StringRepresentable {
     FORGOTTEN_CRYPT(Layout.BURIED, BossKind.TOMB_KING,
             new Palette(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.POLISHED_ANDESITE,
-                    Blocks.GRAVEL, Blocks.CHISELED_STONE_BRICKS, Blocks.STONE_BRICK_SLAB, Blocks.SOUL_LANTERN, Blocks.WATER, Blocks.COBWEB),
-            List.of(EntityType.SKELETON, EntityType.ZOMBIE, EntityType.SPIDER)),
+                    Blocks.GRAVEL, Blocks.CHISELED_STONE_BRICKS, Blocks.STONE_BRICK_SLAB, Blocks.SOUL_LANTERN, Blocks.WATER, Blocks.COBWEB), List.of()),
     ARCANE_TOWER(Layout.TOWER, BossKind.CORRUPTED_ARCHMAGE,
             new Palette(Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.POLISHED_DEEPSLATE, Blocks.DARK_OAK_PLANKS,
-                    Blocks.PURPLE_WOOL, Blocks.AMETHYST_BLOCK, Blocks.DEEPSLATE_BRICK_SLAB, Blocks.LANTERN, Blocks.WATER, Blocks.BOOKSHELF),
-            List.of(EntityType.VINDICATOR, EntityType.SKELETON, EntityType.CAVE_SPIDER)),
+                    Blocks.PURPLE_WOOL, Blocks.AMETHYST_BLOCK, Blocks.DEEPSLATE_BRICK_SLAB, Blocks.LANTERN, Blocks.WATER, Blocks.BOOKSHELF), List.of()),
     INFERNAL_FORGE(Layout.HALLS, BossKind.MAGMA_COLOSSUS,
             new Palette(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE,
                     Blocks.POLISHED_BASALT, Blocks.MAGMA_BLOCK, Blocks.GILDED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
-                    Blocks.SHROOMLIGHT, Blocks.LAVA, Blocks.ANCIENT_DEBRIS),
-            List.of(EntityType.BLAZE, EntityType.MAGMA_CUBE, EntityType.WITHER_SKELETON)),
+                    Blocks.SHROOMLIGHT, Blocks.LAVA, Blocks.ANCIENT_DEBRIS), List.of()),
     CATHEDRAL_OF_ASHES(Layout.HALLS, BossKind.ASH_PRIESTESS,
             new Palette(Blocks.RED_NETHER_BRICKS, Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.SMOOTH_BASALT,
                     Blocks.CRIMSON_NYLIUM, Blocks.CHISELED_NETHER_BRICKS, Blocks.RED_NETHER_BRICK_SLAB, Blocks.OCHRE_FROGLIGHT,
-                    Blocks.LAVA, Blocks.BONE_BLOCK),
-            List.of(EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.SKELETON)),
+                    Blocks.LAVA, Blocks.BONE_BLOCK), List.of()),
     VOID_SANCTUARY(Layout.ISLANDS, BossKind.VOID_GUARDIAN,
             new Palette(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.PURPUR_BLOCK, Blocks.END_STONE_BRICKS, Blocks.PURPUR_BLOCK,
-                    Blocks.PURPUR_PILLAR, Blocks.PURPUR_SLAB, Blocks.PEARLESCENT_FROGLIGHT, null, Blocks.AMETHYST_BLOCK),
-            List.of(EntityType.ENDERMAN, EntityType.ENDERMITE)),
+                    Blocks.PURPUR_PILLAR, Blocks.PURPUR_SLAB, Blocks.PEARLESCENT_FROGLIGHT, null, Blocks.AMETHYST_BLOCK), List.of()),
     BROKEN_OBSERVATORY(Layout.TOWER, BossKind.ASTRAL_SERPENT,
             new Palette(Blocks.END_STONE_BRICKS, Blocks.END_STONE, Blocks.PURPUR_BLOCK, Blocks.PURPUR_BLOCK, Blocks.BLUE_CONCRETE,
-                    Blocks.GILDED_BLACKSTONE, Blocks.END_STONE_BRICK_SLAB, Blocks.VERDANT_FROGLIGHT, null, Blocks.BOOKSHELF),
-            List.of(EntityType.ENDERMAN, EntityType.ENDERMITE, EntityType.STRAY)),
+                    Blocks.GILDED_BLACKSTONE, Blocks.END_STONE_BRICK_SLAB, Blocks.VERDANT_FROGLIGHT, null, Blocks.BOOKSHELF), List.of()),
 
     RUINED_SHRINE(Layout.RUIN, null, FORGOTTEN_CRYPT.palette, List.of(EntityType.ZOMBIE, EntityType.SKELETON)),
     LOST_CAMP(Layout.RUIN, null, FORGOTTEN_CRYPT.palette, List.of(EntityType.HUSK, EntityType.STRAY)),
@@ -72,6 +66,7 @@ public enum DungeonTheme implements StringRepresentable {
     final Layout layout;
     final @Nullable BossKind boss;
     final Palette palette;
+    /** Só das ruínas; os mobs das dungeons estão em {@code MobKind}. */
     final List<EntityType<?>> mobs;
 
     DungeonTheme(Layout layout, @Nullable BossKind boss, Palette palette, List<EntityType<?>> mobs) {

@@ -5,14 +5,23 @@ import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.boss.BossMoves;
 import dev.minesla.rpg.boss.Move;
+import dev.minesla.rpg.client.MineslaClient;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
+import dev.minesla.rpg.dungeon.DungeonTheme;
+import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.magic.Spell;
+import dev.minesla.rpg.mob.DungeonMob;
+import dev.minesla.rpg.mob.MobAttack;
+import dev.minesla.rpg.mob.MobAttacks;
+import dev.minesla.rpg.mob.MobKind;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
@@ -22,15 +31,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -44,6 +56,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Roteiro automático: cria um mundo, passa pelas telas do mod, salva imagens e fecha o jogo. */
@@ -67,6 +80,12 @@ final class SmokeClient {
             parryScript();
         } else if (script.equals("dungeons")) {
             dungeonScript();
+        } else if (script.startsWith("mobs")) {
+            mobScript();
+        } else if (script.equals("salas")) {
+            roomScript();
+        } else if (script.equals("mochilas")) {
+            backpackScript();
         } else if (script.equals("magias")) {
             magicScript();
         } else {
@@ -393,6 +412,155 @@ final class SmokeClient {
         shot(10, "roda");
     }
 
+    /** Os mobs de cada dungeon lado a lado e, depois, cada um nos próprios golpes. */
+    private static void mobScript() {
+        prepareStudio();
+        command(1, "fill -20 -61 -20 100 -61 20 stone");
+        String only = System.getProperty("minesla.smoke").replaceFirst("mobs:?", "");
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            List<MobKind> kinds = MobKind.of(theme);
+            if (kinds.isEmpty() || !only.isEmpty() && !only.equals(theme.name().toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            command(1, "gamemode creative");
+            scene(0.5, "air", "air");
+            command(1, "tp @s 0.5 -60 -9 0 5");
+            for (int i = 0; i < kinds.size(); i++) {
+                command(1, "summon minesla:" + kinds.get(i).id() + " " + (i * 2.4 - 3.1) + " -60 4 {Rotation:[180f,0f]}");
+            }
+            step(1, () -> {
+                studio = new Vec3(0.5, -58, -1.6);
+                studioYaw = 0;
+            });
+            step(40, () -> System.out.println("[smoke] camera " + studio + " jogador " + Minecraft.getInstance().player.position() + " mobs "
+                    + Minecraft.getInstance().level.getEntitiesOfClass(DungeonMob.class, Minecraft.getInstance().player.getBoundingBox().inflate(40))));
+            shot(5, theme.name().toLowerCase(Locale.ROOT) + "-0-todos");
+            command(1, "gamemode survival");
+            command(1, "effect give @s resistance infinite 4 true");
+            for (MobKind kind : kinds) {
+                for (MobAttack attack : MobAttacks.of(kind)) {
+                    int number = MobAttacks.of(kind).indexOf(attack);
+                    scene(0.5, "air", "air");
+                    double away = Math.min(attack.min() + 1.2, attack.max()) + kind.width() / 2;
+                    command(1, "summon minesla:" + kind.id() + " 0.5 -60 " + (0.5 + away) + " {Rotation:[180f,0f]}");
+                    step(1, () -> {
+                        studio = new Vec3(5.5, -57.8, 0.5 + away / 2 - 0.8);
+                        studioYaw = 82;
+                    });
+                    step(DungeonMob.SPAWN_TICKS + 3, () -> onMob(mob -> {
+                        mob.setTarget(mob.level().getNearestPlayer(mob, 20));
+                        mob.begin(attack);
+                    }));
+                    int[] waits = {6, 4, 3, 8};
+                    for (int i = 0; i < waits.length; i++) {
+                        shot(waits[i], theme.name().toLowerCase(Locale.ROOT) + "-" + kind.id() + "-" + number + "-" + (char) ('a' + i));
+                    }
+                }
+            }
+        }
+    }
+
+    private static void onMob(Consumer<DungeonMob> action) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().getAllEntities().forEach(entity -> {
+            if (entity instanceof DungeonMob mob) {
+                action.accept(mob);
+            }
+        }));
+    }
+
+    /** Entra em uma sala de cada formato, em dungeons que o mundo gerou, vê a luta e vence. */
+    private static void roomScript() {
+        prepareStudio();
+        String[][] places = {{"overworld", "forgotten_crypt"}, {"overworld", "arcane_tower"}, {"the_nether", "infernal_forge"},
+                {"the_nether", "cathedral_of_ashes"}, {"the_end", "void_sanctuary"}, {"the_end", "broken_observatory"}};
+        for (String[] place : places) {
+            command(1, "gamemode spectator");
+            command(5, "execute in " + place[0] + " run tp @s 3000 100 1200");
+            step(5, () -> locate(place[1]));
+            command(150, "effect give @s night_vision infinite 0 true");
+            step(60, () -> enterRoom());
+            command(20, "gamemode survival");
+            command(1, "effect give @s resistance infinite 4 true");
+            command(1, "effect give @s regeneration infinite 4 true");
+            command(1, "item replace entity @s weapon.mainhand with minesla:voidite_greatsword");
+            step(1, () -> Minecraft.getInstance().options.hideGui = false);
+            for (int i = 0; i < 3; i++) {
+                shot(45, place[1] + "-luta-" + i);
+            }
+            step(1, () -> Minecraft.getInstance().player.setYRot(Minecraft.getInstance().player.getYRot() + 180));
+            shot(3, place[1] + "-portao");
+            for (int i = 0; i < 4; i++) {
+                command(35, "kill @e[type=!player,distance=..16]");
+            }
+            shot(20, place[1] + "-aberta");
+        }
+    }
+
+    private static void enterRoom() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.serverLevel();
+            BoundingBox box = built.getBoundingBox();
+            ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4))
+                    .flatMap(chunk -> level.getChunk(chunk.x, chunk.z).getBlockEntities().values().stream())
+                    .filter(SealBlockEntity.class::isInstance).findFirst().ifPresentOrElse(seal -> {
+                        BlockPos at = seal.getBlockPos();
+                        System.out.println("[smoke] selo em " + at);
+                        player.teleportTo(level, at.getX() - 3.5, at.getY() + 1, at.getZ() - 0.5, -90, 8);
+                    }, () -> System.out.println("[smoke] nenhum selo"));
+        });
+    }
+
+    /** As três mochilas, a tela delas e as abas do criativo. */
+    private static void backpackScript() {
+        prepareStudio();
+        String[] names = {"leather", "mithril", "voidite"};
+        for (String name : names) {
+            command(1, "clear @s");
+            command(1, "item replace entity @s weapon.mainhand with minesla:" + name + "_backpack[container=[{slot:0,item:{id:\"diamond\",count:12}},"
+                    + "{slot:3,item:{id:\"minesla:voidite_greatsword\",count:1}},{slot:10,item:{id:\"bread\",count:64}}]]");
+            command(1, "give @s oak_log 40");
+            shot(15, "1-mao-" + name);
+            step(5, () -> click(MineslaClient.BACKPACK_KEY));
+            shot(15, "2-tela-" + name);
+            step(2, () -> Minecraft.getInstance().player.closeContainer());
+        }
+        command(1, "clear @s");
+        for (String name : names) {
+            command(1, "give @s minesla:" + name + "_backpack");
+        }
+        command(1, "summon item_frame 0 -58 5 {Facing:2b,Fixed:1b,Item:{id:\"minesla:leather_backpack\",count:1}}");
+        command(1, "gamemode creative");
+        step(20, () -> Minecraft.getInstance().setScreen(new CreativeModeInventoryScreen(Minecraft.getInstance().player,
+                Minecraft.getInstance().player.connection.enabledFeatures(), true)));
+        for (int i = 0; i < 6; i++) {
+            int index = i;
+            step(10, () -> {
+                // Só aqui os itens e as abas já estão registrados.
+                CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.stream()
+                        .filter(entry -> BuiltInRegistries.CREATIVE_MODE_TAB.getKey(entry).getNamespace().equals(Minesla.MOD_ID)).toList().get(index);
+                try {
+                    var screen = (CreativeModeInventoryScreen) Minecraft.getInstance().screen;
+                    Field pages = CreativeModeInventoryScreen.class.getDeclaredField("pages");
+                    pages.setAccessible(true);
+                    for (Object page : (List<?>) pages.get(screen)) {
+                        if (((CreativeTabsScreenPage) page).getVisibleTabs().contains(tab)) {
+                            screen.setCurrentPage((CreativeTabsScreenPage) page);
+                        }
+                    }
+                    Method select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                    select.setAccessible(true);
+                    select.invoke(screen, tab);
+                } catch (ReflectiveOperationException exception) {
+                    throw new IllegalStateException(exception);
+                }
+            });
+            shot(10, "3-aba-" + i);
+        }
+    }
+
     private static void onBoss(Consumer<BossEntity> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().getAllEntities().forEach(entity -> {
@@ -519,6 +687,10 @@ final class SmokeClient {
         }
     }
 
+    private static boolean naturalWorld() {
+        return System.getProperty("minesla.smoke").matches("dungeons|salas");
+    }
+
     private static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         if (!worldRequested) {
@@ -527,9 +699,9 @@ final class SmokeClient {
                 minecraft.createWorldOpenFlows().createFreshLevel("smoke-" + System.currentTimeMillis(),
                         new LevelSettings("Smoke", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true,
                                 new GameRules(), WorldDataConfiguration.DEFAULT),
-                        new WorldOptions(1234L, System.getProperty("minesla.smoke").equals("dungeons"), false),
+                        new WorldOptions(1234L, naturalWorld(), false),
                         registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
-                                .getHolderOrThrow(System.getProperty("minesla.smoke").equals("dungeons") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
+                                .getHolderOrThrow(naturalWorld() ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                         minecraft.screen);
             }
             return;

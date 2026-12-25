@@ -9,8 +9,6 @@ import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.network.ArcPayload;
 import dev.minesla.rpg.network.ImpactPayload;
 import dev.minesla.rpg.registry.ModEffects;
-import dev.minesla.rpg.stats.PlayerStats;
-import dev.minesla.rpg.stats.StatService;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -59,7 +57,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Base dos bosses: barra de vida, dois estágios, escolha de golpes e ajuste à força dos jogadores. */
-public class BossEntity extends Monster implements GeoEntity {
+public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private static final EntityDataAccessor<Integer> PHASE =
             SynchedEntityData.defineId(BossEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> INTRO =
@@ -382,20 +380,16 @@ public class BossEntity extends Monster implements GeoEntity {
     }
 
     /** Aplica o dano ajustado ao nível do alvo. */
-    boolean strike(Entity direct, LivingEntity target, float amount) {
+    @Override
+    public boolean strike(Entity direct, LivingEntity target, float amount) {
         if (!inArena(target.position())) {
             return false;
         }
-        float scaled = target instanceof Player player ? amount * (1 + DAMAGE_AT_MAX_LEVEL * levelOf(player)) : amount;
+        float scaled = target instanceof Player player ? amount * (1 + DAMAGE_AT_MAX_LEVEL * Foes.levelOf(player)) : amount;
         DamageSource source = direct == this ? damageSources().mobAttack(this)
                 : new DamageSource(registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                         .getHolderOrThrow(MagicService.SPELL_DAMAGE), direct, this);
         return target.hurt(source, scaled);
-    }
-
-    /** De 0 a 1. */
-    private static float levelOf(Player player) {
-        return (float) StatService.get(player).level() / PlayerStats.MAX_LEVEL;
     }
 
     void hazard(Hazard.Kind kind, Vec3 at, int delay, float strength) {
@@ -458,8 +452,8 @@ public class BossEntity extends Monster implements GeoEntity {
         }
         List<ServerPlayer> fighters = fighters();
         // Venenos não dizem de quem vieram: valem pelo jogador mais forte da luta.
-        float level = source.getEntity() instanceof Player player ? levelOf(player)
-                : (float) fighters.stream().mapToDouble(BossEntity::levelOf).max().orElse(0);
+        float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
+                : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
         float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level);
         return super.hurt(source, Math.min(amount / toughness, getMaxHealth() * HIT_CAP));
     }

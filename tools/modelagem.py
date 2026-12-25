@@ -113,7 +113,7 @@ class Model:
         turned = rotation
         if rotation and rotation[0] in "yz":
             turned = (rotation[0], -rotation[1])
-        self.box(flip(start), flip(end), material, turned, flip(origin) if origin else None, bones[1])
+        return self.box(flip(start), flip(end), material, turned, flip(origin) if origin else None, bones[1])
 
     def atlas(self):
         """Empacota as faces em prateleiras. Devolve a imagem e a posição de cada (material, tamanho, lado)."""

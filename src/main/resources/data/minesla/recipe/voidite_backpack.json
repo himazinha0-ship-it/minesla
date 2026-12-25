@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minesla:star_crystal"
+  },
+  "base": {
+    "item": "minesla:mithril_backpack"
+  },
+  "addition": {
+    "item": "minesla:voidite_ingot"
+  },
+  "result": {
+    "id": "minesla:voidite_backpack",
+    "count": 1
+  }
+}

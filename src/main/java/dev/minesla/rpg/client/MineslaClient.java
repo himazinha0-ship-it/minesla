@@ -2,6 +2,7 @@ package dev.minesla.rpg.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.boss.BossRenderer;
 import dev.minesla.rpg.client.boss.BossShotRenderer;
 import dev.minesla.rpg.client.boss.HazardRenderer;
@@ -14,7 +15,10 @@ import dev.minesla.rpg.client.magic.ClientMagic;
 import dev.minesla.rpg.client.magic.MagicHud;
 import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
 import dev.minesla.rpg.client.magic.SpellZoneRenderer;
+import dev.minesla.rpg.client.mob.DungeonMobRenderer;
 import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.network.OpenBackpackPayload;
+import dev.minesla.rpg.registry.ModMenus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -27,9 +31,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /** Parte do mod que só existe no cliente: teclas, telas e HUD. */
@@ -38,17 +44,22 @@ public final class MineslaClient {
     public static final KeyMapping STATUS_KEY = new KeyMapping("key.minesla.status", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.minesla");
 
+    public static final KeyMapping BACKPACK_KEY = new KeyMapping("key.minesla.backpack", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.minesla");
+
     public MineslaClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         CombatAnimations.register();
         LevelHud hud = new LevelHud();
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(STATUS_KEY);
+            event.register(BACKPACK_KEY);
             event.register(ClientCombat.ROLL_KEY);
             event.register(ClientCombat.PARRY_KEY);
             event.register(ClientCombat.SKILL_KEY);
             event.register(ClientMagic.WHEEL_KEY);
         });
+        modBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.BACKPACK.get(), BackpackScreen::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
@@ -61,6 +72,8 @@ public final class MineslaClient {
             event.registerEntityRenderer(ModEntities.BOSS_SHOT.get(), BossShotRenderer::new);
             ModEntities.BOSSES.forEach((kind, type) ->
                     event.registerEntityRenderer(type.get(), context -> new BossRenderer(context, kind)));
+            ModEntities.MOBS.forEach((kind, type) ->
+                    event.registerEntityRenderer(type.get(), context -> new DungeonMobRenderer(context, kind)));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
@@ -88,6 +101,11 @@ public final class MineslaClient {
         while (STATUS_KEY.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new StatusScreen());
+            }
+        }
+        while (BACKPACK_KEY.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                PacketDistributor.sendToServer(new OpenBackpackPayload());
             }
         }
     }

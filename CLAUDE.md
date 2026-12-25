@@ -11,6 +11,8 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `./gradlew runSmokeClient`: abre o jogo, cria um mundo, passa pelas telas e salva imagens em
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
+  `-Proteiro=mobs` (ou `mobs:arcane_tower`) mostra os golpes dos mobs; `-Proteiro=salas`, uma sala trancada de cada dungeon em um mundo
+  normal; `-Proteiro=mochilas`, as mochilas e as abas do criativo.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -21,6 +23,7 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `python3 tools/gerar_itens.py`, `gerar_armaduras.py`, `gerar_icones.py`: modelos 3D, texturas e ícones. As tabelas de
   materiais e nomes estão em `tools/conteudo.py`; o motor de modelos, em `tools/modelagem.py`.
 - `python3 tools/gerar_chefes.py`: modelos e animações dos bosses e modelos das armas deles.
+- `python3 tools/gerar_mobs.py`: modelos, animações e ovos dos mobs das dungeons.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -84,6 +87,14 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   construção, explosão e habilidades. O altar apagado reacende com um Núcleo Arcano.
 - **Dungeons:** geradas por código (`DungeonStructure` planeja, `DungeonPiece` e `Ruins` constroem), sem arquivos `.nbt`. Cada peça
   guarda a própria semente, porque é construída um chunk por vez. Biomas, distância e saques saem de `gerar_dados.py`.
+- **Salas trancadas (pedido do Ever em 25/12/2026):** um `dungeon_seal` no piso de cada sala controla duas ondas e fecha os vãos com
+  `dungeon_gate`; `RoomShape` diz quais são os vãos de cada formato. Ninguém pode ficar preso: sala vazia recomeça, mob sumido conta como
+  vencido, mob fora do lugar volta, Pacífico abre e o portão deixa entrar quem está fora. As dungeons não têm mais geradores de mobs; só as ruínas.
+- **Mobs das dungeons:** 4 por dungeon em `MobKind`, golpes em `MobAttacks`, com ticks de impacto iguais aos de `gerar_mobs.py`. O dano
+  recebido é dividido por até 4 e o causado sobe até 3x conforme o nível do jogador. `Foes.Striker` é o que bosses e mobs têm em comum.
+- **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
+  travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
+- **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
 - **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo

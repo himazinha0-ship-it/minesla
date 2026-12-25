@@ -14,6 +14,7 @@ import dev.minesla.rpg.registry.ModDataMaps;
 import dev.minesla.rpg.registry.ModEffects;
 import dev.minesla.rpg.registry.ModGameRules;
 import dev.minesla.rpg.registry.ModItems;
+import dev.minesla.rpg.registry.ModMenus;
 import dev.minesla.rpg.registry.ModStructures;
 import dev.minesla.rpg.stats.StatEvents;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +35,7 @@ public final class Minesla {
         ModComponents.register(modBus);
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModMenus.register(modBus);
         ModEntities.register(modBus);
         ModEffects.register(modBus);
         ModStructures.register(modBus);

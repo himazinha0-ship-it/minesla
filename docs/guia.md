@@ -1,6 +1,6 @@
 # Guia do Minesla RPG
 
-O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.4.1 do mod.
+O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.5.0 do mod.
 
 ## Instalação
 
@@ -34,6 +34,7 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Atacar com a segunda arma | Botão direito | Com uma arma de uma mão em cada mão |
 | Conjurar magia | Botão direito | Com um cajado na mão |
 | Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
+| Abrir mochila | `B` | A da mão ou a primeira do inventário |
 | Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
 
 As teclas podem ser trocadas em Opções > Controles, na categoria Minesla RPG.
@@ -349,6 +350,24 @@ O dano das explosões diminui longe do centro. Bosses não são puxados por Fend
 
 ![Buraco Negro](imagens/buraco-negro.jpg)
 
+## Mochilas
+
+| Mochila | Espaços | Como fazer |
+| --- | --- | --- |
+| Couro | 18 | Bancada de trabalho, receita abaixo |
+| Mithril | 36 | Bancada de ferraria: mochila de couro, cristal de mana no lugar do molde e barra de mithril |
+| Vazio | 54 | Bancada de ferraria: mochila de mithril, cristal estelar no lugar do molde e barra de vazionita |
+
+`S` é linha, `L` é couro e `B` é baú.
+
+```
+S L S
+L B L
+L L L
+```
+
+Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Se for destruída, solta os itens. A Mochila do Vazio não queima.
+
 ## Dungeons
 
 Há seis dungeons, duas por dimensão. As salas são sorteadas, então duas do mesmo tipo não ficam iguais. Para achar a mais próxima com comandos liberados, use o código da tabela, por exemplo `/locate structure minesla:forgotten_crypt`.
@@ -366,7 +385,55 @@ Há seis dungeons, duas por dimensão. As salas são sorteadas, então duas do m
 
 ![Torre Arcana](imagens/torre.jpg)
 
-Quase toda sala tem um gerador de mobs, e muitas têm um baú. Nas dungeons de salas, os becos sem saída guardam o baú do tesouro. Nas torres, o tesouro fica nos andares de cima.
+### Salas trancadas
+
+Cada sala ou andar, fora a entrada, tranca quando você entra. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
+
+- Cada onda tem 3 inimigos. A última onda de cada andar das torres tem 1 a mais, e cada jogador extra na sala soma 1, até 4.
+- Nas salas de tesouro, a última onda traz um campeão: maior e com o dobro da vida.
+- A mensagem acima da barra mostra a onda e quantos inimigos faltam. Se a luta parar por 15 segundos, os que faltam brilham através das paredes; aos 30 segundos, voltam para o meio da sala.
+- Enquanto está trancada, não dá para quebrar as paredes nem sair com pérola do Ender ou fruta do coro.
+- Se todos morrerem ou saírem, a sala reabre em 3 segundos e a luta recomeça do zero na próxima visita.
+- Quem ficou de fora entra na luta usando o portão (botão direito).
+- Uma sala vencida fica aberta para sempre.
+- No Pacífico as salas não trancam.
+
+As salas trancadas só existem em dungeons geradas a partir da versão 0.5.0. Em um mundo antigo, procure uma região que ninguém visitou.
+
+### Mobs das dungeons
+
+Cada dungeon tem quatro mobs próprios. Eles anunciam os golpes, que podem ser desviados com roll, e os golpes corpo a corpo podem ser aparados. Ficam mais fortes conforme o seu nível: no 300, recebem um quarto do dano e causam o triplo.
+
+| Dungeon | Mob | Vida | Dano | Como luta |
+| --- | --- | --- | --- | --- |
+| Cripta Esquecida | Soldado Sepulcral | 24 | 3,5 | Corta de perto |
+| Cripta Esquecida | Coveiro | 34 | 5 | Corta com a pá e ergue lápides em linha |
+| Cripta Esquecida | Alma Penada | 16 | 3 | Voa e lança almas que perseguem |
+| Cripta Esquecida | Rastejante de Ossos | 18 | 3 | Morde e salta |
+| Torre Arcana | Aprendiz Corrompido | 20 | 4 | Lança magias e cria runas no chão |
+| Torre Arcana | Armadura Encantada | 40 | 5 | Corta e golpeia o chão |
+| Torre Arcana | Grimório Vivo | 16 | 3 | Voa e dispara fogo e gelo |
+| Torre Arcana | Homúnculo | 14 | 2,5 | Rápido, arranha de perto |
+| Forja Infernal | Ferreiro Infernal | 46 | 7 | Martela e abre fissuras |
+| Forja Infernal | Cão de Brasa | 28 | 6 | Morde e salta, põe fogo |
+| Forja Infernal | Golem de Escória | 60 | 8 | Golpeia o chão e arremessa rochas |
+| Forja Infernal | Fagulha Viva | 18 | 5 | Voa, dispara fogo e mergulha |
+| Catedral das Cinzas | Acólito das Cinzas | 30 | 6 | Invoca pilares de fogo e dispara |
+| Catedral das Cinzas | Flagelante | 34 | 6 | Rápido, com sequência de golpes |
+| Catedral das Cinzas | Gárgula Carbonizada | 36 | 7 | Voa, mergulha e dispara fogo |
+| Catedral das Cinzas | Incensário Andante | 42 | 6 | Morde e espalha cinzas |
+| Santuário do Vazio | Sentinela do Vazio | 58 | 10 | Estoca de longe e corta |
+| Santuário do Vazio | Olho Errante | 32 | 8 | Voa, com tiros que perseguem e em leque |
+| Santuário do Vazio | Devorador | 48 | 10 | Morde e salta |
+| Santuário do Vazio | Tecelão de Fendas | 40 | 8 | Abre fendas, dispara e se teleporta |
+| Observatório Partido | Astrônomo Perdido | 38 | 8 | Faz cair estrelas e dispara |
+| Observatório Partido | Autômato Celeste | 72 | 11 | Corta e golpeia o chão |
+| Observatório Partido | Filhote de Serpente | 32 | 8 | Voa, mergulha e dispara |
+| Observatório Partido | Caranguejo de Cristal | 52 | 9 | Pinça e chuva de estrelas |
+
+Todos soltam materiais da dimensão deles.
+
+Muitas salas têm um baú. Nas dungeons de salas, os becos sem saída guardam o baú do tesouro. Nas torres, o tesouro fica nos andares de cima.
 
 ### Baús
 
@@ -414,7 +481,7 @@ A D A
 - Com metade da vida, o boss ruge, fica invulnerável por 2 s e ganha golpes novos.
 - Se todos morrerem ou saírem, a sala reabre em 3 s e o boss volta com a vida cheia.
 - Para lutar de novo depois de vencer, use um Núcleo Arcano no altar apagado.
-- Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem.
+- Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem e as salas não trancam.
 
 Os bosses acompanham o seu nível. No nível 300, eles causam 4 vezes o dano base e recebem um sexto do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Nenhum golpe tira mais que 8% da vida, então a luta tem pelo menos 13 acertos.
 
@@ -528,7 +595,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla nivel <jogadores> <valor>` | Define o nível, de 1 a 300 |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
-Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, a aba Minesla RPG tem todos os itens e os ovos dos bosses.
+Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em seis abas: materiais, armas, armaduras, cajados, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
 
 ## Solução de problemas
 
@@ -543,6 +610,7 @@ Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo 
 | O botão direito não ataca com a segunda arma | As duas armas precisam ser de uma mão |
 | A magia não sai | Veja se há mana e se a recarga acabou |
 | A câmera treme demais | Diminua `tremorDaCamera` na configuração |
+| A sala da dungeon não abre | Vença todos os inimigos das duas ondas. Depois de 15 s sem ferir ninguém, os que faltam brilham |
 | A sala do boss não abre | Vença o boss. Se todos morrerem, ela reabre em 3 s |
 | O jogo fecha ao aparar um golpe de boss | Era um erro da versão 0.4.0. Troque o mod pela versão 0.4.1 ou mais nova |
 | O jogo fechou sozinho | Guarde o arquivo mais novo da pasta `.minecraft/crash-reports` e o `.minecraft/logs/latest.log`, e conte o que você estava fazendo |

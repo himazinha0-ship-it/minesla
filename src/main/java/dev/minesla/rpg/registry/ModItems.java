@@ -1,6 +1,7 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
@@ -13,8 +14,10 @@ import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
@@ -24,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.Tier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -102,18 +106,64 @@ public final class ModItems {
                 new Item.Properties().rarity(Rarity.EPIC).fireResistant());
         ModEntities.BOSSES.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x1A1620, kind.color(), properties)));
+        ModEntities.MOBS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
+                properties -> new DeferredSpawnEggItem(type, 0x3A3644, kind.color(), properties)));
+        ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, properties));
+        ITEMS.registerItem("mithril_backpack", properties -> new BackpackItem(4, properties), new Item.Properties().rarity(Rarity.UNCOMMON));
+        ITEMS.registerItem("voidite_backpack", properties -> new BackpackItem(6, properties),
+                new Item.Properties().rarity(Rarity.RARE).fireResistant());
     }
 
     private static void boss(String name, OreMaterial repair, float damage, float speed, float reach, boolean sweeps) {
         ITEMS.registerItem(name, properties -> new BossWeaponItem(repair, damage, speed, reach, sweeps, properties));
     }
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.minesla"))
-                    .icon(() -> OBLIVION_ORB.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
-                    .build());
+    /** Uma aba por tipo de item. Um item novo cai na aba da classe dele; o que não tem classe própria é material. */
+    private enum Tab {
+        MATERIALS("main", "mithril_ingot"),
+        WEAPONS("weapons", "mithril_sword"),
+        ARMOR("armor", "orichalcum_war_chestplate"),
+        MAGIC("magic", "archmage_void_staff"),
+        UTILITY("utility", "leather_backpack"),
+        CREATURES("creatures", "tomb_king_spawn_egg");
+
+        private final String id;
+        private final String icon;
+
+        Tab(String id, String icon) {
+            this.id = id;
+            this.icon = icon;
+        }
+
+        private static Tab of(Item item) {
+            return switch (item) {
+                case WeaponItem weapon -> WEAPONS;
+                case BossWeaponItem weapon -> WEAPONS;
+                case ArmorPieceItem piece -> ARMOR;
+                case StaffItem staff -> MAGIC;
+                case DiggerItem tool -> UTILITY;
+                case BackpackItem backpack -> UTILITY;
+                case OblivionOrbItem orb -> UTILITY;
+                case SpawnEggItem egg -> CREATURES;
+                default -> MATERIALS;
+            };
+        }
+    }
+
+    static {
+        ResourceLocation previous = null;
+        for (Tab tab : Tab.values()) {
+            ResourceLocation before = previous;
+            previous = TABS.register(tab.id, () -> {
+                CreativeModeTab.Builder builder = CreativeModeTab.builder()
+                        .title(Component.translatable("itemGroup.minesla." + tab.id))
+                        .icon(() -> BuiltInRegistries.ITEM.get(Minesla.id(tab.icon)).getDefaultInstance())
+                        .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get)
+                                .filter(item -> Tab.of(item) == tab).forEach(output::accept));
+                return (before == null ? builder : builder.withTabsBefore(before)).build();
+            }).getId();
+        }
+    }
 
     private ModItems() {}
 

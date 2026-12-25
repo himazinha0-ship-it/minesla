@@ -1,6 +1,7 @@
 package dev.minesla.rpg.dungeon;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -8,13 +9,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 
-/** Salas de boss ainda não vencidas: nelas nada quebra nem coloca blocos, só o modo criativo. */
+/** Salas ainda não vencidas, de boss ou de mobs: nelas nada quebra nem coloca blocos, só o modo criativo. */
 public final class Arenas {
-    /** Preenchido pelos altares carregados, só no servidor. */
+    /** Preenchido pelos altares e selos carregados, só no servidor. */
     private static final Map<ResourceKey<Level>, Map<BlockPos, AABB>> PROTECTED = new HashMap<>();
+
+    /** Salas de mobs trancadas neste momento. */
+    private static final Map<ResourceKey<Level>, Map<BlockPos, SealBlockEntity>> LOCKED = new HashMap<>();
 
     private Arenas() {}
 
@@ -22,11 +27,25 @@ public final class Arenas {
         PROTECTED.computeIfAbsent(level.dimension(), key -> new HashMap<>()).put(altar.immutable(), area);
     }
 
+    static void lock(Level level, BlockPos pos, SealBlockEntity seal) {
+        LOCKED.computeIfAbsent(level.dimension(), key -> new HashMap<>()).put(pos.immutable(), seal);
+    }
+
+    static void unlock(Level level, BlockPos pos) {
+        LOCKED.getOrDefault(level.dimension(), new HashMap<>()).remove(pos);
+    }
+
+    static List<SealBlockEntity> lockedAround(Level level, BlockPos pos) {
+        return LOCKED.getOrDefault(level.dimension(), Map.of()).values().stream()
+                .filter(seal -> seal.getBlockPos().distManhattan(pos) < 32).toList();
+    }
+
     static void release(Level level, BlockPos altar) {
         Map<BlockPos, AABB> areas = PROTECTED.get(level.dimension());
         if (areas != null) {
             areas.remove(altar);
         }
+        unlock(level, altar);
     }
 
     public static boolean isProtected(Level level, BlockPos pos) {
@@ -45,6 +64,7 @@ public final class Arenas {
     /** Um servidor integrado pode fechar um mundo e abrir outro sem reiniciar o jogo. */
     public static void clear() {
         PROTECTED.clear();
+        LOCKED.clear();
     }
 
     @SubscribeEvent
@@ -59,6 +79,19 @@ public final class Arenas {
         boolean creative = event.getEntity() instanceof Player player && player.isCreative();
         if (!creative && event.getLevel() instanceof Level level && isProtected(level, event.getPos())) {
             event.setCanceled(true);
+        }
+    }
+
+    /** Pérola e fruta do coro não servem de saída de uma sala trancada. */
+    @SubscribeEvent
+    public static void onTeleport(EntityTeleportEvent event) {
+        boolean escape = event instanceof EntityTeleportEvent.EnderPearl || event instanceof EntityTeleportEvent.ChorusFruit;
+        if (escape && event.getEntity() instanceof Player player && !player.isCreative()) {
+            boolean leaving = lockedAround(player.level(), player.blockPosition()).stream()
+                    .anyMatch(seal -> seal.contains(player.position()) && !seal.contains(event.getTarget()));
+            if (leaving) {
+                event.setCanceled(true);
+            }
         }
     }
 

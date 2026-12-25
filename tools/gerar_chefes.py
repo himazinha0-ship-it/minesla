@@ -629,5 +629,14 @@ if __name__ == "__main__":
     save_json({"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
                "textures": {"all": "minesla:block/arena_barrier"}}, "models/block/arena_barrier.json")
     save_json({"variants": {"": {"model": "minesla:block/arena_barrier"}}}, "blockstates/arena_barrier.json")
+    # Selo e portão das salas de mobs.
+    for suffix in ("", "_off"):
+        save_json({"parent": "minecraft:block/cube_all", "textures": {"all": f"minesla:block/dungeon_seal{suffix}"}},
+                  f"models/block/dungeon_seal{suffix}.json")
+    save_json({"variants": {"lit=true": {"model": "minesla:block/dungeon_seal"}, "lit=false": {"model": "minesla:block/dungeon_seal_off"}}},
+              "blockstates/dungeon_seal.json")
+    save_json({"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+               "textures": {"all": "minesla:block/dungeon_gate"}}, "models/block/dungeon_gate.json")
+    save_json({"variants": {"": {"model": "minesla:block/dungeon_gate"}}}, "blockstates/dungeon_gate.json")
     for name, table in (("boss", ANIMATIONS), ("serpent", SERPENT)):
         save_json({"format_version": "1.8.0", "animations": table}, f"animations/{name}.animation.json")

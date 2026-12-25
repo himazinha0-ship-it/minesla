@@ -260,6 +260,34 @@ def boss_altar():
         save(side, f"block/boss_altar_side{suffix}.png")
 
 
+def dungeon_seal():
+    """Piso com um cadeado rúnico: aceso enquanto a sala não foi vencida, apagado depois."""
+    for lit in (True, False):
+        glow, soft = ((255, 196, 110), (170, 84, 40)) if lit else ((92, 90, 100), (60, 58, 68))
+        image = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                edge = x in (0, 15) or y in (0, 15)
+                shade = 34 + (x * 5 + y * 11) % 7 * 3 + (18 if edge else 0)
+                distance = math.hypot(x - 7.5, y - 7.5)
+                square = max(abs(x - 7.5), abs(y - 7.5))
+                diamond = abs(x - 7.5) + abs(y - 7.5)
+                bright = abs(diamond - 4) < 0.6 or distance < 1.2
+                dim = abs(square - 5.5) < 0.6 or square > 5 and (x in (7, 8) or y in (7, 8)) and not edge
+                image.putpixel((x, y), (*(glow if bright else soft), 255) if bright or dim else (shade, shade - 3, shade + 8, 255))
+        save(image, f"block/dungeon_seal{'' if lit else '_off'}.png")
+
+
+def dungeon_gate():
+    """Grade de luz: barras verticais com um brilho entre elas."""
+    image = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            bar, rail = x % 8 in (3, 4), y % 8 == 0
+            image.putpixel((x, y), (255, 200, 120, 190) if bar else (230, 130, 60, 150) if rail else (190, 80, 40, 52))
+    save(image, "block/dungeon_gate.png")
+
+
 def arena_barrier():
     image = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -277,4 +305,6 @@ if __name__ == "__main__":
     pixels(STUNNED, 18, "mob_effect/stunned.png")
     oblivion_orb()
     boss_altar()
+    dungeon_seal()
+    dungeon_gate()
     arena_barrier()

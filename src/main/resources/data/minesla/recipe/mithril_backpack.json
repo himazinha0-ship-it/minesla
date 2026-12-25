@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minesla:mana_crystal"
+  },
+  "base": {
+    "item": "minesla:leather_backpack"
+  },
+  "addition": {
+    "item": "minesla:mithril_ingot"
+  },
+  "result": {
+    "id": "minesla:mithril_backpack",
+    "count": 1
+  }
+}
