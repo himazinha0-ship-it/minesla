@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "broken_gate",
+  "biomes": "#minesla:has_structure/broken_gate",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

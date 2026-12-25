@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "void_sanctuary",
+  "biomes": "#minesla:has_structure/void_sanctuary",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

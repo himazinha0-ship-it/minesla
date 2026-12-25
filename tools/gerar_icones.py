@@ -159,6 +159,29 @@ SKILLS = {
 }
 
 
+STEEL, STEEL_LIGHT, GRIP, GOLD = "#8a92ac", "#e8eefa", "#7d5733", "#e8c46a"
+# Habilidades das armas dos bosses.
+SKILLS |= {
+    "kings_ruin": ("soul", lambda d, c, l, w: [poly("#6c7674", (1, 15), (1, 9), (3, 7), (5, 9), (5, 15)), poly("#9aa6a0", (11, 15), (11, 8), (13, 6), (15, 8), (15, 15)),
+                                               blade("#566060", c, 8, 1, 8, 13.6, 2.4), line(GOLD, 1.6, (4.6, 3), (11.4, 3)), line(w, 0.8, (8, 4), (8, 11))]),
+    "arcane_gaze": ("void", lambda d, c, l, w: [disc("#f0e8f4", 8, 8, 6.4, 4), disc(c, 8, 8, 3), disc("#0c0418", 8, 8, 1, 2.6),
+                                                disc("#f8701a", 2.4, 2.4, 1.3), disc("#5cbcf4", 13.6, 2.4, 1.3), disc("#f8cc20", 2.4, 13.6, 1.3), disc(l, 13.6, 13.6, 1.3)]),
+    "arcane_blade": ("void", lambda d, c, l, w: [blade(c, w, 4.6, 11.4, 14.4, 1.6, 1.7), line(GOLD, 1.5, (2.4, 9.4), (6.6, 13.6)), arc(l, 1.2, 8, 8, 6.6, 20, 130),
+                                                 poly(l, (14.8, 12.2), (13.4, 7.6), (11, 11))]),
+    "forge_heart": ("fire", lambda d, c, l, w: [poly("#3a3238", (2, 1.4), (14, 1.4), (14, 8), (2, 8)), poly(l, (8, 2), (10.6, 4.7), (8, 7.4), (5.4, 4.7)), line(GRIP, 1.6, (8, 8), (8, 11)),
+                                                line(l, 1.4, (8, 11), (3, 13), (1, 15)), line(l, 1.4, (8, 11), (13, 13), (15, 15)), line(w, 1.2, (8, 11), (7.4, 13), (8.4, 15.4))]),
+    "ash_harvest": ("fire", lambda d, c, l, w: [line(GRIP, 1.5, (3, 15), (11, 2.6)), arc("#4a4448", 2.6, 8.4, 9, 7.6, 195, 312), arc(l, 1.1, 8.4, 9, 6.4, 198, 310),
+                                                disc(c, 10, 13.6, 1.2), disc(l, 13, 11.6, 1), disc(c, 13.8, 14.4, 0.9)]),
+    "ritual": ("fire", lambda d, c, l, w: [poly("#c8283c", (8, 15), (2, 8.6), (2, 5.6), (5, 3.8), (8, 6.4), (11, 3.8), (14, 5.6), (14, 8.6)), blade(STEEL, STEEL_LIGHT, 12.6, 2, 5, 12, 1.3),
+                                           line(GOLD, 1.4, (10.6, 1.2), (14.4, 4.2)), disc("#ff8a96", 4.4, 6.6, 0.9)]),
+    "horizon": ("void", lambda d, c, l, w: [arc(c, 1.5, 11, 5, 3.8, 0, 360), line("#3a2458", 1.6, (1, 15), (9, 7)), poly(l, (15.4, 0.6), (12.4, 6), (10, 3.6)), line(w, 0.8, (2, 10), (6, 6)), line(w, 0.8, (6, 14), (10, 10))]),
+    "void_rift": ("void", lambda d, c, l, w: [spiral(c, 1.3, 2, 0.4, 7), poly(l, (8, 0.6), (11, 8), (8, 15.4), (5, 8)), poly("#05000a", (8, 2.6), (9.8, 8), (8, 13.4), (6.2, 8))]),
+    "astral_fangs": ("ice", lambda d, c, l, w: [poly("#d8d4ec", (1.6, 1.6), (6, 1.6), (7.4, 13.6), (3.4, 8)), poly("#d8d4ec", (14.4, 1.6), (10, 1.6), (8.6, 13.6), (12.6, 8)),
+                                                line(w, 0.9, (3, 3), (6.4, 11)), line(w, 0.9, (13, 3), (9.6, 11)), disc("#f0f8ff", 3, 13, 1), disc("#f0f8ff", 13.4, 12.6, 0.8), disc(c, 8, 4, 1)]),
+}
+EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"]}
+
+
 def render(palette, recipe, size=16, background=True):
     dark, soft, *tones = PALETTES[palette]
     big = Image.new("RGBA", (16 * ZOOM, 16 * ZOOM))
@@ -194,4 +217,5 @@ if __name__ == "__main__":
             save_image(render(school, recipe), f"textures/gui/spell/{name}.png")
     for name, (palette, recipe) in SKILLS.items():
         save_image(render(palette, recipe), f"textures/gui/skill/{name}.png")
-    save_image(render("ice", SPELLS["ice"]["glacial_shield"], 18, background=False), "textures/mob_effect/glacial_shield.png")
+    for name, (palette, recipe) in EFFECTS.items():
+        save_image(render(palette, recipe, 18, background=False), f"textures/mob_effect/{name}.png")

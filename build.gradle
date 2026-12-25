@@ -51,8 +51,8 @@ neoForge {
         // Abre o jogo, cria um mundo, tira imagens e fecha sozinho.
         smokeClient {
             client()
-            gameDirectory = file('runs/smoke')
-            // -Proteiro=status (padrao) ou -Proteiro=combate
+            gameDirectory = file(project.findProperty('pasta') ?: 'runs/smoke')
+            // -Proteiro=status (padrao), combate, itens, magias, bosses ou dungeons. -Ppasta=runs/outra roda dois ao mesmo tempo.
             systemProperty 'minesla.smoke', project.findProperty('roteiro') ?: 'status'
             loadedMods = [mods.minesla, mods.minesla_tests]
         }
@@ -81,6 +81,7 @@ dependencies {
     // GeckoLib, licença MIT. Modelos e animações de armaduras e bosses. Também vai dentro do .jar.
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     jarJar "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    gametestCompileOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

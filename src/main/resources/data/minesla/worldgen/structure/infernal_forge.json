@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "infernal_forge",
+  "biomes": "#minesla:has_structure/infernal_forge",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

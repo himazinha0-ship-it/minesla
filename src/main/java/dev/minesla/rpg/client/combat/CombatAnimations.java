@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 /** Anima o corpo dos jogadores. As animações ficam em {@code assets/minesla/player_animations}. */
 public final class CombatAnimations {
@@ -42,6 +43,11 @@ public final class CombatAnimations {
     public static void register() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY,
                 player -> new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP));
+    }
+
+    /** O primeiro corpo animado em primeira pessoa demora a carregar; aqui isso acontece ainda na tela de entrada. */
+    public static void warmUp(ClientPlayerNetworkEvent.LoggingIn event) {
+        trigger(event.getPlayer(), "parry", true);
     }
 
     static void play(AbstractClientPlayer player, CombatAction action, float yaw) {
@@ -104,7 +110,12 @@ public final class CombatAnimations {
             case SWORD_WAVE -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
             case IMPALE -> SlashEffects.Swing.LUNGE;
             case REAP -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
-            case WHIRLWIND, BLADE_RUSH -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
+            case KINGS_RUIN -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
+            case FORGE_HEART -> SlashEffects.Swing.SMASH;
+            case ASH_HARVEST -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
+            case RITUAL, ASTRAL_FANGS -> SlashEffects.Swing.STAB;
+            case HORIZON -> SlashEffects.Swing.LUNGE;
+            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
         };
         if (!offhand) {
             tracker.backhand = !tracker.backhand;

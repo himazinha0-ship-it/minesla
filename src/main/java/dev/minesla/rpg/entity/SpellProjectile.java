@@ -69,9 +69,9 @@ public final class SpellProjectile extends Projectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && !pierced.contains(target)
+        return super.canHitEntity(target) && !pierced.contains(SkillCast.body(target))
                 && (!(getOwner() instanceof ServerPlayer owner)
-                        || target instanceof LivingEntity living && SkillCast.isEnemy(owner, living));
+                        || SkillCast.body(target) instanceof LivingEntity living && SkillCast.isEnemy(owner, living));
     }
 
     @Override
@@ -113,7 +113,7 @@ public final class SpellProjectile extends Projectile {
             return;
         }
         Vec3 at = result.getLocation();
-        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
+        if (result instanceof EntityHitResult hit && SkillCast.body(hit.getEntity()) instanceof LivingEntity target) {
             if (spell() == Spell.IGNEOUS_LANCE) {
                 pierced.add(target);
                 MagicService.hurt(owner, this, target, 24 * power);

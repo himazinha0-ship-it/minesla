@@ -2,7 +2,7 @@ package dev.minesla.rpg;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Opções por mundo, em {@code <mundo>/serverconfig/minesla-server.toml}. */
+/** Opções do servidor, em {@code config/minesla-server.toml}. */
 public final class MineslaConfig {
     public static final ModConfigSpec.DoubleValue XP_MULTIPLIER;
     public static final ModConfigSpec SPEC;

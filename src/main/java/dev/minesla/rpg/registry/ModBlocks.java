@@ -1,17 +1,24 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.dungeon.AltarBlock;
+import dev.minesla.rpg.dungeon.AltarBlockEntity;
 import dev.minesla.rpg.gear.OreMaterial;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
@@ -32,6 +39,20 @@ public final class ModBlocks {
         }
     }
 
+    /** Altar e barreira só existem dentro das dungeons, então não têm item. */
+    public static final DeferredBlock<AltarBlock> ALTAR = BLOCKS.registerBlock("boss_altar", AltarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).sound(SoundType.LODESTONE).strength(-1, 3600000)
+                    .noLootTable().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(AltarBlock.LIT) ? 12 : 3));
+    public static final DeferredBlock<TransparentBlock> ARENA_BARRIER = BLOCKS.registerBlock("arena_barrier", TransparentBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).sound(SoundType.GLASS).strength(-1, 3600000).noLootTable()
+                    .noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false)
+                    .pushReaction(PushReaction.BLOCK).lightLevel(state -> 5));
+
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Minesla.MOD_ID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AltarBlockEntity>> ALTAR_ENTITY =
+            ENTITIES.register("boss_altar", () -> BlockEntityType.Builder.of(AltarBlockEntity::new, ALTAR.get()).build(null));
+
     private ModBlocks() {}
 
     private static void ore(OreMaterial ore, String prefix, MapColor color, SoundType sound, float hardness) {
@@ -45,5 +66,6 @@ public final class ModBlocks {
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+        ENTITIES.register(modBus);
     }
 }

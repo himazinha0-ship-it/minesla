@@ -5,6 +5,10 @@
     "#minesla:weapon/sword",
     "#minesla:weapon/dagger",
     "#minesla:weapon/katana",
-    "#minesla:weapon/battle_axe"
+    "#minesla:weapon/battle_axe",
+    "minesla:arcane_blade",
+    "minesla:ritual_dagger",
+    "minesla:void_fragment",
+    "minesla:astral_fang"
   ]
 }

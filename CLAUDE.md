@@ -11,13 +11,16 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `./gradlew runSmokeClient`: abre o jogo, cria um mundo, passa pelas telas e salva imagens em
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
-  `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias.
+  `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
+  golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
+  (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
   Para imagens em português, `runs/smoke/options.txt` precisa de `lang:pt_br`.
 - `python3 tools/gerar_texturas.py`: recria as texturas. Edite o script, não os PNGs.
 - `python3 tools/gerar_animacoes.py`: recria as animações do jogador. Edite o script, não o JSON.
 
 - `python3 tools/gerar_itens.py`, `gerar_armaduras.py`, `gerar_icones.py`: modelos 3D, texturas e ícones. As tabelas de
   materiais e nomes estão em `tools/conteudo.py`; o motor de modelos, em `tools/modelagem.py`.
+- `python3 tools/gerar_chefes.py`: modelos e animações dos bosses e modelos das armas deles.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -54,6 +57,7 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - **Duas armas:** `OffhandCombat` troca as armas de mão só durante o golpe, para reaproveitar o ataque vanilla. A mão
   secundária causa 25% menos dano e a invulnerabilidade do alvo é contada separadamente para ela.
 - **Parry:** 6 ticks perfeitos (anula e atordoa por 2 s; chefes, 0,75 s) e mais 8 que cortam o dano pela metade. Só pela frente.
+  Um parry anula e atordoa todos que baterem na janela, mas devolve a energia e toca os efeitos uma vez só.
 - **Atordoado** usa um mixin em `LivingEntity.isImmobile`, porque desligar a IA (`NoAi`) também desligaria a gravidade
   e poderia ficar salvo no mob.
 - **Habilidades** são ligadas às armas por tags de item (`minesla:skill/<nome>`), então as armas da fase 3 só precisam
@@ -69,8 +73,20 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
+- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 6 e
+  o causado sobe até 4x conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência, e um golpe tira no máximo 8%.
+  Um parry cancela o golpe no meio do tick dele: depois de ferir alguém, confira se `move` ainda é o mesmo.
+  O boss segura o próprio item que solta. `Foes` decide quem um disparo ou perigo fere, tanto de boss quanto de jogador.
+- **Serpente Astral:** cabeça mais 16 `PartEntity` que seguem o caminho da cabeça. Quem busca alvos usa `SkillCast.body`.
+- **Altar e sala:** `AltarBlockEntity` controla a luta e fecha os vãos com `arena_barrier`. `Arenas` protege a sala de quebra,
+  construção, explosão e habilidades. O altar apagado reacende com um Núcleo Arcano.
+- **Dungeons:** geradas por código (`DungeonStructure` planeja, `DungeonPiece` e `Ruins` constroem), sem arquivos `.nbt`. Cada peça
+  guarda a própria semente, porque é construída um chunk por vez. Biomas, distância e saques saem de `gerar_dados.py`.
+- **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo
   só. GeckoLib 4.9.6 (MIT), também
   embutida, para armaduras e bosses.
+- Nos testes, use `BossTests.whenTicking` e `later` quando algo sai da plataforma: chunks vizinhos podem não estar rodando, e agendar
+  com `runAfterDelay` de dentro de outro agendamento quebra o servidor de testes.
 - Licença ainda não escolhida pelo Ever; por enquanto "All Rights Reserved" no `neoforge.mods.toml`.

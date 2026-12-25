@@ -6,8 +6,10 @@ import dev.minesla.rpg.combat.CombatAction;
 import dev.minesla.rpg.combat.CombatService;
 import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
+import dev.minesla.rpg.network.ArcPayload;
 import dev.minesla.rpg.network.CombatActionPayload;
 import dev.minesla.rpg.network.CombatInputPayload;
+import dev.minesla.rpg.network.ImpactPayload;
 import dev.minesla.rpg.network.OffhandAttackPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -15,6 +17,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -130,6 +133,19 @@ public final class ClientCombat {
             } else if (action.skill() != null) {
                 lock(action.skill().duration());
             }
+        }
+    }
+
+    public static void onImpact(ImpactPayload impact) {
+        shakeAt(impact.at(), impact.shake());
+        SlashEffects.shockwave(impact.at(), 14, 0.4F, 1.6F, impact.radius(), impact.color());
+        SlashEffects.shockwave(impact.at(), 10, 0.1F, 0.7F, impact.radius() * 0.65F, 0xFFFFFF);
+    }
+
+    public static void onArc(ArcPayload arc) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null && minecraft.level.getEntity(arc.entity()) instanceof LivingEntity entity) {
+            SlashEffects.arc(entity, arc);
         }
     }
 

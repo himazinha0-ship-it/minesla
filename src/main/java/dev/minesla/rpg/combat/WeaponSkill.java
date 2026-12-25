@@ -1,16 +1,25 @@
 package dev.minesla.rpg.combat;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.combat.skill.ArcaneBladeCast;
+import dev.minesla.rpg.combat.skill.ArcaneGazeCast;
+import dev.minesla.rpg.combat.skill.AshHarvestCast;
+import dev.minesla.rpg.combat.skill.AstralFangsCast;
 import dev.minesla.rpg.combat.skill.BackstabCast;
 import dev.minesla.rpg.combat.skill.BladeRushCast;
 import dev.minesla.rpg.combat.skill.FissureCast;
+import dev.minesla.rpg.combat.skill.ForgeHeartCast;
 import dev.minesla.rpg.combat.skill.GroundSlamCast;
+import dev.minesla.rpg.combat.skill.HorizonCast;
 import dev.minesla.rpg.combat.skill.ImpaleCast;
+import dev.minesla.rpg.combat.skill.KingsRuinCast;
 import dev.minesla.rpg.combat.skill.QuakeCast;
 import dev.minesla.rpg.combat.skill.ReapCast;
+import dev.minesla.rpg.combat.skill.RitualCast;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.StormDashCast;
 import dev.minesla.rpg.combat.skill.SwordWaveCast;
+import dev.minesla.rpg.combat.skill.VoidRiftCast;
 import dev.minesla.rpg.combat.skill.WhirlwindCast;
 import dev.minesla.rpg.registry.ModTags;
 import io.netty.buffer.ByteBuf;
@@ -38,7 +47,17 @@ public enum WeaponSkill {
     QUAKE(60, 240, 24, QuakeCast::new),
     SWORD_WAVE(50, 180, 24, SwordWaveCast::new),
     IMPALE(40, 140, 15, ImpaleCast::new),
-    REAP(45, 160, 17, ReapCast::new);
+    REAP(45, 160, 17, ReapCast::new),
+    // Armas dos bosses.
+    KINGS_RUIN(60, 220, 26, KingsRuinCast::new),
+    ARCANE_GAZE(50, 200, 30, ArcaneGazeCast::new),
+    ARCANE_BLADE(40, 120, 12, ArcaneBladeCast::new),
+    FORGE_HEART(60, 240, 26, ForgeHeartCast::new),
+    ASH_HARVEST(50, 180, 18, AshHarvestCast::new),
+    RITUAL(20, 400, 14, RitualCast::new),
+    HORIZON(45, 180, 14, HorizonCast::new),
+    VOID_RIFT(50, 220, 16, VoidRiftCast::new),
+    ASTRAL_FANGS(40, 120, 16, AstralFangsCast::new);
 
     private static final IntFunction<WeaponSkill> BY_ID =
             ByIdMap.continuous(WeaponSkill::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);

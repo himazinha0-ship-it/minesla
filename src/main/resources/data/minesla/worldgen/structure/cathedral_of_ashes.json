@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "cathedral_of_ashes",
+  "biomes": "#minesla:has_structure/cathedral_of_ashes",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

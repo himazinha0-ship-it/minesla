@@ -6,7 +6,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
 
     private ModNetwork() {}
 
@@ -22,6 +22,10 @@ public final class ModNetwork {
                 .playToClient(SpellCastPayload.TYPE, SpellCastPayload.STREAM_CODEC,
                         (payload, context) -> ClientMagic.onCast(payload))
                 .playToClient(BeamPayload.TYPE, BeamPayload.STREAM_CODEC,
-                        (payload, context) -> ClientMagic.onBeam(payload));
+                        (payload, context) -> ClientMagic.onBeam(payload))
+                .playToClient(ImpactPayload.TYPE, ImpactPayload.STREAM_CODEC,
+                        (payload, context) -> ClientCombat.onImpact(payload))
+                .playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC,
+                        (payload, context) -> ClientCombat.onArc(payload));
     }
 }

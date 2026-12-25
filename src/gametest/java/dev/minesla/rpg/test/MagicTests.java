@@ -1,5 +1,7 @@
 package dev.minesla.rpg.test;
 
+import static dev.minesla.rpg.test.BossTests.later;
+import static dev.minesla.rpg.test.BossTests.whenTicking;
 import static dev.minesla.rpg.test.CombatTests.castTicks;
 import static dev.minesla.rpg.test.CombatTests.reset;
 import static dev.minesla.rpg.test.CombatTests.withFighter;
@@ -87,10 +89,10 @@ public final class MagicTests {
     /** Uma de cada vez, em lote próprio: as maiores alcançam as plataformas vizinhas. */
     @GameTest(template = PLATFORM, batch = "magias", timeoutTicks = 8000)
     public static void everySpellWorks(GameTestHelper helper) {
-        withFighter(helper, item("archmage_fire_staff"), Items.AIR, player -> {
+        whenTicking(helper, () -> withFighter(helper, item("archmage_fire_staff"), Items.AIR, player -> {
             player.getAbilities().instabuild = true;
             next(helper, player, 0);
-        });
+        }));
     }
 
     /** O chão da plataforma fica na altura em que os testes põem o jogador; aqui ele desce um bloco e aumenta. */
@@ -118,7 +120,7 @@ public final class MagicTests {
         helper.assertTrue(!MagicService.canCast(player, spell) || CombatService.canAct(player), spell + " nao comecou");
         double before = player.position().z;
         castTicks(player, spell.duration());
-        helper.runAfterDelay(spell == Spell.BLACK_HOLE ? 125 : 60, () -> {
+        later(helper, spell == Spell.BLACK_HOLE ? 125 : 60, () -> {
             if (HARMLESS.contains(spell)) {
                 helper.assertTrue(spell == Spell.GLACIAL_SHIELD ? player.getAbsorptionAmount() > 0 : player.position().z > before + 1,
                         spell + " nao fez efeito");
@@ -126,7 +128,7 @@ public final class MagicTests {
                 helper.assertTrue(zombie.getHealth() < 200, spell + " nao feriu o alvo");
             }
             zombie.discard();
-            helper.runAfterDelay(110, () -> next(helper, player, index + 1));
+            later(helper, 110, () -> next(helper, player, index + 1));
         });
     }
 

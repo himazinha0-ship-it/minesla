@@ -1,0 +1,8 @@
+{
+  "type": "minesla:dungeon",
+  "theme": "ruined_shrine",
+  "biomes": "#minesla:has_structure/ruined_shrine",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

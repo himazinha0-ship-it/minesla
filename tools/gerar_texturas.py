@@ -234,6 +234,41 @@ def save(image, path):
     image.save(target)
 
 
+def save(image, name):
+    (OUT / name).parent.mkdir(parents=True, exist_ok=True)
+    image.save(OUT / name)
+
+
+def boss_altar():
+    """Tampa com um selo de seis pontas e laterais com runas; apagado, o selo fica cinza."""
+    for lit in (True, False):
+        glow, soft = ((150, 255, 214), (40, 150, 116)) if lit else ((96, 92, 108), (62, 58, 74))
+        top, side = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                edge = x in (0, 15) or y in (0, 15)
+                shade = 26 + (x * 7 + y * 13) % 5 * 3 + (22 if edge else 0)
+                stone = (shade, shade - 4, shade + 12, 255)
+                dx, dy = x - 7.5, y - 7.5
+                distance, angle = math.hypot(dx, dy), math.atan2(dy, dx)
+                star = abs(distance - 3.6 - 1.6 * math.cos(angle * 6)) < 0.6
+                top.putpixel((x, y), (*glow, 255) if star or distance < 1.2 else (*soft, 255) if abs(distance - 6.3) < 0.55 else stone)
+                rune = 4 <= y <= 11 and (x in (4, 11) or (x + y) % 7 == 0 and 5 < x < 10)
+                side.putpixel((x, y), (*(glow if y % 3 else soft), 255) if rune else stone)
+        suffix = "" if lit else "_off"
+        save(top, f"block/boss_altar_top{suffix}.png")
+        save(side, f"block/boss_altar_side{suffix}.png")
+
+
+def arena_barrier():
+    image = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            weave = (x + y) % 8 == 0 or (x - y) % 8 == 0
+            image.putpixel((x, y), (190, 150, 255, 150) if weave else (110, 60, 200, 46))
+    save(image, "block/arena_barrier.png")
+
+
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
         pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
@@ -241,3 +276,5 @@ if __name__ == "__main__":
         pixels(icon_art, 16, f"gui/skill/{icon_name}.png")
     pixels(STUNNED, 18, "mob_effect/stunned.png")
     oblivion_orb()
+    boss_altar()
+    arena_barrier()

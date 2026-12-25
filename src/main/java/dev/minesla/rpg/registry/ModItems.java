@@ -1,7 +1,9 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
+import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.GearFocus;
 import dev.minesla.rpg.gear.OreMaterial;
 import dev.minesla.rpg.gear.WeaponItem;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.Tier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -83,6 +86,26 @@ public final class ModItems {
                 }
             }
         }
+    }
+
+    static {
+        boss("kings_ruin", OreMaterial.ORICHALCUM, 15, 0.8F, 1.5F, true);
+        boss("arcane_blade", OreMaterial.MITHRIL, 9.5F, 1.7F, 0.5F, true);
+        boss("forge_heart", OreMaterial.INFERNITE, 20, 0.7F, 0.75F, false);
+        boss("ash_reaper", OreMaterial.INFERNITE, 15, 1.1F, 1.25F, true);
+        boss("ritual_dagger", OreMaterial.SANGRITE, 8.5F, 2.6F, -0.25F, false);
+        boss("horizon_spear", OreMaterial.VOIDITE, 15.5F, 1.35F, 2, false);
+        boss("void_fragment", OreMaterial.VOIDITE, 17.5F, 1.4F, 0.5F, true);
+        boss("astral_fang", OreMaterial.ASTRALITE, 11, 2.6F, -0.25F, false);
+        // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
+        ITEMS.registerItem("archmage_eye", properties -> new StaffItem(School.VOID, StaffItem.Tier.ARCHMAGE, properties),
+                new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+        ModEntities.BOSSES.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
+                properties -> new DeferredSpawnEggItem(type, 0x1A1620, kind.color(), properties)));
+    }
+
+    private static void boss(String name, OreMaterial repair, float damage, float speed, float reach, boolean sweeps) {
+        ITEMS.registerItem(name, properties -> new BossWeaponItem(repair, damage, speed, reach, sweeps, properties));
     }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",

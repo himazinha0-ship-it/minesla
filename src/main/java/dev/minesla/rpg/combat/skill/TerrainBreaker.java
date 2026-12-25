@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat.skill;
 
+import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.registry.ModGameRules;
 import dev.minesla.rpg.registry.ModTags;
 import java.util.function.BiConsumer;
@@ -141,7 +142,7 @@ public final class TerrainBreaker {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-reach, -2, -reach), center.offset(reach, 1, reach))) {
             if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isSource() && level.isEmptyBlock(pos.above())
                     && pos.distToCenterSqr(center.getX() + 0.5, pos.getY() + 0.5, center.getZ() + 0.5) <= radius * radius
-                    && level.mayInteract(player, pos)) {
+                    && level.mayInteract(player, pos) && !Arenas.isProtected(level, pos)) {
                 level.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
                 level.scheduleTick(pos.immutable(), Blocks.FROSTED_ICE, 200 + level.random.nextInt(100));
             }
@@ -158,7 +159,7 @@ public final class TerrainBreaker {
         for (BlockPos column : BlockPos.betweenClosed(center.offset(-reach, 0, -reach), center.offset(reach, 0, reach))) {
             if (column.distSqr(center) <= radius * radius && level.random.nextDouble() < chance) {
                 BlockPos pos = surface(level, column);
-                if (pos != null && level.mayInteract(player, pos)) {
+                if (pos != null && level.mayInteract(player, pos) && !Arenas.isProtected(level, pos)) {
                     change.accept(level, pos);
                 }
             }
@@ -185,7 +186,7 @@ public final class TerrainBreaker {
         float hardness = state.getDestroySpeed(level, pos);
         return allowed(player)
                 && !state.isAir() && hardness >= 0 && hardness <= MAX_HARDNESS
-                && !state.hasBlockEntity() && !state.is(ModTags.SKILL_IMMUNE)
+                && !Arenas.isProtected(level, pos) && !state.hasBlockEntity() && !state.is(ModTags.SKILL_IMMUNE)
                 && level.mayInteract(player, pos)
                 // Evento padrão de quebra: é por ele que mods de proteção de terreno dizem não.
                 && !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state)

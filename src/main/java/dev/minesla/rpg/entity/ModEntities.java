@@ -1,10 +1,16 @@
 package dev.minesla.rpg.entity;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.boss.AstralSerpent;
+import dev.minesla.rpg.boss.BossEntity;
+import dev.minesla.rpg.boss.BossKind;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,9 +27,32 @@ public final class ModEntities {
                     .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(2)
                     .build("spell_zone"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Hazard>> HAZARD =
+            TYPES.register("hazard", () -> EntityType.Builder.<Hazard>of(Hazard::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(20)
+                    .build("hazard"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BossShot>> BOSS_SHOT =
+            TYPES.register("boss_shot", () -> EntityType.Builder.<BossShot>of(BossShot::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build("boss_shot"));
+
+    public static final Map<BossKind, DeferredHolder<EntityType<?>, EntityType<BossEntity>>> BOSSES = new EnumMap<>(BossKind.class);
+
+    static {
+        for (BossKind kind : BossKind.values()) {
+            EntityType.EntityFactory<BossEntity> factory = kind == BossKind.ASTRAL_SERPENT
+                    ? (type, level) -> new AstralSerpent(type, level, kind) : (type, level) -> new BossEntity(type, level, kind);
+            BOSSES.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.of(factory, MobCategory.MONSTER)
+                    .sized(kind.width(), kind.height()).fireImmune().clientTrackingRange(8).updateInterval(1).build(kind.id())));
+        }
+    }
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent event) ->
+                BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build())));
     }
 }

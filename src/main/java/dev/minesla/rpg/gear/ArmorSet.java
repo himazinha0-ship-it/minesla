@@ -96,7 +96,7 @@ public final class ArmorSet {
             for (Bonus bonus : bonus(worn.ore(), worn.focus())) {
                 AttributeInstance instance = entity.getAttribute(bonus.attribute);
                 if (instance != null) {
-                    instance.addTransientModifier(bonus.modifier);
+                    instance.addPermanentModifier(bonus.modifier);
                 }
             }
         }

@@ -382,6 +382,79 @@ SKILLS = {
     }),
 }
 
+
+
+def stretch(source, factor, **changes):
+    """Cópia de uma animação em outro ritmo, com alguns ossos trocados."""
+    result = json.loads(json.dumps(source))
+    result["animation_length"] = round(result["animation_length"] * factor, 4)
+    for channels in result["bones"].values():
+        for channel, frames in channels.items():
+            channels[channel] = {f"{float(tick) * factor:.4g}": frame for tick, frame in frames.items()}
+    for bone, channels in changes.items():
+        result["bones"][bone] = channels
+    return result
+
+
+# Armas dos bosses. Os golpes de impacto usam as animações das armas pesadas no ritmo de cada habilidade.
+SKILLS |= {
+    "kings_ruin": stretch(SKILLS["ground_slam"], 14 / 12),
+    "forge_heart": stretch(SKILLS["quake"], 14 / 13),
+    "ash_harvest": animation({
+        0: {**two_handed(20, -50), "body": REST, "body.pos": REST, "rightItem": REST},
+        4: {**two_handed(66, -78, 14), "body": (2, -78, 0), "body.pos": (0, -2, 0), "right_leg": (-18, 0, 10), "left_leg": (18, 0, -10)},
+        8: {**two_handed(-44, -60, 0), "body": (14, 66, 0), "body.pos": (0, -3, -2), "rightItem": (50, 0, 0), **STANCE},
+        13: {**two_handed(-48, -56, 0), "body": (12, 70, 0), "body.pos": (0, -3, -2), "rightItem": (50, 0, 0)},
+        18: REST_ALL,
+    }),
+    # Ergue o cajado e deixa o olho disparar.
+    "arcane_gaze": animation({
+        0: {"right_arm": (-40, 0, 0), "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
+        4: {"right_arm": (-150, -6, 0), "left_arm": (-30, 0, -50), "body": (-8, 6, 0), "body.pos": (0, 1, 0), "rightItem": (30, 0, 0)},
+        16: {"right_arm": (-156, -2, 0), "left_arm": (-34, 0, -56), "body": (-10, 10, 0), "body.pos": (0, 1.6, 0), "rightItem": (34, 0, 0)},
+        26: {"right_arm": (-150, -6, 0), "left_arm": (-30, 0, -50), "body": (-8, 6, 0), "body.pos": (0, 1, 0), "rightItem": (30, 0, 0)},
+        32: REST_ALL,
+    }),
+    "arcane_blade": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST},
+        3: {"right_arm": (-150, 60, 0), "left_arm": (-70, 20, 0), "body": (-8, -44, 0), **STANCE},
+        5: {"right_arm": (-86, -30, 0), "left_arm": (30, 0, -30), "body": (16, 36, 0), "rightItem": (50, 0, 0), **STANCE},
+        8: {"right_arm": (-82, -32, 0), "left_arm": (28, 0, -30), "body": (14, 34, 0)},
+        13: REST_ALL,
+    }),
+    # Passa a lâmina na própria palma e abre os braços.
+    "ritual": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST},
+        3: {"right_arm": (-76, -46, 0), "left_arm": (-76, 40, 0), "body": (16, 0, 0), "rightItem": (60, 0, 0)},
+        6: {"right_arm": (-70, 10, 0), "left_arm": (-74, 20, 0), "body": (10, 14, 0), "rightItem": (60, 0, 0)},
+        9: {"right_arm": (-40, 30, 60), "left_arm": (-40, -30, -60), "body": (-16, 0, 0), "head": (-14, 0, 0)},
+        12: {"right_arm": (-38, 30, 62), "left_arm": (-38, -30, -62), "body": (-16, 0, 0), "head": (-14, 0, 0)},
+        17: {**REST_ALL, "head": REST},
+    }),
+    "horizon": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST},
+        4: {"right_arm": (-176, 24, 0), "left_arm": (-88, 10, 0), "body": (-18, -34, 0), "rightItem": (90, 0, 0), **STANCE},
+        6: {"right_arm": (-70, -20, 0), "left_arm": (34, 0, -20), "body": (28, 30, 0), "rightItem": (70, 0, 0), **STANCE},
+        10: {"right_arm": (-66, -20, 0), "left_arm": (32, 0, -20), "body": (26, 28, 0), "rightItem": (70, 0, 0)},
+        15: REST_ALL,
+    }),
+    "void_rift": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST},
+        4: {"right_arm": (-190, 30, 20), "left_arm": (-40, 20, 0), "body": (-14, -34, 0), **STANCE},
+        7: {"right_arm": (-34, -40, 0), "left_arm": (30, 0, -40), "body": (26, 40, 0), "rightItem": (50, 0, 0), **STANCE},
+        12: {"right_arm": (-32, -42, 0), "left_arm": (28, 0, -40), "body": (24, 38, 0), "rightItem": (50, 0, 0)},
+        17: REST_ALL,
+    }),
+    # Alterna as mãos, um golpe a cada dois ticks.
+    "astral_fangs": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
+        **{tick: {"right_arm": (-96, -34 if tick % 4 == 2 else 50, 0), "left_arm": (-96, -50 if tick % 4 == 2 else 34, 0),
+                  "body": (14, 24 if tick % 4 == 2 else -24, 0), "body.pos": (0, -2, -1), "rightItem": (56, 0, 0)}
+           for tick in range(2, 13, 2)},
+        17: REST_ALL,
+    }),
+}
+
 if __name__ == "__main__":
     animations = dict(SKILLS)
     for name, anim in {**ONE_HAND, **HEAVY}.items():
