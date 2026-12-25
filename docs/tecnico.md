@@ -1,0 +1,136 @@
+# Documentação técnica do Minesla RPG
+
+Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [guia do jogador](guia.md), e o motivo de cada decisão está no [CLAUDE.md](../CLAUDE.md).
+
+## Base
+
+| Item | Valor |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| NeoForge | Compilado com 21.1.268; aceita 21.1.200 ou mais novo |
+| Java | 21, de 64 bits |
+| Identificador | `minesla` |
+| Pacote | `dev.minesla.rpg` |
+| Bibliotecas dentro do `.jar` | GeckoLib 4.9.6 e Player Animation Library 1.1.7, ambas MIT |
+| Versão do mod | `mod_version`, em `gradle.properties` |
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `./gradlew build` | Compila. O `.jar` sai em `build/libs/` |
+| `./gradlew runClient` | Abre o jogo com o mod |
+| `./gradlew runServer` | Abre um servidor com o mod |
+| `./gradlew runGameTestServer` | Roda os testes automáticos dentro do jogo e fecha |
+| `./gradlew runSmokeClient -Proteiro=status` | Abre o jogo, segue um roteiro, salva imagens e fecha |
+
+No Windows, use `gradlew.bat` no lugar de `./gradlew`.
+
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) e `dungeons`. O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+
+## Onde fica cada coisa
+
+Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
+
+| Pacote | Conteúdo | Comece por |
+| --- | --- | --- |
+| `stats` | Níveis, XP e atributos | `StatService`, `PlayerStats`, `Stat` |
+| `combat` | Energia, roll, parry e duas armas | `CombatService`, `CombatEvents` |
+| `combat.skill` | Uma classe por habilidade e a quebra de blocos | `SkillCast`, `TerrainBreaker` |
+| `gear` | Minérios, armas, armaduras e bônus de conjunto | `OreMaterial`, `WeaponType`, `ArmorSet` |
+| `magic` | Mana, escolas, magias e cajados | `Spell`, `SpellEffects`, `MagicService` |
+| `entity` | Projéteis, áreas de magia e perigos no chão | `SpellZone`, `Hazard`, `BossShot` |
+| `boss` | Os seis bosses e os golpes deles | `BossKind`, `BossMoves`, `BossEntity` |
+| `dungeon` | Geração das estruturas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `AltarBlockEntity` |
+| `network` | Mensagens entre cliente e servidor | `ModNetwork` |
+| `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
+| `client` | Telas, HUD, teclas, animações e desenho | `MineslaClient` |
+| `command` | O comando `/minesla` | `MineslaCommands` |
+| `mixin` | A única alteração direta no jogo: mobs atordoados param | `LivingEntityMixin` |
+
+Os testes ficam em `src/gametest`, um mod separado que não entra no `.jar`.
+
+## Regras do projeto
+
+- O servidor decide tudo. O cliente envia o pedido, mostra animações e desenha a tela.
+- `StatService` é o único lugar que altera o progresso de um jogador.
+- Toda quebra de bloco passa por `TerrainBreaker`, que confere a regra do mundo e as proteções.
+- Energia e mana guardam só o último gasto. O valor atual é calculado, sem mensagens a cada tick.
+- Texto novo entra nos dois idiomas, `pt_br.json` e `en_us.json`.
+
+## Arquivos gerados
+
+Modelos, texturas, animações, receitas e saques saem dos scripts Python em `tools`. Edite o script e rode de novo; uma mudança feita direto no arquivo gerado se perde.
+
+| Script | O que gera |
+| --- | --- |
+| `conteudo.py` | Nada sozinho: tem as tabelas de materiais e nomes usadas pelos outros |
+| `modelagem.py` | Nada sozinho: é o motor dos modelos 3D |
+| `gerar_dados.py` | Receitas, saques, tags, minérios no mundo, estruturas e textos dos itens |
+| `gerar_itens.py` | Modelos e texturas dos itens |
+| `gerar_armaduras.py` | Modelos e texturas das armaduras |
+| `gerar_icones.py` | Ícones de habilidades e magias |
+| `gerar_texturas.py` | Outras texturas |
+| `gerar_animacoes.py` | Animações do jogador |
+| `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |
+
+## Mudanças comuns
+
+### Ajustar números
+
+| O que mudar | Onde |
+| --- | --- |
+| Efeito máximo de um atributo | `Stat` |
+| Nível máximo, pontos por nível e XP por nível | `PlayerStats` |
+| Custo e recarga de habilidades | `WeaponSkill` |
+| Dano de uma habilidade | A classe dela em `combat.skill` |
+| Custo e recarga de magias | `Spell` |
+| Dano de magias | `SpellEffects`, `SpellProjectile` e `SpellZone` |
+| Dano, ritmo e alcance das armas | `WeaponType` e `OreMaterial` |
+| Armas dos bosses | `ModItems` |
+| Vida, dano e velocidade dos bosses | `BossKind` |
+| XP dos minérios | `data/minesla/data_maps/block/mining_xp.json` |
+| Receitas, saques e frequência de minérios e dungeons | `tools/gerar_dados.py` |
+
+Depois de mudar um número, atualize também a tabela dele no guia.
+
+### Criar uma habilidade de arma
+
+1. Crie a classe em `combat.skill`, estendendo `SkillCast`. O método `tick` roda uma vez por tick, no servidor.
+2. Adicione a habilidade em `WeaponSkill` e uma ação de mesmo nome em `CombatAction`.
+3. Crie a tag `data/minesla/tags/item/skill/<nome>.json` com as armas que a usam.
+4. Faça a animação em `gerar_animacoes.py`, o ícone em `gerar_icones.py` e os textos `skill.minesla.<nome>`.
+
+### Criar um golpe de boss
+
+1. Adicione o golpe à lista do boss em `BossMoves`: animação, duração, tick em que ele para de mirar, recarga, distância mínima e máxima e etapa da luta.
+2. Faça a animação em `gerar_chefes.py`, com o impacto no mesmo tick do código.
+3. Use `Hazard` para golpes no chão, porque ele já mostra o círculo de aviso.
+4. Veja o resultado com `-Proteiro=bosses:<id>`.
+
+### Criar um minério
+
+1. Adicione o material em `tools/conteudo.py` e em `OreMaterial`, com o mesmo id.
+2. Dê a ele um bônus em `ArmorSet` e um tipo de rocha em `ModBlocks`.
+3. Rode os geradores de dados, itens e armaduras.
+
+## Para datapacks e outros mods
+
+- **Dar uma habilidade a outra arma:** coloque o item na tag `minesla:skill/<nome>`. Isso também libera o parry com ela.
+- **Usar outra arma em dupla:** coloque o item na tag `minesla:one_handed`.
+- **Proteger blocos das habilidades e magias:** use a tag de blocos `minesla:skill_immune`.
+- **Dar XP de RPG a um bloco:** use o data map `minesla:mining_xp`.
+- **Atributos do mod:** `minesla:resistance`, `minesla:max_mana`, `minesla:spell_power`, `minesla:mana_regen` e `minesla:max_energy`.
+- **Proteção de terreno:** as habilidades disparam o evento normal de quebra de bloco, então respeitam mods de proteção.
+
+Nomes das habilidades nas tags: `whirlwind`, `ground_slam`, `storm_dash`, `backstab`, `blade_rush`, `fissure`, `quake`, `sword_wave`, `impale`, `reap`, `kings_ruin`, `arcane_gaze`, `arcane_blade`, `forge_heart`, `ash_harvest`, `ritual`, `horizon`, `void_rift` e `astral_fangs`.
+
+## Publicar uma versão
+
+1. Aumente `mod_version` em `gradle.properties`.
+2. Rode `./gradlew build` e `./gradlew runGameTestServer`.
+3. Abra o jogo com os roteiros das partes que mudaram e confira as imagens.
+4. Atualize o guia, se algum número, receita ou nome mudou.
+5. Envie o `.jar` de `build/libs/`.
+
+A licença do mod ainda não foi escolhida. Por enquanto, o arquivo do mod diz "All Rights Reserved".

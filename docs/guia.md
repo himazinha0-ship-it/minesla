@@ -1,0 +1,548 @@
+# Guia do Minesla RPG
+
+O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.4.1 do mod.
+
+## Instalação
+
+1. Instale o Minecraft Java 1.21.1 e abra o jogo uma vez.
+2. Instale o [NeoForge](https://neoforged.net/) da linha 21.1, versão 21.1.200 ou mais nova.
+3. Coloque o arquivo `minesla-neoforge-1.21.1-....jar` na pasta `mods`. No Windows, ela fica em `%appdata%\.minecraft\mods`.
+4. Ao trocar de versão, apague o `.jar` antigo do Minesla e deixe só o novo na pasta.
+5. No launcher, escolha o perfil do NeoForge e clique em Jogar.
+
+O mod não precisa de nenhum outro arquivo: as bibliotecas de animação já vêm dentro dele. Em multiplayer, o servidor e todos os jogadores precisam do mod.
+
+Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo já existia, minérios e dungeons novos só aparecem em regiões que ninguém explorou ainda.
+
+## Primeiros passos
+
+1. Mate mobs e minere para ganhar XP. Ao subir de nível, aperte `K` e gaste os pontos.
+2. Faça uma espada comum e teste o Redemoinho com `R`. Treine o parry com `V` contra um zumbi.
+3. Com uma picareta de ferro, procure Mithril e Cristal de Mana nas cavernas.
+4. Faça um cajado de Aprendiz. Ele só usa graveto, ametista e um item comum.
+5. Com armas de Mithril e uma picareta de diamante ou Mithril, busque Oricalco e procure a Cripta Esquecida ou a Torre Arcana.
+6. Siga para o Nether e depois para o End. Cada dimensão tem minérios, dungeons e bosses mais fortes.
+
+## Controles
+
+| Ação | Tecla | Observação |
+| --- | --- | --- |
+| Abrir status | `K` | Nível, XP e pontos |
+| Rolar | `Alt esquerdo` | Na direção em que você anda; parado, para a frente |
+| Parry | `V` | Precisa de uma arma na mão principal |
+| Habilidade da arma | `R` | Usa a arma da mão principal |
+| Atacar com a segunda arma | Botão direito | Com uma arma de uma mão em cada mão |
+| Conjurar magia | Botão direito | Com um cajado na mão |
+| Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
+| Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
+
+As teclas podem ser trocadas em Opções > Controles, na categoria Minesla RPG.
+
+Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado.
+
+![Energia, mana e magia escolhida ao lado da barra de itens](imagens/hud.jpg)
+
+## Níveis e atributos
+
+O nível máximo é 300 e cada nível dá 2 pontos. São 598 pontos para 900 vagas, então não dá para encher tudo. Morrer não tira nível nem pontos.
+
+![Tela de status, aberta com a tecla K](imagens/status.jpg)
+
+| Atributo | O que faz | Por ponto | Com 150 pontos (máximo) |
+| --- | --- | --- | --- |
+| Força | Dano corpo a corpo e das habilidades | +3,3% | +500% |
+| Defesa | Divide o dano recebido, antes da armadura | +3,3% de resistência | -83% de dano recebido |
+| Destreza | Velocidade de ataque | +3,3% | +500% |
+| Vida | Corações | +0,4 | +60 (65 no total) |
+| Magia | Mana e poder das magias | +3,3 de mana e +3,3% | +500 de mana e +500% de poder |
+| Vigor | Energia máxima | +3,3 | +500 |
+
+- Na tela de status, use `+` e `-` e depois **Confirmar**. Com `Shift`, cada clique muda 10 pontos.
+- Depois de confirmar, só o **Orbe do Esquecimento** devolve os pontos. Ele devolve todos de uma vez.
+- A Defesa não protege do vazio nem do comando `/kill`.
+
+### Como ganhar XP
+
+O XP do mod é separado do XP verde do jogo, que continua servindo para encantar.
+
+- **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
+- **Bosses:** a mesma conta, multiplicada por 5. Os valores estão na seção de bosses.
+- **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
+
+| Minério | XP | Minério | XP |
+| --- | --- | --- | --- |
+| Carvão, cobre, quartzo | 3 | Cristal de Brasa | 22 |
+| Ferro | 5 | Mithril | 25 |
+| Redstone, lápis-lazúli | 6 | Oricalco, Sangrita | 30 |
+| Ouro | 8 | Cristal Estelar | 35 |
+| Cristal de Mana | 15 | Infernita | 40 |
+| Diamante | 20 | Astralita | 45 |
+| Esmeralda | 25 | Vazionita | 60 |
+
+Para passar do nível `n` ao próximo, são `25 + 5 × n` de XP. No total, o nível 50 pede 7.350 de XP, o nível 100 pede 27.225 e o nível 300 pede 231.725.
+
+## Combate
+
+### Energia
+
+Rolar, aparar golpes e usar habilidades gasta energia. Você começa com 100. Depois de 1 segundo sem gastar, ela volta, do zero ao máximo em 6 segundos. No criativo nada gasta energia nem mana.
+
+### Roll
+
+O roll custa 25 de energia e anda cerca de 4 blocos. Nos primeiros 0,35 s, golpes, projéteis e explosões não acertam você. Ele não funciona na água, na lava, voando ou montado, e não evita queda nem fogo.
+
+### Parry
+
+O parry custa 15 de energia e defende o que vem pela frente.
+
+- **Na hora certa** (primeiros 0,3 s): anula o golpe, devolve a energia e atordoa quem bateu por 2 s. Bosses ficam atordoados por 0,75 s, e o golpe deles é interrompido.
+- **Vários golpes no mesmo parry:** todos são anulados e quem bateu de perto fica atordoado, mas a energia volta uma vez só.
+- **Atrasado** (até 0,7 s): corta o dano pela metade.
+- Projéteis também podem ser anulados, mas quem atirou não fica atordoado. Explosões são só reduzidas pela metade.
+
+### Duas armas
+
+Com uma arma de uma mão em cada mão, o botão esquerdo ataca com a principal e o direito com a secundária. Cada mão tem a sua recarga. A secundária causa 25% menos dano. Baús, portas e aldeões continuam funcionando com o botão direito.
+
+São de uma mão: espadas, machados comuns, adagas, katanas, Machados de Guerra, Lâmina Arcana, Adaga do Ritual, Fragmento do Vazio e Presa Astral. Dá para misturar tipos.
+
+![Duas armas em primeira pessoa](imagens/duas-armas.jpg)
+
+### Habilidades das armas
+
+A porcentagem é sobre o dano da arma, já com Força e encantamentos.
+
+| Arma | Habilidade | Energia | Recarga | Efeito |
+| --- | --- | --- | --- | --- |
+| Espada | Redemoinho | 40 | 6 s | Três giros de 70% em volta |
+| Adaga | Golpe das Sombras | 35 | 5 s | Aparece nas costas de um alvo a até 10 blocos e causa 260% |
+| Katana | Corte Relâmpago | 40 | 6 s | Atravessa os inimigos e causa 170% em cada um |
+| Machado de Guerra | Racha-Chão | 50 | 9 s | Fenda em linha reta que causa 170% e joga para cima |
+| Martelo | Terremoto | 60 | 12 s | Até 190% em 6 blocos; atordoa por 2 s (bosses, 0,5 s) |
+| Espada Gigante | Onda Cortante | 50 | 9 s | Onda de 160% que voa cerca de 18 blocos |
+| Lança | Empalar | 40 | 7 s | Arrasta os inimigos com 110% e arremessa com mais 100% |
+| Foice | Colheita | 45 | 8 s | Puxa, causa 160% e cura 5% da vida por alvo, até 25% |
+| Machado comum | Quebra-Terra | 50 | 10 s | Salta e causa até 180% em 4 blocos |
+| Tridente | Investida da Tempestade | 45 | 8 s | Avança com 120% e termina em uma descarga de 80% |
+
+Espadas, machados e tridentes do jogo normal também têm habilidade.
+
+![Terremoto, a habilidade do martelo](imagens/habilidade.jpg)
+
+### Blocos quebrados
+
+Habilidades pesadas e várias magias quebram o terreno. Baús e outros blocos com conteúdo, minérios, camas, portas, bancadas e blocos mais duros que ardosiabissal nunca quebram assim. Para desligar, veja a seção de configuração.
+
+## Minérios
+
+| Minério | Dimensão | Altura (Y) | Onde há mais | Picareta mínima |
+| --- | --- | --- | --- | --- |
+| Mithril | Overworld | -60 a 24 | Perto de -18 | Ferro |
+| Cristal de Mana | Overworld | -48 a 48 | Perto de 0 | Ferro |
+| Oricalco | Overworld | -64 a 0 | Perto de -32 | Diamante |
+| Sangrita | Nether | 10 a 117 | Igual em toda a faixa | Diamante |
+| Cristal de Brasa | Nether | 10 a 117 | Igual em toda a faixa | Diamante |
+| Infernita | Nether | 8 a 40 | Igual em toda a faixa | Diamante |
+| Astralita | End | 0 a 80 | Igual em toda a faixa | Diamante |
+| Cristal Estelar | End | 0 a 80 | Igual em toda a faixa | Diamante |
+| Vazionita | End | 0 a 60 | Igual em toda a faixa | Diamante |
+
+- **Metais** caem em estado bruto. Derreta na fornalha ou no alto-forno para fazer barras. Eles fazem armas, ferramentas e armaduras.
+- **Cristais** (de Mana, de Brasa e Estelar) caem prontos, de 1 a 3 por bloco. Eles fazem armaduras e melhoram cajados.
+- Fortuna aumenta a quantidade dos dois.
+- A picareta de Mithril vale como a de diamante; as dos outros metais, como a de netherita.
+- Itens feitos de minérios do Nether e do End não queimam na lava.
+
+## Armas e ferramentas
+
+### Receitas das armas
+
+`M` é a barra do metal, `/` é um graveto e `.` é um espaço vazio. O livro de receitas também mostra tudo quando você pega o material.
+
+```
+Espada     Adaga     Katana     Machado de Guerra
+  M          M       . . M           M M M
+  M          /       . M .           M / M
+  /                  / . .           . / .
+
+Martelo    Espada Gigante    Lança      Foice
+M M M          . M M         . . M      M M M
+M M M          . M M         . / .      . . /
+. / .          / . .         / . .      . / .
+```
+
+Picareta, machado e pá usam as mesmas formas do jogo normal, com a barra do metal.
+
+### Dano das armas
+
+A tabela mostra o dano sem atributos nem encantamentos. Para comparar, a espada de diamante causa 7 e a de netherita, 8.
+
+| Arma | Mithril | Oricalco | Sangrita | Infernita | Astralita | Vazionita |
+| --- | --- | --- | --- | --- | --- | --- |
+| Espada | 7,5 | 8,5 | 9,5 | 11 | 12,5 | 14 |
+| Adaga | 4,95 | 5,65 | 6,35 | 7,4 | 8,45 | 9,5 |
+| Katana | 7 | 8 | 9 | 10,5 | 12 | 13,5 |
+| Machado de Guerra | 10,35 | 11,45 | 12,55 | 14,2 | 15,85 | 17,5 |
+| Martelo | 14,25 | 15,75 | 17,25 | 19,5 | 21,75 | 24 |
+| Espada Gigante | 12,4 | 13,8 | 15,2 | 17,3 | 19,4 | 21,5 |
+| Lança | 7,5 | 8,5 | 9,5 | 11 | 12,5 | 14 |
+| Foice | 9,7 | 10,9 | 12,1 | 13,9 | 15,7 | 17,5 |
+
+| Arma | Mãos | Golpes por segundo | Alcance extra | Destaque |
+| --- | --- | --- | --- | --- |
+| Espada | Uma | 1,6 | 0 | Acerta também quem está ao lado |
+| Adaga | Uma | 2,6 | -0,5 | A mais rápida |
+| Katana | Uma | 1,9 | +0,25 | Acerta também quem está ao lado |
+| Machado de Guerra | Uma | 1,0 | 0 | Desativa escudos |
+| Martelo | Duas | 0,75 | +0,25 | Maior dano por golpe; desativa escudos |
+| Espada Gigante | Duas | 0,95 | +1 | Acerta também quem está ao lado |
+| Lança | Duas | 1,4 | +1,75 | Maior alcance |
+| Foice | Duas | 1,15 | +0,75 | Acerta também quem está ao lado |
+
+As armas aceitam os encantamentos de espada. Conserte na bigorna com a barra do mesmo metal.
+
+| Metal | Durabilidade | Velocidade das ferramentas |
+| --- | --- | --- |
+| Mithril | 1.400 | 8,5 |
+| Oricalco | 1.900 | 9,5 |
+| Sangrita | 2.300 | 10,5 |
+| Infernita | 2.800 | 11,5 |
+| Astralita | 3.300 | 12,5 |
+| Vazionita | 4.000 | 13,5 |
+
+## Armaduras
+
+Os nove minérios fazem armadura, e cada um tem uma versão de Guerra (física) e uma Arcana (mágica). O núcleo usado na receita decide qual sai.
+
+![Os nove conjuntos de Guerra](imagens/armaduras-guerra.jpg)
+
+![Os nove conjuntos Arcanos](imagens/armaduras-arcanas.jpg)
+
+Da direita para a esquerda: Mithril, Oricalco, Cristal de Mana, Sangrita, Infernita, Cristal de Brasa, Astralita, Vazionita e Cristal Estelar.
+
+### Receitas das armaduras
+
+`M` é a barra ou o cristal, e `N` é o núcleo.
+
+```
+Elmo       Peitoral    Calças      Botas
+M M M      M N M       M M M       M N M
+M N M      M M M       M N M       M . M
+           M M M       M . M
+```
+
+- **Núcleo de Guerra:** um bloco de redstone no centro e 4 barras de ferro, em cima, embaixo e dos lados.
+- **Núcleo Arcano:** um bloco de lápis-lazúli no centro e 4 fragmentos de ametista, em cima, embaixo e dos lados.
+- **Trocar o foco:** na bancada de ferraria, junte a peça pronta e o outro núcleo, sem molde. Encantamentos e desgaste ficam.
+
+### Proteção e bônus
+
+Os bônus são de cada peça. Com quatro peças, eles se somam.
+
+| Minério | Proteção: Guerra / Arcana (4 peças) | Cada peça de Guerra | Cada peça Arcana |
+| --- | --- | --- | --- |
+| Mithril | 20 / 13 | +3% de dano, +10 de energia | +20 de mana, +5% de poder, +8% de regeneração |
+| Oricalco, Cristal de Mana | 21 / 15 | +4% de dano, +15 de energia | +32 de mana, +7% de poder, +10% de regeneração |
+| Sangrita | 23 / 16 | +5% de dano, +20 de energia | +44 de mana, +9% de poder, +12% de regeneração |
+| Infernita, Cristal de Brasa | 24 / 17 | +6% de dano, +25 de energia | +56 de mana, +11% de poder, +14% de regeneração |
+| Astralita | 25 / 19 | +7% de dano, +30 de energia | +68 de mana, +13% de poder, +16% de regeneração |
+| Vazionita, Cristal Estelar | 27 / 20 | +8% de dano, +35 de energia | +80 de mana, +15% de poder, +18% de regeneração |
+
+Para comparar, a armadura completa de diamante ou netherita dá 20 de proteção.
+
+### Bônus de conjunto completo
+
+Vista as quatro peças do mesmo minério e do mesmo foco.
+
+| Minério | Conjunto de Guerra | Conjunto Arcano |
+| --- | --- | --- |
+| Mithril | +12% de velocidade | +40% de regeneração de mana |
+| Oricalco | +25% de resistência | +20% de poder mágico |
+| Cristal de Mana | +60 de energia | +150 de mana |
+| Sangrita | +20% de dano | +5 corações |
+| Infernita | O fogo apaga na hora e +4 de Resistência da Armadura | O fogo apaga na hora e +25% de poder mágico |
+| Cristal de Brasa | +15% de velocidade de ataque | +40% de poder mágico |
+| Astralita | +6 corações | +80% de regeneração de mana |
+| Vazionita | +30% de dano | +50% de poder mágico |
+| Cristal Estelar | +50% de resistência | +300 de mana |
+
+## Cajados e magias
+
+Cada escola (Fogo, Gelo, Raio e Vazio) tem quatro cajados. Um cajado melhor conhece mais magias e deixa todas mais fortes.
+
+| Cajado | Magias | Poder | Cristal da receita |
+| --- | --- | --- | --- |
+| Aprendiz | 2 | 100% | Fragmento de ametista |
+| Adepto | 4 | 140% | Cristal de Mana |
+| Mestre | 5 | 190% | Cristal de Brasa |
+| Arquimago | 6 | 250% | Cristal Estelar |
+
+### Receitas dos cajados
+
+`C` é o cristal da tabela acima, `X` é o item da escola e `T` é o cajado anterior da mesma escola.
+
+```
+Aprendiz      Adepto, Mestre e Arquimago
+. X C         . X C
+. / X         . T X
+/ . .         C . .
+```
+
+| Escola | Item do Aprendiz | Item dos níveis seguintes |
+| --- | --- | --- |
+| Fogo | Bloco de carvão | Vara de blaze |
+| Gelo | Bloco de neve | Gelo azul |
+| Raio | Bloco de cobre | Para-raios |
+| Vazio | Pérola de Ender | Olho de Ender |
+
+### Mana
+
+Você começa com 100 de mana. Depois de 0,5 s sem conjurar, ela volta sozinha, do zero ao máximo em 30 s. Bônus de regeneração encurtam esse tempo.
+
+Julgamento custa 110 e Buraco Negro custa 120. Para usar essas duas magias, coloque pelo menos 6 pontos em Magia ou vista uma peça Arcana.
+
+![Roda de magias, aberta ao segurar G](imagens/roda-de-magias.jpg)
+
+### Magias
+
+O dano da tabela é multiplicado pelo poder do cajado e pelo seu poder mágico. As magias estão na ordem em que são liberadas.
+
+| Fogo | Mana | Recarga | Dano | Efeito |
+| --- | --- | --- | --- | --- |
+| Bola de Fogo | 15 | 0,75 s | 11 | Explode, queima e abre um buraco |
+| Passo Flamejante | 20 | 3 s | 6 | Avança deixando um rastro de fogo |
+| Muralha de Chamas | 35 | 10 s | 4 a cada 0,4 s | Parede de fogo por 8 s |
+| Lança Ígnea | 35 | 4 s | 24, e 12 na explosão | Atravessa os inimigos e explode na parede |
+| Erupção | 50 | 10 s | 12 por explosão | O chão explode três vezes sob o alvo |
+| Meteoro | 100 | 30 s | 45 | Uma rocha cai do céu depois de 1,4 s |
+
+| Gelo | Mana | Recarga | Dano | Efeito |
+| --- | --- | --- | --- | --- |
+| Estilhaço | 12 | 0,6 s | 5 por lasca | Três lascas que deixam o alvo lento |
+| Chão Congelado | 30 | 8 s | 3 a cada 0,75 s | Congela a água e prende quem pisar, por 8 s |
+| Escudo Glacial | 40 | 20 s | Não causa | Por 12 s, corta 40% do dano, dá corações extras e congela quem bater |
+| Prisão de Gelo | 45 | 12 s | 10, e 12 no fim | Prende por 3 s (bosses, 1 s) |
+| Nevasca | 70 | 20 s | 5 a cada 0,5 s | Tempestade de neve por 8 s |
+| Avalanche | 90 | 25 s | 30 | Atropela tudo à frente |
+
+| Raio | Mana | Recarga | Dano | Efeito |
+| --- | --- | --- | --- | --- |
+| Faísca | 10 | 0,5 s | 8 | Rápida e barata |
+| Investida Trovejante | 25 | 4 s | 12 | Avança ferindo quem está no caminho |
+| Corrente de Raios | 35 | 5 s | 14 | Salta entre até 6 inimigos e perde 15% a cada salto |
+| Campo Estático | 50 | 15 s | 6 a cada 0,6 s | Choques em até 5 inimigos por vez, por 8 s |
+| Tempestade | 80 | 25 s | 16 por raio | Raios caem na área por 8 s |
+| Julgamento | 110 | 30 s | 65 | Raio gigante depois de 1,4 s; atordoa |
+
+| Vazio | Mana | Recarga | Dano | Efeito |
+| --- | --- | --- | --- | --- |
+| Esfera do Vazio | 18 | 1,25 s | 14 | Lenta; arranca blocos e puxa inimigos |
+| Teleporte | 25 | 3 s | Não causa | Leva você até 16 blocos à frente |
+| Atração | 30 | 7 s | 8 | Puxa os inimigos à frente, em até 14 blocos |
+| Drenar Vida | 40 | 10 s | 3 a cada 0,2 s | Feixe de 2 s que cura você |
+| Fenda | 65 | 15 s | 9 a cada 0,4 s | Rasgo no chão que puxa por 3,5 s |
+| Buraco Negro | 120 | 35 s | 9 a cada 0,4 s, e 40 no fim | Suga inimigos e blocos por 6 s e explode |
+
+O dano das explosões diminui longe do centro. Bosses não são puxados por Fenda e Buraco Negro.
+
+![Meteoro](imagens/meteoro.jpg)
+
+![Buraco Negro](imagens/buraco-negro.jpg)
+
+## Dungeons
+
+Há seis dungeons, duas por dimensão. As salas são sorteadas, então duas do mesmo tipo não ficam iguais. Para achar a mais próxima com comandos liberados, use o código da tabela, por exemplo `/locate structure minesla:forgotten_crypt`.
+
+| Dungeon | Onde procurar | Código | Boss |
+| --- | --- | --- | --- |
+| Cripta Esquecida | Overworld, no subsolo de florestas, taigas, savanas, planícies, desertos, terras áridas e pântanos. Há uma entrada de pedra na superfície | `forgotten_crypt` | Rei Sepulcral |
+| Torre Arcana | Overworld, em montanhas e colinas | `arcane_tower` | Arquimago Corrompido |
+| Forja Infernal | Nether: descampado do Nether, floresta carmesim e deltas de basalto | `infernal_forge` | Colosso de Magma |
+| Catedral das Cinzas | Nether: vale de areia das almas e floresta distorcida | `cathedral_of_ashes` | Sacerdotisa das Cinzas |
+| Santuário do Vazio | Ilhas externas do End | `void_sanctuary` | Guardião do Vazio |
+| Observatório Partido | Ilhas externas do End | `broken_observatory` | Serpente Astral |
+
+![Cripta Esquecida](imagens/cripta.jpg)
+
+![Torre Arcana](imagens/torre.jpg)
+
+Quase toda sala tem um gerador de mobs, e muitas têm um baú. Nas dungeons de salas, os becos sem saída guardam o baú do tesouro. Nas torres, o tesouro fica nos andares de cima.
+
+### Baús
+
+| Conteúdo | Baú comum | Baú do tesouro |
+| --- | --- | --- |
+| Itens normais da dimensão (ferro, ouro, comida, diamante...) | 3 a 5 vezes | 3 a 5 vezes |
+| Barras e cristais do mod, 1 a 4 de cada vez | 1 a 2 vezes | 3 a 4 vezes |
+| Núcleo de Guerra ou Arcano, 1 a 2 | 30% | Sempre |
+| Arma ou armadura do mod, encantada | 20% | 80% |
+| Cajado | Não | 50% |
+| Orbe do Esquecimento | Não | 20% |
+
+O cajado do tesouro é de Aprendiz no Overworld, Adepto no Nether e Mestre no End.
+
+### Ruínas menores
+
+As ruínas não têm boss. Cada uma tem um baú comum e um gerador de mobs.
+
+| Ruína | Dimensão | Código |
+| --- | --- | --- |
+| Santuário em ruínas | Overworld | `ruined_shrine` |
+| Acampamento perdido | Overworld | `lost_camp` |
+| Obelisco rachado | Nether | `cracked_obelisk` |
+| Posto das cinzas | Nether | `ash_outpost` |
+| Portal quebrado | End | `broken_gate` |
+| Jardim de cristal | End | `crystal_garden` |
+
+### Orbe do Esquecimento
+
+Além de sair em baús do tesouro e de bosses, ele pode ser fabricado. `A` é fragmento de ametista, `O` é barra de ouro, `P` é pérola de Ender e `D` é diamante.
+
+```
+A O A
+O P O
+A D A
+```
+
+## Bosses
+
+### Como a luta funciona
+
+- Entre na sala do altar e espere 3 s. O boss aparece e a sala se fecha. Em grupo, entrem todos antes disso.
+- Enquanto o boss não for vencido, nada na sala pode ser quebrado ou construído.
+- O círculo no chão mostra onde o próximo golpe vai cair. Saia dele.
+- Com metade da vida, o boss ruge, fica invulnerável por 2 s e ganha golpes novos.
+- Se todos morrerem ou saírem, a sala reabre em 3 s e o boss volta com a vida cheia.
+- Para lutar de novo depois de vencer, use um Núcleo Arcano no altar apagado.
+- Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem.
+
+Os bosses acompanham o seu nível. No nível 300, eles causam 4 vezes o dano base e recebem um sexto do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Nenhum golpe tira mais que 8% da vida, então a luta tem pelo menos 13 acertos.
+
+| Boss | Vida | Dano base | XP | Armas que solta |
+| --- | --- | --- | --- | --- |
+| Rei Sepulcral | 320 | 8 | 840 | Ruína do Rei |
+| Arquimago Corrompido | 280 | 7 | 735 | Olho do Arquimago, Lâmina Arcana |
+| Colosso de Magma | 560 | 13 | 1.465 | Coração da Forja |
+| Sacerdotisa das Cinzas | 460 | 11 | 1.205 | Ceifadora de Cinzas, Adaga do Ritual |
+| Guardião do Vazio | 760 | 16 | 1.980 | Lança do Horizonte, Fragmento do Vazio |
+| Serpente Astral | 680 | 14 | 1.770 | Duas Presas Astrais |
+
+Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 Núcleos Arcanos e 1 a 3 maçãs douradas. Há 50% de chance de vir um Orbe do Esquecimento. Quem tem duas armas solta uma delas ou, em cerca de um terço das vezes, as duas.
+
+### Rei Sepulcral
+
+![Rei Sepulcral](imagens/rei-sepulcral.jpg)
+
+- **Golpes:** cortes de espadão, pancada que ergue uma fileira de lápides e lápides sob os jogadores.
+- **Metade da vida:** salta sobre você, com um anel de lápides, e invoca 3 esqueletos.
+- **Dica:** fique ao lado dele na pancada, porque as lápides sobem em linha reta para a frente.
+
+### Arquimago Corrompido
+
+![Arquimago Corrompido](imagens/arquimago.jpg)
+
+- **Golpes:** orbes das quatro escolas que perseguem você, rajadas de três tiros, runas no chão e a lâmina que vai e volta.
+- **Metade da vida:** uma espiral de runas em volta dele, e os orbes saem mais rápido.
+- **Dica:** ele mantém distância e se teleporta quando você chega perto. Avance com roll, adaga ou Teleporte, e saia da runa que ele deixa.
+
+### Colosso de Magma
+
+![Colosso de Magma](imagens/colosso.jpg)
+
+- **Golpes:** marretada que abre três fendas de lava, pedras em arco e salto com pilares de fogo.
+- **Metade da vida:** pilares de fogo por toda a sala, e 5 pedras por arremesso em vez de 3.
+- **Dica:** ele é o mais lento. Depois da marretada, entre pelos lados, fora das fendas.
+
+### Sacerdotisa das Cinzas
+
+![Sacerdotisa das Cinzas](imagens/sacerdotisa.jpg)
+
+- **Golpes:** cortes de foice que deixam cinzas queimando, giro que persegue você, ondas de cinzas e três linhas de pilares de fogo.
+- **Metade da vida:** faz um ritual que gasta 5% da vida dela e dá +30% de dano por 13 s.
+- **Dica:** o ritual fica pronto em 3 s, e um atordoamento o interrompe: Terremoto, Prisão de Gelo ou Julgamento. Se ele terminar, afaste-se até passar.
+
+### Guardião do Vazio
+
+![Guardião do Vazio](imagens/guardiao.jpg)
+
+- **Golpes:** estocada de longo alcance, fenda que suga, giro e a lança arremessada, que o leva até onde cair.
+- **Metade da vida:** anéis de runas que se fecham no centro da sala e salto com runas em volta.
+- **Dica:** a estocada é estreita. Um passo para o lado basta, e ela também pode ser aparada.
+
+### Serpente Astral
+
+![Serpente Astral](imagens/serpente.jpg)
+
+- **Golpes:** mergulho com mordida, sopro de estrelas e chuva de estrelas.
+- **Metade da vida:** enrola o corpo rente ao chão, apertando e abrindo o círculo.
+- **Dica:** ela mira antes de mergulhar e não muda mais de direção. Desvie com um roll. Depois da mordida, ela rasteja cansada por quase 2 s, e essa é a melhor hora de bater. Acertar qualquer parte do corpo vale.
+
+### Armas dos bosses
+
+Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que não gasta.
+
+| Arma | Mãos | Dano | Golpes por segundo | Alcance extra | Conserta com |
+| --- | --- | --- | --- | --- | --- |
+| Ruína do Rei | Duas | 16 | 0,8 | +1,5 | Oricalco |
+| Olho do Arquimago | Cajado | 6 | 1,4 | 0 | Não gasta |
+| Lâmina Arcana | Uma | 10,5 | 1,7 | +0,5 | Mithril |
+| Coração da Forja | Duas | 21 | 0,7 | +0,75 | Infernita |
+| Ceifadora de Cinzas | Duas | 16 | 1,1 | +1,25 | Infernita |
+| Adaga do Ritual | Uma | 9,5 | 2,6 | -0,25 | Sangrita |
+| Lança do Horizonte | Duas | 16,5 | 1,35 | +2 | Vazionita |
+| Fragmento do Vazio | Uma | 18,5 | 1,4 | +0,5 | Vazionita |
+| Presa Astral | Uma | 12 | 2,6 | -0,25 | Astralita |
+
+| Arma | Habilidade | Energia | Recarga | Efeito |
+| --- | --- | --- | --- | --- |
+| Ruína do Rei | Ruína | 60 | 11 s | 160% em área e uma fileira de lápides de 80% |
+| Olho do Arquimago | Olhar Arcano | 50 | 10 s | 8 orbes de 11 de dano, que crescem com a Magia |
+| Lâmina Arcana | Lâmina Voadora | 40 | 6 s | 150% na ida e de novo na volta |
+| Coração da Forja | Coração Partido | 60 | 12 s | 170% em área e três fendas de lava por 3 s |
+| Ceifadora de Cinzas | Ceifa Ardente | 50 | 9 s | 150% em arco e cinzas queimando por 3,5 s |
+| Adaga do Ritual | Pacto de Sangue | 20 | 20 s | Gasta 15% da vida; +40% de dano e de poder mágico por 12 s |
+| Lança do Horizonte | Além do Horizonte | 45 | 9 s | 170% e leva você até onde a lança cair |
+| Fragmento do Vazio | Rasgo no Ar | 50 | 11 s | 120% e uma fenda que suga por 3 s |
+| Presa Astral | Bote Estelar | 40 | 6 s | Seis golpes de 45% e veneno de luz por 5 s |
+
+O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
+
+## Configuração
+
+| O que mudar | Onde | Valores |
+| --- | --- | --- |
+| Tremor da câmera | `config/minesla-client.toml`, em `tremorDaCamera` | 0 desliga, 1 é o normal, até 2 |
+| Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
+| Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
+
+A pasta `config` fica dentro de `.minecraft`. Em um servidor, ela fica na pasta do servidor. O arquivo `minesla-server.toml` aparece depois que você abre um mundo pela primeira vez.
+
+### Comandos de administrador
+
+Precisam de permissão de operador ou de um mundo com comandos liberados.
+
+| Comando | Efeito |
+| --- | --- |
+| `/minesla xp <jogadores> <valor>` | Dá XP |
+| `/minesla pontos <jogadores> <valor>` | Dá pontos extras |
+| `/minesla nivel <jogadores> <valor>` | Define o nível, de 1 a 300 |
+| `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
+
+Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, a aba Minesla RPG tem todos os itens e os ovos dos bosses.
+
+## Solução de problemas
+
+| Problema | O que fazer |
+| --- | --- |
+| O jogo não abre ou reclama de versão | Confira se é o Minecraft 1.21.1 com NeoForge 21.1.200 ou mais novo, e se há só um `.jar` do Minesla em `mods` |
+| O mod não aparece no jogo | Confira se o perfil escolhido no launcher é o do NeoForge |
+| Não acho minérios nem dungeons | Vá a regiões que ninguém explorou ou crie um mundo novo |
+| Uma tecla não funciona | Em Opções > Controles, procure teclas em vermelho: elas estão repetidas |
+| O parry não sai | Segure uma arma na mão principal; cajados comuns não aparam golpes |
+| A habilidade não sai | Veja se há energia e se a recarga acabou, no ícone ao lado da barra de itens |
+| O botão direito não ataca com a segunda arma | As duas armas precisam ser de uma mão |
+| A magia não sai | Veja se há mana e se a recarga acabou |
+| A câmera treme demais | Diminua `tremorDaCamera` na configuração |
+| A sala do boss não abre | Vença o boss. Se todos morrerem, ela reabre em 3 s |
+| O jogo fecha ao aparar um golpe de boss | Era um erro da versão 0.4.0. Troque o mod pela versão 0.4.1 ou mais nova |
+| O jogo fechou sozinho | Guarde o arquivo mais novo da pasta `.minecraft/crash-reports` e o `.minecraft/logs/latest.log`, e conte o que você estava fazendo |
