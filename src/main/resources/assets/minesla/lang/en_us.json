@@ -28,7 +28,7 @@
   "stat.minesla.magic.desc": "Raises mana and spell power. Spells arrive in phase 3 of the mod.",
   "stat.minesla.vigor": "Vigor",
   "stat.minesla.vigor.effect": "+%s energy",
-  "stat.minesla.vigor.desc": "Raises energy for rolls, parries and skills. They arrive in phase 2 of the mod.",
+  "stat.minesla.vigor.desc": "Raises energy, used to roll, parry and use weapon skills.",
   "attribute.minesla.resistance": "Resistance",
   "attribute.minesla.max_mana": "Max Mana",
   "attribute.minesla.spell_power": "Spell Power",
@@ -37,5 +37,18 @@
   "message.minesla.level_up.points": "Free points: %s. Press %s",
   "message.minesla.reset.done": "%s points recovered",
   "message.minesla.reset.nothing": "You have not spent any points yet",
-  "command.minesla.result": "%s: level %s, %s XP, %s free points"
+  "command.minesla.result": "%s: level %s, %s XP, %s free points",
+  "key.minesla.roll": "Roll",
+  "key.minesla.parry": "Parry",
+  "key.minesla.skill": "Weapon Skill",
+  "skill.minesla.whirlwind": "Whirlwind",
+  "skill.minesla.whirlwind.desc": "Three spins that hit everything around you.",
+  "skill.minesla.ground_slam": "Earthbreaker",
+  "skill.minesla.ground_slam.desc": "Leaps and cracks the ground, launching everything.",
+  "skill.minesla.storm_dash": "Storm Dash",
+  "skill.minesla.storm_dash.desc": "Pierces forward and ends in an electric burst.",
+  "tooltip.minesla.skill": "[%s] %s",
+  "tooltip.minesla.skill.cost": "%s energy, %s s cooldown",
+  "effect.minesla.stunned": "Stunned",
+  "gamerule.mineslaSkillsBreakBlocks": "Weapon skills break blocks"
 }

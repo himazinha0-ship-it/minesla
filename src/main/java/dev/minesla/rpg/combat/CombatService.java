@@ -1,0 +1,145 @@
+package dev.minesla.rpg.combat;
+
+import dev.minesla.rpg.network.CombatActionPayload;
+import dev.minesla.rpg.registry.ModAttachments;
+import dev.minesla.rpg.registry.ModEffects;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+
+/** Regras de roll, parry e habilidades. Os testes {@code can*} valem nos dois lados; as ações, só no servidor. */
+public final class CombatService {
+    public static final float ROLL_COST = 25;
+    public static final int ROLL_TICKS = 10;
+    /** Ticks do roll em que golpes não acertam. */
+    static final int ROLL_INVULNERABLE_TICKS = 7;
+
+    public static final float PARRY_COST = 15;
+    public static final int PARRY_TICKS = 14;
+    /** Ticks iniciais do parry que anulam o golpe. Depois deles, o dano só é reduzido. */
+    static final int PERFECT_PARRY_TICKS = 6;
+    static final float LATE_PARRY_DAMAGE = 0.5F;
+    private static final int STUN_TICKS = 40;
+    private static final int BOSS_STUN_TICKS = 15;
+
+    private CombatService() {}
+
+    static CombatState state(Player player) {
+        return player.getData(ModAttachments.COMBAT_STATE);
+    }
+
+    private static boolean canAct(Player player) {
+        return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSleeping()
+                && !player.isFallFlying() && !player.hasEffect(ModEffects.STUNNED);
+    }
+
+    public static boolean hasEnergy(Player player, float cost) {
+        return player.getAbilities().instabuild || CombatStatus.energy(player) >= cost;
+    }
+
+    public static boolean canRoll(Player player) {
+        return canAct(player) && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying;
+    }
+
+    public static boolean canParry(Player player) {
+        return canAct(player) && WeaponSkill.of(player.getMainHandItem()) != null;
+    }
+
+    /** A habilidade da arma na mão principal, ou {@code null} se ela não pode ser usada agora. */
+    public static @Nullable WeaponSkill usableSkill(Player player) {
+        WeaponSkill skill = WeaponSkill.of(player.getMainHandItem());
+        return skill != null && canAct(player) && CombatStatus.cooldown(player, skill) == 0 ? skill : null;
+    }
+
+    /** @param yaw direção do roll, em graus */
+    public static void roll(ServerPlayer player, float yaw) {
+        CombatState state = state(player);
+        if (!Float.isFinite(yaw) || state.busy(player) || !canRoll(player) || !pay(player, ROLL_COST)) {
+            return;
+        }
+        state.rollStart = player.tickCount;
+        state.busyUntil = player.tickCount + ROLL_TICKS;
+        player.stopUsingItem();
+        broadcast(player, CombatAction.ROLL, Mth.wrapDegrees(yaw));
+        sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 0.6F);
+        player.serverLevel().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(),
+                6, 0.25, 0.05, 0.25, 0.02);
+    }
+
+    public static void parry(ServerPlayer player) {
+        CombatState state = state(player);
+        if (state.busy(player) || !canParry(player) || !pay(player, PARRY_COST)) {
+            return;
+        }
+        state.parryStart = player.tickCount;
+        state.busyUntil = player.tickCount + PARRY_TICKS;
+        player.stopUsingItem();
+        broadcast(player, CombatAction.PARRY, player.getYRot());
+        sound(player, SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8F, 1.4F);
+    }
+
+    public static void useSkill(ServerPlayer player) {
+        CombatState state = state(player);
+        WeaponSkill skill = usableSkill(player);
+        if (skill == null || state.busy(player) || !pay(player, skill.cost())) {
+            return;
+        }
+        if (!player.getAbilities().instabuild) {
+            CombatStatus.startCooldown(player, skill);
+        }
+        state.busyUntil = player.tickCount + skill.duration();
+        state.cast = skill.newCast();
+        player.stopUsingItem();
+        broadcast(player, CombatAction.startOf(skill), player.getYRot());
+    }
+
+    /** Golpe defendido na hora certa: devolve a energia, solta o jogador para revidar e atordoa quem bateu. */
+    static void parrySucceeded(ServerPlayer player, @Nullable LivingEntity attacker) {
+        CombatState state = state(player);
+        state.busyUntil = player.tickCount;
+        CombatStatus.refund(player, PARRY_COST);
+        broadcast(player, CombatAction.PARRY_SUCCESS, player.getYRot());
+        sound(player, SoundEvents.SHIELD_BLOCK, 1.0F, 1.5F);
+        sound(player, SoundEvents.ANVIL_LAND, 0.35F, 1.9F);
+        Vec3 spark = player.getEyePosition().add(player.getLookAngle().scale(0.9)).subtract(0, 0.3, 0);
+        player.serverLevel().sendParticles(ParticleTypes.CRIT, spark.x, spark.y, spark.z, 18, 0.1, 0.1, 0.1, 0.5);
+        player.serverLevel().sendParticles(ParticleTypes.FLASH, spark.x, spark.y, spark.z, 1, 0, 0, 0, 0);
+        if (attacker != null) {
+            boolean boss = attacker.getType().is(Tags.EntityTypes.BOSSES);
+            attacker.addEffect(new MobEffectInstance(ModEffects.STUNNED, boss ? BOSS_STUN_TICKS : STUN_TICKS,
+                    0, false, false, true), player);
+            attacker.knockback(0.5, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
+        }
+    }
+
+    private static boolean pay(ServerPlayer player, float cost) {
+        if (player.getAbilities().instabuild) {
+            return true;
+        }
+        if (!hasEnergy(player, cost)) {
+            return false;
+        }
+        CombatStatus.spend(player, cost);
+        return true;
+    }
+
+    public static void broadcast(ServerPlayer player, CombatAction action, float yaw) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                new CombatActionPayload(player.getId(), action, yaw));
+    }
+
+    public static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), sound,
+                SoundSource.PLAYERS, volume, pitch);
+    }
+}

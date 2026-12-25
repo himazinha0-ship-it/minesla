@@ -28,7 +28,7 @@
   "stat.minesla.magic.desc": "Aumenta a mana e o poder das magias. As magias chegam na fase 3 do mod.",
   "stat.minesla.vigor": "Vigor",
   "stat.minesla.vigor.effect": "+%s de energia",
-  "stat.minesla.vigor.desc": "Aumenta a energia para roll, parry e habilidades. Eles chegam na fase 2 do mod.",
+  "stat.minesla.vigor.desc": "Aumenta a energia, usada para rolar, aparar golpes e usar habilidades de armas.",
   "attribute.minesla.resistance": "Resistência",
   "attribute.minesla.max_mana": "Mana máxima",
   "attribute.minesla.spell_power": "Poder mágico",
@@ -37,5 +37,18 @@
   "message.minesla.level_up.points": "Pontos livres: %s. Aperte %s",
   "message.minesla.reset.done": "%s pontos recuperados",
   "message.minesla.reset.nothing": "Você ainda não gastou nenhum ponto",
-  "command.minesla.result": "%s: nível %s, %s de XP, %s pontos livres"
+  "command.minesla.result": "%s: nível %s, %s de XP, %s pontos livres",
+  "key.minesla.roll": "Rolar",
+  "key.minesla.parry": "Parry (aparar golpe)",
+  "key.minesla.skill": "Habilidade da arma",
+  "skill.minesla.whirlwind": "Redemoinho",
+  "skill.minesla.whirlwind.desc": "Três giros que acertam tudo em volta.",
+  "skill.minesla.ground_slam": "Quebra-Terra",
+  "skill.minesla.ground_slam.desc": "Salta e racha o chão, jogando tudo para cima.",
+  "skill.minesla.storm_dash": "Investida da Tempestade",
+  "skill.minesla.storm_dash.desc": "Avança perfurando e termina em uma descarga elétrica.",
+  "tooltip.minesla.skill": "[%s] %s",
+  "tooltip.minesla.skill.cost": "%s de energia, recarga de %s s",
+  "effect.minesla.stunned": "Atordoado",
+  "gamerule.mineslaSkillsBreakBlocks": "Habilidades de armas quebram blocos"
 }

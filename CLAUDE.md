@@ -10,8 +10,10 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `./gradlew runGameTestServer`: roda os testes automáticos dentro do jogo e fecha.
 - `./gradlew runSmokeClient`: abre o jogo, cria um mundo, passa pelas telas e salva imagens em
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+  Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
   Para imagens em português, `runs/smoke/options.txt` precisa de `lang:pt_br`.
 - `python3 tools/gerar_texturas.py`: recria as texturas. Edite o script, não os PNGs.
+- `python3 tools/gerar_animacoes.py`: recria as animações do jogador. Edite o script, não o JSON.
 
 ## Como trabalhamos
 
@@ -39,6 +41,20 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   Minérios: data map `data/minesla/data_maps/block/mining_xp.json`; sem XP se o próprio bloco cair, o que
   impede recolocar e minerar de novo com toque suave.
 - **Magia e Vigor** já mudam `max_mana`, `spell_power` e `max_energy`, que passam a ser usados nas fases 3 e 2.
+- **Combate:** `CombatService` decide roll, parry e habilidades no servidor e avisa os clientes por
+  `CombatActionPayload`. O cliente só anima e, no roll, move o próprio jogador depois dessa confirmação.
+- **Energia** não é salva nem enviada a cada tick: `CombatStatus` guarda o último gasto e o valor atual é calculado.
+  Regenera do zero ao máximo em 6 s, após 1 s de pausa. Custos: roll 25, parry 15, habilidades 40 a 50. Criativo não gasta.
+- **Duas armas:** `OffhandCombat` troca as armas de mão só durante o golpe, para reaproveitar o ataque vanilla. A mão
+  secundária causa 25% menos dano e a invulnerabilidade do alvo é contada separadamente para ela.
+- **Parry:** 6 ticks perfeitos (anula e atordoa por 2 s; chefes, 0,75 s) e mais 8 que cortam o dano pela metade. Só pela frente.
+- **Atordoado** usa um mixin em `LivingEntity.isImmobile`, porque desligar a IA (`NoAi`) também desligaria a gravidade
+  e poderia ficar salvo no mob.
+- **Habilidades** são ligadas às armas por tags de item (`minesla:skill/<nome>`), então as armas da fase 3 só precisam
+  entrar em uma tag ou criar uma nova habilidade em `WeaponSkill`. O dano sai de `ATTACK_DAMAGE`, já com a Força.
+- **Blocos:** toda quebra passa por `TerrainBreaker`. Ficam de fora blocos com conteúdo, dureza acima de 3, a tag
+  `minesla:skill_immune` (minérios inclusive) e terreno protegido por outros mods. A regra `mineslaSkillsBreakBlocks` desliga tudo.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
-- **Bibliotecas** a partir da fase 2: GeckoLib 4.9 e Player Animation Library (ambas com versão NeoForge 1.21.1).
+- **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo
+  só. GeckoLib 4.9 entra na fase 3.
 - Licença ainda não escolhida pelo Ever; por enquanto "All Rights Reserved" no `neoforge.mods.toml`.

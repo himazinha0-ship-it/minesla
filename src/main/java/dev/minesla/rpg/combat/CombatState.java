@@ -1,0 +1,26 @@
+package dev.minesla.rpg.combat;
+
+import dev.minesla.rpg.combat.skill.SkillCast;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
+
+/** O que o jogador está fazendo agora em combate. Só existe no servidor e não é salvo. */
+public final class CombatState {
+    static final int NEVER = -1000;
+
+    int rollStart = NEVER;
+    int parryStart = NEVER;
+    int busyUntil = NEVER;
+    int offhandAttackAt = NEVER;
+    /** Verdadeiro enquanto o golpe da mão secundária está sendo aplicado. */
+    boolean offhandAttacking;
+    @Nullable SkillCast cast;
+
+    boolean busy(Player player) {
+        return player.tickCount < busyUntil;
+    }
+
+    boolean rolling(Player player) {
+        return player.tickCount - rollStart < CombatService.ROLL_TICKS;
+    }
+}

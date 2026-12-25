@@ -1,6 +1,8 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.combat.CombatState;
+import dev.minesla.rpg.combat.CombatStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -19,6 +21,16 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .sync((holder, viewer) -> holder == viewer, PlayerStats.STREAM_CODEC)
                     .build());
+
+    /** Energia e recargas. Não é salvo: ao entrar ou renascer, a energia volta cheia. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatStatus>> COMBAT_STATUS =
+            ATTACHMENTS.register("combat_status", () -> AttachmentType.builder(() -> CombatStatus.FULL)
+                    .sync((holder, viewer) -> holder == viewer, CombatStatus.STREAM_CODEC)
+                    .build());
+
+    /** Uso interno do servidor. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatState>> COMBAT_STATE =
+            ATTACHMENTS.register("combat_state", () -> AttachmentType.builder(CombatState::new).build());
 
     private ModAttachments() {}
 

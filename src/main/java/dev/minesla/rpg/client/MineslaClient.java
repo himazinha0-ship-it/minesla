@@ -2,11 +2,19 @@ package dev.minesla.rpg.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.combat.ClientCombat;
+import dev.minesla.rpg.client.combat.CombatAnimations;
+import dev.minesla.rpg.client.combat.CombatHud;
+import dev.minesla.rpg.client.combat.SkillTooltip;
+import dev.minesla.rpg.client.combat.SlashEffects;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -21,15 +29,33 @@ public final class MineslaClient {
     public static final KeyMapping STATUS_KEY = new KeyMapping("key.minesla.status", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.minesla");
 
-    public MineslaClient(IEventBus modBus) {
+    public MineslaClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        CombatAnimations.register();
         LevelHud hud = new LevelHud();
-        modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(STATUS_KEY));
-        modBus.addListener((RegisterGuiLayersEvent event) ->
-                event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud));
+        modBus.addListener((RegisterKeyMappingsEvent event) -> {
+            event.register(STATUS_KEY);
+            event.register(ClientCombat.ROLL_KEY);
+            event.register(ClientCombat.PARRY_KEY);
+            event.register(ClientCombat.SKILL_KEY);
+        });
+        modBus.addListener((RegisterGuiLayersEvent event) -> {
+            event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
+            event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
             openRequestedScreens();
+            ClientCombat.tick();
+            CombatAnimations.tick();
+            CombatHud.tick();
         });
+        NeoForge.EVENT_BUS.addListener(ClientCombat::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(ClientCombat::onMouseAction);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ClientCombat::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
+        NeoForge.EVENT_BUS.addListener(SlashEffects::render);
+        NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
     }
 
     private static void openRequestedScreens() {

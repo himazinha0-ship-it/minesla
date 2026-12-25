@@ -1,10 +1,13 @@
 package dev.minesla.rpg;
 
+import dev.minesla.rpg.combat.CombatEvents;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModDataMaps;
+import dev.minesla.rpg.registry.ModEffects;
+import dev.minesla.rpg.registry.ModGameRules;
 import dev.minesla.rpg.registry.ModItems;
 import dev.minesla.rpg.stats.StatEvents;
 import net.minecraft.resources.ResourceLocation;
@@ -22,11 +25,14 @@ public final class Minesla {
         ModAttributes.register(modBus);
         ModAttachments.register(modBus);
         ModItems.register(modBus);
+        ModEffects.register(modBus);
+        ModGameRules.register();
         modBus.addListener(ModDataMaps::register);
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.SERVER, MineslaConfig.SPEC);
 
         NeoForge.EVENT_BUS.register(StatEvents.class);
+        NeoForge.EVENT_BUS.register(CombatEvents.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 
