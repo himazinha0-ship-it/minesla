@@ -201,13 +201,17 @@ public class BossEntity extends Monster implements GeoEntity {
             idle(null);
             return;
         }
-        if (move != null) {
-            if (moveAge < move.lock()) {
+        Move current = move;
+        if (current != null) {
+            if (moveAge < current.lock()) {
                 turnTo(target.position(), 14);
             }
-            during(target, move, moveAge);
-            move.action().tick(this, target, moveAge);
-            if (move != null && ++moveAge >= move.length()) {
+            during(target, current, moveAge);
+            // O golpe pode ter acertado um parry, que o cancela no meio deste mesmo tick.
+            if (move == current) {
+                current.action().tick(this, target, moveAge);
+            }
+            if (move == current && ++moveAge >= current.length()) {
                 move = null;
                 pause = (phase() == 2 ? 10 : 20) + random.nextInt(10) - (rage > 0 ? 6 : 0);
             }

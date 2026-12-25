@@ -154,6 +154,25 @@ public final class CombatTests {
     }
 
     @GameTest(template = PLATFORM)
+    public static void oneParryStopsEveryAttacker(GameTestHelper helper) {
+        withFighter(helper, Items.IRON_SWORD, Items.AIR, player -> {
+            CombatService.roll(player, 0);
+            player.tickCount += 40;
+            reset(helper, player);
+            CombatService.parry(player);
+            near(helper, CombatStatus.energy(player), 60, "energia depois do roll e do parry");
+            for (int i = 0; i < 4; i++) {
+                Zombie zombie = zombie(helper, 3);
+                near(helper, hurtBy(zombie, player, 6), 0, "dano do atacante " + i);
+                helper.assertTrue(zombie.hasEffect(ModEffects.STUNNED), "atacante " + i + " sem atordoar");
+                zombie.discard();
+            }
+            near(helper, CombatStatus.energy(player), 75, "energia devolvida uma vez so");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(template = PLATFORM)
     public static void stunnedMobsStandStill(GameTestHelper helper) {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
         zombie.addEffect(new MobEffectInstance(ModEffects.STUNNED, 200));

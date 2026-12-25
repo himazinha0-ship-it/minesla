@@ -38,6 +38,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -63,6 +64,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class BossTests {
     private static final String PLATFORM = "platform";
     private static final int FLOOR = 22;
+    /** Golpes que sempre alcançam quem fica parado. O giro da Serpente ("coil") pode passar em volta dele. */
+    private static final Set<String> MELEE = Set.of("slash", "slash_back", "thrust", "bite");
 
     private static Item item(String name) {
         return BuiltInRegistries.ITEM.getOptional(Minesla.id(name)).orElseThrow(() -> new IllegalStateException(name));
@@ -145,6 +148,102 @@ public final class BossTests {
     @GameTest(template = PLATFORM, batch = "chefe6", timeoutTicks = 6000)
     public static void serpentMoves(GameTestHelper helper) {
         everyMove(helper, BossKind.ASTRAL_SERPENT);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry1", timeoutTicks = 6000)
+    public static void tombKingCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.TOMB_KING);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry2", timeoutTicks = 6000)
+    public static void archmageCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.CORRUPTED_ARCHMAGE);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry3", timeoutTicks = 6000)
+    public static void colossusCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.MAGMA_COLOSSUS);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry4", timeoutTicks = 6000)
+    public static void priestessCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.ASH_PRIESTESS);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry5", timeoutTicks = 6000)
+    public static void guardianCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.VOID_GUARDIAN);
+    }
+
+    @GameTest(template = PLATFORM, batch = "parry6", timeoutTicks = 6000)
+    public static void serpentCanBeParried(GameTestHelper helper) {
+        everyParry(helper, BossKind.ASTRAL_SERPENT);
+    }
+
+    /** Um parry interrompe o golpe no meio do próprio tick dele. O boss precisa continuar a luta, também depois de salvo. */
+    private static void everyParry(GameTestHelper helper, BossKind kind) {
+        floor(helper, FLOOR);
+        whenTicking(helper, () -> withFighter(helper, Items.IRON_SWORD, Items.AIR, player -> {
+            player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+            player.setHealth(player.getMaxHealth());
+            player.getAbilities().instabuild = true;
+            nextParry(helper, player, kind, 0);
+        }));
+    }
+
+    private static void nextParry(GameTestHelper helper, ServerPlayer player, BossKind kind, int index) {
+        List<Move> moves = BossMoves.of(kind);
+        if (index == moves.size()) {
+            finish(helper, player);
+            return;
+        }
+        Move move = moves.get(index);
+        reset(helper, player);
+        double distance = Math.clamp(move.min() + 2.5, 0, 18) + kind.width() / 2;
+        BossEntity boss = boss(helper, kind, new Vec3(2.5, kind == BossKind.ASTRAL_SERPENT ? 5 : 1, 1.5 + distance));
+        CompoundTag[] stunned = {null};
+        int begin = BossEntity.INTRO_TICKS + 2;
+        int end = begin + move.length() + 60;
+        for (int tick = begin; tick < end; tick++) {
+            boolean first = tick == begin;
+            later(helper, tick, () -> {
+                if (first) {
+                    boss.begin(move);
+                }
+                if (stunned[0] == null && boss.hasEffect(ModEffects.STUNNED)) {
+                    stunned[0] = new CompoundTag();
+                    boss.save(stunned[0]);
+                }
+                reset(helper, player);
+                Vec3 way = boss.position().subtract(player.position());
+                player.setYRot((float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90);
+                player.setHealth(player.getMaxHealth());
+                player.invulnerableTime = 0;
+                player.tickCount += 100;
+                CombatService.parry(player);
+            });
+        }
+        later(helper, end, () -> {
+            String name = kind + " " + move.animation();
+            helper.assertTrue(boss.isAlive(), name + ": o boss sumiu depois do parry");
+            helper.assertTrue(stunned[0] != null || !MELEE.contains(move.animation()), name + ": o parry nao atordoou");
+            helper.getLevel().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(40), BossMoves::isMinion).forEach(Mob::discard);
+            boss.discard();
+            later(helper, 5, () -> {
+                BossEntity loaded = stunned[0] == null ? null
+                        : (BossEntity) EntityType.create(stunned[0], helper.getLevel()).orElseThrow();
+                if (loaded != null) {
+                    helper.assertTrue(helper.getLevel().addFreshEntity(loaded), name + ": o boss salvo nao voltou");
+                }
+                later(helper, loaded == null ? 1 : 60, () -> {
+                    if (loaded != null) {
+                        helper.assertTrue(loaded.isAlive(), name + ": o boss salvo sumiu");
+                        loaded.discard();
+                    }
+                    later(helper, 5, () -> nextParry(helper, player, kind, index + 1));
+                });
+            });
+        });
     }
 
     /** Cada golpe precisa funcionar e ferir quem ficou parado, ou ter o efeito próprio dele. */

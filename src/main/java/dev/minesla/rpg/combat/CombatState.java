@@ -10,6 +10,8 @@ public final class CombatState {
 
     int rollStart = NEVER;
     int parryStart = NEVER;
+    /** Verdadeiro depois do primeiro golpe defendido pelo parry atual. */
+    boolean parryRewarded;
     int busyUntil = NEVER;
     int offhandAttackAt = NEVER;
     /** Verdadeiro enquanto o golpe da mão secundária está sendo aplicado. */

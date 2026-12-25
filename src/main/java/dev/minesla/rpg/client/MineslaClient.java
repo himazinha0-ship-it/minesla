@@ -71,6 +71,7 @@ public final class MineslaClient {
             ClientMagic.tick();
             MagicHud.tick();
         });
+        NeoForge.EVENT_BUS.addListener(CombatAnimations::warmUp);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onMouseAction);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ClientCombat::onRightClickItem);
