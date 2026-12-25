@@ -1,0 +1,84 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'dev.minesla'
+
+base {
+    archivesName = "${mod_id.replace('_', '-')}-neoforge-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    // Medições: um mod separado que nunca entra no .jar distribuído.
+    medidas {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo sourceSets.medidas
+
+    mods {
+        minesla_leve { sourceSet sourceSets.main }
+        minesla_leve_medidas { sourceSet sourceSets.medidas }
+    }
+
+    runs {
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            loadedMods = [mods.minesla_leve]
+        }
+        // Dedicado: confirma que o mod não quebra um servidor.
+        server {
+            server()
+            gameDirectory = file('runs/servidor')
+            programArgument '--nogui'
+            loadedMods = [mods.minesla_leve]
+        }
+        // Mede o jogo sozinho e fecha. Veja o CLAUDE.md desta pasta para os roteiros.
+        medir {
+            client()
+            gameDirectory = file(project.findProperty('pasta') ?: 'runs/medir')
+            jvmArguments.addAll('-Xmx2G')
+            if (project.hasProperty('jfr')) {
+                jvmArguments.addAll("-XX:StartFlightRecording=filename=${file(project.findProperty('jfr'))},settings=profile", '-XX:FlightRecorderOptions=stackdepth=128')
+            }
+            // Sem placa de vídeo, o desenho por software esconde o custo do processador; com isto só o processador conta.
+            if (project.hasProperty('semDesenho')) {
+                environment 'GALLIUM_NOOP', 'true'
+            }
+            systemProperty 'minesla_leve.medir', project.findProperty('roteiro') ?: 'quadros'
+            systemProperty 'minesla_leve.semMemoria', project.hasProperty('semMemoria').toString()
+            programArguments.addAll('--width', '640', '--height', '360')
+            loadedMods = project.hasProperty('semMod') ? [mods.minesla_leve_medidas] : [mods.minesla_leve, mods.minesla_leve_medidas]
+        }
+    }
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def props = [
+        minecraft_version: minecraft_version,
+        mod_id           : mod_id,
+        mod_name         : mod_name,
+        mod_version      : mod_version
+    ]
+    inputs.properties props
+    expand props
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
