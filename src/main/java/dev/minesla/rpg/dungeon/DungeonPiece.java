@@ -47,7 +47,7 @@ public final class DungeonPiece extends StructurePiece {
     private static final int ARENA_RADIUS = 15;
     private static final int ARENA_HEIGHT = 14;
     private static final int TOP_RADIUS = 14;
-    private static final double TOWER_RADIUS = 10.4;
+    static final double TOWER_RADIUS = 10.4;
     private static final double STAIR_INNER = 6.4;
     private static final double STAIR_OUTER = 9.4;
     private static final double STAIR_SPAN = 1.9;
@@ -247,6 +247,7 @@ public final class DungeonPiece extends StructurePiece {
         if (part == Part.ENTRANCE) {
             return;
         }
+        brush.seal(open ? RoomShape.ISLAND : RoomShape.ROOM, part == Part.TREASURE);
         if (part == Part.TREASURE) {
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
@@ -257,7 +258,6 @@ public final class DungeonPiece extends StructurePiece {
             brush.chest(0, 1, 0, random, true);
             brush.set(-1, 1, -1, brush.palette.accent());
             brush.set(1, 1, 1, brush.palette.accent());
-            brush.spawner(0, 0, open ? 4 : 5, random);
             return;
         }
         if (open) {
@@ -276,10 +276,7 @@ public final class DungeonPiece extends StructurePiece {
 
     private void islandRoom(DungeonBrush brush, RandomSource random) {
         switch (random.nextInt(3)) {
-            case 0 -> {
-                brush.spawner(0, 0, 0, random);
-                brush.chest(3, 0, -1, random, false);
-            }
+            case 0 -> brush.chest(3, 0, -1, random, false);
             case 1 -> {
                 for (int i = 0; i < 5; i++) {
                     int x = random.nextInt(5) - 2;
@@ -289,7 +286,6 @@ public final class DungeonPiece extends StructurePiece {
                         brush.set(x, y, z, brush.palette.prop());
                     }
                 }
-                brush.spawner(-3, 0, 1, random);
             }
             default -> {
                 for (int x = -1; x <= 1; x++) {
@@ -310,7 +306,6 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
-        brush.spawner(0, 0, 0, random);
         brush.rubble(random, 6);
     }
 
@@ -327,7 +322,6 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
-        brush.spawner(5, 0, 5, random);
         brush.chest(-5, 0, 5, random, false);
     }
 
@@ -344,7 +338,6 @@ public final class DungeonPiece extends StructurePiece {
                 brush.set(side * 5, 1, z, brush.palette.accent());
             }
         }
-        brush.spawner(0, 0, 0, random);
         brush.chest(random.nextBoolean() ? 5 : -5, 0, 2, random, false);
     }
 
@@ -363,7 +356,6 @@ public final class DungeonPiece extends StructurePiece {
         for (int y = 0; y < 3; y++) {
             brush.set(0, y, 0, brush.palette.accent());
         }
-        brush.spawner(3, 0, 0, random);
         brush.chest(-3, 0, 0, random, false);
     }
 
@@ -378,8 +370,6 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
-        brush.spawner(2, 0, 3, random);
-        brush.spawner(-2, 0, -3, random);
         brush.chest(2, 0, -4, random, false);
     }
 
@@ -651,14 +641,12 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
+        brush.seal(RoomShape.TOWER, false);
         switch (random.nextInt(3)) {
             case 0 -> {
-                brush.spawner(3, 0, 3, random);
                 brush.chest(-3, 0, -3, random, false);
             }
             case 1 -> {
-                brush.spawner(-3, 0, 3, random);
-                brush.spawner(3, 0, -3, random);
                 brush.chest(2, 0, 4, random, extra >= 2);
             }
             default -> {
@@ -668,7 +656,6 @@ public final class DungeonPiece extends StructurePiece {
                         brush.prop(side * 3, y, 3, random);
                     }
                 }
-                brush.spawner(0, 0, -4, random);
                 brush.chest(0, 0, 4, random, extra >= 2);
             }
         }

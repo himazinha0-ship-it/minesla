@@ -4,6 +4,8 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.AstralSerpent;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.mob.DungeonMob;
+import dev.minesla.rpg.mob.MobKind;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -48,11 +50,25 @@ public final class ModEntities {
         }
     }
 
+    public static final Map<MobKind, DeferredHolder<EntityType<?>, EntityType<DungeonMob>>> MOBS = new EnumMap<>(MobKind.class);
+
+    static {
+        for (MobKind kind : MobKind.values()) {
+            MOBS.put(kind, TYPES.register(kind.id(), () -> {
+                EntityType.Builder<DungeonMob> builder = EntityType.Builder.<DungeonMob>of((type, level) -> new DungeonMob(type, level, kind),
+                        MobCategory.MONSTER).sized(kind.width(), kind.height()).clientTrackingRange(6);
+                return (kind.fireproof() ? builder.fireImmune() : builder).build(kind.id());
+            }));
+        }
+    }
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent event) ->
-                BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build())));
+        modBus.addListener((EntityAttributeCreationEvent event) -> {
+            BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build()));
+            MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
+        });
     }
 }

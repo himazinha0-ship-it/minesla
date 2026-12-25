@@ -82,6 +82,12 @@ def recipes():
         for shapes in (WEAPON_SHAPES, TOOL_SHAPES):
             for kind, pattern in shapes.items():
                 shaped(f"{ore.id}_{kind}", pattern, {"M": MOD + ore.item, "S": "minecraft:stick"}, MOD + ore.item)
+    shaped("leather_backpack", ["SLS", "LCL", "LLL"], {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:chest"}, "minecraft:leather")
+    # Na bancada de ferraria a mochila melhorada mantém o que tinha dentro.
+    for name, base, crystal, ingot in (("mithril_backpack", "leather_backpack", "mana_crystal", "mithril_ingot"),
+                                       ("voidite_backpack", "mithril_backpack", "star_crystal", "voidite_ingot")):
+        recipe(name, {"type": "minecraft:smithing_transform", "template": {"item": MOD + crystal}, "base": {"item": MOD + base},
+               "addition": {"item": MOD + ingot}, "result": {"id": MOD + name, "count": 1}}, MOD + base)
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],
@@ -127,6 +133,32 @@ BOSS_DROPS = {
 }
 BOSS_WEAPONS = [weapon for weapons, _ in BOSS_DROPS.values() for weapon in weapons]
 BOTH_WEIGHT, ONE_WEIGHT = 35, 33
+
+# mob: (português, inglês, dimensão)
+MOB_NAMES = {
+    "grave_soldier": ("Soldado Sepulcral", "Grave Soldier", "overworld"), "gravedigger": ("Coveiro", "Gravedigger", "overworld"),
+    "wailing_soul": ("Alma Penada", "Wailing Soul", "overworld"), "bone_crawler": ("Rastejante de Ossos", "Bone Crawler", "overworld"),
+    "corrupted_apprentice": ("Aprendiz Corrompido", "Corrupted Apprentice", "overworld"),
+    "enchanted_armor": ("Armadura Encantada", "Enchanted Armor", "overworld"), "living_grimoire": ("Grimório Vivo", "Living Grimoire", "overworld"),
+    "homunculus": ("Homúnculo", "Homunculus", "overworld"),
+    "infernal_smith": ("Ferreiro Infernal", "Infernal Smith", "nether"), "ember_hound": ("Cão de Brasa", "Ember Hound", "nether"),
+    "slag_golem": ("Golem de Escória", "Slag Golem", "nether"), "living_spark": ("Fagulha Viva", "Living Spark", "nether"),
+    "ash_acolyte": ("Acólito das Cinzas", "Ash Acolyte", "nether"), "flagellant": ("Flagelante", "Flagellant", "nether"),
+    "charred_gargoyle": ("Gárgula Carbonizada", "Charred Gargoyle", "nether"), "walking_censer": ("Incensário Andante", "Walking Censer", "nether"),
+    "void_sentinel": ("Sentinela do Vazio", "Void Sentinel", "end"), "wandering_eye": ("Olho Errante", "Wandering Eye", "end"),
+    "devourer": ("Devorador", "Devourer", "end"), "rift_weaver": ("Tecelão de Fendas", "Rift Weaver", "end"),
+    "lost_astronomer": ("Astrônomo Perdido", "Lost Astronomer", "end"), "celestial_automaton": ("Autômato Celeste", "Celestial Automaton", "end"),
+    "serpent_hatchling": ("Filhote de Serpente", "Serpent Hatchling", "end"), "crystal_crab": ("Caranguejo de Cristal", "Crystal Crab", "end"),
+}
+# O que cai com mais frequência de cada um, além dos materiais da dimensão.
+MOB_DROPS = {
+    "grave_soldier": "bone", "gravedigger": "rotten_flesh", "wailing_soul": "soul_sand", "bone_crawler": "bone", "corrupted_apprentice": "lapis_lazuli",
+    "enchanted_armor": "iron_ingot", "living_grimoire": "paper", "homunculus": "amethyst_shard", "infernal_smith": "gold_nugget",
+    "ember_hound": "leather", "slag_golem": "iron_nugget", "living_spark": "blaze_powder", "ash_acolyte": "candle", "flagellant": "chain",
+    "charred_gargoyle": "charcoal", "walking_censer": "gold_nugget", "void_sentinel": "obsidian", "wandering_eye": "ender_pearl",
+    "devourer": "chorus_fruit", "rift_weaver": "ender_pearl", "lost_astronomer": "glowstone_dust", "celestial_automaton": "gold_ingot",
+    "serpent_hatchling": "phantom_membrane", "crystal_crab": "amethyst_shard",
+}
 
 # estrutura: (dimensão, altura de geração, espaçamento, separação, sal, biomas)
 STRUCTURES = {
@@ -207,6 +239,16 @@ def dungeon_loot():
         write({"type": "minecraft:entity", "pools": [unique, pool(materials, 3), pool([entry(MOD + "arcane_core", 1, 1, 2)]),
                pool([entry("minecraft:golden_apple", 1, 1, 3)]), pool([entry(MOD + "oblivion_orb")], chance=0.5)]},
               f"minesla/loot_table/entities/{boss}.json")
+
+
+def mob_loot():
+    for mob, (_, _, dimension) in MOB_NAMES.items():
+        materials = pool([entry(MOD + ore.item, 1, 1, 2) for ore in ORES if ore.dimension == dimension], chance=0.15)
+        cores = pool([entry(core) for core in CORES.values()], chance=0.03)
+        for part in (materials, cores):
+            part["conditions"].append({"condition": "minecraft:killed_by_player"})
+        write({"type": "minecraft:entity", "pools": [pool([entry("minecraft:" + MOB_DROPS[mob], 1, 1, 2)], chance=0.6), materials, cores]},
+              f"minesla/loot_table/entities/{mob}.json")
 
 
 def structures():
@@ -383,6 +425,22 @@ BOSS_NAMES = {
 OTHER = {
     "block.minesla.boss_altar": ("Altar do Boss", "Boss Altar"),
     "block.minesla.arena_barrier": ("Barreira da Arena", "Arena Barrier"),
+    "block.minesla.dungeon_seal": ("Selo da Sala", "Room Seal"),
+    "block.minesla.dungeon_gate": ("Portão da Sala", "Room Gate"),
+    "item.minesla.leather_backpack": ("Mochila de Couro", "Leather Backpack"),
+    "item.minesla.mithril_backpack": ("Mochila de Mithril", "Mithril Backpack"),
+    "item.minesla.voidite_backpack": ("Mochila do Vazio", "Void Backpack"),
+    "tooltip.minesla.backpack.space": ("%s de %s espaços ocupados", "%s of %s slots used"),
+    "key.minesla.backpack": ("Abrir mochila", "Open backpack"),
+    "message.minesla.backpack.none": ("Você não tem uma mochila", "You have no backpack"),
+    "message.minesla.room.fight": ("Sala trancada. Onda %s de %s, inimigos vivos: %s", "Room locked. Wave %s of %s, enemies left: %s"),
+    "message.minesla.room.clear": ("Sala vencida. As saídas abriram", "Room cleared. The exits are open"),
+    "itemGroup.minesla.main": ("Minesla: materiais", "Minesla: Materials"),
+    "itemGroup.minesla.weapons": ("Minesla: armas", "Minesla: Weapons"),
+    "itemGroup.minesla.armor": ("Minesla: armaduras", "Minesla: Armor"),
+    "itemGroup.minesla.magic": ("Minesla: cajados", "Minesla: Staves"),
+    "itemGroup.minesla.utility": ("Minesla: ferramentas e mochilas", "Minesla: Tools and Backpacks"),
+    "itemGroup.minesla.creatures": ("Minesla: criaturas", "Minesla: Creatures"),
     "effect.minesla.blood_pact": ("Pacto de Sangue", "Blood Pact"),
     "effect.minesla.starlight": ("Luz Estelar", "Starlight"),
     "entity.minesla.hazard": ("Perigo", "Hazard"),
@@ -430,6 +488,9 @@ def lang():
     for name, (pt, en) in BOSS_NAMES.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
+    for name, (pt, en, _) in MOB_NAMES.items():
+        text[f"entity.minesla.{name}"] = (pt, en)
+        text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
     for prefix, table in (("spell", SPELLS), ("skill", SKILLS)):
         for name, (pt, pt_desc, en, en_desc) in table.items():
             text[f"{prefix}.minesla.{name}"] = (pt, en)
@@ -437,6 +498,8 @@ def lang():
     for index, language in enumerate(("pt_br", "en_us")):
         path = ASSETS / f"lang/{language}.json"
         values = json.loads(path.read_text(encoding="utf-8"))
+        # Era o nome da aba única, antes de ela ser separada.
+        values.pop("itemGroup.minesla", None)
         values.update({key: value[index] for key, value in text.items()})
         path.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -446,6 +509,7 @@ if __name__ == "__main__":
     recipes()
     loot()
     dungeon_loot()
+    mob_loot()
     structures()
     worldgen()
     tags()

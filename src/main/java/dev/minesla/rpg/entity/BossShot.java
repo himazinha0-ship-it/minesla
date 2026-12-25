@@ -27,7 +27,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Disparo dos bosses e das armas que eles soltam. Não quebra blocos. */
+/** Disparo dos bosses, das armas que eles soltam e dos mobs de dungeon. Não quebra blocos. */
 public final class BossShot extends Projectile {
     public enum Kind {
         FIRE(0xFF7A1E, 0xFFD27A, 1.4, false),
@@ -36,6 +36,7 @@ public final class BossShot extends Projectile {
         VOID(0xA340F0, 0xF0B8FF, 1.4, false),
         ROCK(0xFF6A10, 0xFFD27A, 2.8, false),
         STAR(0x7FB4FF, 0xFFFFFF, 1.6, false),
+        SOUL(0x4CF0A0, 0xE0FFEE, 1.2, false),
         ASH_WAVE(0xFF7A3C, 0xFFE0B0, 0, true),
         /** Vai e volta para a mão. */
         ARCANE_BLADE(0x9A6CFF, 0xF0E4FF, 0, true),

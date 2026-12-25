@@ -3,6 +3,9 @@ package dev.minesla.rpg.registry;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.dungeon.AltarBlock;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.GateBlock;
+import dev.minesla.rpg.dungeon.SealBlock;
+import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.gear.OreMaterial;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -48,10 +51,22 @@ public final class ModBlocks {
                     .noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false)
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> 5));
 
+    public static final DeferredBlock<SealBlock> SEAL = BLOCKS.registerBlock("dungeon_seal", SealBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).sound(SoundType.LODESTONE).strength(-1, 3600000)
+                    .noLootTable().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(SealBlock.LIT) ? 9 : 2));
+    /** Sem luz própria: uma sala aberta usa centenas deles, e recalcular a luz de todos travaria o jogo. */
+    public static final DeferredBlock<GateBlock> DUNGEON_GATE = BLOCKS.registerBlock("dungeon_gate", GateBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).sound(SoundType.GLASS).strength(-1, 3600000).noLootTable()
+                    .noOcclusion().isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false)
+                    .pushReaction(PushReaction.BLOCK));
+
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Minesla.MOD_ID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AltarBlockEntity>> ALTAR_ENTITY =
             ENTITIES.register("boss_altar", () -> BlockEntityType.Builder.of(AltarBlockEntity::new, ALTAR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SealBlockEntity>> SEAL_ENTITY =
+            ENTITIES.register("dungeon_seal", () -> BlockEntityType.Builder.of(SealBlockEntity::new, SEAL.get()).build(null));
 
     private ModBlocks() {}
 

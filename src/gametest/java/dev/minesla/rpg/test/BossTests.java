@@ -71,7 +71,7 @@ public final class BossTests {
         return BuiltInRegistries.ITEM.getOptional(Minesla.id(name)).orElseThrow(() -> new IllegalStateException(name));
     }
 
-    private static void floor(GameTestHelper helper, int radius) {
+    static void floor(GameTestHelper helper, int radius) {
         for (BlockPos pos : BlockPos.betweenClosed(2 - radius, 0, 2 - radius, 2 + radius, 0, 2 + radius)) {
             // O jogo cerca cada teste com barreiras invisíveis, que parariam os disparos.
             for (int up = 1; up <= 9; up++) {

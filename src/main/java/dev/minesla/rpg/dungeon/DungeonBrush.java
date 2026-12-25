@@ -136,13 +136,27 @@ final class DungeonBrush {
         }
     }
 
+    /** Gerador de mobs, só nas ruínas. Nas dungeons, quem chama os mobs é o selo de cada sala. */
     void spawner(int x, int y, int z, RandomSource random) {
+        if (theme.boss != null) {
+            return;
+        }
         int mob = random.nextInt(theme.mobs.size());
         BlockPos pos = center.offset(x, y, z);
         if (box.isInside(pos)) {
             set(x, y, z, Blocks.SPAWNER);
             if (level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
                 spawner.setEntityId(theme.mobs.get(mob), RandomSource.create(seed));
+            }
+        }
+    }
+
+    void seal(RoomShape shape, boolean treasure) {
+        BlockPos pos = center.below();
+        if (box.isInside(pos)) {
+            set(0, -1, 0, ModBlocks.SEAL.get());
+            if (level.getBlockEntity(pos) instanceof SealBlockEntity seal) {
+                seal.configure(shape, theme, treasure);
             }
         }
     }

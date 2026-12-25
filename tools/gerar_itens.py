@@ -469,6 +469,29 @@ def vein_overlay(ore):
     return image
 
 
+def backpack(level):
+    """level 0: couro; 1: mithril; 2: Vazio, com um portal na tampa."""
+    m = Model()
+    trim = (GOLD, BY_ID["mithril"].main, BY_ID["voidite"].main)[level]
+    glow = (None, BY_ID["mithril"].glow, BY_ID["voidite"].glow)[level]
+    cloth = (LEATHER, BY_ID["mithril"].cloth, BY_ID["voidite"].cloth)[level]
+    m.box((3, 1, 5), (13, 11, 11), cloth).box((2.6, 9.4, 4.4), (13.4, 13, 11.4), LEATHER if level else WOOD)
+    m.box((3.4, 0.6, 5.4), (12.6, 1.4, 10.6), LEATHER)
+    # Bolso da frente, bolsos laterais e fivelas.
+    m.box((4.4, 1.8, 3), (11.6, 7, 5), cloth).box((4, 6, 2.6), (12, 7.8, 5), LEATHER)
+    m.mirror_x((1, 1.6, 6), (3, 6.4, 10), cloth).mirror_x((0.8, 5.6, 5.8), (3, 6.8, 10.2), LEATHER)
+    m.mirror_x((4.6, 7.4, 4), (5.8, 12, 4.6), trim).center(8, 5.4, 2.4, 1.8, 2, 0.8, trim)
+    m.mirror_x((4, 1.6, 11), (5.6, 11, 12), LEATHER).center(8, 13, 8, 3.4, 1, 1.4, LEATHER)
+    # Saco de dormir enrolado em cima.
+    m.box((2, 13, 6), (14, 16, 9.6), (BY_ID["sangrite"].cloth, BY_ID["mithril"].cloth, BY_ID["voidite"].cloth)[level])
+    m.mirror_x((4, 12.8, 5.8), (5, 16.2, 9.8), trim)
+    if glow:
+        m.center(8, 8.6, 4.2, 2.4, 2.4, 0.8, glow, ("z", 45)).mirror_x((2.4, 1.4, 4.8), (3.4, 9.4, 5.4), trim)
+    if level == 2:
+        m.mirror_x((13, 3, 6.4), (13.8, 9, 7.2), glow).center(8, 2.6, 2.6, 5, 0.8, 0.6, glow)
+    return m
+
+
 BUILDERS = {"sword": sword, "dagger": dagger, "katana": katana, "battle_axe": battle_axe, "hammer": hammer,
             "greatsword": greatsword, "spear": spear, "scythe": scythe, "pickaxe": pickaxe, "axe": axe, "shovel": shovel}
 GRIPS = {"greatsword": -2.0, "hammer": 0, "spear": 0, "scythe": 0, "battle_axe": 0, "katana": 1.5}
@@ -489,6 +512,9 @@ if __name__ == "__main__":
         for level, (tier_id, *_) in enumerate(STAFF_TIERS):
             model, size = staff(school, level)
             model.write_item(f"{tier_id}_{school.id}_staff", held_display(model, size, size * 0.8, 2))
+    for level, name in enumerate(("leather", "mithril", "voidite")):
+        shape = backpack(level)
+        shape.write_item(f"{name}_backpack", object_display(shape, 14, 0.6))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))

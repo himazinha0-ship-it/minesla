@@ -15,6 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 /** Escolhe o lugar e sorteia a planta: quantas salas, como elas se ligam e onde fica a do boss. */
@@ -58,7 +59,7 @@ public final class DungeonStructure extends Structure {
         int floor = theme.layout == DungeonTheme.Layout.BURIED
                 ? Math.max(ground - MAX_DEPTH, Math.min(ground - 26, 30)) : ground;
         BlockPos start = new BlockPos(x, floor, z);
-        return Optional.of(new GenerationStub(start, builder -> plan(builder, context.random(), start, ground)));
+        return Optional.of(new GenerationStub(start, builder -> plan(theme, builder, context.random(), start, ground)));
     }
 
     /** Primeira altura livre sobre o chão; no Nether, dentro de uma caverna alta o bastante. */
@@ -86,16 +87,23 @@ public final class DungeonStructure extends Structure {
         return water > height || height <= context.heightAccessor().getMinBuildHeight() + 20 ? Integer.MIN_VALUE : height;
     }
 
-    private void plan(StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
+    /** A planta de uma dungeon nesse lugar, sem conferir o terreno. Usada pelos testes. */
+    public static PiecesContainer planAt(DungeonTheme theme, WorldgenRandom random, BlockPos start, int ground) {
+        StructurePiecesBuilder builder = new StructurePiecesBuilder();
+        plan(theme, builder, random, start, ground);
+        return builder.build();
+    }
+
+    private static void plan(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
         switch (theme.layout) {
-            case BURIED, HALLS, ISLANDS -> rooms(builder, random, start, ground);
-            case TOWER -> tower(builder, random, start);
+            case BURIED, HALLS, ISLANDS -> rooms(theme, builder, random, start, ground);
+            case TOWER -> tower(theme, builder, random, start);
             case RUIN -> builder.addPiece(new DungeonPiece(theme, Part.RUIN, start, 0, 0, random.nextLong()));
         }
     }
 
     /** Cresce a partir da entrada, sempre para o leste ou para os lados, e põe o boss além da sala mais a leste. */
-    private void rooms(StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
+    private static void rooms(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
         Map<Cell, Integer> doors = new LinkedHashMap<>();
         List<Cell> order = new ArrayList<>();
         Cell first = new Cell(0, 0);
@@ -142,7 +150,7 @@ public final class DungeonStructure extends Structure {
         }
     }
 
-    private void tower(StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start) {
+    private static void tower(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start) {
         int floors = 4 + random.nextInt(2);
         for (int floor = 0; floor < floors; floor++) {
             builder.addPiece(new DungeonPiece(theme, Part.TOWER_FLOOR, start.above(floor * DungeonPiece.FLOOR), 0, floor, random.nextLong()));
