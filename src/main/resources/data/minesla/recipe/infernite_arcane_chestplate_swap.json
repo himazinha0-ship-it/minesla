@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:infernite_war_chestplate"
+  },
+  "addition": {
+    "item": "minesla:arcane_core"
+  },
+  "result": {
+    "id": "minesla:infernite_arcane_chestplate",
+    "count": 1
+  }
+}

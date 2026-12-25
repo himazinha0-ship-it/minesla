@@ -11,9 +11,15 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `./gradlew runSmokeClient`: abre o jogo, cria um mundo, passa pelas telas e salva imagens em
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
+  `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias.
   Para imagens em português, `runs/smoke/options.txt` precisa de `lang:pt_br`.
 - `python3 tools/gerar_texturas.py`: recria as texturas. Edite o script, não os PNGs.
 - `python3 tools/gerar_animacoes.py`: recria as animações do jogador. Edite o script, não o JSON.
+
+- `python3 tools/gerar_itens.py`, `gerar_armaduras.py`, `gerar_icones.py`: modelos 3D, texturas e ícones. As tabelas de
+  materiais e nomes estão em `tools/conteudo.py`; o motor de modelos, em `tools/modelagem.py`.
+- `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
+  `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
 ## Como trabalhamos
 
@@ -54,7 +60,17 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   entrar em uma tag ou criar uma nova habilidade em `WeaponSkill`. O dano sai de `ATTACK_DAMAGE`, já com a Força.
 - **Blocos:** toda quebra passa por `TerrainBreaker`. Ficam de fora blocos com conteúdo, dureza acima de 3, a tag
   `minesla:skill_immune` (minérios inclusive) e terreno protegido por outros mods. A regra `mineslaSkillsBreakBlocks` desliga tudo.
+- **Armas da fase 3** não estão em `minecraft:swords`, porque essa tag dá o Redemoinho. Os encantamentos vêm das tags
+  `enchantable/*`, que apontam para `minesla:weapons`.
+- **Armaduras:** um `ArmorMaterial` por minério e foco (`GearFocus`). O modelo é do GeckoLib e o caminho sai do id. O bônus de
+  conjunto (`ArmorSet`) é permanente pelo mesmo motivo dos 5 corações.
+- **Troca de foco:** `smithing_transform` com molde vazio (`[]`). O jogo aceita, e a peça mantém encantamentos.
+- **Mana** segue o modelo da energia (`ManaStatus`): só o último gasto é guardado. Enche em 30 s, após 0,5 s de pausa.
+- **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
+  e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
+- **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo
-  só. GeckoLib 4.9 entra na fase 3.
+  só. GeckoLib 4.9.6 (MIT), também
+  embutida, para armaduras e bosses.
 - Licença ainda não escolhida pelo Ever; por enquanto "All Rights Reserved" no `neoforge.mods.toml`.

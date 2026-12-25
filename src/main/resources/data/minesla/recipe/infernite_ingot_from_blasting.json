@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:infernite_ore"
+    },
+    {
+      "item": "minesla:raw_infernite"
+    }
+  ],
+  "result": {
+    "id": "minesla:infernite_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

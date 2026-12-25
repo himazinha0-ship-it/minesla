@@ -49,10 +49,11 @@ public final class CombatAnimations {
             case ROLL -> trigger(player, rollFor(Mth.wrapDegrees(yaw - player.yBodyRot)), false);
             case PARRY -> trigger(player, "parry", true);
             case PARRY_SUCCESS -> trigger(player, "parry_success", true);
-            case WHIRLWIND -> trigger(player, "whirlwind", true);
-            case GROUND_SLAM -> trigger(player, "ground_slam", true);
-            case STORM_DASH -> trigger(player, "storm_dash", true);
-            case GROUND_SLAM_IMPACT, STORM_DASH_IMPACT -> { }
+            default -> {
+                if (action.skill() != null) {
+                    trigger(player, action.skill().id(), true);
+                }
+            }
         }
     }
 
@@ -97,7 +98,13 @@ public final class CombatAnimations {
         SlashEffects.Swing slash = switch (type) {
             case GROUND_SLAM -> SlashEffects.Swing.CHOP;
             case STORM_DASH -> SlashEffects.Swing.THRUST;
-            case WHIRLWIND -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
+            case FISSURE -> SlashEffects.Swing.CHOP;
+            case BACKSTAB -> SlashEffects.Swing.STAB;
+            case QUAKE -> SlashEffects.Swing.SMASH;
+            case SWORD_WAVE -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
+            case IMPALE -> SlashEffects.Swing.LUNGE;
+            case REAP -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
+            case WHIRLWIND, BLADE_RUSH -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
         };
         if (!offhand) {
             tracker.backhand = !tracker.backhand;
@@ -109,7 +116,7 @@ public final class CombatAnimations {
     }
 
     /** @param firstPerson mostra os braços animados também em primeira pessoa */
-    private static void trigger(AbstractClientPlayer player, String animation, boolean firstPerson) {
+    public static void trigger(AbstractClientPlayer player, String animation, boolean firstPerson) {
         if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof PlayerAnimationController controller)) {
             return;
         }

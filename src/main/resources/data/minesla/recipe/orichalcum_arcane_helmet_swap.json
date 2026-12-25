@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:orichalcum_war_helmet"
+  },
+  "addition": {
+    "item": "minesla:arcane_core"
+  },
+  "result": {
+    "id": "minesla:orichalcum_arcane_helmet",
+    "count": 1
+  }
+}

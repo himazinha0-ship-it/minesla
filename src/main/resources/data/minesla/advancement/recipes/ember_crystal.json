@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:ember_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:ember_crystal_from_smelting",
+      "minesla:ember_crystal_from_blasting",
+      "minesla:ember_crystal_war_helmet",
+      "minesla:ember_crystal_arcane_helmet",
+      "minesla:ember_crystal_war_chestplate",
+      "minesla:ember_crystal_arcane_chestplate",
+      "minesla:ember_crystal_war_leggings",
+      "minesla:ember_crystal_arcane_leggings",
+      "minesla:ember_crystal_war_boots",
+      "minesla:ember_crystal_arcane_boots",
+      "minesla:master_fire_staff",
+      "minesla:master_ice_staff",
+      "minesla:master_lightning_staff",
+      "minesla:master_void_staff"
+    ]
+  }
+}

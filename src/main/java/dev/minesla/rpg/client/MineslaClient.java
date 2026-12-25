@@ -7,6 +7,11 @@ import dev.minesla.rpg.client.combat.CombatAnimations;
 import dev.minesla.rpg.client.combat.CombatHud;
 import dev.minesla.rpg.client.combat.SkillTooltip;
 import dev.minesla.rpg.client.combat.SlashEffects;
+import dev.minesla.rpg.client.magic.ClientMagic;
+import dev.minesla.rpg.client.magic.MagicHud;
+import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
+import dev.minesla.rpg.client.magic.SpellZoneRenderer;
+import dev.minesla.rpg.entity.ModEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -16,6 +21,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -38,10 +44,16 @@ public final class MineslaClient {
             event.register(ClientCombat.ROLL_KEY);
             event.register(ClientCombat.PARRY_KEY);
             event.register(ClientCombat.SKILL_KEY);
+            event.register(ClientMagic.WHEEL_KEY);
         });
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
+            event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("magic"), new MagicHud());
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
+            event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), SpellZoneRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
@@ -49,6 +61,8 @@ public final class MineslaClient {
             ClientCombat.tick();
             CombatAnimations.tick();
             CombatHud.tick();
+            ClientMagic.tick();
+            MagicHud.tick();
         });
         NeoForge.EVENT_BUS.addListener(ClientCombat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onMouseAction);
@@ -56,6 +70,9 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
+        NeoForge.EVENT_BUS.addListener(ClientMagic::onScroll);
+        NeoForge.EVENT_BUS.addListener(ClientMagic::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(ClientMagic::render);
     }
 
     private static void openRequestedScreens() {

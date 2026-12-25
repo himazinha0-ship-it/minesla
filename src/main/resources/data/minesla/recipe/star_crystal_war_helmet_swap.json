@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minesla:star_crystal_arcane_helmet"
+  },
+  "addition": {
+    "item": "minesla:war_core"
+  },
+  "result": {
+    "id": "minesla:star_crystal_war_helmet",
+    "count": 1
+  }
+}

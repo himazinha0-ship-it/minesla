@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:mana_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:mana_crystal_from_smelting",
+      "minesla:mana_crystal_from_blasting",
+      "minesla:mana_crystal_war_helmet",
+      "minesla:mana_crystal_arcane_helmet",
+      "minesla:mana_crystal_war_chestplate",
+      "minesla:mana_crystal_arcane_chestplate",
+      "minesla:mana_crystal_war_leggings",
+      "minesla:mana_crystal_arcane_leggings",
+      "minesla:mana_crystal_war_boots",
+      "minesla:mana_crystal_arcane_boots",
+      "minesla:adept_fire_staff",
+      "minesla:adept_ice_staff",
+      "minesla:adept_lightning_staff",
+      "minesla:adept_void_staff"
+    ]
+  }
+}

@@ -44,7 +44,7 @@ public final class CombatTests {
     private static final int SPAWN_PROTECTION = 65;
 
     /** Jogador olhando para o sul (+Z), com as armas dadas, já sem a proteção de entrada. */
-    private static void withFighter(GameTestHelper helper, Item main, Item off,
+    static void withFighter(GameTestHelper helper, Item main, Item off,
             Consumer<ServerPlayer> test) {
         ServerPlayer player = player(helper);
         equip(player, InteractionHand.MAIN_HAND, main);
@@ -56,7 +56,7 @@ public final class CombatTests {
         test.accept(player);
     }
 
-    private static void reset(GameTestHelper helper, ServerPlayer player) {
+    static void reset(GameTestHelper helper, ServerPlayer player) {
         player.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 1.5)));
         player.setYRot(0);
         player.setXRot(0);
@@ -64,7 +64,7 @@ public final class CombatTests {
         player.setOnGround(true);
     }
 
-    private static void equip(ServerPlayer player, InteractionHand hand, Item item) {
+    static void equip(ServerPlayer player, InteractionHand hand, Item item) {
         player.setItemInHand(hand, new ItemStack(item));
         if (hand == InteractionHand.MAIN_HAND) {
             player.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) ->
@@ -72,7 +72,7 @@ public final class CombatTests {
         }
     }
 
-    private static Zombie zombie(GameTestHelper helper, double z) {
+    static Zombie zombie(GameTestHelper helper, double z) {
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1, z));
         zombie.getAttribute(Attributes.ARMOR).setBaseValue(0);
         zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
@@ -88,7 +88,7 @@ public final class CombatTests {
     }
 
     /** Avança as habilidades em andamento sem mover o jogador simulado. */
-    private static void castTicks(ServerPlayer player, int count) {
+    static void castTicks(ServerPlayer player, int count) {
         for (int i = 0; i < count; i++) {
             NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         }

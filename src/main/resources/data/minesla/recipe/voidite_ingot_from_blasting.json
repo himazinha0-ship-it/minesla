@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:voidite_ore"
+    },
+    {
+      "item": "minesla:raw_voidite"
+    }
+  ],
+  "result": {
+    "id": "minesla:voidite_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

@@ -112,7 +112,9 @@ public final class ClientCombat {
         SlashEffects.play(actor, action);
         switch (action) {
             case GROUND_SLAM_IMPACT -> shakeFrom(actor, 1.0F);
-            case STORM_DASH_IMPACT -> shakeFrom(actor, 0.6F);
+            case STORM_DASH_IMPACT, FISSURE_IMPACT -> shakeFrom(actor, 0.6F);
+            case QUAKE_IMPACT -> shakeFrom(actor, 1.6F);
+            case SWORD_WAVE_RELEASE -> shakeFrom(actor, 0.4F);
             case PARRY_SUCCESS -> {
                 if (actor == minecraft.player) {
                     shake = 0.35F;
@@ -121,22 +123,27 @@ public final class ClientCombat {
             default -> { }
         }
         if (actor == minecraft.player) {
-            switch (action) {
-                case ROLL -> {
-                    rollAge = 0;
-                    rollYaw = payload.yaw();
-                    lockedTicks = CombatService.ROLL_TICKS;
-                }
-                case WHIRLWIND -> lockedTicks = WeaponSkill.WHIRLWIND.duration();
-                case GROUND_SLAM -> lockedTicks = WeaponSkill.GROUND_SLAM.duration();
-                case STORM_DASH -> lockedTicks = WeaponSkill.STORM_DASH.duration();
-                default -> { }
+            if (action == CombatAction.ROLL) {
+                rollAge = 0;
+                rollYaw = payload.yaw();
+                lock(CombatService.ROLL_TICKS);
+            } else if (action.skill() != null) {
+                lock(action.skill().duration());
             }
         }
     }
 
+    /** Ignora os botões do mouse por alguns ticks. */
+    public static void lock(int ticks) {
+        lockedTicks = ticks;
+    }
+
     private static void shakeFrom(AbstractClientPlayer actor, float strength) {
-        float distance = Minecraft.getInstance().player.distanceTo(actor);
+        shakeAt(actor.position(), strength);
+    }
+
+    public static void shakeAt(Vec3 source, float strength) {
+        double distance = Minecraft.getInstance().player.position().distanceTo(source);
         shake = Math.max(shake, strength * (float) Math.max(0, 1 - distance / SHAKE_RANGE));
     }
 

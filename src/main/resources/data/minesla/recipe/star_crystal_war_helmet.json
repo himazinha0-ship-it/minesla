@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MCM"
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:star_crystal"
+    },
+    "C": {
+      "item": "minesla:war_core"
+    }
+  },
+  "result": {
+    "id": "minesla:star_crystal_war_helmet",
+    "count": 1
+  }
+}

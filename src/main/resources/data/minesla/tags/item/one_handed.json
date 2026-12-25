@@ -1,6 +1,10 @@
 {
   "values": [
     "#minecraft:swords",
-    "#minecraft:axes"
+    "#minecraft:axes",
+    "#minesla:weapon/sword",
+    "#minesla:weapon/dagger",
+    "#minesla:weapon/katana",
+    "#minesla:weapon/battle_axe"
   ]
 }

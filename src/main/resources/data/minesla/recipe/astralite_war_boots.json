@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MCM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:astralite_ingot"
+    },
+    "C": {
+      "item": "minesla:war_core"
+    }
+  },
+  "result": {
+    "id": "minesla:astralite_war_boots",
+    "count": 1
+  }
+}

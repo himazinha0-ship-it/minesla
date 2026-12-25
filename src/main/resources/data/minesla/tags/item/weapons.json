@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minesla:weapon/sword",
+    "#minesla:weapon/dagger",
+    "#minesla:weapon/katana",
+    "#minesla:weapon/battle_axe",
+    "#minesla:weapon/hammer",
+    "#minesla:weapon/greatsword",
+    "#minesla:weapon/spear",
+    "#minesla:weapon/scythe"
+  ]
+}

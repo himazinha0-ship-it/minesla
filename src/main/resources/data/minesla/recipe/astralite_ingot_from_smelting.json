@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "minesla:astralite_ore"
+    },
+    {
+      "item": "minesla:raw_astralite"
+    }
+  ],
+  "result": {
+    "id": "minesla:astralite_ingot"
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

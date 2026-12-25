@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:orichalcum_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:orichalcum_war_helmet",
+      "minesla:orichalcum_arcane_helmet",
+      "minesla:orichalcum_war_chestplate",
+      "minesla:orichalcum_arcane_chestplate",
+      "minesla:orichalcum_war_leggings",
+      "minesla:orichalcum_arcane_leggings",
+      "minesla:orichalcum_war_boots",
+      "minesla:orichalcum_arcane_boots",
+      "minesla:orichalcum_sword",
+      "minesla:orichalcum_dagger",
+      "minesla:orichalcum_katana",
+      "minesla:orichalcum_battle_axe",
+      "minesla:orichalcum_hammer",
+      "minesla:orichalcum_greatsword",
+      "minesla:orichalcum_spear",
+      "minesla:orichalcum_scythe",
+      "minesla:orichalcum_pickaxe",
+      "minesla:orichalcum_axe",
+      "minesla:orichalcum_shovel"
+    ]
+  }
+}

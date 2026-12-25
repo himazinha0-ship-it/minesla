@@ -8,6 +8,15 @@
     "#c:ores/lapis": 6,
     "#c:ores/gold": 8,
     "#c:ores/diamond": 20,
-    "#c:ores/emerald": 25
+    "#c:ores/emerald": 25,
+    "#c:ores/mithril": 25,
+    "#c:ores/orichalcum": 30,
+    "#c:ores/sangrite": 30,
+    "#c:ores/infernite": 40,
+    "#c:ores/astralite": 45,
+    "#c:ores/voidite": 60,
+    "#c:ores/mana_crystal": 15,
+    "#c:ores/ember_crystal": 22,
+    "#c:ores/star_crystal": 35
   }
 }

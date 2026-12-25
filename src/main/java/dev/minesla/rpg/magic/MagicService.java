@@ -1,0 +1,68 @@
+package dev.minesla.rpg.magic;
+
+import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.combat.CombatService;
+import dev.minesla.rpg.network.SpellCastPayload;
+import dev.minesla.rpg.registry.ModAttributes;
+import dev.minesla.rpg.registry.ModComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Regras de conjuração. O servidor decide; o cliente mostra. */
+public final class MagicService {
+    public static final ResourceKey<DamageType> SPELL_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Minesla.id("spell"));
+
+    private MagicService() {}
+
+    /** Os dois lados usam este teste: o cliente, para avisar que falta mana. */
+    public static boolean canCast(Player player, Spell spell) {
+        return CombatService.canAct(player) && ManaStatus.cooldown(player, spell) == 0
+                && (player.getAbilities().instabuild || ManaStatus.current(player) >= spell.cost());
+    }
+
+    public static void cast(ServerPlayer player, Spell spell, float staffPower) {
+        if (!canCast(player, spell) || !CombatService.begin(player, spell.duration(),
+                new SpellCast(spell, staffPower * (float) player.getAttributeValue(ModAttributes.SPELL_POWER)))) {
+            return;
+        }
+        if (!player.getAbilities().instabuild) {
+            ManaStatus.spend(player, spell);
+        }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SpellCastPayload(player.getId(), spell));
+        CombatService.sound(player, switch (spell.school()) {
+            case FIRE -> SoundEvents.BLAZE_SHOOT;
+            case ICE -> SoundEvents.PLAYER_HURT_FREEZE;
+            case LIGHTNING -> SoundEvents.TRIDENT_RETURN;
+            case VOID -> SoundEvents.ILLUSIONER_CAST_SPELL;
+        }, 0.5F, 1.3F);
+    }
+
+    /** Dano mágico: a armadura protege, mas os golpes seguidos não são ignorados. */
+    public static boolean hurt(ServerPlayer caster, Entity direct, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        DamageSource source = new DamageSource(caster.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(SPELL_DAMAGE), direct, caster);
+        if (!target.hurt(source, amount)) {
+            return false;
+        }
+        caster.setLastHurtMob(target);
+        return true;
+    }
+
+    /** Guarda no cajado a magia escolhida na roda. */
+    public static void select(ServerPlayer player, int index) {
+        ItemStack stack = player.getMainHandItem();
+        if (stack.getItem() instanceof StaffItem staff && index >= 0 && index < staff.spells().size()) {
+            stack.set(ModComponents.SELECTED_SPELL, index);
+        }
+    }
+}

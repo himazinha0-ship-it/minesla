@@ -1,9 +1,16 @@
 package dev.minesla.rpg.combat;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.combat.skill.BackstabCast;
+import dev.minesla.rpg.combat.skill.BladeRushCast;
+import dev.minesla.rpg.combat.skill.FissureCast;
 import dev.minesla.rpg.combat.skill.GroundSlamCast;
+import dev.minesla.rpg.combat.skill.ImpaleCast;
+import dev.minesla.rpg.combat.skill.QuakeCast;
+import dev.minesla.rpg.combat.skill.ReapCast;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.StormDashCast;
+import dev.minesla.rpg.combat.skill.SwordWaveCast;
 import dev.minesla.rpg.combat.skill.WhirlwindCast;
 import dev.minesla.rpg.registry.ModTags;
 import io.netty.buffer.ByteBuf;
@@ -24,7 +31,14 @@ import org.jetbrains.annotations.Nullable;
 public enum WeaponSkill {
     WHIRLWIND(40, 120, 16, WhirlwindCast::new),
     GROUND_SLAM(50, 200, 20, GroundSlamCast::new),
-    STORM_DASH(45, 160, 16, StormDashCast::new);
+    STORM_DASH(45, 160, 16, StormDashCast::new),
+    BACKSTAB(35, 100, 9, BackstabCast::new),
+    BLADE_RUSH(40, 120, 12, BladeRushCast::new),
+    FISSURE(50, 180, 20, FissureCast::new),
+    QUAKE(60, 240, 24, QuakeCast::new),
+    SWORD_WAVE(50, 180, 24, SwordWaveCast::new),
+    IMPALE(40, 140, 15, ImpaleCast::new),
+    REAP(45, 160, 17, ReapCast::new);
 
     private static final IntFunction<WeaponSkill> BY_ID =
             ByIdMap.continuous(WeaponSkill::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
@@ -52,6 +66,11 @@ public enum WeaponSkill {
             }
         }
         return null;
+    }
+
+    /** Nome da animação, do ícone e da tag. */
+    public String id() {
+        return name;
     }
 
     public float cost() {

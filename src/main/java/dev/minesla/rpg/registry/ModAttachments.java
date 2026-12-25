@@ -3,6 +3,7 @@ package dev.minesla.rpg.registry;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
+import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -26,6 +27,12 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatStatus>> COMBAT_STATUS =
             ATTACHMENTS.register("combat_status", () -> AttachmentType.builder(() -> CombatStatus.FULL)
                     .sync((holder, viewer) -> holder == viewer, CombatStatus.STREAM_CODEC)
+                    .build());
+
+    /** Mana e recarga das magias. Não é salvo, como a energia. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ManaStatus>> MANA =
+            ATTACHMENTS.register("mana", () -> AttachmentType.builder(() -> ManaStatus.FULL)
+                    .sync((holder, viewer) -> holder == viewer, ManaStatus.STREAM_CODEC)
                     .build());
 
     /** Uso interno do servidor. */

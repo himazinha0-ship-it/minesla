@@ -2,9 +2,12 @@ package dev.minesla.rpg.test;
 
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
+import dev.minesla.rpg.client.magic.SpellWheelScreen;
+import dev.minesla.rpg.magic.Spell;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Locale;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -40,6 +43,10 @@ final class SmokeClient {
     static void start(String script) {
         if (script.equals("combate")) {
             combatScript();
+        } else if (script.equals("itens")) {
+            gearScript();
+        } else if (script.equals("magias")) {
+            magicScript();
         } else {
             statusScript();
         }
@@ -115,13 +122,7 @@ final class SmokeClient {
     }
 
     private static void combatScript() {
-        NeoForge.EVENT_BUS.addListener(SmokeClient::studioCamera);
-        step(0, () -> Minecraft.getInstance().getTutorial().setStep(TutorialSteps.NONE));
-        command(0, "gamerule sendCommandFeedback false");
-        command(1, "gamerule doMobSpawning false");
-        command(1, "gamerule announceAdvancements false");
-        command(1, "time set 1000");
-        command(1, "difficulty normal");
+        prepareStudio();
         command(1, "minesla nivel @s 5");
         command(1, "fill -20 -61 -12 100 -61 14 stone");
         KeyMapping attack = Minecraft.getInstance().options.keyAttack;
@@ -164,6 +165,92 @@ final class SmokeClient {
             Minecraft.getInstance().setScreen(inventory);
         });
         shot(5, "17-inventario");
+    }
+
+    private static void prepareStudio() {
+        NeoForge.EVENT_BUS.addListener(SmokeClient::studioCamera);
+        step(0, () -> Minecraft.getInstance().getTutorial().setStep(TutorialSteps.NONE));
+        command(0, "gamerule sendCommandFeedback false");
+        command(1, "gamerule doMobSpawning false");
+        command(1, "gamerule announceAdvancements false");
+        command(1, "time set 1000");
+        command(1, "difficulty normal");
+    }
+
+    /** Conjuntos vestidos, armas na mão, golpes e habilidades de cada tipo. */
+    private static void gearScript() {
+        prepareStudio();
+        command(1, "fill -20 -61 -12 100 -61 14 stone");
+        KeyMapping attack = Minecraft.getInstance().options.keyAttack;
+        String[] ores = {"mithril", "orichalcum", "mana_crystal", "sangrite", "infernite", "ember_crystal", "astralite", "voidite", "star_crystal"};
+        scene(0.5, "minesla:voidite_greatsword", "air");
+        for (String focus : new String[] {"war", "arcane"}) {
+            command(1, "kill @e[type=!player]");
+            for (int i = 0; i < ores.length; i++) {
+                String set = "minesla:" + ores[i] + "_" + focus;
+                command(1, "summon armor_stand " + (i * 1.5 - 5.5) + " -60 6 {Rotation:[180f,0f],ShowArms:1b,NoBasePlate:1b,ArmorItems:["
+                        + "{id:\"" + set + "_boots\",count:1},{id:\"" + set + "_leggings\",count:1},{id:\"" + set + "_chestplate\",count:1},{id:\""
+                        + set + "_helmet\",count:1}]}");
+            }
+            step(1, () -> {
+                studio = new Vec3(0.5, -58.2, -0.5);
+                studioYaw = 0;
+            });
+            command(1, "tp @s 0.5 -60 -8 0 5");
+            shot(30, "01-conjuntos-" + focus);
+        }
+        String[] types = {"sword", "dagger", "katana", "battle_axe", "hammer", "greatsword", "spear", "scythe"};
+        String[] metals = {"mithril", "orichalcum", "sangrite", "infernite", "astralite", "voidite", "mithril", "sangrite"};
+        for (int i = 0; i < types.length; i++) {
+            String weapon = "minesla:" + metals[i] + "_" + types[i];
+            double x = 5.5 + i * 11;
+            scene(x, weapon, "air", "~ ~ ~3.4", "~1.4 ~ ~3.8");
+            for (String[] piece : new String[][] {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}}) {
+                command(1, "item replace entity @s armor." + piece[0] + " with minesla:" + metals[i] + "_war_" + piece[1]);
+            }
+            String name = String.format("%02d-%s", i + 2, types[i]);
+            shot(15, name + "-parado");
+            burst(name + "-golpe", 4, () -> click(attack));
+            burst(name + "-habilidade", 11, () -> click(ClientCombat.SKILL_KEY));
+        }
+        scene(0.5, "minesla:astralite_katana", "minesla:sangrite_dagger");
+        firstPerson();
+        command(1, "give @s minesla:mithril_ore");
+        shot(20, "20-primeira-pessoa");
+        command(1, "gamemode creative");
+        step(10, () -> Minecraft.getInstance().setScreen(new InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "21-inventario");
+    }
+
+    /** As 24 magias, uma por cena, e a roda de escolha. */
+    private static void magicScript() {
+        prepareStudio();
+        command(1, "gamemode creative");
+        command(1, "fill -20 -61 -12 100 -61 20 grass_block");
+        command(1, "fill 100 -61 -12 230 -61 20 grass_block");
+        int index = 0;
+        for (Spell spell : Spell.values()) {
+            double x = 0.5 + 9 * index;
+            String staff = "minesla:archmage_" + spell.school().id() + "_staff[minesla:selected_spell=" + spell.order() + "]";
+            scene(x, staff, "air", "~ ~ ~6", "~2 ~ ~7", "~-2 ~ ~7");
+            command(1, "time set " + (index % 2 == 0 ? "13500" : "1000"));
+            step(1, () -> {
+                studio = new Vec3(x + 9, -55.5, 0);
+                studioYaw = 62;
+            });
+            String name = String.format("%02d-%s", ++index, spell.name().toLowerCase(Locale.ROOT));
+            step(20, () -> click(Minecraft.getInstance().options.keyUse));
+            int[] waits = {4, 5, 7, 12, 18, 40};
+            for (int i = 0; i < waits.length; i++) {
+                shot(waits[i], name + "-" + (char) ('a' + i));
+            }
+        }
+        command(1, "gamemode survival");
+        scene(0.5, "minesla:archmage_void_staff", "air", "~ ~ ~5");
+        firstPerson();
+        shot(20, "30-hud-mana");
+        step(5, () -> Minecraft.getInstance().setScreen(new SpellWheelScreen()));
+        shot(10, "31-roda");
     }
 
     private static void click(KeyMapping key) {
