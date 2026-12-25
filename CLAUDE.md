@@ -28,6 +28,8 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - Fases: 1) status e níveis 2) combate 3) itens e magias 4) dungeons e bosses 5) documentação.
 - Uma fase só começa depois que o Ever testar e aprovar a anterior.
 - Cada fase tem um pull request e entra na `main` como um único commit (squash).
+- Documentação: `docs/guia.md` é para o jogador e `docs/tecnico.md` é para quem mexe no código. Mudou um número, receita, nome ou
+  tecla, mude o guia no mesmo commit. O README só apresenta o mod e aponta para eles.
 - O branch `downloads/djinns-1.21.1` é outro mod (Fabric) e não deve ser alterado.
 
 ## Decisões
@@ -52,7 +54,7 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - **Combate:** `CombatService` decide roll, parry e habilidades no servidor e avisa os clientes por
   `CombatActionPayload`. O cliente só anima e, no roll, move o próprio jogador depois dessa confirmação.
 - **Energia** não é salva nem enviada a cada tick: `CombatStatus` guarda o último gasto e o valor atual é calculado.
-  Regenera do zero ao máximo em 6 s, após 1 s de pausa. Custos: roll 25, parry 15, habilidades 40 a 50. Criativo não gasta.
+  Regenera do zero ao máximo em 6 s, após 1 s de pausa. Custos: roll 25, parry 15, habilidades 20 a 60. Criativo não gasta.
 - **Duas armas:** `OffhandCombat` troca as armas de mão só durante o golpe, para reaproveitar o ataque vanilla. A mão
   secundária causa 25% menos dano e a invulnerabilidade do alvo é contada separadamente para ela.
 - **Parry:** 6 ticks perfeitos (anula e atordoa por 2 s; chefes, 0,75 s) e mais 8 que cortam o dano pela metade. Só pela frente.
