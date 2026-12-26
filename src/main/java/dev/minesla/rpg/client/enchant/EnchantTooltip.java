@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /** O que cada encantamento do mod faz, logo abaixo do nome dele: sempre nos livros, e com Shift nos equipamentos. */
 public final class EnchantTooltip {
     private static final String PREFIX = "enchantment.minesla.";
-    private static final int WIDTH = 210;
+    private static final int WIDTH = 170;
 
     private EnchantTooltip() {}
 
