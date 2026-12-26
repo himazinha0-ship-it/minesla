@@ -190,6 +190,12 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   (`place: abroad`) acontecem no mundo normal; `Quest.dimension` diz onde. Textos dos dois reis em `tools/corte_alem.py`; lojas em `pais_cindaria.py` e `pais_estelaria.py`.
 - **Entrada de Estelária:** `Watch.next` é a regra inteira (fora, perseguido, admitido, segundos de tolerância), salva em `STAR_WATCH`. Títulos só somem de quem é
   procurado. A cena está em `GateScenes`. `-Proteiro=reino:portao:estelaria` mostra as duas; `reino:mundo:<país>`, os lugares; `reino:servicos:<país>`, rei, ovo e balcões; `reino:fotos:<país>`, as capitais.
+- **Fronteiras (fase 11):** `Outpost` e `Route` saem da semente, como as cidades; `OutpostBuilder` faz os fortes e as estradas até eles são niveladas (`Road.graded`), com
+  ponte ou corte onde o terreno pede. O forte é construído antes da estrada, senão ela não chega ao portão. Textos, missões e carroça em `tools/fronteiras.py`.
+- **Caravanas são números:** `CaravanLife` é uma conta pura sobre `World`, como `Life`; `Convoys` cria a carroça e os guardas a 72 blocos de alguém e os desfaz a 112. Só `BorderData` é salvo.
+- **Guerras:** `Wars` decide tudo no servidor, com ou sem jogador; `Battle` só existe com alguém a 96 blocos do posto e não é salva. `Market.setMood` muda os preços de um país por
+  alguns dias, sempre dentro dos ±30%. `BorderData.setTruce` impede guerras novas e deixa qualquer um negociar a paz (para a batalha final).
+  `-Proteiro=reino:postos`, `reino:caravanas` e `reino:guerra` mostram; `/minesla posto`, `caravana` e `guerra` levam até lá.
 - **Nether e End já visitados** ficam como estavam (`OldDimensions`), porque a cidade nasceria cortada.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.

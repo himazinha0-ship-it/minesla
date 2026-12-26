@@ -34,3 +34,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Blocos decorativos, bebidas e baús das dungeons (pedidos do Ever em 26/12/2026):** 288 blocos em seis estilos, canecas e taças que vão para a mesa, barracas em
   peças, 18 baús com animação própria, e tudo isso nas cidades, com fregueses sentados. Não conferido: som, multiplayer de verdade, Windows e FPS no computador do Ever.
 - **Versão 0.13.0 (pedidos do Ever em 26/12/2026):** junta os blocos decorativos, as bebidas, as barracas e os baús das dungeons. Falta o Ever testar.
+- **Fase 11, caravanas e guerras (0.14.0):** quatro postos de fronteira, oito caravanas, guerras entre vizinhos e 8 missões de guerra. 283 testes passam. Os postos e as
+  estradas novas só aparecem em terreno ainda não visitado. Não conferido: som, multiplayer de verdade, Windows, FPS no computador do Ever e o equilíbrio jogando.

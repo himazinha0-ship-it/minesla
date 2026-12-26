@@ -170,7 +170,7 @@ public final class KingdomTests {
                 }
             }
         }
-        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL && def.story() == 0 && !def.contract()
+        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL && def.story() == 0 && !def.contract() && def.war().isEmpty()
                         && def.type() != QuestType.DUNGEON).count(), 120,
                 "missoes");
         QuestDef.all().forEach((id, def) -> {

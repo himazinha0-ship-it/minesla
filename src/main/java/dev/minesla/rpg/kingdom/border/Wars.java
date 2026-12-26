@@ -165,7 +165,7 @@ public final class Wars {
     }
 
     /** O fim de uma batalha. */
-    static void won(ServerLevel level, BorderData data, Country winner) {
+    public static void won(ServerLevel level, BorderData data, Country winner) {
         War war = data.war;
         if (war == null) {
             return;
@@ -216,7 +216,7 @@ public final class Wars {
     }
 
     /** @param side {@code null} para ficar de fora */
-    static void choose(ServerPlayer player, @Nullable Country side) {
+    public static void choose(ServerPlayer player, @Nullable Country side) {
         BorderData data = BorderData.of(player.serverLevel());
         War war = data.war;
         if (war == null || side != null && (!war.involves(side) || !canChoose(player, war, side)) || side == null && war.begun) {
@@ -235,8 +235,8 @@ public final class Wars {
             Journey.change(player, before -> before.counted(counter, 1, day));
             Reputation.add(player, war.against(side), CHOSE_AGAINST);
         }
-        Outpost post = KingdomMap.outposts(player.server.overworld()).get(war.post());
-        note(player, Component.translatable("message.minesla.war_side", side.displayName(), post.displayName(), post.x(), post.z()), ChatFormatting.GOLD);
+        KingdomMap.outposts(player.server.overworld()).stream().filter(post -> post.index() == war.post()).forEach(post ->
+                note(player, Component.translatable("message.minesla.war_side", side.displayName(), post.displayName(), post.x(), post.z()), ChatFormatting.GOLD));
     }
 
     /** Uma missão de guerra cumprida fortalece aquele país nas batalhas. */

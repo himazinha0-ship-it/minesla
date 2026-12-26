@@ -127,6 +127,7 @@ final class KingdomSmoke {
             case "moveis" -> furniture();
             case "caravanas" -> BorderSmoke.caravans();
             case "guerra" -> BorderSmoke.war();
+            case "mensageiro" -> BorderSmoke.message();
             case "postos" -> {
                 command(1, "time set 4000");
                 for (int i = 0; i < 4; i++) {

@@ -45,7 +45,7 @@ final class Messengers {
     static void tick(ServerLevel level, War war) {
         for (UUID id : List.copyOf(WAITING)) {
             if (level.getPlayerByUUID(id) instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
-                    && level.canSeeSky(player.blockPosition()) && player.getLastHurtByMob() == null) {
+                    && level.canSeeSky(BlockPos.containing(player.getEyePosition())) && player.getLastHurtByMob() == null) {
                 WAITING.remove(id);
                 if (!war.begun && !war.hasChosen(id)) {
                     send(level, war, player);
@@ -61,7 +61,9 @@ final class Messengers {
             }
             double away = messenger.distanceTo(player);
             messenger.stationAt(away > 3 ? player.position() : messenger.position());
-            if (away > 40) {
+            // Quem ficou preso em um telhado ou atrás de um muro também precisa chegar.
+            boolean late = messenger.tickCount > 200 && messenger.tickCount % 100 < 20 && away > 6;
+            if (away > 40 || late) {
                 var spot = Adventures.besides(player);
                 if (spot != null) {
                     messenger.teleportTo(spot.x, spot.y, spot.z);

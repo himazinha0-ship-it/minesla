@@ -39,7 +39,7 @@ public final class Soldier extends Fighter {
     private static final Style[] STYLES = {Style.WARRIOR, Style.LANCER, Style.GUARDIAN, Style.ARCHER};
     private static final int GRUDGE_TICKS = 600;
     /** Batalhas entre soldados não podem durar uma tarde inteira. */
-    private static final float WAR_DAMAGE = 1.8F;
+    private static final float WAR_DAMAGE = 1.1F;
     private static final int KILLED = -15;
 
     private Country country = Country.NEVARIA;
@@ -49,7 +49,7 @@ public final class Soldier extends Fighter {
     private Vec3 spot = Vec3.ZERO;
     private @Nullable UUID offender;
     private int grudge;
-    private int reported = -100;
+    private int reported = -1000;
 
     public Soldier(EntityType<? extends Soldier> type, Level level) {
         super(type, level);

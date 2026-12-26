@@ -76,7 +76,7 @@ public final class BorderData extends SavedData {
         return rebuilding == country && time < rebuildingUntil;
     }
 
-    private static BorderData load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static BorderData load(CompoundTag tag, HolderLookup.Provider registries) {
         BorderData data = new BorderData();
         data.time = tag.getLong("time");
         data.clock = tag.getLong("clock");

@@ -29,6 +29,7 @@ final class BorderSmoke {
 
     static void caravans() {
         begin();
+        step(1, BorderSmoke::measure);
         for (int i = 0; i < 4; i++) {
             int index = i;
             command(1, "minesla caravana " + index);
@@ -50,6 +51,9 @@ final class BorderSmoke {
             step(1, () -> aside(9, 5));
             shot(40, "caravana-emboscada-" + i);
         }
+        step(1, () -> coins("antes da vitoria"));
+        command(60, "kill @e[type=minesla:bandit]");
+        step(1, () -> coins("depois da vitoria"));
         step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.atlas.AtlasScreen()));
         shot(30, "caravana-atlas");
         step(1, () -> Minecraft.getInstance().setScreen(null));
@@ -59,7 +63,7 @@ final class BorderSmoke {
         begin();
         command(1, "minesla posto 0");
         settle();
-        step(100, () -> post(-6, 5, -26, 4, 1, 0));
+        step(100, () -> post(6, 16, 24, 0, 1, -4));
         settle();
         shot(60, "guerra-1-posto");
         step(1, () -> post(-6, 2, -8, -10, 2, -8));
@@ -68,18 +72,10 @@ final class BorderSmoke {
         step(20, () -> use(nearest(Soldier.class)));
         shot(20, "guerra-3-feira");
         step(1, () -> Minecraft.getInstance().setScreen(null));
-        command(1, "gamemode survival");
-        command(1, "effect give @s resistance infinite 4 true");
-        step(1, () -> SmokeClient.show(true));
-        command(60, "minesla guerra comecar 0");
-        step(100, () -> face());
-        shot(20, "guerra-4-mensageiro");
-        step(1, () -> use(nearest(Soldier.class)));
-        shot(20, "guerra-5-conversa");
-        step(1, () -> Minecraft.getInstance().setScreen(null));
+        messenger();
         command(1, "gamemode creative");
         step(1, () -> Minecraft.getInstance().player.getAbilities().flying = true);
-        step(1, () -> post(-24, 14, -24, 2, 1, 2));
+        step(1, () -> post(7, 9, 12, 1, 1, -4));
         command(40, "minesla guerra batalha");
         for (int i = 0; i < 24; i++) {
             step(1, () -> {
@@ -95,6 +91,51 @@ final class BorderSmoke {
             step(600, () -> System.out.println("[reino] soldados " + Minecraft.getInstance().level.getEntitiesOfClass(Soldier.class, around()).size()));
         }
         shot(20, "guerra-7-fim");
+    }
+
+    /** O caminho das caravanas não pode ter saltos, nem as estradas, degraus. */
+    private static void measure() {
+        var map = KingdomMap.of(Minecraft.getInstance().getSingleplayerServer().overworld());
+        for (var post : map.outposts()) {
+            var route = map.route(post);
+            double worst = 0;
+            for (double along = 1; along < route.length(); along++) {
+                var before = route.at(along - 1);
+                var at = route.at(along);
+                worst = Math.max(worst, Math.hypot(at.x - before.x, at.y - before.y));
+            }
+            System.out.println("[reino] caminho " + post.index() + ": " + (int) route.length() + " blocos, maior passo " + worst);
+        }
+    }
+
+    private static void coins(String when) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        var player = server.getPlayerList().getPlayers().getFirst();
+        System.out.println("[reino] " + when + ": " + dev.minesla.rpg.kingdom.Journey.get(player).coins() + " Coroas, "
+                + dev.minesla.rpg.kingdom.fame.Reputation.of(player).feat("caravans") + " salvas");
+    }
+
+    /** Só a chegada dele e a conversa: {@code reino:mensageiro}. */
+    static void message() {
+        begin();
+        command(1, "minesla posto 0");
+        settle();
+        step(100, () -> post(-8, 3, 6, -8, 3, 0));
+        settle();
+        messenger();
+    }
+
+    private static void messenger() {
+        step(20, () -> post(-8, 3, 6, -8, 3, 0));
+        command(1, "gamemode survival");
+        command(20, "effect give @s resistance infinite 4 true");
+        step(1, () -> SmokeClient.show(true));
+        command(5, "minesla guerra comecar 0");
+        step(200, BorderSmoke::face);
+        shot(20, "guerra-4-mensageiro");
+        step(1, () -> use(nearest(Soldier.class)));
+        shot(60, "guerra-5-conversa");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
     }
 
     private static void settle() {

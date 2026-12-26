@@ -1083,6 +1083,7 @@ Você guarda todos os títulos que ganhar e usa **até 2 ao mesmo tempo**. Os b�
 | Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status, menos Defesa |
 | Caçador de Recompensas | 20 contratos | +30% de Força |
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
+| Protetor das Caravanas | Salvar 10 caravanas | +30% de Vigor |
 | Senhor das Dungeons | Vencer os 6 bosses | +45% em todos os status, menos Defesa, e +2 corações |
 
 Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
@@ -1151,6 +1152,37 @@ Outro aventureiro pode aceitar o mesmo contrato. O Atlas mostra a distância del
 ### Caçadores de recompensa
 
 Com -100 de reputação ou menos em algum reino, até três caçadores podem vir atrás de você, no máximo uma vez por dia. Uma trompa avisa antes. Eles não entram em cidades, dungeons nem lutas de boss, e soltam Coroas e um item quando caem.
+
+### Postos de fronteira e caravanas
+
+Entre cada dois países vizinhos há um forte, metade de cada um, ligado por estrada às duas capitais. O Atlas mostra os quatro desde o começo.
+
+| Posto | Entre |
+| --- | --- |
+| Posto da Neve e do Trovão | Nevária e Trovália |
+| Posto do Trovão e do Sol | Trovália e Solária |
+| Posto do Sol e da Sombra | Solária e Umbrália |
+| Posto da Sombra e da Neve | Umbrália e Nevária |
+
+No posto há guardas, um comandante de cada país e três barracas, com mercadorias que mudam todo dia. Cada uma vende até 4 vezes por dia de cada coisa.
+
+Oito caravanas viajam sem parar entre as capitais, mesmo longe de você. O Atlas mostra as que estão a até 1.500 blocos. Fale com o mercador na carroça para comprar da carga ou para:
+
+- **Escoltar:** fique perto até a emboscada e vença os bandidos. Paga 180 Coroas, ou 100 se você só ajudou de passagem, e dá reputação nos dois países. Em guerra, paga o dobro naquela estrada. São pagas até 4 por dia.
+- **Assaltar:** vença os três guardas e pegue a carga. Tira 40 de reputação no país dela e 20 no outro.
+
+Quando a carga chega, aqueles itens ficam uns 6% mais baratos no destino. Quando se perde, ficam 10% mais caros, e o país leva de 2 a 3 dias para mandar outra.
+
+### Guerras
+
+A partir do dia 14, a cada 7 dias do jogo há 15% de chance de dois vizinhos brigarem por um posto. Só há uma guerra por vez, e nenhuma cidade é danificada. Um mensageiro corre até você, se estiver ao ar livre, e todos leem o aviso no chat.
+
+- **Você tem um dia para escolher.** Fale com o mensageiro, com um dos comandantes do posto ou com um dos dois governantes. Lutar por um lado tira 15 de reputação no outro. Também dá para ficar de fora.
+- **Batalhas:** uma por dia, no pátio do posto, até um lado vencer duas. Lutam 8 soldados de cada lado ao mesmo tempo, e os reservas entram pelos portões. Se você escolheu um lado e não está lá, a batalha espera uns 2 minutos e depois acontece sem você.
+- **Missões de guerra** nas guildas dos dois países trazem um soldado a mais e melhoram as chances.
+- **Paz:** quem é Lorde de um dos dois pode pedir ao governante uma carta de paz e levá-la ao outro trono. Paga 500 Coroas e 60 de reputação em cada país.
+
+Quem luta do lado vencedor ganha 600 Coroas e 40 de reputação; do lado que perdeu, 200 e 25. Cada soldado inimigo vencido vale mais 15 Coroas, até 30. O vencedor fica com a bandeira do posto e cobra 10% menos por 10 dias; quem perdeu cobra 10% mais e oferece missões de reconstrução.
 
 ### Quadro de notícias
 
@@ -1416,6 +1448,7 @@ A **Armadura da Guarda de Cindária** dá 24 de proteção, e as peças ficam en
 | Dano entre jogadores e contra aventureiros | `config/minesla-server.toml`, em `danoEmDuelos` | 0,5 é o normal (metade); 1 é o dano inteiro, até 5 |
 | Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
 | Moradores ativos perto de você | `config/minesla-server.toml`, em `moradoresPorPerto` | O normal é 28; menos alivia o computador |
+| Chance de guerra a cada 7 dias | `config/minesla-server.toml`, em `chanceDeGuerra` | O normal é 15 (%); 0 desliga as guerras |
 | Proteção das cidades | `config/minesla-server.toml`, em `protegerCidades` | `true` ou `false` |
 
 A pasta `config` fica dentro de `.minecraft`. Em um servidor, ela fica na pasta do servidor. O arquivo `minesla-server.toml` aparece depois que você abre um mundo pela primeira vez.
@@ -1441,6 +1474,12 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla procurado <nome>` | Traz um procurado para perto, por exemplo `incendio` |
 | `/minesla cacadores` | Manda caçadores de recompensa atrás de você |
 | `/minesla dungeon <nome>` | Dá a missão de uma dungeon e a faz surgir ao lado, por exemplo `rusted_mine` |
+| `/minesla posto <0 a 3>` | Leva você a um posto de fronteira |
+| `/minesla caravana <0 a 7>` | Leva você até uma caravana |
+| `/minesla caravana emboscada` | Faz bandidos atacarem a caravana mais próxima |
+| `/minesla guerra comecar <0 a 3>` | Começa uma guerra por aquele posto |
+| `/minesla guerra batalha` | Faz a próxima batalha começar agora |
+| `/minesla guerra parar` | Acaba com a guerra, sem vencedor |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).

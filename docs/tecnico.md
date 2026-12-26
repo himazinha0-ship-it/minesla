@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `decoracao` (ou `decoracao:reinos`, `:comuns`, `:uso` e `:baus`, os baús das dungeons), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios`, `:moveis` (móveis e fregueses nas cidades) e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `decoracao` (ou `decoracao:reinos`, `:comuns`, `:uso` e `:baus`, os baús das dungeons), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios`, `:postos`, `:caravanas`, `:guerra`, `:moveis` (móveis e fregueses nas cidades) e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -51,6 +51,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
 | `kingdom.fame`, `kingdom.court` | Reputação, títulos, audiências, histórias, cenas, emissário e casa de Lorde | `Reputation`, `Title`, `Court`, `RoyalScenes` |
 | `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `Wits`, `Pack`, `Outfit`, `HeroTrade`, `HeroTalk`, `Contracts` |
+| `kingdom.border` | Caravanas, postos de fronteira e guerras | `Borders`, `CaravanLife`, `Convoy`, `Wars`, `Battle`, `Soldier` |
 | `kingdom.trade` | Lojas, serviços, preços vivos, banco e moedas | `Shop`, `Services`, `Market`, `Bank`, `CrownItem` |
 | `kingdom.gateway` | A guarda e a cena do portão de Estelária, os portais e as saídas | `Watch`, `GateScenes`, `Gateways`, `StarGateBlock` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
@@ -103,6 +104,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
+| `fronteiras.py` | Textos dos postos, caravanas e guerras e as 8 missões de guerra, lidos por `gerar_reinos.py`; rodado sozinho, faz a carroça |
 | `gerar_moradores.py` | Aparências dos moradores, aventureiros e procurados, e a carruagem |
 | `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |
 
