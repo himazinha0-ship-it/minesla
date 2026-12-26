@@ -38,13 +38,16 @@ final class KingdomSmoke {
         country = java.util.Arrays.stream(Country.values()).filter(each -> name.endsWith(":" + each.id())).findFirst().orElse(Country.NEVARIA);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
         command(1, "gamemode spectator");
+        if (!country.isLand()) {
+            command(20, "execute in " + country.dimension.location() + " run tp @s 0 100 0");
+        }
         command(1, "difficulty peaceful");
         if (!name.endsWith("umbralia")) {
             // A visão noturna clarearia a névoa.
             command(1, "effect give @s night_vision infinite 0 true");
         }
         step(1, () -> {
-            var level = Minecraft.getInstance().getSingleplayerServer().overworld();
+            var level = Minecraft.getInstance().getSingleplayerServer().getLevel(country.dimension);
             sites = KingdomMap.of(level).sites(country);
             for (Site site : sites) {
                 CityPlan plan = CityPlan.of(site);
@@ -81,6 +84,7 @@ final class KingdomSmoke {
                     shot(60, "bioma-" + i);
                 }
             }
+            case "mundo" -> dimension();
             case "vida" -> life();
             case "corte" -> court();
             case "gente" -> people();
@@ -150,6 +154,45 @@ final class KingdomSmoke {
                 shot(5, "capital-5-guilda");
             }
         }
+    }
+
+    /** O que só Cindária e Estelária têm fora dos prédios. */
+    private static void dimension() {
+        Site[] site = new Site[1];
+        step(1, () -> site[0] = sites.getFirst());
+        java.util.function.BiConsumer<String, Runnable> picture = (name, view) -> {
+            look(1, view);
+            settle();
+            shot(5, name);
+        };
+        picture.accept("mundo-1-praca", () -> eye(-30, 14, 34, 10, 6, -2));
+        picture.accept("mundo-2-praca-alto", () -> eye(-70, 45, 60, 0, 2, 0));
+        picture.accept("mundo-3-portao-sul", () -> eye(40, 22, 610, 0, 6, 498));
+        picture.accept("mundo-4-ponte", () -> eye(0, 5, 590, 0, 8, 500));
+        picture.accept("mundo-5-lateral", () -> eye(-640, 30, 40, -480, 5, 0));
+        if (country == Country.CINDARIA) {
+            picture.accept("mundo-6-tunel", () -> eye(0, 4, 700, 0, 3, 600));
+            picture.accept("mundo-7-taverna", () -> landmark(site[0], Landmark.INN));
+            picture.accept("mundo-8-longe", () -> eye(-300, 62, 300, 60, 10, -100));
+        } else {
+            picture.accept("mundo-6-entrada", () -> eye(60, 40, 770, 0, 0, 680));
+            picture.accept("mundo-7-chegada", () -> eye(0, 3, 706, 0, 5, 640));
+            picture.accept("mundo-8-saida", () -> eye(8, 6, 696, 0, 3, 716));
+            picture.accept("mundo-9-portais", () -> landmark(site[0], Landmark.PORTAL_SQUARE));
+            picture.accept("mundo-a-longe", () -> eye(-560, 90, 700, 0, 20, 0));
+            picture.accept("mundo-b-pouso", () -> {
+                var level = Minecraft.getInstance().getSingleplayerServer().getLevel(country.dimension);
+                BlockPos at = KingdomMap.of(level).landing(level, net.minecraft.core.Direction.EAST);
+                System.out.println("[reino] pouso " + at);
+                SmokeClient.view(Vec3.atCenterOf(at).add(-18, 12, 14), at.above(3));
+            });
+        }
+    }
+
+    /** Uma vista em blocos contados do centro da capital e da altura das ruas. */
+    private static void eye(double x, double y, double z, int toX, int toY, int toZ) {
+        int base = sites.getFirst().y();
+        SmokeClient.view(new Vec3(x, base + y, z), new BlockPos(toX, base + toY, toZ));
     }
 
     /** Espera a câmera chegar antes de esperar os pedaços carregarem. */

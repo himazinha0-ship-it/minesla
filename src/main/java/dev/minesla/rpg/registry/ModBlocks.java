@@ -8,6 +8,7 @@ import dev.minesla.rpg.dungeon.SealBlock;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.gear.OreMaterial;
 import dev.minesla.rpg.kingdom.city.NewsBoardBlock;
+import dev.minesla.rpg.kingdom.gateway.StarGateBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -63,6 +64,11 @@ public final class ModBlocks {
     public static final DeferredBlock<NewsBoardBlock> NEWS_BOARD = BLOCKS.registerBlock("news_board", NewsBoardBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(-1, 3600000).noLootTable()
                     .noOcclusion().pushReaction(PushReaction.BLOCK));
+
+    /** A película dos portais de Estelária para as ilhas de fora. Só existe nos lugares que o mundo constrói. */
+    public static final DeferredBlock<StarGateBlock> STAR_GATE = BLOCKS.registerBlock("star_gate", StarGateBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.GLASS).strength(-1, 3600000).noLootTable()
+                    .noCollission().noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> 12));
 
     /** Altar e barreira só existem dentro das dungeons, então não têm item. */
     public static final DeferredBlock<AltarBlock> ALTAR = BLOCKS.registerBlock("boss_altar", AltarBlock::new,

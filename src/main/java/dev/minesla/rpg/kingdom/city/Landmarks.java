@@ -51,6 +51,7 @@ public final class Landmarks {
             case BANK -> bank(c);
             case WALL_TOWER -> roundTower(c, 8, 8, 7, 21, Blocks.POLISHED_DIORITE, R);
             case GATE -> gate(c);
+            case PORTAL_SQUARE -> Plazas.starGates(c);
             default -> TownSpecials.build(c, lot, random);
         }
     }
@@ -615,6 +616,12 @@ public final class Landmarks {
             c.lantern(a, 7, b1 - 6, true);
             c.lantern(a, 11, b1 - 6, true);
         }
+        if (c.palette.country == Country.CINDARIA) {
+            // A cama de quem viaja pelo Nether: uma âncora já carregada, ao lado da entrada.
+            c.box(a1 - 5, 0, 5, a1 - 2, 0, 8, Blocks.GILDED_BLACKSTONE);
+            c.raw(a1 - 3, 1, 6, Blocks.RESPAWN_ANCHOR.defaultBlockState().setValue(BlockStateProperties.RESPAWN_ANCHOR_CHARGES, 4));
+            c.lantern(a1 - 3, 3, 6, true);
+        }
         for (int y = 1; y <= 8; y++) {
             c.set(3, y, 5, Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         }
@@ -939,7 +946,14 @@ public final class Landmarks {
     }
 
     /** Uma plantação, usada nos parques do bairro das fazendas. */
-    static BlockState crop(int u, int v) {
+    static BlockState crop(Country country, int u, int v) {
+        if (country == Country.CINDARIA) {
+            return Blocks.NETHER_WART.defaultBlockState().setValue(BlockStateProperties.AGE_3, 3);
+        }
+        if (country == Country.ESTELARIA) {
+            // Flor de coro já madura não cresce mais, então o canteiro fica sempre do mesmo tamanho.
+            return Blocks.CHORUS_FLOWER.defaultBlockState().setValue(BlockStateProperties.AGE_5, 5);
+        }
         return switch (Math.floorMod(u / 9 + v / 9, 3)) {
             case 0 -> Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7);
             case 1 -> Blocks.CARROTS.defaultBlockState().setValue(CropBlock.AGE, 7);
@@ -947,7 +961,10 @@ public final class Landmarks {
         };
     }
 
-    static BlockState soil() {
+    static BlockState soil(Country country) {
+        if (!country.isLand()) {
+            return (country == Country.CINDARIA ? Blocks.SOUL_SAND : Blocks.END_STONE).defaultBlockState();
+        }
         return Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7);
     }
 }

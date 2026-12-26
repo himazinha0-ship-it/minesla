@@ -28,6 +28,15 @@ public final class KingdomTerrain {
     private KingdomTerrain() {}
 
     public static void decorate(WorldGenLevel level, ChunkAccess chunk, KingdomMap map) {
+        if (map.lone() != null) {
+            if (map.lone().country() == Country.CINDARIA) {
+                Cavern.build(chunk, map);
+            } else {
+                Isles.build(level, chunk, map);
+            }
+            CityBuilder.build(chunk, map.sites());
+            return;
+        }
         ChunkPos pos = chunk.getPos();
         Country country = Country.at(pos.getMiddleBlockX(), pos.getMiddleBlockZ());
         if (country == null) {
@@ -43,6 +52,7 @@ public final class KingdomTerrain {
                 case TROVALIA -> new TrovaliaTerrain();
                 case SOLARIA -> new SolariaTerrain();
                 case UMBRALIA -> new UmbraliaTerrain();
+                default -> throw new IllegalStateException(country.id());
             });
         }
         Roads.build(chunk, map, country);

@@ -75,8 +75,11 @@ public final class KingdomEvents {
 
     @SubscribeEvent
     public static void onTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
-            CityLife.tick(level);
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        CityLife.tick(level);
+        if (level.dimension() == Level.OVERWORLD) {
             QuestScenes.tick(level);
             QuestDungeons.tick(level);
             Travel.tick(level);
@@ -88,7 +91,7 @@ public final class KingdomEvents {
 
     /** As cidades são dos moradores: nelas nada quebra, exceto no modo criativo. {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
     public static boolean isCity(LevelAccessor access, BlockPos pos) {
-        if (!(access instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || !MineslaConfig.PROTECT_CITIES.get()) {
+        if (!(access instanceof ServerLevel level) || !MineslaConfig.PROTECT_CITIES.get()) {
             return false;
         }
         for (Site site : KingdomMap.sites(level)) {
@@ -103,7 +106,7 @@ public final class KingdomEvents {
     @SubscribeEvent
     public static void onHurt(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity attacker
-                && !(attacker instanceof Citizen) && attacker != player && player.level().dimension() == Level.OVERWORLD) {
+                && !(attacker instanceof Citizen) && attacker != player) {
             for (Site site : KingdomMap.sites(player.serverLevel())) {
                 if (site.distance(player.getBlockX(), player.getBlockZ()) == 0 && Reputation.standing(player, site.country()).atLeast(Standing.KNIGHT)) {
                     player.level().getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(24)).forEach(guard -> guard.defend(attacker));

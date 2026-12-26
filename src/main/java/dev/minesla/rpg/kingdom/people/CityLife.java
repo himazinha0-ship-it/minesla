@@ -85,6 +85,9 @@ public final class CityLife {
     private static void retire(ServerLevel level, List<ServerPlayer> players) {
         for (Iterator<Citizen> each = ACTIVE.values().iterator(); each.hasNext(); ) {
             Citizen citizen = each.next();
+            if (citizen.level() != level) {
+                continue;
+            }
             if (!citizen.isRemoved() && nearest(players, citizen.position()) > FAR * FAR) {
                 citizen.discard();
             }
@@ -94,6 +97,9 @@ public final class CityLife {
         }
         for (Iterator<Carriage> each = CARRIAGES.values().iterator(); each.hasNext(); ) {
             Carriage carriage = each.next();
+            if (carriage.level() != level) {
+                continue;
+            }
             if (!carriage.isRemoved() && nearest(players, carriage.position()) > 100 * 100) {
                 carriage.discard();
             }

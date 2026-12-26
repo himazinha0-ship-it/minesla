@@ -19,7 +19,7 @@ public final class Palette {
     /** Telhado de duas águas, com para-raios, em terraço com cúpulas ou alto e pontudo. */
     enum Roof { GABLE, RODS, FLAT, TALL }
 
-    enum Tree { PINE, POPLAR, PALM, WILLOW }
+    enum Tree { PINE, POPLAR, PALM, WILLOW, EMBER, CRYSTAL }
 
     private static final Map<Country, Palette> ALL = new ConcurrentHashMap<>();
     private static final String[] COLORED = {"wool", "carpet", "bed", "stained_glass", "stained_glass_pane"};
@@ -51,6 +51,8 @@ public final class Palette {
             case TROVALIA -> trovalia();
             case SOLARIA -> solaria();
             case UMBRALIA -> umbralia();
+            case CINDARIA -> cindaria();
+            case ESTELARIA -> estelaria();
         };
     }
 
@@ -109,6 +111,54 @@ public final class Palette {
                 .put(Blocks.SEA_LANTERN, Blocks.PEARLESCENT_FROGLIGHT).put(Blocks.SWEET_BERRY_BUSH, Blocks.ALLIUM)
                 .put(Blocks.HAY_BLOCK, Blocks.DRIED_KELP_BLOCK).put(Blocks.GLASS_PANE, Blocks.PURPLE_STAINED_GLASS_PANE)
                 .put(Blocks.GLASS, Blocks.PURPLE_STAINED_GLASS);
+    }
+
+    /** Pedra negra e tijolo do Nether, ouro nos detalhes e magma no lugar da água, que aqui não existe. */
+    private static Palette cindaria() {
+        Palette palette = new Palette(Country.CINDARIA, Roof.GABLE, Tree.EMBER, Blocks.SOUL_SOIL, Blocks.BLACKSTONE);
+        palette.wood("spruce", "crimson").wood("dark_oak", "mangrove").wood("warped", "mangrove").wood("birch", "crimson").wood("oak", "mangrove");
+        palette.stone("stone_brick", "polished_blackstone_brick").put(Blocks.STONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        palette.stone("cobblestone", "blackstone").put(Blocks.COBBLESTONE, Blocks.BLACKSTONE).put(Blocks.STONE, Blocks.BLACKSTONE);
+        palette.put(Blocks.POLISHED_DIORITE, Blocks.NETHER_BRICKS).put(Blocks.CALCITE, Blocks.SMOOTH_BASALT)
+                .put(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_BLACKSTONE).put(Blocks.WHITE_TERRACOTTA, Blocks.RED_NETHER_BRICKS)
+                .put(Blocks.SMOOTH_QUARTZ, Blocks.POLISHED_BLACKSTONE).put(Blocks.QUARTZ_PILLAR, Blocks.POLISHED_BASALT)
+                .put(Blocks.QUARTZ_STAIRS, Blocks.POLISHED_BLACKSTONE_STAIRS).put(Blocks.QUARTZ_SLAB, Blocks.POLISHED_BLACKSTONE_SLAB);
+        palette.roof("dark_prismarine", Blocks.DARK_PRISMARINE, "red_nether_brick", Blocks.RED_NETHER_BRICKS);
+        palette.roof("deepslate_tile", Blocks.DEEPSLATE_TILES, "nether_brick", Blocks.NETHER_BRICKS);
+        palette.roof("cobbled_deepslate", Blocks.COBBLED_DEEPSLATE, "polished_blackstone", Blocks.POLISHED_BLACKSTONE);
+        palette.roof("prismarine_brick", Blocks.PRISMARINE_BRICKS, "red_nether_brick", Blocks.RED_NETHER_BRICKS);
+        palette.dye("blue", "red").dye("light_blue", "orange").dye("cyan", "yellow").dye("purple", "red").dye("green", "orange");
+        palette.put(Blocks.GLASS_PANE, Blocks.ORANGE_STAINED_GLASS_PANE).put(Blocks.GLASS, Blocks.ORANGE_STAINED_GLASS);
+        for (Block flower : new Block[] {Blocks.BLUE_ORCHID, Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.WHITE_TULIP, Blocks.FERN, Blocks.POPPY, Blocks.DANDELION}) {
+            palette.put(flower, Blocks.CRIMSON_ROOTS);
+        }
+        for (Block flower : new Block[] {Blocks.OXEYE_DAISY, Blocks.LILY_OF_THE_VALLEY, Blocks.SWEET_BERRY_BUSH}) {
+            palette.put(flower, Blocks.CRIMSON_FUNGUS);
+        }
+        return palette.put(Blocks.WATER, Blocks.MAGMA_BLOCK).put(Blocks.ICE, Blocks.ORANGE_STAINED_GLASS).put(Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON)
+                .put(Blocks.BLUE_ICE, Blocks.GOLD_BLOCK).put(Blocks.PACKED_ICE, Blocks.GILDED_BLACKSTONE).put(Blocks.SNOW_BLOCK, Blocks.NETHERRACK)
+                .put(Blocks.GRASS_BLOCK, Blocks.CRIMSON_NYLIUM).put(Blocks.COARSE_DIRT, Blocks.SOUL_SOIL).put(Blocks.DIRT_PATH, Blocks.NETHER_BRICKS)
+                .put(Blocks.GRAVEL, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS).put(Blocks.HAY_BLOCK, Blocks.NETHER_WART_BLOCK)
+                .put(Blocks.SEA_LANTERN, Blocks.SHROOMLIGHT).put(Blocks.AMETHYST_BLOCK, Blocks.CRYING_OBSIDIAN);
+    }
+
+    /** Pedra do End, quartzo e púrpura, com cristais e luz fria. */
+    private static Palette estelaria() {
+        Palette palette = new Palette(Country.ESTELARIA, Roof.TALL, Tree.CRYSTAL, Blocks.END_STONE, Blocks.END_STONE);
+        palette.wood("spruce", "birch").wood("dark_oak", "cherry").wood("warped", "cherry");
+        palette.stone("stone_brick", "end_stone_brick").put(Blocks.STONE_BRICKS, Blocks.END_STONE_BRICKS);
+        palette.stone("cobblestone", "end_stone_brick").put(Blocks.COBBLESTONE, Blocks.END_STONE).put(Blocks.STONE, Blocks.END_STONE);
+        palette.put(Blocks.POLISHED_DIORITE, Blocks.SMOOTH_QUARTZ).put(Blocks.POLISHED_ANDESITE, Blocks.QUARTZ_BRICKS)
+                .put(Blocks.WHITE_TERRACOTTA, Blocks.QUARTZ_BRICKS);
+        palette.roof("dark_prismarine", Blocks.DARK_PRISMARINE, "purpur", Blocks.PURPUR_BLOCK);
+        palette.roof("deepslate_tile", Blocks.DEEPSLATE_TILES, "dark_prismarine", Blocks.DARK_PRISMARINE);
+        palette.roof("cobbled_deepslate", Blocks.COBBLED_DEEPSLATE, "prismarine_brick", Blocks.PRISMARINE_BRICKS);
+        palette.dye("blue", "purple").dye("light_blue", "magenta").dye("cyan", "light_blue").dye("red", "pink").dye("gray", "blue");
+        return palette.put(Blocks.LANTERN, Blocks.SOUL_LANTERN).put(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE).put(Blocks.BLUE_ICE, Blocks.AMETHYST_BLOCK)
+                .put(Blocks.PACKED_ICE, Blocks.PEARLESCENT_FROGLIGHT).put(Blocks.ICE, Blocks.WATER).put(Blocks.SNOW_BLOCK, Blocks.END_STONE)
+                .put(Blocks.GRASS_BLOCK, Blocks.MYCELIUM).put(Blocks.COARSE_DIRT, Blocks.END_STONE).put(Blocks.DIRT_PATH, Blocks.END_STONE_BRICKS)
+                .put(Blocks.GRAVEL, Blocks.END_STONE).put(Blocks.HAY_BLOCK, Blocks.PURPUR_PILLAR).put(Blocks.SEA_LANTERN, Blocks.PEARLESCENT_FROGLIGHT)
+                .put(Blocks.GLASS_PANE, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE).put(Blocks.SWEET_BERRY_BUSH, Blocks.ALLIUM).put(Blocks.FERN, Blocks.CORNFLOWER);
     }
 
     private Palette put(Block from, Block to) {

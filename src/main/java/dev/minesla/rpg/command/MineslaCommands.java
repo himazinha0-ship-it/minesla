@@ -18,6 +18,7 @@ import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.kingdom.world.OldDimensions;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
@@ -30,12 +31,11 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|reputacao|cidade|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|reputacao|cidade|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -56,7 +56,8 @@ public final class MineslaCommands {
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
                 .then(literal("artefatos").then(players().then(amount(0, GuildRank.values().length - 1).executes(MineslaCommands::artifacts))))
                 .then(reputation())
-                .then(literal("cidade").then(amount(0, 23).executes(MineslaCommands::visit)))
+                .then(literal("cidade").then(amount(0, 25).executes(MineslaCommands::visit)))
+                .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
                 .then(literal("cacadores").executes(context -> {
@@ -92,6 +93,25 @@ public final class MineslaCommands {
         return all;
     }
 
+    /**
+     * {@code recriar <cindaria|estelaria> confirmar}: na próxima vez em que o mundo abrir, guarda o Nether ou o End inteiro em uma cópia
+     * e o cria de novo, já com o reino.
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> recreate() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("recriar");
+        for (Country country : new Country[] {Country.CINDARIA, Country.ESTELARIA}) {
+            all.then(literal(country.id()).executes(context -> {
+                context.getSource().sendSuccess(() -> Component.translatable("command.minesla.recreate.warning", country.displayName(), country.id()), false);
+                return 0;
+            }).then(literal("confirmar").executes(context -> {
+                OldDimensions.ask(context.getSource().getServer(), country);
+                context.getSource().sendSuccess(() -> Component.translatable("command.minesla.recreate.asked", country.displayName()), true);
+                return 1;
+            })));
+        }
+        return all;
+    }
+
     private static int journey(CommandContext<CommandSourceStack> context, UnaryOperator<Journey> change) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "jogadores");
         for (ServerPlayer player : players) {
@@ -116,17 +136,17 @@ public final class MineslaCommands {
         return players.size();
     }
 
-    /** Leva ao portão da estação de uma cidade: 0 é a capital. */
+    /** Leva ao portão da estação de uma cidade: de 0 a 23, as dos quatro países; 24 é Cindária e 25, Estelária. */
     private static int visit(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        ServerLevel overworld = player.server.overworld();
-        List<Site> sites = KingdomMap.sites(overworld);
+        List<Site> sites = KingdomMap.everywhere(player.server);
         if (value(context) >= sites.size()) {
             return 0;
         }
-        CityPlan.Stop stop = CityPlan.of(sites.get(value(context))).stops().getFirst();
+        Site site = sites.get(value(context));
+        CityPlan.Stop stop = CityPlan.of(site).stops().getFirst();
         Vec3 at = stop.pos().getBottomCenter().add(Vec3.atLowerCornerOf(stop.facing().getClockWise().getNormal()).scale(5));
-        player.teleportTo(overworld, at.x, at.y, at.z, stop.facing().getCounterClockWise().toYRot(), 0);
+        player.teleportTo(player.server.getLevel(site.country().dimension), at.x, at.y, at.z, stop.facing().getCounterClockWise().toYRot(), 0);
         return 1;
     }
 

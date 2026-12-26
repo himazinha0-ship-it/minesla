@@ -144,6 +144,21 @@ def biome(country, name, animals, hostile, temperature, sky, grass, leaves, fog,
           f"minesla/worldgen/biome/{country}_{name}.json")
 
 
+def lone_biomes():
+    """As capitais do Nether e do End ficam em um bioma vazio: sem fortalezas, dungeons, criaturas nem os pilares do dragão."""
+    looks = {"cindaria": (2.0, {"sky_color": 0x7A2C18, "fog_color": 0x401410, "water_color": 0x905030, "water_fog_color": 0x30100C,
+                                "grass_color": 0xB04838, "foliage_color": 0xA84038,
+                                "particle": {"options": {"type": MC + "ash"}, "probability": 0.006},
+                                "ambient_sound": MC + "ambient.basalt_deltas.loop"}),
+             "estelaria": (0.5, {"sky_color": 0x000000, "fog_color": 0xA88CC8, "water_color": 0x7C68D8, "water_fog_color": 0x201840,
+                                 "grass_color": 0xA898D0, "foliage_color": 0xB8A0E0,
+                                 "particle": {"options": {"type": MC + "end_rod"}, "probability": 0.0004}})}
+    for country, (temperature, effects) in looks.items():
+        write({"has_precipitation": False, "temperature": temperature, "downfall": 0.0,
+               "effects": {**effects, "mood_sound": {"sound": MC + "ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
+               "carvers": {}, "features": [], "spawners": {}, "spawn_costs": {}}, f"minesla/worldgen/biome/{country}_city.json")
+
+
 def grove(name, tree, count, sapling):
     """Um bosque de uma árvore do jogo, com a quantidade por chunk."""
     write({"feature": tree, "placement": [
@@ -340,6 +355,7 @@ if __name__ == "__main__":
     quests()
     lang()
     biomes()
+    lone_biomes()
     trees()
     tags()
     print("Biomas dos reinos:", sum(len(entries) - 1 for entries in BIOMES.values()))

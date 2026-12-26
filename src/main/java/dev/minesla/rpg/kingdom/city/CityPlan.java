@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Hash;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
@@ -230,6 +231,12 @@ public final class CityPlan {
         return new BlockPos(site.minX() + u, site.y() + streetY(u, v), site.minZ() + v);
     }
 
+    /** O meio da Praça dos Portais de Estelária, um bloco acima do chão, ou {@code null} nas outras cidades. */
+    public BlockPos portalSquare() {
+        return lots.stream().filter(lot -> lot.landmark() == Landmark.PORTAL_SQUARE).findFirst()
+                .map(lot -> lot.at(this, lot.width() / 2, 1, lot.depth() / 2)).orElse(null);
+    }
+
     /** O banco da capital, do outro lado da praça central, de frente para a sede da guilda. */
     private void placeBank(RandomSource random) {
         if (site.isCapital()) {
@@ -248,6 +255,9 @@ public final class CityPlan {
 
     private void district(RandomSource random, District district, Rect area, int index, int plaza) {
         Landmark landmark = district.landmark;
+        if (landmark == Landmark.THEATER && site.country() == Country.ESTELARIA) {
+            landmark = Landmark.PORTAL_SQUARE;
+        }
         if (!site.isCapital()) {
             landmark = switch (index) {
                 case 0 -> Landmark.ofTown(site.country(), site.index());

@@ -10,11 +10,13 @@ public enum Landmark {
     MINE(48, 48), HARBOR(64, 48), SAWMILL(48, 40), HOT_SPRINGS(48, 44), LODGE(46, 40),
     COPPER_FOUNDRY(50, 44), STORM_TOWER(40, 40), WIND_FARM(54, 48), WATER_MILL(48, 44), HORSE_TRACK(64, 48),
     CARAVANSERAI(52, 48), PYRAMID(49, 49), GLASSWORKS(48, 40), PEARL_HARBOR(64, 48), ARENA(56, 56),
-    MUSHROOM_FARM(48, 48), OBSERVATORY(42, 42), NIGHT_MARKET(56, 44), CAULDRONS(46, 42), GREAT_TREE(46, 46), BANK(27, 20), WALL_TOWER(17, 17), GATE(38, 17);
+    MUSHROOM_FARM(48, 48), OBSERVATORY(42, 42), NIGHT_MARKET(56, 44), CAULDRONS(46, 42), GREAT_TREE(46, 46), BANK(27, 20), WALL_TOWER(17, 17), GATE(38, 17),
+    PORTAL_SQUARE(56, 56);
 
     /** O que cada uma das cinco cidades tem de só dela. */
     public static Landmark ofTown(Country country, int index) {
         return (switch (country) {
+            case CINDARIA, ESTELARIA -> throw new IllegalArgumentException(country.id());
             case NEVARIA -> new Landmark[] {MINE, HARBOR, SAWMILL, HOT_SPRINGS, LODGE};
             case TROVALIA -> new Landmark[] {COPPER_FOUNDRY, STORM_TOWER, WIND_FARM, WATER_MILL, HORSE_TRACK};
             case SOLARIA -> new Landmark[] {CARAVANSERAI, PYRAMID, GLASSWORKS, PEARL_HARBOR, ARENA};

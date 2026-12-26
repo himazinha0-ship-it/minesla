@@ -16,7 +16,7 @@ public final class Weather {
         return switch (country) {
             case NEVARIA -> roll < 0.75 ? 0.7F : 0;
             case TROVALIA -> roll < 0.65 ? 1 : 0;
-            case SOLARIA -> 0;
+            case SOLARIA, CINDARIA, ESTELARIA -> 0;
             case UMBRALIA -> 0.8F;
         };
     }

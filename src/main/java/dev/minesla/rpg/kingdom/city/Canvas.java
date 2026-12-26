@@ -1,12 +1,11 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Brush;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -72,20 +70,7 @@ final class Canvas {
     }
 
     static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
-        chunk.setBlockState(pos, state, false);
-        if (state.hasBlockEntity()) {
-            // O jogo cria a entidade do bloco quando o chunk fica pronto, como faz com as estruturas dele.
-            CompoundTag tag = new CompoundTag();
-            tag.putInt("x", pos.getX());
-            tag.putInt("y", pos.getY());
-            tag.putInt("z", pos.getZ());
-            tag.putString("id", "DUMMY");
-            chunk.setBlockEntityNbt(tag);
-        }
-        // Cercas, vidros e muros só descobrem os vizinhos quando o chunk fica pronto.
-        if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock) {
-            chunk.markPosForPostprocessing(pos.immutable());
-        }
+        Brush.put(chunk, pos, state);
     }
 
     void set(int a, int y, int b, Block block) {
@@ -151,6 +136,12 @@ final class Canvas {
 
     /** Cama com a cabeceira em direção a {@code facing}. */
     void bed(int a, int y, int b, Block block, Direction facing) {
+        if (!palette.country.isLand()) {
+            // No Nether e no End as camas do jogo explodem, então aqui são estrados baixos com um travesseiro.
+            slab(a, y, b, Blocks.SPRUCE_SLAB, false);
+            slab(a + facing.getStepX(), y, b + facing.getStepZ(), Blocks.QUARTZ_SLAB, false);
+            return;
+        }
         BlockState state = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
         set(a, y, b, state.setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
         set(a + facing.getStepX(), y, b + facing.getStepZ(),

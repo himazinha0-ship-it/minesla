@@ -347,6 +347,26 @@ def dungeon_gate():
     save(image, "block/dungeon_gate.png")
 
 
+def star_gate():
+    """Céu estrelado que gira devagar: 24 quadros."""
+    frames = 24
+    image = Image.new("RGBA", (16, 16 * frames))
+    rng = random.Random("star_gate")
+    stars = [(rng.random() * 16, rng.random() * 16, rng.random(), rng.choice([(255, 255, 255), (255, 210, 250), (190, 220, 255)])) for _ in range(9)]
+    for frame in range(frames):
+        turn = frame / frames * math.tau
+        for y in range(16):
+            for x in range(16):
+                wave = (math.sin(math.tau * (x + y) / 16 + turn) + math.sin(math.tau * (x - 2 * y) / 16 - turn)) / 2
+                level = 0.5 + 0.5 * wave
+                image.putpixel((x, y + 16 * frame), (int(60 + 100 * level), int(24 + 50 * level), int(120 + 100 * level), int(150 + 50 * level)))
+        for x, y, phase, color in stars:
+            glow = 0.5 + 0.5 * math.sin(turn + phase * math.tau)
+            image.putpixel((int(x), int(y) + 16 * frame), (*color, int(130 + 125 * glow)))
+    save(image, "block/star_gate.png")
+    (OUT / "block/star_gate.png.mcmeta").write_text('{"animation":{"frametime":3,"interpolate":true}}\n', encoding="utf-8")
+
+
 def arena_barrier():
     image = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -443,6 +463,7 @@ if __name__ == "__main__":
     dungeon_seal()
     dungeon_gate()
     arena_barrier()
+    star_gate()
     blue_spruce_leaves()
     violet_lantern()
     news_board()

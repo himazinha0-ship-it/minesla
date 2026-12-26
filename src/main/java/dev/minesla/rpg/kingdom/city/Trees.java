@@ -33,6 +33,8 @@ public final class Trees {
             case POPLAR -> poplar(placer, height);
             case PALM -> palm(placer, height);
             case WILLOW -> willow(placer, height);
+            case EMBER -> ember(placer, height);
+            case CRYSTAL -> crystal(placer, height);
         }
     }
 
@@ -109,6 +111,45 @@ public final class Trees {
         }
         placer.set(1, height - 1, 0, Blocks.COCOA.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)
                 .setValue(BlockStateProperties.AGE_2, 2));
+    }
+
+    /** Cogumelo alto do Nether, com a copa em brasa. */
+    private static void ember(Placer placer, int height) {
+        placer.set(0, -1, 0, Blocks.NETHERRACK.defaultBlockState());
+        int cap = Math.max(4, height - 1);
+        for (int i = 0; i < 4; i++) {
+            double reach = i == 0 ? 3.2 : i == 1 ? 2.9 : i == 2 ? 2.1 : 1;
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    double distance = Math.hypot(dx, dz);
+                    if (distance <= reach && (i > 0 || distance > 2)) {
+                        placer.set(dx, cap - 1 + i, dz, (dx * 5 + dz * 3 + i * 7 & 7) == 0 ? Blocks.SHROOMLIGHT.defaultBlockState()
+                                : Blocks.NETHER_WART_BLOCK.defaultBlockState());
+                    }
+                }
+            }
+        }
+        trunk(placer, Blocks.CRIMSON_STEM, cap + 1);
+    }
+
+    /** Tronco claro com uma copa de vidro e flores, e cristais nas pontas. */
+    private static void crystal(Placer placer, int height) {
+        BlockState leaves = leaves(Blocks.CHERRY_LEAVES);
+        placer.set(0, -1, 0, Blocks.END_STONE.defaultBlockState());
+        for (int i = 3; i <= height + 2; i++) {
+            double reach = 2.7 * Math.sin(Math.PI * (i - 2.0) / (height + 1));
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.hypot(dx, dz) <= reach) {
+                        int pick = Math.floorMod(dx * 7 + dz * 5 + i * 3, 5);
+                        placer.set(dx, i, dz, pick == 0 ? Blocks.AMETHYST_BLOCK.defaultBlockState() : pick < 3
+                                ? Blocks.MAGENTA_STAINED_GLASS.defaultBlockState() : leaves);
+                    }
+                }
+            }
+        }
+        trunk(placer, Blocks.STRIPPED_BIRCH_LOG, height);
+        placer.set(0, height + 3, 0, Blocks.AMETHYST_CLUSTER.defaultBlockState());
     }
 
     /** Copa larga e baixa, com ramos que descem quase até o chão. */

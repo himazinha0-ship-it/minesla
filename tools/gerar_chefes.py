@@ -617,5 +617,11 @@ if __name__ == "__main__":
     save_json({"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
                "textures": {"all": "minesla:block/dungeon_gate"}}, "models/block/dungeon_gate.json")
     save_json({"variants": {"": {"model": "minesla:block/dungeon_gate"}}}, "blockstates/dungeon_gate.json")
+    # Película dos portais de estrelas, fina como a do portal do Nether.
+    for axis, start, end, faces in (("x", [0, 0, 6], [16, 16, 10], ("north", "south")), ("z", [6, 0, 0], [10, 16, 16], ("east", "west"))):
+        save_json({"render_type": "minecraft:translucent", "textures": {"all": "minesla:block/star_gate", "particle": "minesla:block/star_gate"},
+                   "elements": [{"from": start, "to": end, "faces": {face: {"uv": [0, 0, 16, 16], "texture": "#all"} for face in faces}}]},
+                  f"models/block/star_gate_{axis}.json")
+    save_json({"variants": {f"axis={axis}": {"model": f"minesla:block/star_gate_{axis}"} for axis in "xz"}}, "blockstates/star_gate.json")
     for name, table in (("boss", ANIMATIONS), ("serpent", SERPENT)):
         save_json({"format_version": "1.8.0", "animations": table}, f"animations/{name}.animation.json")

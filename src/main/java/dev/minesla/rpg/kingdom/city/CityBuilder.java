@@ -51,7 +51,11 @@ public final class CityBuilder {
                     Houses.build(canvas, lot);
                 }
             }
-            newsBoard(chunk, plan);
+            if (site.country().isLand()) {
+                newsBoard(chunk, plan);
+            } else {
+                Plazas.build(chunk, plan);
+            }
             dress(chunk, plan);
             return;
         }
@@ -82,7 +86,9 @@ public final class CityBuilder {
     private static void column(ChunkAccess chunk, CityPlan plan, int x, int z) {
         Site site = plan.site();
         int distance = site.distance(x, z);
-        if (distance > Site.MARGIN) {
+        // No Nether e no End o chão já veio pronto da caverna ou da ilha, e não há margem para alisar.
+        boolean land = site.country().isLand();
+        if (distance > (land ? Site.MARGIN : 0)) {
             return;
         }
         int u = x - site.minX();
@@ -103,7 +109,9 @@ public final class CityBuilder {
             return;
         }
         int ground = Mth.floor(level);
-        level(chunk, cursor, x, z, natural, surface, ground, palette);
+        if (land) {
+            level(chunk, cursor, x, z, natural, surface, ground, palette);
+        }
         Ground kind = plan.ground(u, v);
         BlockState top = switch (kind) {
             case AVENUE -> avenue(plan, u, v);
@@ -113,7 +121,7 @@ public final class CityBuilder {
             case YARD -> palette.soil.defaultBlockState();
             case PARK -> Blocks.GRASS_BLOCK.defaultBlockState();
         };
-        chunk.setBlockState(cursor.set(x, ground, z), kind == Ground.PARK ? top : palette.apply(top), false);
+        chunk.setBlockState(cursor.set(x, ground, z), palette.apply(top), false);
         switch (kind) {
             case WALL -> wall(chunk, cursor, x, z, u, v, ground, plan);
             case AVENUE, STREET, PLAZA -> {
@@ -204,10 +212,12 @@ public final class CityBuilder {
         boolean border = plan.ground(u - 1, v) != Ground.PARK || plan.ground(u + 1, v) != Ground.PARK
                 || plan.ground(u, v - 1) != Ground.PARK || plan.ground(u, v + 1) != Ground.PARK;
         if (border || u % 9 == 4) {
-            chunk.setBlockState(cursor.set(x, ground, z), (border ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState(), false);
+            chunk.setBlockState(cursor.set(x, ground, z), Palette.of(plan.site().country())
+                    .apply(border ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState(), false);
         } else {
-            chunk.setBlockState(cursor.set(x, ground, z), Landmarks.soil(), false);
-            chunk.setBlockState(cursor.set(x, ground + 1, z), Landmarks.crop(u, v), false);
+            Country country = plan.site().country();
+            chunk.setBlockState(cursor.set(x, ground, z), Landmarks.soil(country), false);
+            chunk.setBlockState(cursor.set(x, ground + 1, z), Landmarks.crop(country, u, v), false);
         }
     }
 

@@ -6,8 +6,10 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -19,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -29,8 +32,9 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 
 /**
- * Onde cada coisa dos reinos fica no mundo normal. Tudo sai da semente, então nada precisa ser salvo e a ordem em que o
- * mundo é explorado não muda o resultado. Uma instância fica presa ao gerador de biomas do mundo normal.
+ * Onde cada coisa dos reinos fica em uma dimensão. Tudo sai da semente, então nada precisa ser salvo e a ordem em que o
+ * mundo é explorado não muda o resultado. Cada instância fica presa ao gerador de biomas da dimensão dela: o mundo normal tem os quatro
+ * países, e o Nether e o End, uma capital cada um.
  */
 public final class KingdomMap {
     /** O gerador de biomas do jogo guarda o mapa por esta interface, posta por um mixin. */
@@ -41,6 +45,8 @@ public final class KingdomMap {
     }
 
     public static final int CAPITAL_DISTANCE = 5000;
+    /** Em volta das capitais do Nether e do End, até onde nada mais nasce: fortalezas, bastiões, dungeons e criaturas. */
+    private static final int LONE_MARGIN = Site.MARGIN + 104;
     private static final int CAPITAL_WANDER = 1000;
     private static final int TOWNS = 5;
     private static final int PATCH = 850;
@@ -52,6 +58,7 @@ public final class KingdomMap {
             case NEVARIA -> List.of(Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.TAIGA, Biomes.GROVE);
             case TROVALIA -> List.of(Biomes.PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.CHERRY_GROVE, Biomes.WINDSWEPT_HILLS);
             case SOLARIA -> List.of(Biomes.SAVANNA, Biomes.DESERT, Biomes.JUNGLE, Biomes.BADLANDS, Biomes.SPARSE_JUNGLE);
+            case CINDARIA, ESTELARIA -> List.of();
             case UMBRALIA -> List.of(Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.MANGROVE_SWAMP, Biomes.FLOWER_FOREST);
         };
     }
@@ -63,14 +70,19 @@ public final class KingdomMap {
             case TROVALIA -> KingdomBiome.TROVALIA_STORM_CLIFFS;
             case SOLARIA -> KingdomBiome.SOLARIA_GOLDEN_CANYON;
             case UMBRALIA -> KingdomBiome.UMBRALIA_WILLOW_HILLS;
+            default -> throw new IllegalArgumentException(country.id());
         };
     }
 
     private final long seed;
     private final Holder<Biome>[] biomes;
     private final Holder<Biome>[][] vanilla;
+    /** A única capital do Nether ou do End; {@code null} no mundo normal. */
+    private final Site lone;
     private final List<Site> sites = new ArrayList<>();
     private final Map<Country, List<Site>> byCountry = new EnumMap<>(Country.class);
+    /** Onde os portais de Estelária chegam nas ilhas de fora. */
+    private final Map<Direction, BlockPos> landings = new ConcurrentHashMap<>();
     /** Lugares de missão já escolhidos, para reabrir o balcão não medir o terreno de novo. */
     private final Map<String, BlockPos> spots = new ConcurrentHashMap<>();
 
@@ -79,21 +91,35 @@ public final class KingdomMap {
         this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L);
         biomes = new Holder[KingdomBiome.values().length];
         for (KingdomBiome biome : KingdomBiome.values()) {
-            biomes[biome.ordinal()] = lookup.getOrThrow(biome.key);
+            biomes[biome.ordinal()] = biome.country().isLand() ? lookup.getOrThrow(biome.key) : null;
         }
-        vanilla = new Holder[Country.values().length][];
-        for (Country country : Country.values()) {
+        lone = null;
+        vanilla = new Holder[Country.LANDS.size()][];
+        for (Country country : Country.LANDS) {
             vanilla[country.ordinal()] = vanilla(country).stream().map(lookup::getOrThrow).toArray(Holder[]::new);
         }
         // Um país não depende do outro, então as quatro contas rodam juntas enquanto o mundo abre.
-        List<List<Site>> found = Arrays.stream(Country.values()).parallel().map(country -> findSites(sampler, country)).toList();
-        for (Country country : Country.values()) {
+        List<List<Site>> found = Country.LANDS.parallelStream().map(country -> findSites(sampler, country)).toList();
+        for (Country country : Country.LANDS) {
             byCountry.put(country, found.get(country.ordinal()));
             sites.addAll(found.get(country.ordinal()));
         }
     }
 
-    /** Liga o mapa ao mundo normal, antes de qualquer pedaço ser gerado. Mundos planos e de outros geradores ficam sem reinos. */
+    /** O Nether e o End: uma capital só, sempre bem no centro. */
+    @SuppressWarnings("unchecked")
+    private KingdomMap(long seed, HolderGetter<Biome> lookup, Country country, int y) {
+        this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L + country.ordinal());
+        KingdomBiome city = KingdomBiome.city(country);
+        biomes = new Holder[KingdomBiome.values().length];
+        biomes[city.ordinal()] = lookup.getOrThrow(city.key);
+        vanilla = new Holder[0][];
+        lone = new Site(country, 0, 0, y, 0, Hash.mix(this.seed, 20, country.ordinal()));
+        sites.add(lone);
+        byCountry.put(country, List.of(lone));
+    }
+
+    /** Liga cada mapa à dimensão dele, antes de qualquer pedaço ser gerado. Mundos planos e de outros geradores ficam sem reinos. */
     public static void install(MinecraftServer server) {
         Registry<LevelStem> stems = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM);
         LevelStem overworld = stems.get(LevelStem.OVERWORLD);
@@ -103,6 +129,17 @@ public final class KingdomMap {
             RandomState noises = RandomState.create(generator.generatorSettings().value(),
                     server.registryAccess().lookupOrThrow(Registries.NOISE), seed);
             holder.minesla$setMap(new KingdomMap(seed, server.registryAccess().lookupOrThrow(Registries.BIOME), noises.sampler()));
+        } else {
+            return;
+        }
+        lone(server, stems.get(LevelStem.NETHER), Country.CINDARIA, Cavern.CITY_Y);
+        lone(server, stems.get(LevelStem.END), Country.ESTELARIA, Isles.CITY_Y);
+    }
+
+    private static void lone(MinecraftServer server, LevelStem stem, Country country, int y) {
+        if (stem != null && stem.generator().getBiomeSource() instanceof Holds holder && OldDimensions.settle(server, country)) {
+            long seed = server.getWorldData().worldGenOptions().seed();
+            holder.minesla$setMap(new KingdomMap(seed, server.registryAccess().lookupOrThrow(Registries.BIOME), country, y));
         }
     }
 
@@ -116,8 +153,35 @@ public final class KingdomMap {
         return map == null ? List.of() : map.sites();
     }
 
+    /** As cidades de todas as dimensões, com as do mundo normal primeiro. */
+    public static List<Site> everywhere(MinecraftServer server) {
+        List<Site> all = new ArrayList<>();
+        for (ResourceKey<Level> dimension : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+            ServerLevel level = server.getLevel(dimension);
+            if (level != null) {
+                all.addAll(sites(level));
+            }
+        }
+        return all;
+    }
+
+    /** A capital do Nether ou do End, ou {@code null} se aquele mundo não a tem. */
+    public static Site lone(ServerLevel level) {
+        KingdomMap map = of(level);
+        return map == null ? null : map.lone;
+    }
+
+    public Site lone() {
+        return lone;
+    }
+
     public List<Holder<Biome>> added() {
-        return List.of(biomes);
+        return Arrays.stream(biomes).filter(Objects::nonNull).toList();
+    }
+
+    /** O chão do pouso daquele lado do End. */
+    public BlockPos landing(ServerLevel level, Direction side) {
+        return landings.computeIfAbsent(side, key -> Isles.find(level, key));
     }
 
     public long seed() {
@@ -128,6 +192,10 @@ public final class KingdomMap {
     public Holder<Biome> biome(int quartX, int quartZ, Holder<Biome> original) {
         int x = QuartPos.toBlock(quartX) + 2;
         int z = QuartPos.toBlock(quartZ) + 2;
+        if (lone != null) {
+            boolean ours = lone.distance(x, z) < LONE_MARGIN || lone.country() == Country.ESTELARIA && Isles.isEntrance(x, z);
+            return ours ? biomes[KingdomBiome.city(lone.country()).ordinal()] : original;
+        }
         Country country = Country.at(x, z);
         if (country == null) {
             return original;
@@ -185,7 +253,7 @@ public final class KingdomMap {
         return biomes[KingdomBiome.patch(country, index).ordinal()];
     }
 
-    /** As 24 cidades, país por país: a capital primeiro, depois as cinco menores. */
+    /** As cidades, país por país: a capital primeiro, depois as cinco menores. */
     public List<Site> sites() {
         return Collections.unmodifiableList(sites);
     }

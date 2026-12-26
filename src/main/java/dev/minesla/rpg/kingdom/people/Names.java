@@ -13,7 +13,11 @@ public final class Names {
             {"Amira", "Samir", "Leila", "Omar", "Nadia", "Karim", "Safira", "Rashid", "Yasmin", "Tariq", "Dalila", "Hakim", "Samara", "Nasser", "Zaira", "Jamal",
                     "Aisha", "Farid", "Soraya", "Malik", "Inaya", "Zayd", "Layla", "Idris", "Mina", "Bashir", "Nura", "Salim", "Hana", "Yusuf"},
             {"Selene", "Corvo", "Lilith", "Mordan", "Nyx", "Vesper", "Isolda", "Dorian", "Morgana", "Silas", "Ravena", "Lucian", "Hester", "Ambros", "Elvira",
-                    "Balthus", "Ondina", "Cassius", "Sibila", "Edgar", "Lenora", "Viktor", "Mirela", "Osric", "Perpétua", "Radu", "Zora", "Emil", "Ofélia", "Igor"}};
+                    "Balthus", "Ondina", "Cassius", "Sibila", "Edgar", "Lenora", "Viktor", "Mirela", "Osric", "Perpétua", "Radu", "Zora", "Emil", "Ofélia", "Igor"},
+            {"Ígnea", "Ragnor", "Brasa", "Vulkan", "Carmina", "Durgan", "Escarlate", "Forjo", "Cínzia", "Mordrek", "Faísca", "Torvald", "Pira", "Kragan", "Ruina",
+                    "Basalto", "Fúlvia", "Braz", "Ardena", "Gromm", "Calida", "Ferrão", "Rubina", "Igneo", "Tália", "Drago", "Fornalha", "Caldo", "Sálvia", "Hefesto"},
+            {"Lyra", "Altair", "Vega", "Órion", "Celeste", "Rigel", "Estela", "Sírius", "Aurora", "Cosmo", "Andrômeda", "Castor", "Mira", "Pólux", "Electra", "Leônidas",
+                    "Alcione", "Ícaro", "Cassiopeia", "Deneb", "Halley", "Argo", "Spica", "Zênite", "Nova", "Perseu", "Astra", "Caelum", "Selênia", "Arturo"}};
     private static final String[][] LAST = {
             {"Neveforte", "Pinhobravo", "Geleira", "Lobocinza", "Barbagelo", "Ventonorte", "Pedrafria", "Ursoalto", "Nevoalta", "Fogobrando",
                     "Machadazul", "Montebranco", "Chifredouro", "Gelofino", "Aurora", "Rioquieto", "Peleclara", "Lanternal", "Trenobom", "Invernal"},
@@ -22,9 +26,13 @@ public final class Names {
             {"Areiadourada", "Solnascente", "Palmeiral", "Ventoquente", "Dunalta", "Oásis", "Luzclara", "Escaravelho", "Canelal", "Âmbar",
                     "Miragem", "Falcão", "Sedafina", "Pratazul", "Turquesa", "Caravana", "Estrelasul", "Mirra", "Açafrão", "Tâmara"},
             {"Luanova", "Corvonegro", "Sombralta", "Brumal", "Espinheiro", "Velafria", "Noitefunda", "Cinzaprata", "Roxanoite", "Olhodelua",
-                    "Teiafina", "Cripta", "Murmúrio", "Névoa", "Crepúsculo", "Salgueiro", "Morcegal", "Lamúria", "Vinhanegra", "Penumbra"}};
+                    "Teiafina", "Cripta", "Murmúrio", "Névoa", "Crepúsculo", "Salgueiro", "Morcegal", "Lamúria", "Vinhanegra", "Penumbra"},
+            {"Martelobrasa", "Cinzaviva", "Magmar", "Pedranegra", "Ferrorrubro", "Aço-Quente", "Carvoeiro", "Labareda", "Fornalheiro", "Tiçãozal",
+                    "Braseiro", "Bigornal", "Fuligem", "Lavaclara", "Escória", "Chamalta", "Obsidiana", "Rubrassol", "Punhodaço", "Temperado"},
+            {"Poeiradestrela", "Luzdistante", "Cometa", "Véudenoite", "Constelar", "Meia-Lua", "Nebulosa", "Órbita", "Astrolábio", "Eclipsal",
+                    "Horizonte", "Lumefrio", "Céufundo", "Meteoro", "Solstício", "Clarestela", "Vazio-Calmo", "Prisma", "Equinócio", "Sidéreo"}};
 
-    private static final String[] RULERS = {"Rainha Isolda", "Rei Bastião", "Rei Azir", "Rainha Morgana"};
+    private static final String[] RULERS = {"Rainha Isolda", "Rei Bastião", "Rei Azir", "Rainha Morgana", "Rainha Rubra", "Rei Orin"};
 
     private Names() {}
 

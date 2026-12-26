@@ -13,8 +13,11 @@ import dev.minesla.rpg.stats.SpeedSetting;
 import dev.minesla.rpg.stats.SpeedState;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -70,6 +73,13 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<ItemStack>>> SPOILS =
             ATTACHMENTS.register("spoils", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    /** O portal por onde o jogador entrou em Cindária, para a praça de lá devolvê-lo ao mesmo lugar. Só o servidor usa. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GlobalPos>> NETHER_DOOR =
+            ATTACHMENTS.register("nether_door", () -> AttachmentType.builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO))
+                    .serialize(GlobalPos.CODEC)
                     .copyOnDeath()
                     .build());
 

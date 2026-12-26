@@ -106,8 +106,8 @@ final class TownSpecials {
                 if (a % 9 == 0) {
                     c.set(a, 0, b, Blocks.DIRT_PATH);
                 } else {
-                    c.set(a, 0, b, Landmarks.soil());
-                    c.set(a, 1, b, Landmarks.crop(0, 0));
+                    c.set(a, 0, b, Landmarks.soil(c.palette.country));
+                    c.set(a, 1, b, Landmarks.crop(c.palette.country, 0, 0));
                 }
             }
         }

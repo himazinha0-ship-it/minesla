@@ -7,7 +7,8 @@ import net.minecraft.world.item.Items;
 
 /** A arma que cada guarda carrega: a do reino. */
 final class Arms {
-    private static final String[][] BY_COUNTRY = {{"glacier_halberd", "frostfang"}, {"lightning_spear", "stormneedle"}, {"ember_glaive", "solar_scimitar"}, {"umbral_scythe", "nightfang"}};
+    private static final String[][] BY_COUNTRY = {{"glacier_halberd", "frostfang"}, {"lightning_spear", "stormneedle"}, {"ember_glaive", "solar_scimitar"}, {"umbral_scythe", "nightfang"},
+            {"forge_hammer", "cinder_blade"}, {"eclipse_scythe", "astral_rapier"}};
 
     private Arms() {}
 

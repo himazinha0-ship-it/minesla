@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.level.Level;
 
 /**
  * Onde fica uma cidade: o centro, a altura das ruas e a semente da planta. Com isso, servidor e cliente chegam à mesma cidade.
@@ -50,6 +51,11 @@ public record Site(Country country, int index, int x, int y, int z, long seed) {
 
     public int minZ() {
         return z - size() / 2;
+    }
+
+    /** Se a cidade fica naquela dimensão. */
+    public boolean isIn(Level level) {
+        return level.dimension() == country.dimension;
     }
 
     /** Distância até o quadrado da cidade; 0 dentro dela. */

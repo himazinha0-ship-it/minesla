@@ -12,7 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 
 /**
  * Os biomas dos quatro países, com o país no começo do nome. A ordem é a que as manchas seguem pelo terreno. Cada país tem ainda um
- * bioma para as cidades, sem árvores.
+ * bioma para as cidades, sem árvores. Cindária e Estelária, no fim, só têm esse.
  */
 public enum KingdomBiome {
     NEVARIA_BOREAL_GROVE, NEVARIA_CRYSTAL_TUNDRA, NEVARIA_HOT_SPRINGS_VALE, NEVARIA_BLUE_TAIGA, NEVARIA_FROZEN_PEAKS, NEVARIA_FROST_FIELD,
@@ -22,7 +22,8 @@ public enum KingdomBiome {
     SOLARIA_EMBER_SAVANNA, SOLARIA_RED_DUNES, SOLARIA_OASIS, SOLARIA_GOLDEN_CANYON, SOLARIA_WHEAT_FIELDS, SOLARIA_RUBY_WOODS,
     SOLARIA_GLASS_DESERT, SOLARIA_PALM_COAST, SOLARIA_CITY,
     UMBRALIA_VIOLET_WOODS, UMBRALIA_MIST_SWAMP, UMBRALIA_MUSHROOM_GROVE, UMBRALIA_WHISPERING_FOREST, UMBRALIA_LANTERN_VALE,
-    UMBRALIA_BLACK_MARSH, UMBRALIA_WILLOW_HILLS, UMBRALIA_NIGHT_GARDEN, UMBRALIA_CITY;
+    UMBRALIA_BLACK_MARSH, UMBRALIA_WILLOW_HILLS, UMBRALIA_NIGHT_GARDEN, UMBRALIA_CITY,
+    CINDARIA_CITY, ESTELARIA_CITY;
 
     /** Biomas de terreno de cada país, sem contar o das cidades. */
     static final int PATCHES = 8;
@@ -35,11 +36,13 @@ public enum KingdomBiome {
     public final ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Minesla.id(name().toLowerCase(Locale.ROOT)));
 
     public Country country() {
-        return Country.values()[ordinal() / (PATCHES + 1)];
+        int lands = Country.LANDS.size();
+        int row = ordinal() / (PATCHES + 1);
+        return Country.values()[row < lands ? row : ordinal() - lands * PATCHES];
     }
 
     public boolean isCity() {
-        return ordinal() % (PATCHES + 1) == PATCHES;
+        return this == city(country());
     }
 
     static KingdomBiome patch(Country country, int index) {
@@ -47,7 +50,7 @@ public enum KingdomBiome {
     }
 
     static KingdomBiome city(Country country) {
-        return patch(country, PATCHES);
+        return country.isLand() ? patch(country, PATCHES) : values()[Country.LANDS.size() * PATCHES + country.ordinal()];
     }
 
     /** O bioma dos reinos, ou {@code null} se for um do próprio jogo. */

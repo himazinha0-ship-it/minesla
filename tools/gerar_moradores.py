@@ -8,13 +8,16 @@ from modelagem import Material, Model, ramp, rgb, save_image, save_json
 
 SKIN_TONES = ["#F2CDB0", "#E3B391", "#C98F68", "#9C6846", "#6E4630", "#F6DCC6"]
 HAIR = {"nevaria": ["#E8D49A", "#B5793C", "#6B4426", "#D9D9DE", "#A8472A"], "trovalia": ["#7A3E1E", "#3A2A20", "#A8472A", "#8C8C90"],
-        "solaria": ["#1E1612", "#2E2018", "#4A3020", "#120E0C"], "umbralia": ["#17141C", "#C9C4D6", "#3C2A4A", "#5A1E2A"]}
+        "solaria": ["#1E1612", "#2E2018", "#4A3020", "#120E0C"], "umbralia": ["#17141C", "#C9C4D6", "#3C2A4A", "#5A1E2A"],
+        "cindaria": ["#1C1412", "#8A2A18", "#D8602A", "#5A5250"], "estelaria": ["#F0ECF8", "#B8A8E0", "#5A6AB0", "#2A2440"]}
 # Cores de cada país: roupa principal (quatro variações), detalhe, couro e pele de bicho.
 CLOTHES = {
     "nevaria": (["#3E6A9A", "#56708A", "#7A4A42", "#4E6E5E"], "#D8E4EE", "#5A3E2A", "#E8E4DA"),
     "trovalia": (["#8A4A2A", "#6A5A3A", "#4E5A62", "#7A3228"], "#D8A040", "#4A2E1C", "#8A6A48"),
     "solaria": (["#E8DCC0", "#D8A048", "#3E8A8A", "#B8543A"], "#F0C850", "#7A5230", "#F4ECD8"),
     "umbralia": (["#4A3466", "#2E2A3E", "#5E2438", "#3A4A4E"], "#A884D8", "#241C2A", "#6A6078"),
+    "cindaria": (["#5A2A22", "#3E3836", "#7A3A1E", "#4E3040"], "#E8A03C", "#241A16", "#6A4A3A"),
+    "estelaria": (["#E8E0D0", "#7A6AB0", "#3A3E78", "#A890C8"], "#C8A8F0", "#4A4468", "#F4F0FF"),
 }
 
 
@@ -174,7 +177,12 @@ def helmet(skin, metal, trim):
 
 
 STEEL = {"nevaria": ("#C8D4DE", "#3E6AB0", "#2E5596"), "trovalia": ("#8C8A88", "#C07838", "#6E2E22"),
-         "solaria": ("#E0C070", "#3E8A8A", "#F0E8D4"), "umbralia": ("#4A4656", "#A070D8", "#2E1E46")}
+         "solaria": ("#E0C070", "#3E8A8A", "#F0E8D4"), "umbralia": ("#4A4656", "#A070D8", "#2E1E46"),
+         "cindaria": ("#3A3434", "#F08030", "#7A1E16"), "estelaria": ("#F0E8D8", "#B890F0", "#2E3270")}
+# Peles próprias de cada povo; quem não está aqui usa todas.
+TONES = {"solaria": SKIN_TONES[2:5], "umbralia": ["#E8DCDC", "#D8C8CC", "#C0AEB8", "#F0E4E4"],
+         "cindaria": ["#B8785A", "#8A5442", "#6A4038", "#C88A6A"], "estelaria": ["#DCD4EC", "#C4BCE0", "#E8E0F0", "#A8A0C8"]}
+EYES = {"umbralia": ["#B83A4A", "#A070D8", "#5AB0A8"], "cindaria": ["#F0A030", "#D85020", "#6A4A2A"], "estelaria": ["#8A6AF0", "#5AB8E8", "#E0B0F8"]}
 
 
 def person(country, job, look):
@@ -182,13 +190,11 @@ def person(country, job, look):
     pick = skin.random
     mains, accent, leather, fur = CLOTHES[country]
     main = mains[look % 4]
-    tones = SKIN_TONES if country != "umbralia" else ["#E8DCDC", "#D8C8CC", "#C0AEB8", "#F0E4E4"]
-    if country == "solaria":
-        tones = SKIN_TONES[2:5]
+    tones = TONES.get(country, SKIN_TONES)
     cold = country == "nevaria"
     beard = 0 if look % 2 else pick.choice((0, 1, 2) if job != "noble" else (0, 1))
     hair = pick.choice(HAIR[country])
-    eyes = pick.choice(["#3A6EA8", "#4A7A3E", "#6A4A2A", "#2A2A32"] if country != "umbralia" else ["#B83A4A", "#A070D8", "#5AB0A8"])
+    eyes = pick.choice(EYES.get(country, ["#3A6EA8", "#4A7A3E", "#6A4A2A", "#2A2A32"]))
     style = (1, 3, 0, 2)[look % 4]
     if job == "guard":
         metal, trim, cloth = STEEL[country]
@@ -211,7 +217,7 @@ def person(country, job, look):
     accent = "#E8C46A" if job in ("noble", "clerk", "mage", "banker") else accent
     outfit(skin, main, accent, leather, fur, **options[job])
     face(skin, pick.choice(tones), hair, style, eyes, beard)
-    if job == "mage" or country == "umbralia" and job == "noble":
+    if job == "mage" or country in ("umbralia", "estelaria") and job == "noble":
         hood(skin, main)
     elif job == "hunter" or job == "farmer" and cold and look % 2 == 0:
         cap(skin, "#7A6248", fur)
@@ -251,7 +257,7 @@ def cape(skin, main, trim):
 
 
 def ruler(country):
-    """Isolda, Bastião, Azir e Morgana: um rosto só para cada um."""
+    """Isolda, Bastião, Azir, Morgana, Rubra e Orin: um rosto só para cada um."""
     skin = Skin(f"{country}/ruler")
     if country == "nevaria":
         outfit(skin, "#E4ECF4", "#4C84D4", "#3C5C8C", "#FFFFFF", robe=True, collar=True, sleeves="#C4D4E8")
@@ -277,6 +283,23 @@ def ruler(country):
         crown(skin, "#F4CC74", "#D04A34")
         skin.dot("body", "front", 2, 1, "#F4CC74", True, 4, 1)
         skin.dot("body", "front", 3, 2, "#D04A34", True, 2, 1)
+    elif country == "cindaria":
+        # Avental de ferreira por cima da roupa de rainha, luvas de forja e um risco de fuligem.
+        outfit(skin, "#7A1A16", "#F0A83C", "#241A16", "#6A4A3A", apron="#2E2624", gloves=True, sleeves="#4A1412", trousers="#1E1816")
+        face(skin, "#8A5442", "#C83A18", 3, "#F0A030", 0)
+        cape(skin, "#3A1010", "#F0A83C")
+        crown(skin, "#E8B048", "#F04020", True)
+        skin.dot("head", "front", 5, 5, "#3A2A28", w=2)
+        skin.dot("body", "front", 3, 5, "#F06A20", True, 2, 2)
+    elif country == "estelaria":
+        # Manto de noite com estrelas e olhos claros demais.
+        outfit(skin, "#242858", "#C8A8F0", "#4A4468", "#F4F0FF", robe=True, sleeves="#E8E0F0")
+        face(skin, "#C4BCE0", "#F0ECF8", 0, "#D8F0FF", 2)
+        cape(skin, "#14173A", "#C8A8F0")
+        for x, y in ((1, 2), (5, 1), (3, 4), (6, 6), (0, 7), (4, 9), (2, 10)):
+            skin.dot("body", "back", x, y, "#FFF4C8", True, 1, 1)
+        skin.dot("body", "front", 3, 3, "#FFF4C8", True, 2, 2)
+        crown(skin, "#E8E0F8", "#8AE0FF", True)
     else:
         outfit(skin, "#281C34", "#AC50F8", "#140C1C", "#3E2E4E", robe=True, sleeves="#342344")
         face(skin, "#E8DCDC", "#17141C", 3, "#A070D8", 0)
@@ -291,7 +314,7 @@ def emissary(country, look):
     skin = Skin(f"{country}/emissary/{look}")
     mains, accent, leather, fur = CLOTHES[country]
     outfit(skin, mains[look % 4], accent, leather, fur, collar=country == "nevaria", trousers="#3A342E", gloves=True)
-    face(skin, skin.random.choice(SKIN_TONES), skin.random.choice(HAIR[country]), (1, 3, 0, 2)[look], "#4A7A3E", 0 if look % 2 else 1)
+    face(skin, skin.random.choice(TONES[country] if country in ("cindaria", "estelaria") else SKIN_TONES), skin.random.choice(HAIR[country]), (1, 3, 0, 2)[look], "#4A7A3E", 0 if look % 2 else 1)
     for y in range(10):
         skin.dot("body", "front", min(6, 7 - y * 7 // 9), y, "#F4F2EA", True, 2, 1)
         skin.dot("body", "back", min(6, y * 7 // 9), y, "#F4F2EA", True, 2, 1)
@@ -458,7 +481,7 @@ def carriage():
                                                          "animation.carriage.idle": door(0.05, 0, 0)}}, "animations/carriage.animation.json")
 
 
-COUNTRIES = ("nevaria", "trovalia", "solaria", "umbralia")
+COUNTRIES = ("nevaria", "trovalia", "solaria", "umbralia", "cindaria", "estelaria")
 JOBS = ("shopkeeper", "clerk", "coachman", "guard", "smith", "farmer", "miner", "mage", "hunter", "noble", "banker")
 
 if __name__ == "__main__":
@@ -479,4 +502,4 @@ if __name__ == "__main__":
         hunter(number).save(f"hunter_{number}")
     accessories()
     carriage()
-    print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + 4 + len(HEROES) + len(OUTLAWS) + 3)
+    print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + len(COUNTRIES) + len(HEROES) + len(OUTLAWS) + 3)
