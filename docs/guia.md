@@ -551,9 +551,9 @@ A D A
 - Para lutar de novo depois de vencer, use um Núcleo Arcano no altar apagado.
 - Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem e as salas não trancam.
 
-Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. No nível 300 eles também recebem um sexto do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
+Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. No nível 300 eles também recebem um oitavo do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
 
-Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 60. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
+Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 70. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
 
 | Boss | Vida | Dano base | XP | Armas que solta |
 | --- | --- | --- | --- | --- |
@@ -726,7 +726,7 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | A | 3.000 | +75% | +25% |
 | S | 6.000 | +100% | +30% |
 
-O bônus do rank e o do título em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 125 corações e chega ao rank S fica com 250. Título nunca aumenta a Defesa. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
+O bônus do rank e os dos títulos em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 125 corações e chega ao rank S fica com 250. Título nunca aumenta a Defesa. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
 
 ### Carruagem
 
@@ -769,14 +769,14 @@ As entregas e a cerimônia são cenas. Segure Espaço para pular.
 
 ### Títulos
 
-Você guarda todos os títulos que ganhar, mas só o que está em uso dá bônus e aparece embaixo do seu nome.
+Você guarda todos os títulos que ganhar e usa **até 2 ao mesmo tempo**. Os bônus deles se somam, e os dois aparecem acima do seu nome. Se pôr um terceiro, sai o mais antigo. Nenhum título dá Defesa.
 
 | Título | Como ganhar | Bônus |
 | --- | --- | --- |
 | Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status, menos Defesa |
 | Caçador de Recompensas | 20 contratos | +30% de Força |
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
-| Senhor das Dungeons | Vencer os 6 bosses | +15% em Força, Destreza, Magia e Vigor e +2 corações |
+| Senhor das Dungeons | Vencer os 6 bosses | +45% em todos os status, menos Defesa, e +2 corações |
 
 Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
 

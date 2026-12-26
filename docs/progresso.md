@@ -14,4 +14,7 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Aventureiros vivos e títulos (0.9.3, pedido do Ever em 26/12/2026):** bolsa, trocas, armaduras, luta com cabeça, rendição; rank e títulos multiplicam
   por cima dos +500%; vida dos mobs em números e corações em uma fileira. Não conferido: som, multiplayer de verdade, Windows e o equilíbrio dos bosses
   contra quem tem rank S. As dungeons de missão por rank estão sendo feitas no branch `claude/project-thread-us466g`.
-- As fases 10 a 12 não foram aprovadas.
+- **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. Sai na próxima versão,
+  junto com o rebalanceamento (`claude/rebalanceamento`), as dungeons de missão (`claude/project-thread-us466g`) e os artefatos (`claude/artefatos-e-critico`).
+  Os artefatos vêm só dos baús das dungeons de missão, então só dão para ligar com os dois branches juntos (em `QuestDungeons.roll`); os bosses não os soltam.
+- **Fase 10 (Nether e End):** aprovada; começa quando essa versão sair. As fases 11 e 12 não foram aprovadas.

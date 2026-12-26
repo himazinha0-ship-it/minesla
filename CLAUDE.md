@@ -102,7 +102,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
-- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 6 e
+- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 8 e
   o causado sobe até 26x (`damageScale`) conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência.
   Um parry cancela o golpe no meio do tick dele: depois de ferir alguém, confira se `move` ainda é o mesmo.
   O boss segura o próprio item que solta. `Foes` decide quem um disparo ou perigo fere, tanto de boss quanto de jogador.
@@ -136,8 +136,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
-- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e o título em uso se somam em `StatService.honor` e multiplicam o que os
-  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status e somem com quem é procurado; Inimigo Público nunca.
+- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
+  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.
 - **Bolsa e juízo dos aventureiros (pedido do Ever em 26/12/2026):** `Pack` é só dado e enche em `Life`, sem criatura; `Outfit` é a escada de armaduras, `Goods` os achados e
   `HeroTrade` o negócio. Na luta, `Wits` decide avançar, estudar, recuar e desviar, e `Adventurer.judge`, fugir ou se render. `-Proteiro=reino:briga` mostra uma briga inteira; `reino:conversas`, as falas.
 - **Cenas do trono** (`RoyalScenes`): o prêmio é entregue no fim da cena, e também se o jogador pular, sair ou cair a conexão.

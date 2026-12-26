@@ -79,8 +79,8 @@ public final class Talk {
             Guild.abandon(player, detail);
             return;
         }
-        if (action.equals("title")) {
-            Reputation.use(player, detail);
+        if (action.equals("title") || action.equals("untitle")) {
+            Reputation.wear(player, detail, action.equals("title"));
             return;
         }
         Entity entity = player.level().getEntity(entityId);

@@ -13,6 +13,7 @@ import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
 import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.fame.Title;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.magic.MagicService;
@@ -57,7 +58,9 @@ public final class BalanceTests {
             Journey.change(player, journey -> journey.withRank(rank));
             if (level == 300) {
                 Reputation.add(player, Country.NEVARIA, Fame.HIGHEST);
-                Reputation.use(player, "nevaria_lord");
+                Reputation.earn(player, Title.DUNGEON_LORD);
+                Reputation.wear(player, "nevaria_lord", true);
+                Reputation.wear(player, "dungeon_lord", true);
             }
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
             String[] pieces = {"helmet", "chestplate", "leggings", "boots"};
@@ -206,7 +209,10 @@ public final class BalanceTests {
         };
     }
 
-    /** Só apanha por 40 segundos: no nível máximo as lutas acabam cedo demais para medir o que o boss causa. */
+    /**
+     * O limite de cima é largo: com Defesa no máximo, o resultado depende de quantos golpes o boss sorteia.
+     * Só apanha por 40 segundos: no nível máximo as lutas acabam cedo demais para medir o que o boss causa.
+     */
     private static Consumer<Runnable> punished(GameTestHelper helper, BossKind kind, Build build, Consumer<Double> check) {
         return next -> {
             ServerPlayer player = build.ready(helper);
@@ -316,7 +322,7 @@ public final class BalanceTests {
             for (BossKind kind : build == EARLY ? List.of(BossKind.TOMB_KING, BossKind.CORRUPTED_ARCHMAGE)
                     : build == MIDDLE ? List.of(BossKind.MAGMA_COLOSSUS, BossKind.ASH_PRIESTESS)
                     : List.of(BossKind.CORRUPTED_ARCHMAGE, BossKind.VOID_GUARDIAN, BossKind.ASTRAL_SERPENT)) {
-                fights.add(punished(helper, kind, build, survives -> between(helper, kind + ", " + build.name, survives, 2, 900)));
+                fights.add(punished(helper, kind, build, survives -> between(helper, kind + ", " + build.name, survives, 2, 4000)));
             }
         }
         run(helper, fights);

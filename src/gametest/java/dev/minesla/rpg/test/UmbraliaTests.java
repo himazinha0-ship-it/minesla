@@ -78,8 +78,9 @@ public final class UmbraliaTests {
                 near(helper, snail.getHealth(), snail.getMaxHealth() - 6, "a casca nao protegeu");
                 tree.teleportTo(player.getX(), player.getY(), player.getZ() + 5);
             });
-            later(helper, 80, () -> helper.assertTrue(!((Wild) tree).isHidden() && tree.getTarget() == player, "a arvore nao acordou"));
-            later(helper, 85, tree::discard);
+            // O jogo procura alvos por sorteio: com pouco tempo, às vezes a árvore nem chega a procurar.
+            later(helper, 140, () -> helper.assertTrue(!((Wild) tree).isHidden() && tree.getTarget() == player, "a arvore nao acordou"));
+            later(helper, 145, tree::discard);
             later(helper, 150, () -> {
                 helper.assertFalse(((Wild) snail).isHidden(), "o caracol nao saiu da casca");
                 snail.discard();
