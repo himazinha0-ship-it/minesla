@@ -18,6 +18,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   de verdade, FPS em uma placa de vídeo, equilíbrio das lutas.
 - **Artefatos e crítico (pedido do Ever em 26/12/2026):** 50 artefatos nos baús das dungeons de missão, menu no `K`, crítico por chance. Com tudo no máximo e cinco
   lendários bons, o Arquimago cai em 10 golpes (sem artefatos, 25). Não conferido: multiplayer de verdade, som e Windows.
-- **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. Sai na próxima versão,
-  junto com o rebalanceamento, as dungeons de missão e os artefatos, já juntos em `claude/artefatos-e-critico`.
-- **Fase 10 (Nether e End):** aprovada; começa quando essa versão sair. As fases 11 e 12 não foram aprovadas.
+- **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. 
+- **Versão 0.9.4:** junta o rebalanceamento, os números de dano, as dungeons das missões, os artefatos e os dois títulos. Falta o Ever testar.
+- **Fase 10 (Nether e End):** aprovada e em andamento. As fases 11 e 12 não foram aprovadas.

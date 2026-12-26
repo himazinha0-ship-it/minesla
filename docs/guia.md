@@ -1,6 +1,6 @@
 # Guia de Minesla: Swords, Legends & Arcana
 
-Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para quatro reinos. Este guia vale para a versão 0.9.3 do mod.
+Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para quatro reinos. Este guia vale para a versão 0.9.4 do mod.
 
 ## Instalação
 
