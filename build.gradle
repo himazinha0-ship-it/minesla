@@ -46,6 +46,10 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = file('runs/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'minesla_tests'
+            // -Ptestes=expressao roda só os testes cujo nome combina com ela.
+            if (project.hasProperty('testes')) {
+                systemProperty 'minesla.tests', project.testes
+            }
             loadedMods = [mods.minesla, mods.minesla_tests]
         }
         // Abre o jogo, cria um mundo, tira imagens e fecha sozinho.

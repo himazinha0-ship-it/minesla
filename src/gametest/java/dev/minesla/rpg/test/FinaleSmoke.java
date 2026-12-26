@@ -4,20 +4,19 @@ import static dev.minesla.rpg.test.SmokeClient.command;
 import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
 
+import dev.minesla.rpg.client.kingdom.Cinema;
 import dev.minesla.rpg.finale.DragonMove;
 import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.finale.VoidDragon;
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.people.Job;
 import dev.minesla.rpg.network.KingdomActionPayload;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** A batalha final: {@code batalha:golpes} mostra o dragão, {@code batalha:cenas}, as quatro cenas, e {@code batalha:luta}, a luta com os reis. */
@@ -28,7 +27,6 @@ final class FinaleSmoke {
     private FinaleSmoke() {}
 
     static void script(String script) {
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FinaleSmoke::look);
         command(1, "difficulty normal");
         command(1, "gamerule doMobSpawning false");
         command(1, "gamerule sendCommandFeedback false");
@@ -101,6 +99,10 @@ final class FinaleSmoke {
     }
 
     private static void scenes() {
+        // Sem títulos, a guarda de Estelária põe o jogador para fora da sala do trono.
+        for (Country country : Country.values()) {
+            command(1, "minesla reputacao " + country.id() + " @s 320");
+        }
         command(1, "minesla batalha unir");
         command(1, "minesla batalha trono");
         SmokeClient.settle();
@@ -137,24 +139,15 @@ final class FinaleSmoke {
 
     private static void camera(float degrees, float away, float up) {
         orbit = away == 0 ? null : new float[] {degrees, away, up};
+        Cinema.film(away == 0 ? null : FinaleSmoke::look);
         Minecraft.getInstance().options.hideGui = true;
         Minecraft.getInstance().options.setCameraType(away == 0 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
     }
 
-    private static void look(ViewportEvent.ComputeCameraAngles event) {
-        var level = Minecraft.getInstance().level;
-        List<VoidDragon> found = orbit == null || level == null ? List.of()
-                : level.getEntitiesOfClass(VoidDragon.class, new net.minecraft.world.phys.AABB(-200, -100, -200, 200, 200, 200));
-        if (found.isEmpty() || dev.minesla.rpg.client.kingdom.Cinema.isActive()) {
-            return;
-        }
-        VoidDragon dragon = found.getFirst();
-        float partialTick = (float) event.getPartialTick();
-        Vec3 middle = dragon.getPosition(partialTick).add(0, 7, 0);
-        Vec3 eye = middle.add(Vec3.directionFromRotation(0, dragon.getViewYRot(partialTick) + orbit[0]).scale(orbit[1])).add(0, orbit[2] - 7, 0);
-        ((dev.minesla.rpg.mixin.CameraAccess) event.getCamera()).minesla$setPosition(eye);
-        Vec3 way = middle.subtract(eye);
-        event.setYaw((float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90);
-        event.setPitch((float) -(Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG));
+    private static Cinema.View look(float partialTick) {
+        List<VoidDragon> found = Minecraft.getInstance().level.getEntitiesOfClass(VoidDragon.class, new AABB(-200, -100, -200, 200, 200, 200));
+        Vec3 at = found.isEmpty() ? new Vec3(0, 65, 0) : found.getFirst().getPosition(partialTick);
+        float yaw = found.isEmpty() ? 180 : found.getFirst().getViewYRot(partialTick);
+        return new Cinema.View(at.add(Vec3.directionFromRotation(0, yaw + orbit[0]).scale(orbit[1])).add(0, orbit[2], 0), at.add(0, 7, 0));
     }
 }

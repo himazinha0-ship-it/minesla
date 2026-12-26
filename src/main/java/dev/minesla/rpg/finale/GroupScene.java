@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -37,13 +38,13 @@ public final class GroupScene {
         this.kind = kind;
     }
 
-    static GroupScene start(Kind kind, List<ServerPlayer> party, Vec3 origin, float yaw, List<Integer> actors) {
+    static GroupScene start(Kind kind, ServerLevel level, List<ServerPlayer> party, Vec3 origin, float yaw, List<Integer> actors) {
         for (int i = 0; i < party.size(); i++) {
             ServerPlayer player = party.get(i);
             player.stopRiding();
             player.closeContainer();
             Vec3 at = spot(kind, origin, yaw, i, 0);
-            player.teleportTo(player.serverLevel(), at.x, at.y, at.z, yaw(kind, yaw), 0);
+            player.teleportTo(level, at.x, at.y, at.z, yaw(kind, yaw), 0);
             PacketDistributor.sendToPlayer(player, new FinalePayload(kind, origin, yaw, i, actors));
         }
         return new GroupScene(kind);

@@ -19,6 +19,8 @@ public final class FinaleScene implements Cinema.Shot {
 
     private final FinalePayload scene;
     private int age;
+    /** Para onde o dragão olhava quando caiu. */
+    private float facing = Float.NaN;
 
     private FinaleScene(FinalePayload scene) {
         this.scene = scene;
@@ -124,15 +126,20 @@ public final class FinaleScene implements Cinema.Shot {
             return new Cinema.View(at(-33 - part * 3, 9 - part * 4, 2.4), dragon.add(0, 9, 0));
         }
         float part = ease(196, Kind.RISE.ticks, now);
-        return new Cinema.View(at(Mth.lerp(part, -21, -30), Mth.lerp(part, -9, -4), Mth.lerp(part, 5, 7)), dragon.add(0, 10, 0));
+        return new Cinema.View(at(Mth.lerp(part, -26, -38), Mth.lerp(part, -11, -5), Mth.lerp(part, 4, 7)), dragon.add(0, 14, 0));
     }
 
     private Cinema.View fall(float now, float partialTick) {
         Vec3 dragon = actor(scene.actors().size() - 1, partialTick, scene.origin());
         if (now < VoidDragon.DEATH_TICKS + 14) {
+            // De frente para ele, girando devagar até o outro lado.
+            if (now < 3 || Float.isNaN(facing)) {
+                Entity fallen = Minecraft.getInstance().level.getEntity(scene.actors().getLast());
+                facing = fallen == null ? scene.yaw() + 180 : fallen.getYRot();
+            }
             float part = ease(0, VoidDragon.DEATH_TICKS + 14, now);
-            Vec3 eye = GroupScene.local(scene.origin(), scene.yaw() + 150 + part * 45, 27 - part * 3, 0, 9 - part * 3);
-            return new Cinema.View(eye, dragon.add(0, 6 - part * 2, 0));
+            Vec3 eye = GroupScene.local(dragon, facing + 48 - part * 70, 42 - part * 10, 0, 10 - part * 5);
+            return new Cinema.View(eye, dragon.add(0, 7 - part * 3, 0));
         }
         float part = ease(VoidDragon.DEATH_TICKS + 14, Kind.FALL.ticks, now);
         return new Cinema.View(at(Mth.lerp(part, -15, -18.5), Mth.lerp(part, 5, -3), Mth.lerp(part, 3.4, 2)), at(-26, 0, 1.4));

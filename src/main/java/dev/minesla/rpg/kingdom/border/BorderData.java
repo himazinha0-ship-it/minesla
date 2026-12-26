@@ -66,7 +66,11 @@ public final class BorderData extends SavedData {
         holders[post] = country;
     }
 
-    /** Até o fim da batalha dos seis reinos, por exemplo. */
+    /** Com a trégua, nenhuma guerra começa sozinha: vale até o fim da batalha dos seis reinos, por exemplo. */
+    public boolean hasTruce() {
+        return truce;
+    }
+
     public void setTruce(boolean truce) {
         this.truce = truce;
         setDirty();

@@ -54,13 +54,13 @@ final class Council {
                 Soldier guard = ModEntities.SOLDIER.get().create(level);
                 Vec3 beside = place(DOOR + i * 2.6 + 1.2, side * 1.7);
                 guard.moveTo(beside.x, beside.y, beside.z, yaw + 180, 0);
-                guard.become(country, Soldier.Duty.ALLY, 0, strength, i * 2 + side);
+                guard.become(country, Soldier.Duty.ALLY, 0, strength, i * 2 + 1 + side);
                 level.addFreshEntity(guard);
                 guards.add(guard);
             }
         }
         actors.add(host.getId());
-        scene = GroupScene.start(GroupScene.Kind.ARRIVAL, party, origin, yaw, actors);
+        scene = GroupScene.start(GroupScene.Kind.ARRIVAL, level, party, origin, yaw, actors);
     }
 
     /** Medido a partir do rei; o tapete da sala fica um degrau abaixo dele. */
@@ -77,7 +77,7 @@ final class Council {
         if (scene.tick(party)) {
             if (scene.kind() == GroupScene.Kind.ARRIVAL) {
                 settle();
-                scene = GroupScene.start(GroupScene.Kind.PORTAL, party, origin, yaw, actors);
+                scene = GroupScene.start(GroupScene.Kind.PORTAL, level, party, origin, yaw, actors);
                 return false;
             }
             return true;
@@ -96,7 +96,10 @@ final class Council {
             int own = age - i * EACH;
             if (own == 2) {
                 level.playSound(null, king.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.NEUTRAL, 12, 0.85F + i * 0.07F);
-                walk(i, 0.62);
+                king.walkTo(place(PLACES[i][0], PLACES[i][1]), 0.62);
+            } else if (own == 20) {
+                // Os guardas andam mais depressa: saem depois para não passar na frente do rei.
+                follow(i);
             } else if (own == 24) {
                 king.say("arrive");
             } else if (own == 96) {
@@ -108,8 +111,7 @@ final class Council {
         }
     }
 
-    private void walk(int i, double pace) {
-        kings.get(i).walkTo(place(PLACES[i][0], PLACES[i][1]), pace);
+    private void follow(int i) {
         for (int side = 0; side < 2; side++) {
             double out = PLACES[i][1] + (PLACES[i][1] < 0 ? -1 : 1) * (1.4 + side * 1.2);
             guards.get(i * 2 + side).stationAt(place(PLACES[i][0] + 1.2 - side * 0.6, Math.clamp(out, -9, 9)));
@@ -121,7 +123,8 @@ final class Council {
         for (int i = 0; i < kings.size(); i++) {
             Vec3 at = place(PLACES[i][0], PLACES[i][1]);
             kings.get(i).teleportTo(at.x, at.y, at.z);
-            walk(i, 0.6);
+            kings.get(i).walkTo(at, 0.6);
+            follow(i);
         }
     }
 

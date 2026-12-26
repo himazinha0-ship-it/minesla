@@ -14,6 +14,8 @@ import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorSet;
+import dev.minesla.rpg.finale.LastBattle;
+import dev.minesla.rpg.finale.VoidDragon;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
@@ -447,5 +449,64 @@ public final class BalanceTests {
                 punished(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, survives -> between(helper, "ETERNAL_CLOCKMAKER contra TOP", survives, 3, 100_000)),
                 punished(helper, BossKind.ECLIPSE_SERAPH, TOP, survives -> between(helper, "ECLIPSE_SERAPH contra TOP", survives, 3, 100_000)),
                 punished(helper, BossKind.ECLIPSE_SERAPH, GLASS, survives -> between(helper, "ECLIPSE_SERAPH contra GLASS", survives, 0.5, 100_000))));
+    }
+
+    /**
+     * A batalha final, com alguém que alcança o dragão sempre que ele está no chão e bate na parte mais próxima. Não desvia de nada, então o
+     * dano recebido é o pior caso, e o tempo é o melhor.
+     */
+    private static Consumer<Runnable> finale(GameTestHelper helper, Build build, double fastest, double slowest) {
+        return next -> {
+            ServerPlayer player = build.ready(helper);
+            FinaleTests.battle(helper, List.of(player), () -> finaleTurn(helper, build, player, (int) helper.getTick(), new double[3], result -> {
+                System.out.printf(Locale.ROOT, "[balanco] soldados que sobraram: %d de 60%n", LastBattle.current().soldiersLeft());
+                report("Dragao do Vazio", build, result);
+                LastBattle.stop();
+                leave(player);
+                between(helper, "segundos contra o dragao, " + build.name, result.ticks / 20.0, fastest, slowest);
+                next.run();
+            }));
+        };
+    }
+
+    private static void finaleTurn(GameTestHelper helper, Build build, ServerPlayer player, int start, double[] sums, Consumer<Result> done) {
+        VoidDragon dragon = LastBattle.current().dragon();
+        int ticks = (int) helper.getTick() - start;
+        if (!dragon.isAlive() || ticks >= LONGEST * 3) {
+            done.accept(new Result((int) sums[1], ticks, sums[0], player.getMaxHealth(), Math.max(0, dragon.getHealth() / dragon.getMaxHealth())));
+            return;
+        }
+        double lost = player.getMaxHealth() - player.getHealth();
+        sums[0] += lost;
+        sums[2] = Math.max(sums[2], lost);
+        player.setHealth(player.getMaxHealth());
+        player.clearFire();
+        net.minecraft.world.entity.Entity part = nearest(player, dragon);
+        boolean reach = part.getY() < 70;
+        if (reach) {
+            Vec3 way = player.position().subtract(part.position()).multiply(1, 0, 1);
+            Vec3 spot = part.position().add((way.lengthSqr() < 0.01 ? new Vec3(0, 0, -1) : way.normalize()).scale(part.getBbWidth() / 2 + 1.5));
+            player.moveTo(Math.clamp(spot.x, -40, 40), 65, Math.clamp(spot.z, -40, 40), player.getYRot(), 0);
+            player.setDeltaMovement(Vec3.ZERO);
+        }
+        player.tick();
+        player.doTick();
+        float before = dragon.getHealth();
+        if (reach && player.getAttackStrengthScale(0.5F) >= 1) {
+            player.attack(part);
+        }
+        if (dragon.getHealth() < before) {
+            sums[1]++;
+        }
+        if (ticks % 1200 == 1199) {
+            System.out.printf(Locale.ROOT, "[balanco] dragao %.0f%%, etapa %d, soldados %d, maior golpe %.0f de %.0f%n", dragon.getHealth() / dragon.getMaxHealth() * 100,
+                    dragon.stage(), LastBattle.current().soldiersLeft(), sums[2], player.getMaxHealth());
+        }
+        BossTests.later(helper, 1, () -> finaleTurn(helper, build, player, start, sums, done));
+    }
+
+    @GameTest(template = PLATFORM, batch = "balanco9", timeoutTicks = 60000)
+    public static void theLastBattleIsTheHardest(GameTestHelper helper) {
+        run(helper, List.of(finale(helper, LATE, 240, 720), finale(helper, TOP.withArtifacts().withEnchants(), 90, 420)));
     }
 }

@@ -4,6 +4,8 @@ As poses não são animações gravadas: DragonBody (Java) dobra os ossos no ser
 acertarem onde o corpo aparece. Os pivôs daqui e os de lá precisam ser iguais.
 """
 
+import math
+
 from modelagem import Material, Model, ramp
 
 HIDE = Material("void_hide", ramp("#07050f", "#120d20", "#1f1735", "#30244f", "#483870"), "rock", veins="#7a2cc8")
@@ -107,8 +109,11 @@ def void_dragon():
             on("jaw", x * 4.8, 39.8, z - 27.4 + i * 3.4, 1.3, 2.8 if i else 4.4, 1.3, HORN)
         # Três chifres de cada lado: o de cima é o maior.
         for spread, up, length, low in ((4, 30, 20, 50), (7, 8, 16, 46), (7.6, -16, 11, 41)):
-            on("head", x * spread, low, z + length / 2 - 1, 3.6, 3.6, length, HORN, ("x", up), (x * spread, low + 1.8, z - 1))
-            on("head", x * (spread + 0.4), low + 0.8 + length * 0.55 * up / 45, z + length * 1.24 - 1, 2, 2, length * 0.7, HORN, ("x", up * 0.55))
+            on("head", x * spread, low, z + length / 2 - 1, 3.6, 3.6, length, HORN, ("x", -up), (x * spread, low + 1.8, z - 1))
+            # A ponta nasce onde a base acaba, um pouco para dentro dela, e curva para trás.
+            angle = math.radians(up)
+            high, back = low + 1.8 + (length - 1.5) * math.sin(angle), z - 1 + (length - 1.5) * math.cos(angle)
+            on("head", x * spread, high - 1.1, back + length * 0.35, 2.2, 2.2, length * 0.7, HORN, ("x", -up * 0.45), (x * spread, high, back))
         on("head", x * 8.6, 40, z + 3, 1, 10, 9, SKIN, ("y", 34 * x))
 
     # Asas: braço, três dedos e a pele entre eles, com veios de luz.

@@ -1,6 +1,6 @@
 package dev.minesla.rpg.client.kingdom;
 
-import dev.minesla.rpg.mixin.CameraAccess;
+import it.unimi.dsi.fastutil.floats.Float2ObjectFunction;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,8 +17,8 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /** O que toda cena tem em comum: câmera de fora, faixas pretas, controles travados e pular segurando uma tecla. */
 public final class Cinema {
@@ -34,13 +34,24 @@ public final class Cinema {
         }
     }
 
-    record View(Vec3 eye, Vec3 target) {}
+    public record View(Vec3 eye, Vec3 target) {
+        public float yaw() {
+            Vec3 look = target.subtract(eye);
+            return (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90;
+        }
+
+        public float pitch() {
+            Vec3 look = target.subtract(eye);
+            return (float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG);
+        }
+    }
 
     private static final int SKIP_TICKS = 25;
     /** Ticks para a tela escurecer ou clarear. */
     static final int FADE = 8;
 
-    private static Shot shot;
+    private static @Nullable Shot shot;
+    private static @Nullable Float2ObjectFunction<View> studio;
     /** A fala da cena, embaixo da imagem. */
     private static Component caption;
     private static int held;
@@ -135,15 +146,14 @@ public final class Cinema {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
-        if (shot != null) {
-            View view = shot.view((float) event.getPartialTick());
-            Vec3 look = view.target.subtract(view.eye);
-            ((CameraAccess) event.getCamera()).minesla$setPosition(view.eye);
-            event.setYaw((float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90);
-            event.setPitch((float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
-        }
+    /** De onde se vê agora, ou {@code null} para a câmera normal. */
+    public static @Nullable View view(float partialTick) {
+        return shot != null ? shot.view(partialTick) : studio != null ? studio.get(partialTick) : null;
+    }
+
+    /** Uma câmera solta, para as demonstrações. */
+    public static void film(@Nullable Float2ObjectFunction<View> camera) {
+        studio = camera;
     }
 
     @SubscribeEvent

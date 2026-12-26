@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -88,6 +89,12 @@ public final class VoidDragonRenderer extends GeoEntityRenderer<VoidDragon> {
     @Override
     public @Nullable RenderType getRenderType(VoidDragon dragon, ResourceLocation texture, @Nullable MultiBufferSource buffers, float partialTick) {
         return dragon.deathTime > 0 ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
+    }
+
+    /** O jogo pinta de vermelho quem está morrendo; ele se desfaz em luz, na própria cor. */
+    @Override
+    public int getPackedOverlay(VoidDragon dragon, float whiteness, float partialTick) {
+        return dragon.deathTime > 0 ? OverlayTexture.NO_OVERLAY : super.getPackedOverlay(dragon, whiteness, partialTick);
     }
 
     @Override

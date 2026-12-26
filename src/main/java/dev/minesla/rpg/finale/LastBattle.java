@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -195,7 +196,7 @@ public final class LastBattle {
         dragon = VoidDragon.enter(level, this, Arena.CENTER, Arena.RADIUS);
         dragon.stage(GroupScene.local(Arena.CENTER, 0, 78, 0, -46));
         actors.add(dragon.getId());
-        scene = GroupScene.start(GroupScene.Kind.RISE, party, Arena.CENTER, 0, actors);
+        scene = GroupScene.start(GroupScene.Kind.RISE, level, party, Arena.CENTER, 0, actors);
     }
 
     private void riseTick() {
@@ -300,6 +301,8 @@ public final class LastBattle {
                 }
             }
             station();
+            level.getEntitiesOfClass(AbstractArrow.class, new AABB(Arena.CENTER, Arena.CENTER).inflate(80), arrow -> arrow.tickCount > 80 && !(arrow.getOwner() instanceof Player))
+                    .forEach(Entity::discard);
         }
         if (age % 10 == 0) {
             army.setName(Component.translatable("finale.minesla.army", armySize(), SOLDIERS_EACH * Country.values().length));
@@ -523,7 +526,7 @@ public final class LastBattle {
             soldier.stationAt(at);
         }
         actors.add(dragon.getId());
-        scene = GroupScene.start(GroupScene.Kind.FALL, party, fallCenter, fallYaw, actors);
+        scene = GroupScene.start(GroupScene.Kind.FALL, level, party, fallCenter, fallYaw, actors);
     }
 
     private void fallTick() {

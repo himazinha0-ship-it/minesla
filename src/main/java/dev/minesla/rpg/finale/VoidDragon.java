@@ -1,5 +1,6 @@
 package dev.minesla.rpg.finale;
 
+import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.Foes;
 import dev.minesla.rpg.combat.skill.SkillCast;
@@ -64,7 +65,7 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
     public static final float HEIGHT = 12;
     public static final int COLOR = 0xB44CFF;
     private static final double HEALTH = 14_000;
-    private static final double DAMAGE = 23;
+    private static final double DAMAGE = 28;
     /** Altura de cruzeiro acima do chão da arena. */
     static final double CRUISE = 20;
     private static final int DOWN_TICKS = 180;
@@ -144,6 +145,13 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
     private @Nullable LastBattle battle;
     private Vec3 center = Vec3.ZERO;
     private double radius = 64;
+    private static final float AGAINST_ALLIES = 3.5F;
+    /** Depois deste nível (de 0 a 1, como em {@link Foes#levelOf}) ele resiste mais que os outros bosses, senão quem tem tudo no máximo o venceria em menos de um minuto. */
+    private static final float LATE_LEVEL = 0.6F;
+    private static final float LATE_TOUGHNESS = 4;
+    private static final float LATE_DAMAGE = 1.6F;
+
+    private int lastCry;
     private int moveAge;
     private int pause = 30;
     private DragonMove last = DragonMove.NONE;
@@ -397,7 +405,12 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
             return;
         }
         if (target == null) {
-            settle();
+            // Ninguém ao alcance: volta para o meio da arena, senão um mergulho para fora dela o deixaria parado lá.
+            if (mode() == Mode.FLY) {
+                fly(center.add(0, CRUISE, 0), 0.75, 0.08, true);
+            } else {
+                settle();
+            }
             return;
         }
         follow(target.getBoundingBox().getCenter(), 0.3F);
@@ -626,6 +639,11 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
 
     // Golpes
 
+    /** De 1, até o nível em que a curva começa, a 1 + extra no nível máximo. */
+    private static float late(float level, float extra) {
+        return 1 + extra * Mth.square(Mth.clamp((level - LATE_LEVEL) / (1 - LATE_LEVEL), 0, 1));
+    }
+
     float power() {
         return (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
     }
@@ -635,7 +653,9 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
         if (battle != null && battle.isSheltered(target, direct != this)) {
             return false;
         }
-        float scaled = target instanceof Player player ? amount * BossEntity.damageScale(Foes.levelOf(player)) : amount;
+        // Quem luta ao lado do jogador tem centenas de pontos de vida; sem isso, nenhum soldado cairia.
+        float scaled = target instanceof Player player
+                ? amount * BossEntity.damageScale(Foes.levelOf(player)) * late(Foes.levelOf(player), LATE_DAMAGE) : target instanceof Fighter ? amount * AGAINST_ALLIES : amount;
         DamageSource source = direct == this ? damageSources().mobAttack(this)
                 : new DamageSource(registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(MagicService.SPELL_DAMAGE), direct, this);
         return target.hurt(source, scaled);
@@ -684,7 +704,7 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
         List<ServerPlayer> fighters = fighters();
         float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
                 : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        amount /= BossEntity.toughness(level, fighters.size());
+        amount /= BossEntity.toughness(level, fighters.size()) * late(level, LATE_TOUGHNESS);
         amount *= (mode() == Mode.DOWN ? DOWN_WEAKNESS : 1) * (isScorched() ? SCORCHED_WEAKNESS : 1);
         if (battle != null && source.getEntity() instanceof Player player) {
             amount *= battle.rally(player);
@@ -791,6 +811,23 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
     @Override
     protected float getSoundVolume() {
         return 5;
+    }
+
+    /** Reis e soldados batem o tempo todo. Só o golpe de um jogador pisca em vermelho e faz barulho, senão o dragão ficaria vermelho a luta inteira. */
+    @Override
+    public void handleDamageEvent(DamageSource source) {
+        if (source.getEntity() instanceof Player) {
+            super.handleDamageEvent(source);
+            hurtTime = Math.min(hurtTime, 4);
+        }
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        if (source.getEntity() instanceof Player && tickCount - lastCry > 30) {
+            lastCry = tickCount;
+            super.playHurtSound(source);
+        }
     }
 
     @Override

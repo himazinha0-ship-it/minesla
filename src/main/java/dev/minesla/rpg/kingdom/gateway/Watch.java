@@ -54,7 +54,9 @@ public final class Watch {
     }
 
     public static boolean mayEnter(ServerPlayer player) {
-        return player.isCreative() || player.isSpectator() || knightedIn(Reputation.of(player)) >= KNIGHTED_IN;
+        Fame fame = Reputation.of(player);
+        return player.isCreative() || player.isSpectator() || knightedIn(fame) >= KNIGHTED_IN
+                || fame.titles().contains(Title.HERO_OF_SIX) && !Reputation.isWanted(player, Country.ESTELARIA);
     }
 
     /** O estado depois de mais um segundo. */

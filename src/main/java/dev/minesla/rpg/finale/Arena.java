@@ -142,7 +142,7 @@ public final class Arena {
         if (away > CORE) {
             return swell(x * 2, z * 2) > 0.4 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES;
         }
-        return ((int) Math.floor(away / 5) + ray) % 2 == 0 ? Blocks.END_STONE_BRICKS : swell(x * 2, z * 2) > 0.2 ? Blocks.DEEPSLATE_BRICKS : Blocks.POLISHED_DEEPSLATE;
+        return ((int) Math.floor(away / 5) + ray) % 2 == 0 ? swell(x, z) > 0.5 ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF : swell(x * 2, z * 2) > 0.2 ? Blocks.DEEPSLATE_BRICKS : Blocks.POLISHED_DEEPSLATE;
     }
 
     /** Doze pilares partidos e ilhas de pedra do End flutuam em volta. */

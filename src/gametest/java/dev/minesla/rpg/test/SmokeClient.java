@@ -5,6 +5,7 @@ import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.boss.BossMoves;
 import dev.minesla.rpg.boss.Move;
+import dev.minesla.rpg.client.kingdom.Cinema;
 import dev.minesla.rpg.client.MineslaClient;
 import dev.minesla.rpg.client.SpeedKey;
 import dev.minesla.rpg.client.StatusScreen;
@@ -35,7 +36,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -72,7 +72,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -182,30 +181,20 @@ final class SmokeClient {
         });
     }
 
-    private static void studioCamera(ViewportEvent.ComputeCameraAngles event) {
+    private static Cinema.View studioCamera(float partialTick) {
         if (studio == null) {
-            return;
+            return null;
         }
-        float pitch = 12;
         if (followBoss) {
             Minecraft minecraft = Minecraft.getInstance();
             for (BossEntity boss : minecraft.level.getEntitiesOfClass(BossEntity.class, minecraft.player.getBoundingBox().inflate(60))) {
-                Vec3 middle = boss.getPosition((float) event.getPartialTick()).add(0, boss.getBbHeight() / 2, 0);
+                Vec3 middle = boss.getPosition(partialTick).add(0, boss.getBbHeight() / 2, 0);
                 double distance = boss.kind() == BossKind.ASTRAL_SERPENT ? 15 : 8.5;
                 studio = new Vec3(middle.x - distance * 0.75, Math.max(-58.5, middle.y + 1.5), middle.z - distance * 0.66);
-                studioYaw = (float) Math.toDegrees(Math.atan2(middle.z - studio.z, middle.x - studio.x)) - 90;
-                pitch = (float) Math.toDegrees(Math.atan2(studio.y - middle.y, distance));
+                return new Cinema.View(studio, middle);
             }
         }
-        try {
-            Method move = Camera.class.getDeclaredMethod("setPosition", Vec3.class);
-            move.setAccessible(true);
-            move.invoke(event.getCamera(), studio);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-        event.setYaw(studioYaw);
-        event.setPitch(pitch);
+        return new Cinema.View(studio, studio.add(Vec3.directionFromRotation(12, studioYaw)));
     }
 
     /** Leva o jogador a um lugar limpo e põe a câmera na diagonal da frente dele. */
@@ -391,7 +380,7 @@ final class SmokeClient {
     }
 
     static void prepareStudio() {
-        NeoForge.EVENT_BUS.addListener(SmokeClient::studioCamera);
+        Cinema.film(SmokeClient::studioCamera);
         step(0, () -> Minecraft.getInstance().getTutorial().setStep(TutorialSteps.NONE));
         command(0, "gamerule sendCommandFeedback false");
         command(1, "gamerule doMobSpawning false");
