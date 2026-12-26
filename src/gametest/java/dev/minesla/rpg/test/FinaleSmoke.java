@@ -4,6 +4,7 @@ import static dev.minesla.rpg.test.SmokeClient.command;
 import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
 
+import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.Cinema;
 import dev.minesla.rpg.finale.DragonMove;
 import dev.minesla.rpg.finale.LastBattle;
@@ -32,6 +33,10 @@ final class FinaleSmoke {
         command(1, "gamerule sendCommandFeedback false");
         command(1, "minesla nivel @s 200");
         command(1, "effect give @s resistance infinite 255 true");
+        if (script.endsWith(":arma")) {
+            weapon();
+            return;
+        }
         if (script.endsWith(":cenas")) {
             scenes();
             return;
@@ -96,6 +101,16 @@ final class FinaleSmoke {
         }
         step(80, () -> SmokeClient.show(true));
         shot(10, "volta");
+    }
+
+    /** A arma do dragão na mão, um golpe e o sopro, contra bonecos em um campo limpo. */
+    private static void weapon() {
+        SmokeClient.prepareStudio();
+        command(1, "gamemode survival");
+        SmokeClient.scene(30.5, "minesla:dragons_dusk", "air", "~ ~ ~4", "~1.4 ~ ~6", "~-1 ~ ~8");
+        shot(20, "arma-1");
+        SmokeClient.burst("arma-2-golpe", 4, () -> SmokeClient.click(Minecraft.getInstance().options.keyAttack));
+        SmokeClient.burst("arma-3-sopro", 12, () -> SmokeClient.click(ClientCombat.SKILL_KEY));
     }
 
     private static void scenes() {

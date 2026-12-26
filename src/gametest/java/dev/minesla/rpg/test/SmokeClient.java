@@ -1182,7 +1182,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha.*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
     }
 
     private static void tick() {
