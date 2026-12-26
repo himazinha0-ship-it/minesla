@@ -163,6 +163,10 @@ Espadas, machados e tridentes do jogo normal também têm habilidade.
 
 ![Terremoto, a habilidade do martelo](imagens/habilidade.jpg)
 
+### Crítico
+
+Cada acerto de arma, habilidade, magia ou flecha pode ser crítico. **Pular não faz mais crítico.** Todo mundo começa com 5% de chance e +50% de dano crítico, e **só os artefatos** aumentam os dois. A tela de status (`K`) mostra quanto você tem. Um golpe em área sorteia separado para cada alvo.
+
 ### Blocos quebrados
 
 Habilidades pesadas e várias magias quebram o terreno. Baús e outros blocos com conteúdo, minérios, camas, portas, bancadas e blocos mais duros que ardosiabissal nunca quebram assim. Para desligar, veja a seção de configuração.
@@ -306,7 +310,7 @@ Duas peças do mesmo minério e do mesmo foco dão o primeiro bônus. Com quatro
 | Infernita | O fogo apaga na hora, +10% de dano | +20% de dano, 6% de corte | Incendeia, e causa +25% em quem está em chamas |
 | Cristal de Brasa | +15% de velocidade de ataque | +10% de velocidade de ataque, +12% de dano | +30% de dano em quem tem menos da metade da vida |
 | Astralita | +15 corações | +15 corações, 10% de corte | Com menos de 40% da vida, recebe 40% menos dano |
-| Vazionita | +30% de dano | 6% de corte | Todo 3º golpe é um crítico, com +50% de dano |
+| Vazionita | +30% de dano | 6% de corte | Todo 3º golpe é um crítico garantido |
 | Cristal Estelar | 12% de corte | +15% de dano, 8% de corte | Um parry perfeito cura 10% da vida |
 
 | Arcana | 2 peças | 4 peças, também | Poder das 4 peças |
@@ -405,6 +409,70 @@ O dano das explosões diminui longe do centro. Bosses não são puxados por Fend
 ![Meteoro](imagens/meteoro.jpg)
 
 ![Buraco Negro](imagens/buraco-negro.jpg)
+
+## Artefatos
+
+São 50 peças: 10 conjuntos de 5. Abra pelo botão **Artefatos** da tela de status (`K`). Dá para usar 5 ao mesmo tempo, um de cada tipo. Eles continuam equipados depois da morte.
+
+| Peça | Status principal |
+|---|---|
+| Broche | Sempre corações, até +12 |
+| Anel | Sempre dano (até +3) nos conjuntos de guerra, ou mana (até +200) nos de magia |
+| Amuleto | Sorteado: dano, dano mágico, vida, mana ou energia em %, ou mana fixa |
+| Bracelete | Sorteado: vida, mana, velocidade de ataque ou regeneração de mana em %, ou energia fixa |
+| Relíquia | Sorteado: chance de crítico, dano crítico ou vida em %, ou corações |
+
+O máximo de um status principal é 65%, com três exceções: 25% na chance de crítico, 40% na velocidade de ataque e os valores fixos. Nenhuma porcentagem de um artefato passa de 65%. As porcentagens de artefatos diferentes somam entre si; os seus pontos, o rank e o título multiplicam o resultado.
+
+### Raridades
+
+| Raridade | Nível máximo | Substatus | Vezes que um substatus cresce |
+|---|---|---|---|
+| Comum | 3 | 3, fracos | 1 |
+| Raro | 5 | 3 ou 4 | 1 |
+| Épico | 10 | 4 ou 5 | 3 |
+| Lendário | 15 | 5, os mais fortes | 5 |
+
+A cada 3 níveis, um substatus sorteado ganha o valor inicial de novo: 2% vira 4%, depois 6%, depois 8%. O `(3x)` ao lado mostra quantas vezes o valor inicial ele já vale.
+
+### Onde encontrar
+
+Só nos baús das dungeons de missão da guilda.
+
+| Rank da dungeon | Quantos | Comum | Raro | Épico | Lendário |
+|---|---|---|---|---|---|
+| E | 1 | 70% | 30% | | |
+| D | 1 ou 2 | 45% | 45% | 10% | |
+| C | 1 ou 2 | 20% | 55% | 25% | |
+| B | 2 ou 3 | | 55% | 45% | |
+| A | 2 ou 3 | | 30% | 50% | 20% |
+| S | 3 a 5 | | | 1 garantido | **2 a 4 garantidos** |
+
+### Melhorar
+
+Clique no nome de um artefato equipado e escolha:
+
+- **Usar artefatos:** ponha até 5 na bandeja e gaste todos. Um comum dá 100 de XP, um raro 200, um épico 400 e um lendário 800, mais 80% do que já foi gasto nele. Os que não forem necessários ficam na bandeja.
+- **Usar seu XP:** gasta o XP normal do jogo, um nível por clique.
+
+Levar um lendário ao nível 15 pede 2.660 de XP. `Shift` + clique equipa, ou manda para a bandeja se o lugar já estiver ocupado.
+
+### Conjuntos
+
+Os bônus de 2 e de 4 peças somam. Dá para usar 4 de um e 1 solto, ou 2 e 2. Não existe bônus de 5 peças. Os cinco primeiros são de guerra e os cinco últimos, de magia.
+
+| Conjunto | 2 peças | 4 peças |
+|---|---|---|
+| Crepúsculo | +15% de dano. | +10% de chance de crítico e +20% de dano crítico. |
+| Tempestade | +12% de velocidade de ataque. | +15% de dano. Um crítico dá +25% de velocidade de ataque por 5 s. |
+| Montanha | +20% de vida máxima. | +20% de vida máxima. Com menos da metade da vida, você causa +35% de dano. |
+| Pacto de Sangue | +18% de dano crítico. | +15% de dano. Uma vez por segundo, um acerto cura 5% do dano causado, até 2 corações. |
+| Caçador | +8% de chance de crítico. | +40% de dano contra quem está com mais de 70% da vida. |
+| Oráculo | +15% de dano mágico. | +15% de dano mágico. Um crítico com magia devolve 12 de mana, até 2 vezes por segundo. |
+| Maré | +25% de mana máxima. | +1% de dano mágico para cada 20 de mana máxima, até +35%. |
+| Brasa | +18% de dano crítico. | Um crítico põe fogo no alvo por 4 s, e quem está em chamas leva +30% do seu dano. |
+| Bosque Sagrado | +30% de regeneração de mana. | +15% de vida máxima, e você recupera 2% dela a cada 2 s. |
+| Eco do Vazio | +25% de energia máxima. | Usar uma habilidade ou magia dá +25% de dano por 6 s. |
 
 ## Atlas do Viajante
 
@@ -541,6 +609,7 @@ Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão 
 - **Quando o boss cai, a dungeon desmorona.** Uma cena mostra a sua fuga até o lado de fora. Segure Espaço para pular.
 - O saque do boss e o do baú da sala dele aparecem em uma tela de baú. O que estava no chão e nos baús que você abriu vai junto. Os baús que ninguém abriu se perdem.
 - O saque fica guardado: se fechar a tela, morrer ou sair do jogo, use o aviso no chat ou o comando `/saque`.
+- O saque também traz [artefatos](#artefatos), melhores quanto maior o rank da missão.
 - Em grupo, cada um que lutou recebe o próprio saque. A missão vale para quem a pegou.
 - Se desistir da missão, a dungeon afunda depois que todos saírem. Depois da vitória, ela não volta e o altar não reacende.
 - No Pacífico, ela não aparece.
@@ -1098,6 +1167,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla coroas <jogadores> <valor>` | Dá Coroas |
 | `/minesla guilda <jogadores> <valor>` | Dá pontos de guilda |
 | `/minesla rank <jogadores> <0 a 6>` | Dá um rank, de F (0) a S (6) |
+| `/minesla artefatos <jogadores> <0 a 6>` | Dá os artefatos do baú de uma dungeon de missão, de F (0) a S (6) |
 | `/minesla cidade <0 a 5>` | Leva você à estação de uma cidade de Nevária; 0 é a capital |
 | `/minesla reputacao <reino> <jogadores> <valor>` | Soma ou tira reputação |
 | `/minesla aventureiro <nome>` | Traz um aventureiro para perto, por exemplo `otto` |
@@ -1106,7 +1176,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla dungeon <nome>` | Dá a missão de uma dungeon e a faz surgir ao lado, por exemplo `rusted_mine` |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
-Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em seis abas: materiais, armas, armaduras, cajados, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
+Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
 
 ## Solução de problemas
 

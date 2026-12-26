@@ -52,6 +52,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
@@ -105,6 +106,8 @@ final class SmokeClient {
             damageScript();
         } else if (script.equals("salas")) {
             roomScript();
+        } else if (script.equals("artefatos")) {
+            artifactScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
         } else if (script.startsWith("missao")) {
@@ -847,6 +850,78 @@ final class SmokeClient {
     }
 
     /** As três mochilas, a tela delas e as abas do criativo. */
+    /** Sorteia, equipa, melhora e mostra os artefatos pela tela de verdade. */
+    private static void artifactScript() {
+        prepareStudio();
+        command(5, "clear @s");
+        command(1, "xp set @s 60 levels");
+        step(5, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
+        shot(15, "1-status-sem-artefatos");
+        step(2, () -> press(15, 1));
+        shot(15, "2-menu-vazio");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+        for (String slot : List.of("brooch", "ring", "amulet", "bracelet")) {
+            command(1, "give @s minesla:dusk_" + slot);
+        }
+        command(1, "give @s minesla:storm_relic");
+        command(1, "minesla artefatos @s 2");
+        command(1, "minesla artefatos @s 4");
+        command(1, "minesla artefatos @s 6");
+        step(15, () -> click(MineslaClient.STATUS_KEY));
+        step(10, () -> press(15, 1));
+        for (int i = 0; i < 5; i++) {
+            int slot = i;
+            // Os cinco primeiros do inventário ficam na barra de itens, que vem depois das outras 27 casas.
+            step(10, () -> shiftClick(5 + 5 + 27 + slot));
+        }
+        shot(15, "3-equipados");
+        for (int i = 0; i < 5; i++) {
+            int slot = i;
+            step(5, () -> menuButton(slot));
+            for (int j = 0; j < 15; j++) {
+                step(2, () -> menuButton(6));
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            int slot = i;
+            step(10, () -> shiftClick(5 + 5 + 27 + 5 + slot));
+        }
+        step(2, () -> menuButton(4));
+        shot(15, "4-melhorados-e-bandeja");
+        step(2, () -> pointAt(122, 62));
+        shot(5, "4b-texto-do-artefato");
+        step(2, () -> pointAt(200, 270));
+        shot(5, "4c-texto-do-conjunto");
+        step(2, () -> menuButton(5));
+        shot(15, "5-gastou-a-bandeja");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+        step(5, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
+        shot(15, "6-status-com-artefatos");
+    }
+
+    /** Põe o ponteiro em um pixel da janela, para os textos que só aparecem com o mouse em cima. */
+    private static void pointAt(double x, double y) {
+        try {
+            for (var entry : Map.of("xpos", x, "ypos", y).entrySet()) {
+                Field field = MouseHandler.class.getDeclaredField(entry.getKey());
+                field.setAccessible(true);
+                field.setDouble(Minecraft.getInstance().mouseHandler, entry.getValue());
+            }
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static void menuButton(int button) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gameMode.handleInventoryButtonClick(minecraft.player.containerMenu.containerId, button);
+    }
+
+    private static void shiftClick(int slot) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
+    }
+
     private static void backpackScript() {
         prepareStudio();
         String[] names = {"leather", "mithril", "voidite"};
@@ -868,7 +943,7 @@ final class SmokeClient {
         command(1, "gamemode creative");
         step(20, () -> Minecraft.getInstance().setScreen(new CreativeModeInventoryScreen(Minecraft.getInstance().player,
                 Minecraft.getInstance().player.connection.enabledFeatures(), true)));
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
             int index = i;
             step(10, () -> {
                 // Só aqui os itens e as abas já estão registrados.

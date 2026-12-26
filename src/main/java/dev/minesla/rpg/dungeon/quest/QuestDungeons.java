@@ -3,6 +3,7 @@ package dev.minesla.rpg.dungeon.quest;
 import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon.Part;
@@ -315,6 +316,7 @@ public final class QuestDungeons extends SavedData {
         LootTable chest = level.getServer().reloadableRegistries().getLootTable(dungeon.theme().loot(true));
         items.addAll(chest.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, boss.position())
                 .withParameter(LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(LootContextParamSets.CHEST)));
+        items.addAll(Artifacts.forDungeon(level.random, dungeon.theme().rank()));
         return items;
     }
 

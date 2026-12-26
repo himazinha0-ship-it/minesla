@@ -10,8 +10,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /** O dano que o jogador causou neste tick, somado por alvo. */
 public record DamageDealtPayload(List<Hit> hits) implements CustomPacketPayload {
     public static final int NORMAL = 0;
-    public static final int CRITICAL = 1;
-    public static final int MAGIC = 2;
+    public static final int MAGIC = 1;
+    public static final int CRITICAL = 2;
 
     public record Hit(int target, float amount, int style) {
         static final StreamCodec<ByteBuf, Hit> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Hit::target,

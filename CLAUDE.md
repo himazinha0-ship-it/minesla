@@ -103,7 +103,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
-- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 8 e
+- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 19 (8, mais um tanto que só pesa perto do nível 300, por causa dos artefatos) e
   o causado sobe até 26x (`damageScale`) conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência.
   Um parry cancela o golpe no meio do tick dele: depois de ferir alguém, confira se `move` ainda é o mesmo.
   O boss segura o próprio item que solta. `Foes` decide quem um disparo ou perigo fere, tanto de boss quanto de jogador.
@@ -170,7 +170,13 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   (comidas) nunca passa de +15% de mana. `WitchFlask` usa o item de poção do jogo, só com outra cor.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
-- **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
+- **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
+  Só artefatos mudam `crit_chance` e `crit_damage`. `Criticals.forceNext` garante o próximo e `wasCritical` avisa quem desenha. Nos testes, `StatTests.player` zera a chance.
+- **Artefatos (pedido do Ever em 26/12/2026):** `Artifact` (sorteio, nível) é um componente do item, imutável; os cinco equipados ficam no attachment `artifacts`. Nenhuma
+  porcentagem passa de 65% (`ArtifactStat.cap`) e as deles usam `ADD_MULTIPLIED_BASE`. Bônus que são só números ficam em `ArtifactSet`; os que dependem da luta, em `SetPowers`.
+  Só vêm de `Artifacts.forDungeon(random, rank)`, no fim das dungeons de missão. Não dão corte de dano. `python3 tools/artefatos.py` faz ícones, modelos e textos;
+  os números dos bônus estão escritos lá também. `-Proteiro=artefatos` mostra a tela.
+- **Abas do criativo:** sete, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
 - **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo

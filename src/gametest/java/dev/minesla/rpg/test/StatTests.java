@@ -59,6 +59,8 @@ public final class StatTests {
         NetworkRegistry.configureMockConnection(connection);
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
+        // Os testes medem dano exato: o crítico só acontece onde ele é o assunto.
+        player.getAttribute(ModAttributes.CRIT_CHANCE).setBaseValue(0);
         player.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 2.5)));
         return player;
     }

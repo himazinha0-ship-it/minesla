@@ -1,6 +1,7 @@
 package dev.minesla.rpg.gear;
 
 import dev.minesla.rpg.combat.CombatService;
+import dev.minesla.rpg.combat.Criticals;
 import dev.minesla.rpg.gear.SetPower.Kind;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -71,14 +72,12 @@ public final class SetPowerEvents {
         return Math.max(ALWAYS_LEFT, left);
     }
 
-    /** O crítico garantido de {@link Kind#COMBO}. */
+    /** O crítico garantido de {@link Kind#COMBO}; quanto ele causa vem do dano crítico do jogador. */
     @SubscribeEvent
     public static void onCriticalHit(CriticalHitEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getTarget() instanceof LivingEntity) {
-            float more = SetPower.strength(player, Kind.COMBO);
-            if (more > 0 && CombatService.state(player).countHit()) {
-                event.setCriticalHit(true);
-                event.setDamageMultiplier(Math.max(event.getDamageMultiplier(), 1 + more));
+            if (SetPower.strength(player, Kind.COMBO) > 0 && CombatService.state(player).countHit()) {
+                Criticals.forceNext(player);
             }
         }
     }

@@ -16,6 +16,10 @@ public final class CombatState {
     int offhandAttackAt = NEVER;
     /** Verdadeiro enquanto o golpe da mão secundária está sendo aplicado. */
     boolean offhandAttacking;
+    /** O próximo acerto será crítico. */
+    boolean forcedCritical;
+    /** Se o último acerto foi crítico. */
+    boolean critical;
     @Nullable SkillCast cast;
 
     private int hits;

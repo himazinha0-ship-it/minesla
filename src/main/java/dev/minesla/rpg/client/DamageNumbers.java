@@ -31,7 +31,7 @@ public final class DamageNumbers {
     private static final int MOST = 40;
     /** Quanto tempo sem acertar ninguém encerra a soma. */
     private static final int PAUSE = 60;
-    private static final int[] COLORS = {0xFFFFFF, 0xFFC02E, 0xC79BFF};
+    private static final int[] COLORS = {0xFFFFFF, 0xC79BFF, 0xFFC02E};
     private static final RandomSource RANDOM = RandomSource.create();
 
     private record Popup(Vec3 at, String text, int style, float drift, int start) {}

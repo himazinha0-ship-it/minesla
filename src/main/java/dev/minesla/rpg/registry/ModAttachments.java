@@ -1,6 +1,8 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.ArtifactState;
+import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
 import dev.minesla.rpg.kingdom.Journey;
@@ -85,6 +87,18 @@ public final class ModAttachments {
     /** Uso interno do servidor. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatState>> COMBAT_STATE =
             ATTACHMENTS.register("combat_state", () -> AttachmentType.builder(CombatState::new).build());
+
+    /** Os cinco artefatos equipados. Salvos com o jogador, mantidos após a morte e enviados apenas ao próprio dono. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<ItemStack>>> ARTIFACTS =
+            ATTACHMENTS.register("artifacts", () -> AttachmentType.builder(() -> Artifacts.NONE)
+                    .serialize(Artifacts.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, Artifacts.STREAM_CODEC)
+                    .build());
+
+    /** Uso interno do servidor. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ArtifactState>> ARTIFACT_STATE =
+            ATTACHMENTS.register("artifact_state", () -> AttachmentType.builder(ArtifactState::new).build());
 
     private ModAttachments() {}
 

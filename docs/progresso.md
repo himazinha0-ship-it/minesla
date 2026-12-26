@@ -16,7 +16,8 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   contra quem tem rank S.
 - **Dungeons das missões (pedido do Ever em 26/12/2026):** 12 dungeons, 12 bosses e 12 armas, a fuga e o saque em tela de baú. Não conferido: som, multiplayer
   de verdade, FPS em uma placa de vídeo, equilíbrio das lutas.
+- **Artefatos e crítico (pedido do Ever em 26/12/2026):** 50 artefatos nos baús das dungeons de missão, menu no `K`, crítico por chance. Com tudo no máximo e cinco
+  lendários bons, o Arquimago cai em 10 golpes (sem artefatos, 25). Não conferido: multiplayer de verdade, som e Windows.
 - **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. Sai na próxima versão,
-  junto com o rebalanceamento (`claude/rebalanceamento`), as dungeons de missão (`claude/project-thread-us466g`) e os artefatos (`claude/artefatos-e-critico`).
-  Os artefatos vêm só dos baús das dungeons de missão, então só dão para ligar com os dois branches juntos (em `QuestDungeons.roll`); os bosses não os soltam.
+  junto com o rebalanceamento, as dungeons de missão e os artefatos, já juntos em `claude/artefatos-e-critico`.
 - **Fase 10 (Nether e End):** aprovada; começa quando essa versão sair. As fases 11 e 12 não foram aprovadas.

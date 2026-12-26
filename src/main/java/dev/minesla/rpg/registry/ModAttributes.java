@@ -33,6 +33,13 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> MAX_ENERGY = ATTRIBUTES.register("max_energy",
             () -> new RangedAttribute("attribute.minesla.max_energy", 100.0, 0.0, 10000.0).setSyncable(true));
 
+    /** Chance de cada acerto ser crítico, de 0 a 1. Só artefatos mudam. */
+    public static final DeferredHolder<Attribute, Attribute> CRIT_CHANCE = ATTRIBUTES.register("crit_chance",
+            () -> new PercentageAttribute("attribute.minesla.crit_chance", 0.05, 0.0, 1.0).setSyncable(true));
+    /** Quanto um crítico causa a mais: 0,5 é +50%. Só artefatos mudam. */
+    public static final DeferredHolder<Attribute, Attribute> CRIT_DAMAGE = ATTRIBUTES.register("crit_damage",
+            () -> new PercentageAttribute("attribute.minesla.crit_damage", 0.5, 0.0, 100.0).setSyncable(true));
+
     /** Parte do dano que a armadura tira depois da Defesa e da proteção: com 0,3, um golpe de 10 vira 7. Nunca passa da metade. */
     public static final DeferredHolder<Attribute, Attribute> DAMAGE_CUT = ATTRIBUTES.register("damage_cut",
             () -> new PercentageAttribute("attribute.minesla.damage_cut", 0.0, 0.0, 0.5).setSyncable(true));

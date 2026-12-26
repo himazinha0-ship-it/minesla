@@ -2,6 +2,8 @@ package dev.minesla.rpg.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.artifact.ArtifactScreen;
+import dev.minesla.rpg.client.artifact.ArtifactTooltip;
 import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.boss.BossRenderer;
@@ -67,7 +69,10 @@ public final class MineslaClient {
             event.register(ClientCombat.SKILL_KEY);
             event.register(ClientMagic.WHEEL_KEY);
         });
-        modBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.BACKPACK.get(), BackpackScreen::new));
+        modBus.addListener((RegisterMenuScreensEvent event) -> {
+            event.register(ModMenus.BACKPACK.get(), BackpackScreen::new);
+            event.register(ModMenus.ARTIFACTS.get(), ArtifactScreen::new);
+        });
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
             event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health_start"), HealthBars::beginBossBars);
@@ -115,6 +120,7 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
+        NeoForge.EVENT_BUS.addListener(ArtifactTooltip::add);
         NeoForge.EVENT_BUS.addListener(SetTooltip::add);
         NeoForge.EVENT_BUS.addListener(HealthBars::draw);
         NeoForge.EVENT_BUS.addListener(DamageNumbers::render);

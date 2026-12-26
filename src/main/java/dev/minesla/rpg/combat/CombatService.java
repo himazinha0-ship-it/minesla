@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat;
 
+import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.CombatActionPayload;
@@ -117,6 +118,7 @@ public final class CombatService {
         }
         state.busyUntil = player.tickCount + duration;
         state.cast = cast;
+        SetPowers.onCast(player);
         player.stopUsingItem();
         return true;
     }

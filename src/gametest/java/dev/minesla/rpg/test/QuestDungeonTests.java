@@ -4,6 +4,7 @@ import static dev.minesla.rpg.test.BossTests.later;
 import static dev.minesla.rpg.test.StatTests.finish;
 import static dev.minesla.rpg.test.CombatTests.withFighter;
 
+import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
@@ -362,6 +363,7 @@ public final class QuestDungeonTests {
                     helper.assertTrue(Guild.find(player, dungeon.quest()).orElseThrow().isDone(), "a missao nao ficou pronta");
                     helper.assertTrue(dungeon.state() == State.FALLING, "nao comecou a cair");
                     helper.assertTrue(Spoils.of(player).size() >= 5, "saque pequeno: " + Spoils.of(player));
+                    helper.assertTrue(Spoils.of(player).stream().anyMatch(stack -> stack.getItem() instanceof ArtifactItem), "saque sem artefato: " + Spoils.of(player));
                     helper.assertTrue(!altar.rekindle(), "o altar de missao nao reacende");
                     then.accept(player, dungeon);
                 });

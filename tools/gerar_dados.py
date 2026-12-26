@@ -650,7 +650,7 @@ OTHER = {
     "minesla.set_power.haste": ("Magias recarregam %s%% mais rápido", "Spells cool down %s%% faster"),
     "minesla.set_power.skill": ("Habilidades de arma causam +%s%% de dano", "Weapon skills deal +%s%% damage"),
     "minesla.set_power.execute": ("+%s%% de dano em quem tem menos da metade da vida", "+%s%% damage to targets below half health"),
-    "minesla.set_power.combo": ("Todo 3º golpe é um crítico garantido, com +%s%% de dano", "Every 3rd hit is a guaranteed critical with +%s%% damage"),
+    "minesla.set_power.combo": ("Todo 3º golpe é um crítico garantido", "Every 3rd hit is a guaranteed critical"),
     "minesla.set_power.spell_combo": ("Toda 3ª magia sai com +%s%% de poder", "Every 3rd spell has +%s%% power"),
     "attribute.minesla.damage_cut": ("Corte de dano (depois da Defesa)", "Damage Cut (after Defense)"),
     "minesla.set_power.burn": ("Incendeia, e causa +%s%% de dano em quem está em chamas", "Sets targets ablaze, with +%s%% damage to burning ones"),

@@ -56,6 +56,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `WildSpawns` |
 | `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
+| `artifact` | Artefatos: sorteio, níveis, conjuntos e a tela. O crítico fica em `combat.Criticals` | `Artifact`, `Artifacts`, `ArtifactSet`, `SetPowers`, `ArtifactMenu` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
@@ -85,6 +86,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_itens.py` | Modelos e texturas dos itens |
 | `gerar_armaduras.py` | Modelos e texturas das armaduras |
 | `gerar_icones.py` | Ícones de habilidades e magias |
+| `artefatos.py` | Ícones, modelos e textos dos artefatos |
 | `gerar_texturas.py` | Outras texturas |
 | `gerar_moradores.py` (`accessories`) | O tecido, metal, couro e pelo dos acessórios 3D; as peças e quem as usa estão em `Attire.java` |
 | `gerar_animacoes.py` | Animações do jogador |

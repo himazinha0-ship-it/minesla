@@ -52,6 +52,12 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
                 player.getData(ModAttachments.MANA).readyAt));
     }
 
+    /** Devolve mana sem reiniciar a espera da regeneração. */
+    public static void restore(Player player, float amount) {
+        ManaStatus status = player.getData(ModAttachments.MANA);
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.min(max(player), status.mana + amount), status.spentAt, status.readyAt));
+    }
+
     /** O que a magia gasta de verdade, com o buff da armadura. */
     public static float cost(Player player, Spell spell) {
         return spell.cost() * (1 - SetPower.strength(player, SetPower.Kind.THRIFT));

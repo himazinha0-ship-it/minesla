@@ -70,6 +70,9 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private static final double SIGHT = 48;
     /** Pontos, rank, títulos e armadura se multiplicam, e o boss divide o dano para a luta não acabar em poucos golpes. */
     private static final float TOUGHNESS_AT_MAX_LEVEL = 7;
+    /** Cinco lendários bons quase triplicam o dano. Só pesa perto do nível máximo, onde eles aparecem: no 180, são menos de 20% a mais de luta. */
+    private static final float ARTIFACT_TOUGHNESS = 11;
+    private static final double ARTIFACT_CURVE = 5;
     /** O dano cresce mais depressa que o nível, porque a Defesa, a armadura e a vida do jogador se multiplicam entre si. */
     private static final float DAMAGE_AT_MAX_LEVEL = 25;
     private static final double DAMAGE_CURVE = 1.5;
@@ -464,7 +467,8 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         // Venenos não dizem de quem vieram: valem pelo jogador mais forte da luta.
         float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
                 : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level);
+        float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level
+                + ARTIFACT_TOUGHNESS * (float) Math.pow(level, ARTIFACT_CURVE));
         return super.hurt(source, amount / toughness);
     }
 

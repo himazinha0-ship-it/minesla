@@ -2,6 +2,7 @@ package dev.minesla.rpg.registry;
 
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.Artifact;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -17,6 +18,11 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SELECTED_SPELL =
             COMPONENTS.registerComponentType("selected_spell", builder -> builder
                     .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** O sorteio e o nível de um artefato. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Artifact>> ARTIFACT =
+            COMPONENTS.registerComponentType("artifact", builder -> builder
+                    .persistent(Artifact.CODEC).networkSynchronized(Artifact.STREAM_CODEC));
 
     private ModComponents() {}
 
