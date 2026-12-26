@@ -8,6 +8,9 @@ GOLD = Material("gold", ramp("#6b4312", "#a06a1c", "#d49a35", "#f3c962", "#fff0b
 SILVER = Material("silver", ramp("#4a5262", "#76808f", "#a8b2be", "#d3dbe2", "#ffffff"))
 BONE = Material("bone", ramp("#5a4a38", "#8a7658", "#b9a480", "#dccba6", "#f5ebcf"), "bone")
 
+FUR = Material("white_fur", ramp("#8e9098", "#b4b6bc", "#d4d4d6", "#ecebea", "#ffffff"), "cloth")
+ICE = Material("ice", ramp("#2c6e9e", "#4f9fd0", "#86cdf0", "#c0ecff", "#ffffff"), "crystal")
+
 
 class Ore:
     def __init__(self, ident, pt, en, dimension, metal, colors, accent, glow, cloth, pattern="metal", veins=None):
@@ -56,6 +59,10 @@ ORES = [
         ("#d8b0ff", "#ffe08c", "#fff6cc", "#ffffff"), ("#3c3466", "#5c5090", "#8072b8", "#a89cd8", "#d2caf0"),
         "crystal"),
 ]
+# Paleta da guarda e das armas de Nevária. Usa a forma de um minério, mas não é um: não entra em ORES.
+NEVARIA = Ore("nevaria", "Nevária", "Nevaria", "overworld", True,
+              ("#4a5668", "#7a889c", "#aab8c8", "#d6e0ea", "#ffffff"), Material("nevaria_blue", ramp("#10244e", "#1c3c7c", "#2c5cac", "#4c84d4", "#8cb8f4")),
+              ("#3a9ae0", "#7cccff", "#c4f0ff", "#ffffff"), ("#0e1e44", "#182f64", "#264688", "#3c64ac", "#648cd0"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

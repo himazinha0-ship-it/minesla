@@ -130,9 +130,27 @@
         "weight": 40,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:snow_troll",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minesla:ice_wolf",
+        "weight": 60,
+        "minCount": 3,
+        "maxCount": 5
       }
     ],
     "creature": [
+      {
+        "type": "minesla:musk_ox",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

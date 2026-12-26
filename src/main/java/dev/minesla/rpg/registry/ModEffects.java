@@ -4,6 +4,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
+import dev.minesla.rpg.kingdom.food.WarmthEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -31,6 +32,9 @@ public final class ModEffects {
 
     /** Veneno das Presas Astrais. */
     public static final DeferredHolder<MobEffect, StarlightEffect> STARLIGHT = EFFECTS.register("starlight", StarlightEffect::new);
+
+    /** Calor das comidas de Nevária: 5% de resistência por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, WarmthEffect> WARMTH = EFFECTS.register("warmth", WarmthEffect::new);
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

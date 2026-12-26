@@ -12,6 +12,9 @@ public final class ModTags {
     /** Blocos que as habilidades nunca quebram, além dos que têm conteúdo ou são duros demais. */
     public static final TagKey<Block> SKILL_IMMUNE = TagKey.create(Registries.BLOCK, Minesla.id("skill_immune"));
 
+    /** Chão em que os animais dos reinos nascem. */
+    public static final TagKey<Block> ANIMALS_SPAWN_ON = TagKey.create(Registries.BLOCK, Minesla.id("animals_spawn_on"));
+
     private ModTags() {}
 
     public static TagKey<Item> item(String path) {

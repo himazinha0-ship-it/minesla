@@ -16,6 +16,7 @@ import dev.minesla.rpg.client.magic.MagicHud;
 import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
 import dev.minesla.rpg.client.magic.SpellZoneRenderer;
 import dev.minesla.rpg.client.mob.DungeonMobRenderer;
+import dev.minesla.rpg.client.mob.WildRenderer;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.network.OpenBackpackPayload;
 import dev.minesla.rpg.registry.ModMenus;
@@ -75,6 +76,10 @@ public final class MineslaClient {
                     event.registerEntityRenderer(type.get(), context -> new BossRenderer(context, kind)));
             ModEntities.MOBS.forEach((kind, type) ->
                     event.registerEntityRenderer(type.get(), context -> new DungeonMobRenderer(context, kind)));
+            ModEntities.WILD_ANIMALS.forEach((kind, type) ->
+                    event.registerEntityRenderer(type.get(), context -> new WildRenderer<>(context, kind)));
+            ModEntities.WILD_MONSTERS.forEach((kind, type) ->
+                    event.registerEntityRenderer(type.get(), context -> new WildRenderer<>(context, kind)));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
