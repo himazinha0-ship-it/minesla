@@ -3,7 +3,7 @@ package dev.minesla.rpg.kingdom.people;
 import dev.minesla.rpg.kingdom.world.Country;
 import net.minecraft.util.RandomSource;
 
-/** Nomes próprios, um jeito para cada país. */
+/** Nomes próprios, um jeito para cada país. As aparências pares podem ter barba e usam os nomes de posição ímpar. */
 public final class Names {
     private static final String[][] FIRST = {
             {"Astrid", "Bjorn", "Sigrid", "Leif", "Freya", "Ulf", "Ingrid", "Ivar", "Helga", "Torsten", "Runa", "Sven", "Liv", "Erik", "Ylva", "Gunnar",
@@ -26,9 +26,9 @@ public final class Names {
 
     private Names() {}
 
-    public static String pick(Country country, RandomSource random) {
+    public static String pick(Country country, int look, RandomSource random) {
         String[] first = FIRST[country.ordinal()];
         String[] last = LAST[country.ordinal()];
-        return first[random.nextInt(first.length)] + " " + last[random.nextInt(last.length)];
+        return first[random.nextInt(first.length / 2) * 2 + 1 - look % 2] + " " + last[random.nextInt(last.length)];
     }
 }

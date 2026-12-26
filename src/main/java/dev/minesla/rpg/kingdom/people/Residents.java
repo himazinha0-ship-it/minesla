@@ -54,7 +54,8 @@ public final class Residents {
         for (CityPlan.Stop stop : plan.stops()) {
             // Ao lado da frente da carruagem.
             BlockPos beside = stop.pos().relative(stop.facing().getClockWise(), 3).relative(stop.facing(), 2);
-            people.add(new Resident(site, people.size(), Job.COACHMAN, random.nextInt(LOOKS), Names.pick(site.country(), random),
+            int look = random.nextInt(LOOKS);
+            people.add(new Resident(site, people.size(), Job.COACHMAN, look, Names.pick(site.country(), look, random),
                     beside, beside, stop.facing().getClockWise(), null, stop.id()));
         }
         List<BlockPos> hubs = hubs(plan);
@@ -126,7 +127,8 @@ public final class Residents {
 
     private static void add(List<Resident> people, Site site, RandomSource random, Job job, BlockPos home, BlockPos work, Lot lot, int stop) {
         Direction facing = lot.facing();
-        people.add(new Resident(site, people.size(), job, random.nextInt(LOOKS), Names.pick(site.country(), random), home, work, facing,
+        int look = random.nextInt(LOOKS);
+        people.add(new Resident(site, people.size(), job, look, Names.pick(site.country(), look, random), home, work, facing,
                 lot.shop(), stop));
     }
 }
