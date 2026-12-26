@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.court;
 
+import dev.minesla.rpg.kingdom.trade.Bank;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.Gesture;
 import dev.minesla.rpg.network.ScenePayload;
@@ -25,8 +26,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * As cenas diante do trono. O servidor move o rei ou a rainha e guarda o tempo; o cliente filma e anima o próprio jogador. Tudo o que o
- * jogador ganha já foi entregue antes de a cena começar, então pular ou sair no meio não perde nada.
+ * As cenas diante do trono. O servidor move o rei ou a rainha e guarda o tempo; o cliente filma e anima o próprio jogador. O
+ * presente do fim é entregue quando a cena termina, de qualquer jeito: até pulando ou saindo do jogo no meio.
  */
 public final class RoyalScenes {
     public enum Kind {
@@ -178,6 +179,9 @@ public final class RoyalScenes {
     }
 
     private static void finish(Running scene) {
+        if (!scene.prize.isEmpty()) {
+            Bank.give(scene.player, scene.prize.getItem(), 1);
+        }
         scene.ruler.setGesture(Gesture.NONE);
         scene.ruler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         if (!scene.player.isRemoved()) {
@@ -192,17 +196,18 @@ public final class RoyalScenes {
         }
     }
 
-    @SubscribeEvent
-    public static void onDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && isWatching(player)) {
-            event.setCanceled(true);
-        }
-    }
-
+    /** Quem sai no meio da cena leva o presente: isto roda antes de o jogador ser salvo. */
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             skip(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isWatching(player)) {
+            event.setCanceled(true);
         }
     }
 }

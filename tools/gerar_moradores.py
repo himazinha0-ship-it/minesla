@@ -22,6 +22,11 @@ def tint(color, amount):
     return tuple(max(0, min(255, round(channel + amount))) for channel in color)
 
 
+def shade(color, amount):
+    """Como tint, mas de #RRGGBB para #RRGGBB."""
+    return "#%02X%02X%02X" % tint(rgb(color), amount)
+
+
 class Skin:
     """Uma textura 64x64 no formato dos jogadores."""
     PARTS = {"head": (0, 0, 8, 8, 8), "body": (16, 16, 8, 12, 4), "right_arm": (40, 16, 4, 12, 4), "left_arm": (32, 48, 4, 12, 4),
@@ -309,6 +314,63 @@ def bandit(look):
     return skin
 
 
+# Aventureiros: (roupa, detalhe, couro, tom da pele, cabelo, corte, olhos, barba, o que veste por cima[, cor]).
+HEROES = {
+    "nilo": ("#6A8A5A", "#C8B878", "#5A4028", 1, "#8A5A30", 0, "#4A7A3E", 0, ""), "pipa": ("#C8A030", "#4A6AA0", "#4A3A5A", 2, "#D85A30", 3, "#3A8A9A", 0, "robe"),
+    "tomas": ("#5A7A94", "#DCE4EA", "#4A3626", 0, "#D8C48A", 1, "#5A8AC0", 0, "hood"), "jade": ("#2AA08A", "#F0D060", "#7A4A2A", 4, "#1E1814", 3, "#2AC0A0", 0, "cape"),
+    "orlo": ("#5A4A80", "#E0D8F0", "#3A2E4A", 1, "#5A4A40", 2, "#8A6AC0", 1, "robe"), "bruna": ("#8A5A34", "#C87A4A", "#4A3020", 3, "#6A3A20", 3, "#6A4A2A", 0, "armor"),
+    "kasim": ("#A0502A", "#F0C050", "#5A3018", 5, "#14100E", 1, "#3A2A1A", 2, "hood"), "helga": ("#3E5A7A", "#C0D0DC", "#5A3E28", 0, "#E0A840", 3, "#4A8AC0", 0, "armor"),
+    "lena": ("#3A2E5A", "#B48CFF", "#2A2238", 1, "#C8C0D8", 3, "#A06AE0", 0, "robe"), "dario": ("#D8D0B8", "#E0A030", "#7A4A24", 4, "#3A2416", 2, "#4A3A20", 1, "cape"),
+    "yrsa": ("#5A5E60", "#A8B0B4", "#3A2E24", 0, "#9A9EA4", 3, "#7A9AB0", 0, "hood"), "magnus": ("#4A5A6A", "#D8B050", "#3E2E20", 1, "#C8C8C8", 0, "#5A7A9A", 3, "armor"),
+    "sibila": ("#3E1E3A", "#C04A8A", "#241624", 2, "#1A1018", 3, "#C04A8A", 0, "cape"), "rufo": ("#3A5A60", "#F0D040", "#5A3A20", 1, "#C04A20", 1, "#E0B030", 3, "robe"),
+    "safira": ("#B83A20", "#FFC050", "#5A2A18", 5, "#2A1410", 3, "#FF9A30", 0, "robe"), "edgar": ("#22222C", "#8A8AA0", "#18161C", 0, "#1A1A22", 2, "#6A6A80", 1, "cape"),
+    "freya": ("#C8E4F4", "#4A90C8", "#5A7A9A", 0, "#F0F4F8", 3, "#4AB0F0", 0, "robe"), "otto": ("#B06A3A", "#FFE060", "#4A2E1A", 2, "#7A3A1A", 0, "#F0C030", 3, "armor"),
+    "zaira": ("#F0E8D0", "#F0B030", "#A06A2A", 5, "#241610", 3, "#F0C040", 0, "crown"), "vesper": ("#141220", "#A340F0", "#0E0C16", 0, "#E8E4F0", 2, "#C080FF", 0, "hood"),
+}
+OUTLAWS = {
+    "dedoleve": ("#6A6A3A", "#C8A050", "#3A2A1A", 1, "#7A4A20", 1, "#3A3A2A", 1, "scarf"), "cortavento": ("#A8C4D4", "#3A6A8A", "#2E3E4A", 0, "#D0DCE4", 3, "#5AC0F0", 0, "cape"),
+    "escorpiao": ("#7A2A1A", "#F08030", "#2E1410", 4, "#1A100C", 3, "#F08030", 0, "scarf"), "coveiro": ("#3A3A34", "#7A8A6A", "#24221E", 0, "#5A5A54", 0, "#A0D080", 2, "hood"),
+    "curtocircuito": ("#3A3A5A", "#FFE23C", "#5A3A1E", 2, "#E0E060", 3, "#FFE23C", 0, "robe"), "avalanche": ("#7A8A94", "#E8F0F4", "#4A3A2E", 0, "#B8B0A0", 0, "#6AB0E0", 3, "armor"),
+    "miragem": ("#D8B878", "#B83A20", "#6A4020", 4, "#1A0E0A", 3, "#F0A030", 0, "veil"), "marionete": ("#4A1E4A", "#E8E0F0", "#1E121E", 0, "#0E0C10", 2, "#E040C0", 1, "robe"),
+    "martelo": ("#5A4438", "#C87048", "#2E2018", 3, "#3A2A20", 0, "#D07030", 3, "armor"), "incendio": ("#2A1410", "#FF7A1E", "#1A0C08", 5, "#FF9A30", 2, "#FFC040", 2, "robe"),
+    "viuva": ("#F0F4F8", "#8AB0C8", "#C8D4DC", 0, "#FFFFFF", 3, "#90E0FF", 0, "veil"), "ninguem": ("#0C0C10", "#4A4A54", "#08080A", 0, "#0C0C10", 2, "#F0F0F0", 0, "blank"),
+}
+
+
+def named(name, row):
+    """Um aventureiro ou procurado: a roupa e o rosto são só dele."""
+    main, accent, leather, tone, hair, style, eyes, beard, over = row
+    skin = Skin("named/" + name)
+    outfit(skin, main, accent, leather, shade(leather, 26), robe=over in ("robe", "veil"), collar=over == "cape", gloves=over not in ("robe", "veil"))
+    face(skin, SKIN_TONES[min(tone, len(SKIN_TONES) - 1)], hair, style, eyes, beard)
+    if over == "armor":
+        armor(skin, shade(accent, -30), accent, main)
+    elif over == "hood":
+        hood(skin, shade(main, -22))
+    elif over in ("cape", "crown"):
+        cape(skin, main if over == "cape" else accent, accent)
+        if over == "crown":
+            crown(skin, "#F0C850", accent)
+    elif over in ("scarf", "veil"):
+        skin.fill("head", accent if over == "scarf" else main, (5, 8), over=True, sides=("front", "right", "left", "back"))
+        if over == "veil":
+            skin.fill("head", main, (0, 8), over=True, sides=("up", "back", "right", "left"))
+            skin.fill("head", accent, (0, 1), over=True, sides=("front",))
+    elif over == "blank":
+        # Um rosto que não está lá: só o vazio do capuz e dois pontos de luz.
+        hood(skin, main)
+        skin.fill("head", "#050507", (0, 8), sides=("front",), rough=0)
+        skin.dot("head", "front", 2, 4, eyes)
+        skin.dot("head", "front", 5, 4, eyes)
+    return skin
+
+
+def hunter(number):
+    row = (("#4A2A22", "#8A8A8A", "#241612", 1, "#3A2A1E", 1, "#3A3A3A", 2, "scarf"), ("#2E3A2E", "#A08A50", "#2A2018", 3, "#1E1612", 0, "#4A4A2A", 0, "hood"),
+           ("#3A3444", "#B0482A", "#1E1A22", 0, "#8A4A2A", 3, "#5A5A6A", 0, "armor"))[number]
+    return named(f"hunter_{number}", row)
+
+
 def carriage():
     wood = Material("carriage_wood", ramp("#3A1E16", "#4E281C", "#6A3624", "#82462E", "#9A5838"), "wood")
     dark = Material("carriage_dark", ramp("#1E1612", "#2A1E18", "#382A20", "#483628", "#5A4634"), "wood")
@@ -395,5 +457,11 @@ if __name__ == "__main__":
             emissary(country, look).save(f"{country}_emissary_{look}")
     for look in range(4):
         bandit(look).save(f"bandit_{look}")
+    for name, row in HEROES.items():
+        named(name, row).save("hero_" + name)
+    for name, row in OUTLAWS.items():
+        named(name, row).save("outlaw_" + name)
+    for number in range(3):
+        hunter(number).save(f"hunter_{number}")
     carriage()
-    print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + 4)
+    print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + 4 + len(HEROES) + len(OUTLAWS) + 3)

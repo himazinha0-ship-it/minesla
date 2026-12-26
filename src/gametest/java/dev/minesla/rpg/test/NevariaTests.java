@@ -203,8 +203,13 @@ public final class NevariaTests {
                 mob.teleportTo(player.getX(), player.getY(), player.getZ() + 5);
             }
         });
-        later(helper, 110, () -> {
-            helper.assertTrue(kind.temper() != WildKind.Temper.TERRITORIAL || mob.getTarget() == player, kind + " nao defendeu o territorio");
+        // Um golpe pode empurrar o jogador para fora do território, então vale ter ido atrás em qualquer momento.
+        boolean[] defended = {false};
+        for (int tick = 61; tick < 130; tick++) {
+            later(helper, tick, () -> defended[0] |= mob.getTarget() == player);
+        }
+        later(helper, 130, () -> {
+            helper.assertTrue(kind.temper() != WildKind.Temper.TERRITORIAL || defended[0], kind + " nao defendeu o territorio");
             mob.discard();
             later(helper, 5, () -> meet(helper, player, kinds, index + 1));
         });

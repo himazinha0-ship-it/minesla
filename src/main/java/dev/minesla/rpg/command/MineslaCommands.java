@@ -4,18 +4,26 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.adventure.Adventures;
+import dev.minesla.rpg.kingdom.adventure.Hero;
+import dev.minesla.rpg.kingdom.adventure.Outlaw;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -26,7 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|cidade|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|reputacao|cidade|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -45,9 +53,41 @@ public final class MineslaCommands {
                         .executes(context -> journey(context, before -> before.withPoints(value(context)))))))
                 .then(literal("rank").then(players().then(amount(0, GuildRank.values().length - 1)
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
+                .then(reputation())
                 .then(literal("cidade").then(amount(0, 23).executes(MineslaCommands::visit)))
+                .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
+                .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
+                .then(literal("cacadores").executes(context -> {
+                    Adventures.sendHunters(context.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(literal("redefinir").then(players()
                         .executes(context -> change(context, stats -> PlayerStats.NEW)))));
+    }
+
+    /** {@code <tipo> <nome>}: traz a pessoa para perto de quem usou o comando. */
+    private static <T> LiteralArgumentBuilder<CommandSourceStack> person(String kind, T[] all, Function<T, String> id, BiConsumer<ServerPlayer, T> call) {
+        LiteralArgumentBuilder<CommandSourceStack> names = literal(kind);
+        for (T each : all) {
+            names.then(literal(id.apply(each)).executes(context -> {
+                call.accept(context.getSource().getPlayerOrException(), each);
+                return 1;
+            }));
+        }
+        return names;
+    }
+
+    /** {@code reputacao <reino> <jogadores> <valor>}: soma ou tira. */
+    private static LiteralArgumentBuilder<CommandSourceStack> reputation() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("reputacao");
+        for (Country country : Country.values()) {
+            all.then(literal(country.id()).then(players().then(amount(-2000, 2000).executes(context -> {
+                Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "jogadores");
+                players.forEach(player -> Reputation.add(player, country, value(context)));
+                return players.size();
+            }))));
+        }
+        return all;
     }
 
     private static int journey(CommandContext<CommandSourceStack> context, UnaryOperator<Journey> change) throws CommandSyntaxException {

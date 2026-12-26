@@ -12,6 +12,8 @@ import dev.minesla.rpg.network.DestinationsPayload;
 import dev.minesla.rpg.network.DialoguePayload;
 import dev.minesla.rpg.network.GuildPayload;
 import dev.minesla.rpg.network.KingdomActionPayload;
+import dev.minesla.rpg.network.MarkersPayload;
+import dev.minesla.rpg.network.NewsPayload;
 import dev.minesla.rpg.network.ShopPayload;
 import dev.minesla.rpg.network.SpeechPayload;
 import java.text.NumberFormat;
@@ -47,6 +49,8 @@ public final class KingdomClient {
             event.registerEntityRenderer(ModEntities.CITIZEN.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.LOST.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.BANDIT.get(), context -> cast(new PersonRenderer(context)));
+            event.registerEntityRenderer(ModEntities.ADVENTURER.get(), context -> cast(new PersonRenderer(context)));
+            event.registerEntityRenderer(ModEntities.VILLAIN.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.CARRIAGE.get(), CarriageRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener(KingdomClient::tick);
@@ -126,7 +130,11 @@ public final class KingdomClient {
     }
 
     public static void onSpeech(SpeechPayload payload) {
-        PersonRenderer.say(payload.entity(), payload.text());
+        if (Cinema.isActive()) {
+            Cinema.caption(payload.text());
+        } else {
+            PersonRenderer.say(payload.entity(), payload.text());
+        }
     }
 
     public static void onGuild(GuildPayload payload) {
@@ -156,7 +164,25 @@ public final class KingdomClient {
     }
 
     public static void onDialogue(DialoguePayload payload) {
-        Minecraft.getInstance().setScreen(new DialogueScreen(payload));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!payload.isClosing()) {
+            minecraft.setScreen(new DialogueScreen(payload));
+        } else if (minecraft.screen instanceof DialogueScreen) {
+            minecraft.setScreen(null);
+        }
+    }
+
+    public static void onNews(NewsPayload payload) {
+        Minecraft.getInstance().setScreen(new NewsScreen(payload));
+    }
+
+    public static void onMarkers(MarkersPayload payload) {
+        AtlasMarkers.set("adventures", payload.marks().stream().map(mark -> new AtlasMarkers.Marker(mark.name(), mark.x(), mark.z(), mark.color(),
+                switch (mark.icon()) {
+                    case TARGET -> AtlasIcon.TARGET;
+                    case ADVENTURER -> AtlasIcon.ADVENTURER;
+                    case HOME -> AtlasIcon.CITY;
+                })).toList());
     }
 
     public static void onDestinations(DestinationsPayload payload) {

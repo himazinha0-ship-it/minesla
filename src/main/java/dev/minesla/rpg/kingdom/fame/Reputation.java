@@ -123,6 +123,13 @@ public final class Reputation {
     }
 
     @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            show(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 100 == 7) {
             Fame before = of(player);

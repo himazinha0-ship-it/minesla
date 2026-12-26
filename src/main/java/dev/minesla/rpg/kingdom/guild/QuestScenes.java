@@ -222,6 +222,11 @@ public final class QuestScenes {
         }
     }
 
+    /** Marca uma criatura passageira: ela não conta para missão nenhuma, mas também não fica no mundo se o jogo fechar. */
+    public static void passing(Entity entity) {
+        entity.addTag(TAG);
+    }
+
     private static void cast(ServerLevel level, Scene scene, Entity entity) {
         entity.addTag(TAG);
         scene.cast.add(entity);

@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A planta de uma cidade: ruas, bairros, terrenos e o relevo das ruas. Sai inteira da semente do {@link Site}, então o servidor,
@@ -118,6 +119,28 @@ public final class CityPlan {
         return site.center().above();
     }
 
+    /** A próxima esquina de quem vai a pé até {@code aim}. {@code noise} espalha as escolhas, para ninguém andar em fila. */
+    public BlockPos cornerToward(Vec3 from, BlockPos aim, int noise, RandomSource random) {
+        BlockPos next = aim;
+        double best = Double.MAX_VALUE;
+        for (BlockPos corner : streetsNear(from.x, from.z, 17)) {
+            double score = Math.sqrt(corner.distSqr(aim)) + random.nextInt(noise);
+            if (score < best && corner.distToCenterSqr(from) > 36) {
+                best = score;
+                next = corner;
+            }
+        }
+        return next;
+    }
+
+    /** A rua em frente ao prédio daquele tipo mais próximo do ponto, ou à praça se não houver nenhum. */
+    public BlockPos frontOf(double x, double z, Landmark... kinds) {
+        List<Landmark> wanted = List.of(kinds);
+        return lots.stream().filter(lot -> lot.landmark() != null && wanted.contains(lot.landmark())).map(lot -> lot.at(this, lot.width() / 2, 1, -2))
+                .min(Comparator.comparingDouble(front -> Mth.square(front.getX() - x) + Mth.square(front.getZ() - z)))
+                .map(front -> streetAt(front.getX(), front.getZ())).orElse(site.center().above());
+    }
+
     private static final int STREET_CELLS = 64;
 
     private static int cell(double offset) {
@@ -198,6 +221,13 @@ public final class CityPlan {
             gateGuild(random, new Rect(size - near - d, side, d, w), Direction.WEST);
         }
         assignShops();
+    }
+
+    /** O meio do quadro de notícias, ao lado da guilda da praça central: o bloco do chão. */
+    public BlockPos newsBoard() {
+        int u = size / 2 + (site.isCapital() ? Landmark.GUILD_HQ : Landmark.GUILD).width / 2 + 6;
+        int v = size / 2 - (site.isCapital() ? 6 : 1);
+        return new BlockPos(site.minX() + u, site.y() + streetY(u, v), site.minZ() + v);
     }
 
     /** O banco da capital, do outro lado da praça central, de frente para a sede da guilda. */

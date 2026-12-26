@@ -12,7 +12,6 @@ import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.Dialogue;
-import dev.minesla.rpg.kingdom.trade.Bank;
 import dev.minesla.rpg.kingdom.world.Country;
 import java.util.List;
 import java.util.Locale;
@@ -186,9 +185,6 @@ public final class Court {
         Reputation.add(player, country, STORY_REPUTATION[number - 1]);
         boolean last = number == STORIES;
         ItemStack prize = last ? new ItemStack(treasure(country)) : ItemStack.EMPTY;
-        if (last) {
-            Bank.give(player, prize.getItem(), 1);
-        }
         RoyalScenes.start(player, ruler, last ? RoyalScenes.Kind.REWARD : RoyalScenes.Kind.GIFT, given, prize,
                 Component.translatable(key(country, "story." + number + ".thanks")));
     }

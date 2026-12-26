@@ -1,12 +1,13 @@
 package dev.minesla.rpg.kingdom;
 
 import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.city.CityPlan;
-import dev.minesla.rpg.kingdom.guild.QuestDef;
-import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
+import dev.minesla.rpg.kingdom.guild.QuestDef;
+import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Residents;
@@ -21,11 +22,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -57,6 +58,7 @@ public final class KingdomEvents {
         QuestScenes.clear();
         Travel.clear();
         RoyalScenes.clear();
+        Adventures.clear();
         Residents.clear();
         CityPlan.clear();
     }
@@ -75,6 +77,7 @@ public final class KingdomEvents {
             QuestScenes.tick(level);
             Travel.tick(level);
             RoyalScenes.tick(level);
+            Adventures.tick(level);
             level.players().forEach(Storms::tick);
         }
     }

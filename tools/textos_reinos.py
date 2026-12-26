@@ -1,5 +1,6 @@
 """Textos dos reinos: (português, inglês). Falas curtas, uma lista por país e profissão."""
 
+import aventureiros
 import corte
 import pais_solaria
 import pais_trovalia
@@ -202,4 +203,5 @@ def texts():
             for index, line in enumerate(lines):
                 text[f"talk.minesla.{country}.{group}.{index}"] = line
     text.update(corte.texts())
+    text.update(aventureiros.texts())
     return text

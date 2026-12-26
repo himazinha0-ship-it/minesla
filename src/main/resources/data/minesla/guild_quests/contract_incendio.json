@@ -1,0 +1,9 @@
+{
+  "country": "solaria",
+  "type": "bounty",
+  "target": "incendio",
+  "rank": "A",
+  "coins": 1600,
+  "points": 240,
+  "contract": true
+}

@@ -20,6 +20,8 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Gente, com o corpo dos jogadores. Falas aparecem em um balão sobre a cabeça. */
 public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonModel> {
+    /** Desenhando o retrato de uma conversa, que não leva nome. */
+    static boolean portrait;
     private static final int BUBBLE_WIDTH = 150;
     private static final int SPEECH_TICKS = 90;
 
@@ -69,6 +71,6 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonMode
     /** O nome só de perto, para uma praça cheia não virar uma parede de letras. */
     @Override
     protected boolean shouldShowName(Person person) {
-        return person.hasCustomName() && entityRenderDispatcher.distanceToSqr(person) < 7 * 7 && !Cinema.isActive();
+        return !portrait && person.hasCustomName() && entityRenderDispatcher.distanceToSqr(person) < 7 * 7 && !Cinema.isActive();
     }
 }

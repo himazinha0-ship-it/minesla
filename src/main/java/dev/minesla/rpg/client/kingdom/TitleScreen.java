@@ -95,7 +95,8 @@ public final class TitleScreen extends Screen {
         graphics.drawString(font, country.displayName(), x, y, KingdomClient.color(country));
         String text = String.valueOf(points);
         graphics.drawString(font, text, x + 156 - font.width(text), y, points < 0 ? 0xFFE07070 : Ui.TEXT);
-        Component name = standing == Standing.KNIGHT ? Component.translatable("standing.minesla.knight") : standing.displayName(country);
+        // O nome curto: o título inteiro não cabe aqui e já está na lista.
+        Component name = Component.translatable("standing.minesla." + standing.name().toLowerCase(java.util.Locale.ROOT));
         graphics.drawString(font, name, x + 58, y, Ui.TEXT_DIM);
         Standing next = standing.next();
         float part = next == null ? (points - standing.from) / (float) (Fame.HIGHEST - standing.from)

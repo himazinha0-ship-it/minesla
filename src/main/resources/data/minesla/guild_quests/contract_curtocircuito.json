@@ -1,0 +1,9 @@
+{
+  "country": "trovalia",
+  "type": "bounty",
+  "target": "curtocircuito",
+  "rank": "C",
+  "coins": 600,
+  "points": 100,
+  "contract": true
+}

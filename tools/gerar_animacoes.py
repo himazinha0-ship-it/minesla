@@ -456,7 +456,7 @@ SKILLS |= {
 }
 
 # Diante do trono, a 20 ticks por segundo como as outras.
-DOWN = {"body": (6, 0, 0), "body.pos": (0, -6.5, 0), "right_leg": (62, 0, 4), "left_leg": (-66, 0, -4), "head": (26, 0, 0)}
+DOWN = {"body": (6, 0, 0), "body.pos": (0, -8.8, 0), "right_leg": (74, 0, 3), "left_leg": (76, 0, -3), "head": (26, 0, 0)}
 SCENES = {
     # Estende o que tem na mão e recolhe.
     "give": animation({

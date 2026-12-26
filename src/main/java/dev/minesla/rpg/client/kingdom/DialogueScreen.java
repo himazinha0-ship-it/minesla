@@ -74,8 +74,13 @@ final class DialogueScreen extends Screen {
         graphics.fill(left + 10, top + 10, left + 10 + PORTRAIT - 8, top + PORTRAIT + 6, Ui.PANEL_DEEP);
         graphics.renderOutline(left + 10, top + 10, PORTRAIT - 8, PORTRAIT - 4, Ui.GOLD_DARK);
         if (minecraft.level.getEntity(talk.speaker()) instanceof LivingEntity speaker) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, left + 11, top + 11, left + PORTRAIT + 1, top + PORTRAIT + 5, 62, 0.55F,
-                    mouseX, mouseY, speaker);
+            // O rosto acompanha o mouse só um pouco, para nunca sair do quadro.
+            int centerX = left + PORTRAIT / 2 + 6;
+            int centerY = top + PORTRAIT / 2 + 8;
+            PersonRenderer.portrait = true;
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, left + 11, top + 11, left + PORTRAIT + 1, top + PORTRAIT + 5, 58, 0.62F,
+                    centerX + Math.clamp(mouseX - centerX, -22, 22), centerY + Math.clamp(mouseY - centerY, -6, 6), speaker);
+            PersonRenderer.portrait = false;
         }
         int x = left + PORTRAIT + 12;
         graphics.drawString(font, talk.name(), x, top + 11, Ui.GOLD);

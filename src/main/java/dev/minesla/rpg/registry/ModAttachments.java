@@ -39,7 +39,7 @@ public final class ModAttachments {
 
     /** O título em uso, que todos veem acima do nome. Refeito a cada entrada a partir da jornada. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> SHOWN_TITLE =
-            ATTACHMENTS.register("shown_title", () -> AttachmentType.builder(() -> "").copyOnDeath().serialize(Codec.STRING)
+            ATTACHMENTS.register("shown_title", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING)
                     .sync(ByteBufCodecs.STRING_UTF8).build());
 
     /** Energia e recargas. Não é salvo: ao entrar ou renascer, a energia volta cheia. */

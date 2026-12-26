@@ -55,6 +55,8 @@ public final class KingdomTests {
     private static final String PLATFORM = "platform";
     private static final Site CAPITAL = new Site(Country.NEVARIA, 0, 0, 70, -5000, 11);
     private static final Site TOWN = new Site(Country.NEVARIA, 2, 3000, 70, -6000, 12);
+    /** A corte e o emissário, além dos moradores de cada cidade. O emissário existe em todas; o banqueiro, só na capital. */
+    private static final java.util.Set<Job> COURT = java.util.Set.of(Job.RULER, Job.SENTINEL, Job.EMISSARY);
     private static final int NOON = 5000;
     private static final int MIDNIGHT = 18000;
 
@@ -94,12 +96,12 @@ public final class KingdomTests {
             List<Resident> people = Residents.of(site);
             Map<Job, Long> jobs = people.stream().collect(Collectors.groupingBy(Resident::job, Collectors.counting()));
             boolean capital = site.isCapital();
-            near(helper, people.size(), capital ? 500 : 75, "pessoas em " + site.key());
+            near(helper, people.stream().filter(person -> !COURT.contains(person.job())).count(), capital ? 500 : 75, "pessoas em " + site.key());
             near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
             near(helper, jobs.get(Job.SHOPKEEPER), capital ? 40 : 8, "lojas em " + site.key());
             near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());
             near(helper, jobs.getOrDefault(Job.BANKER, 0L), capital ? 1 : 0, "banco em " + site.key());
-            helper.assertTrue(jobs.size() == Job.values().length - (capital ? 0 : 1), "todas as profissoes em " + site.key() + ": " + jobs);
+            helper.assertTrue(jobs.size() == Job.values().length - (capital ? 0 : COURT.size()), "todas as profissoes em " + site.key() + ": " + jobs);
             near(helper, people.stream().map(Resident::key).distinct().count(), people.size(), "ninguem repetido");
         }
         helper.assertTrue(Arrays.stream(ShopKind.values()).allMatch(kind -> Residents.of(CAPITAL).stream().anyMatch(person -> person.shop() == kind)),
@@ -127,7 +129,7 @@ public final class KingdomTests {
         BlockPos center = CAPITAL.center();
         long square = people.stream().map(person -> person.where(NOON)).filter(at -> at != null && Math.sqrt(at.distSqr(center)) < 56).count();
         helper.assertTrue(square >= 25, "pouca gente na praca: " + square);
-        long night = people.stream().filter(person -> person.job() != Job.GUARD && !person.job().isFixed() && person.where(MIDNIGHT) != null).count();
+        long night = people.stream().filter(person -> person.job() != Job.GUARD && person.job() != Job.SENTINEL && !person.job().isFixed() && person.where(MIDNIGHT) != null).count();
         near(helper, night, 0, "moradores na rua de madrugada");
         long guards = people.stream().filter(person -> person.job() == Job.GUARD && person.where(MIDNIGHT) != null).count();
         near(helper, guards, 50, "guardas de madrugada");
@@ -163,12 +165,13 @@ public final class KingdomTests {
                         // Nem comprando onde sobra e revendendo onde falta.
                         float swing = Market.isStable(sold.item()) ? 0 : Market.SWING;
                         helper.assertTrue(!sold.item().equals(bought.item()) || (double) Market.at(bought, 1 + swing) / bought.count()
-                                < (double) Market.at(sold, 1 - swing) / sold.count(), "lucro sem fim com " + sold.item());
+                                < (double) Shop.discounted(Market.at(sold, 1 - swing)) / sold.count(), "lucro sem fim com " + sold.item());
                     }
                 }
             }
         }
-        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL).count(), 84, "missoes");
+        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL && def.story() == 0 && !def.contract()).count(), 96,
+                "missoes");
         QuestDef.all().forEach((id, def) -> {
             helper.assertTrue(language.has("quest.minesla." + id) && language.has("quest.minesla." + id + ".desc"), "missao sem texto: " + id);
             for (QuestDef.Foe foe : def.foes()) {

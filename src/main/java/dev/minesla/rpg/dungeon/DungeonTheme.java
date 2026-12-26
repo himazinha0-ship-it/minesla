@@ -83,6 +83,11 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     /** Falso para as ruínas. */
+    /** O boss que mora nela, ou {@code null} nas ruínas. */
+    public @Nullable BossKind boss() {
+        return boss;
+    }
+
     public boolean isDungeon() {
         return layout != Layout.RUIN;
     }

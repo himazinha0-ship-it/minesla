@@ -81,6 +81,11 @@ public final class Market extends SavedData {
         return Math.round((factor(country, item) - 1) * 100);
     }
 
+    /** O que pode ter preço diferente do normal naquele país. */
+    public static List<ResourceLocation> known(Country country) {
+        return ShopStock.items(country);
+    }
+
     private float factor(Country country, ResourceLocation item) {
         if (rules.stable.contains(item)) {
             return 1;

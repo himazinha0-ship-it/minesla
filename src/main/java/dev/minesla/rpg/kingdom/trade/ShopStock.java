@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -46,6 +47,12 @@ public record ShopStock(List<Line> sells, List<Line> buys) {
 
     public static ShopStock of(ShopKind kind) {
         return all.getOrDefault(kind.id(), EMPTY);
+    }
+
+    /** Tudo o que as lojas daquele país vendem ou compram. */
+    static List<ResourceLocation> items(Country country) {
+        return all.values().stream().flatMap(stock -> Stream.concat(stock.sells.stream(), stock.buys.stream())).filter(line -> line.fits(country))
+                .map(Line::item).distinct().toList();
     }
 
     public static final class Loader extends SimpleJsonResourceReloadListener {

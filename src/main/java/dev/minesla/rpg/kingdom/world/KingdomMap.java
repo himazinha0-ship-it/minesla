@@ -262,6 +262,23 @@ public final class KingdomMap {
         return spots.computeIfAbsent(site.key() + "/" + reach + "/" + pick, key -> search(level, site, reach, RandomSource.create(pick)));
     }
 
+    /** Um ponto seco e longe das cidades em qualquer canto do país. Só consulta o clima, então é barato. */
+    public BlockPos open(ServerLevel level, Country country, RandomSource random) {
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        List<Site> cities = byCountry.get(country);
+        for (int i = 0; i < 40; i++) {
+            Site near = cities.get(random.nextInt(cities.size()));
+            double angle = random.nextDouble() * Math.PI * 2;
+            double away = near.size() / 2.0 + 250 + random.nextInt(900);
+            int x = near.x() + (int) (Math.cos(angle) * away);
+            int z = near.z() + (int) (Math.sin(angle) * away);
+            if (country.contains(x, z) && height(sampler, x, z) > 65 && cities.stream().allMatch(other -> other.distance(x, z) > Site.MARGIN + 60)) {
+                return new BlockPos(x, 0, z);
+            }
+        }
+        return cities.getFirst().center().offset(cities.getFirst().size() / 2 + 200, 0, 0);
+    }
+
     private BlockPos search(ServerLevel level, Site site, int reach, RandomSource random) {
         Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
         BlockPos best = site.center();

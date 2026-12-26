@@ -35,6 +35,7 @@ final class KingdomSmoke {
 
     static void script(String name) {
         SmokeClient.prepareStudio();
+        country = java.util.Arrays.stream(Country.values()).filter(each -> name.endsWith(":" + each.id())).findFirst().orElse(Country.NEVARIA);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
@@ -44,7 +45,6 @@ final class KingdomSmoke {
         }
         step(1, () -> {
             var level = Minecraft.getInstance().getSingleplayerServer().overworld();
-            country = java.util.Arrays.stream(Country.values()).filter(each -> name.endsWith(":" + each.id())).findFirst().orElse(Country.NEVARIA);
             sites = KingdomMap.of(level).sites(country);
             for (Site site : sites) {
                 CityPlan plan = CityPlan.of(site);
@@ -82,6 +82,7 @@ final class KingdomSmoke {
                 }
             }
             case "vida" -> life();
+            case "corte" -> court();
             case "missoes" -> {
                 command(1, "difficulty normal");
                 command(1, "time set 4000");
@@ -242,6 +243,72 @@ final class KingdomSmoke {
             shot(9, "viagem-" + (char) ('a' + i));
         }
         shot(200, "viagem-fim");
+    }
+
+    /** O trono, a conversa, as duas cenas, os títulos, o emissário e o que os guardas fazem com um procurado. */
+    private static void court() {
+        String id = country.id();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 60");
+        command(1, "time set 4000");
+        command(5, "minesla reputacao " + id + " @s 710");
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> meet(Job.RULER));
+        settle();
+        look(1, () -> meet(Job.RULER));
+        shot(60, "corte-1-" + id + "-trono");
+        step(1, () -> talk(Job.RULER));
+        shot(20, "corte-2-conversa");
+        step(1, () -> act(Job.RULER, "topic", "0"));
+        shot(15, "corte-3-assunto");
+        step(1, () -> act(Job.RULER, "ask", ""));
+        shot(15, "corte-4-pergunta");
+        step(1, () -> act(Job.RULER, "knight", ""));
+        for (int i = 0; i < 12; i++) {
+            shot(15, "cavaleiro-" + (char) ('a' + i));
+        }
+        step(40, () -> scene());
+        for (int i = 0; i < 9; i++) {
+            shot(15, "entrega-" + (char) ('a' + i));
+        }
+        step(40, () -> act(Job.RULER, "house", ""));
+        shot(15, "corte-5-casa");
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.kingdom.TitleScreen(null)));
+        shot(10, "corte-6-titulos");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> meet(Job.EMISSARY));
+        settle();
+        look(1, () -> meet(Job.EMISSARY));
+        shot(60, "corte-7-emissario");
+        command(1, "minesla reputacao " + id + " @s -900");
+        step(10, () -> talk(Job.EMISSARY));
+        shot(20, "corte-8-multa");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
+        settle();
+        shot(100, "corte-9-procurado");
+    }
+
+    private static void act(Job job, String action, String detail) {
+        var minecraft = Minecraft.getInstance();
+        minecraft.level.getEntitiesOfClass(Citizen.class, minecraft.player.getBoundingBox().inflate(9)).stream()
+                .filter(person -> person.skin().contains(job.id())).findFirst().ifPresent(person ->
+                        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                                new dev.minesla.rpg.network.KingdomActionPayload(person.getId(), action, detail, 1)));
+    }
+
+    /** Pula para a última entrega da história, a que termina com o presente. */
+    private static void scene() {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        String id = dev.minesla.rpg.kingdom.court.Court.story(country, 5);
+        server.submit(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var def = dev.minesla.rpg.kingdom.guild.QuestDef.get(id);
+            dev.minesla.rpg.kingdom.fame.Reputation.feat(player, "story:" + country.id(), 4);
+            dev.minesla.rpg.kingdom.Journey.change(player, before -> before.with(new dev.minesla.rpg.kingdom.guild.Quest(id, def.type(), 4,
+                    sites.getFirst().key() + ":0", false, 0, 0, "", 1, 1, 10, 10, 0)));
+        }).join();
+        act(Job.RULER, "deliver", "");
     }
 
     private static void stand(BlockPos at, BlockPos toward) {

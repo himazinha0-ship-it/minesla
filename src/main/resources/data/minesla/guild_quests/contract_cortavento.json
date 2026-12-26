@@ -1,0 +1,9 @@
+{
+  "country": "nevaria",
+  "type": "bounty",
+  "target": "cortavento",
+  "rank": "D",
+  "coins": 350,
+  "points": 60,
+  "contract": true
+}

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
 
     private ModNetwork() {}
 
@@ -30,6 +30,8 @@ public final class ModNetwork {
                 .playToClient(BankPayload.TYPE, BankPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onBank(payload))
                 .playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDestinations(payload))
                 .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDialogue(payload))
+                .playToClient(NewsPayload.TYPE, NewsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onNews(payload))
+                .playToClient(MarkersPayload.TYPE, MarkersPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onMarkers(payload))
                 .playToClient(ScenePayload.TYPE, ScenePayload.STREAM_CODEC, (payload, context) -> RoyalScene.onScene(payload))
                 .playToClient(RidePayload.TYPE, RidePayload.STREAM_CODEC, (payload, context) -> RideScene.onStep(payload))
                 .playToClient(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,

@@ -1,17 +1,18 @@
 package dev.minesla.rpg;
 
 import dev.minesla.rpg.combat.CombatEvents;
+import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
-import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.adventure.Adventures;
+import dev.minesla.rpg.kingdom.atlas.AtlasService;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.travel.Travel;
-import dev.minesla.rpg.kingdom.atlas.AtlasService;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -62,6 +63,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(QuestScenes.class);
         NeoForge.EVENT_BUS.register(Challenge.class);
         NeoForge.EVENT_BUS.register(Reputation.class);
+        NeoForge.EVENT_BUS.register(Adventures.class);
         NeoForge.EVENT_BUS.register(RoyalScenes.class);
         NeoForge.EVENT_BUS.register(Travel.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);

@@ -4,6 +4,7 @@ import dev.minesla.rpg.kingdom.city.CityPlan.Ground;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Hash;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.registry.ModBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -50,8 +51,31 @@ public final class CityBuilder {
                     Houses.build(canvas, lot);
                 }
             }
+            newsBoard(chunk, plan);
             dress(chunk, plan);
             return;
+        }
+    }
+
+    /** O quadro de notícias: três painéis entre dois postes, com um telhadinho, virados para o sul. */
+    private static void newsBoard(ChunkAccess chunk, CityPlan plan) {
+        BlockPos ground = plan.newsBoard();
+        Palette palette = Palette.of(plan.site().country());
+        for (int side = -2; side <= 2; side++) {
+            BlockPos foot = ground.east(side);
+            if (foot.getX() >> 4 != chunk.getPos().x || foot.getZ() >> 4 != chunk.getPos().z) {
+                continue;
+            }
+            boolean post = Math.abs(side) == 2;
+            Canvas.put(chunk, foot, palette.apply(Blocks.STONE_BRICKS.defaultBlockState()));
+            for (int y = 1; y <= 3; y++) {
+                Canvas.put(chunk, foot.above(y), post ? palette.apply(Blocks.SPRUCE_LOG.defaultBlockState())
+                        : y == 1 ? Blocks.AIR.defaultBlockState() : ModBlocks.NEWS_BOARD.get().defaultBlockState());
+            }
+            Canvas.put(chunk, foot.above(4), palette.apply(Blocks.SPRUCE_SLAB.defaultBlockState()));
+            if (post) {
+                Canvas.put(chunk, foot.above(5), palette.apply(Blocks.LANTERN.defaultBlockState()));
+            }
         }
     }
 

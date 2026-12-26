@@ -1,6 +1,7 @@
 package dev.minesla.rpg.client.kingdom;
 
 import dev.minesla.rpg.client.Ui;
+import dev.minesla.rpg.kingdom.adventure.Contracts;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
 import java.util.List;
@@ -25,6 +26,12 @@ final class QuestCard {
         graphics.fill(x + 1, y + 1, x + 15, y + HEIGHT - 4, color & 0x40FFFFFF);
         graphics.drawCenteredString(font, quest.guildRank().name(), x + 8, y + 17, color);
         graphics.drawString(font, quest.title(), x + 20, y + 4, Ui.TEXT);
+        if (Contracts.isContract(quest)) {
+            Component tag = Component.translatable("gui.minesla.contract");
+            int start = x + 26 + font.width(quest.title());
+            graphics.fill(start, y + 3, start + font.width(tag) + 6, y + 13, 0xFF7A2418);
+            graphics.drawString(font, tag, start + 3, y + 4, 0xFFFFD8B0);
+        }
         List<FormattedCharSequence> lines = font.split(quest.description(), width - 100);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
             graphics.drawString(font, lines.get(i), x + 20, y + 14 + i * 9, Ui.TEXT_DIM);

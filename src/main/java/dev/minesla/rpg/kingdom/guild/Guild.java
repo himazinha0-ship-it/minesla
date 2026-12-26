@@ -1,6 +1,9 @@
 package dev.minesla.rpg.kingdom.guild;
 
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.adventure.Contracts;
+import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.ShopKind;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Title;
@@ -66,7 +69,54 @@ public final class Guild {
                 }
             }
         }
+        offers.addAll(contracts(player, clerk));
         return offers;
+    }
+
+    /** Os contratos de caça de hoje: três na sede, que ficam com os mais difíceis, e um em cada uma das outras. */
+    private static List<Quest> contracts(ServerPlayer player, Resident clerk) {
+        Journey journey = Journey.get(player);
+        long day = Journey.today(player);
+        boolean main = isMain(clerk);
+        List<String> pool = new ArrayList<>();
+        QuestDef.all().forEach((id, def) -> {
+            if (def.contract() && def.rank().ordinal() <= journey.rank() && def.country().orElse(clerk.site().country()) == clerk.site().country()
+                    && (main || def.rank().ordinal() <= GuildRank.B.ordinal()) && Contracts.isOpen(player.serverLevel(), def)) {
+                pool.add(id);
+            }
+        });
+        java.util.Collections.shuffle(pool, new java.util.Random(clerk.site().seed() + clerk.id() * 77L + day * 104729));
+        if (main) {
+            pool.sort(java.util.Comparator.comparingInt(id -> -QuestDef.get(id).rank().ordinal()));
+        }
+        List<Quest> offers = new ArrayList<>();
+        for (String id : pool.subList(0, Math.min(pool.size(), main ? 3 : 1))) {
+            if (find(player, id).isEmpty() && journey.count(taken(clerk, id), day) == 0) {
+                Quest quest = prepare(player, clerk, id, RandomSource.create(day * 31 + id.hashCode()));
+                if (quest != null) {
+                    offers.add(quest);
+                }
+            }
+        }
+        return offers;
+    }
+
+    /** Se é o balcão da sede: a guilda do centro da capital. */
+    private static boolean isMain(Resident clerk) {
+        return clerk.site().isCapital() && CityPlan.of(clerk.site()).lots().stream().anyMatch(lot -> lot.landmark() == Landmark.GUILD_HQ
+                && lot.at(CityPlan.of(clerk.site()), (lot.width() - 1) / 2, 1, lot.depth() - 5).equals(clerk.work()));
+    }
+
+    /** Uma missão comum pedida por um aventureiro, paga em qualquer guilda do país dele. */
+    public static Quest favor(ServerPlayer player, Site site, int rank) {
+        Journey journey = Journey.get(player);
+        Resident clerk = Residents.of(site).stream().filter(person -> person.job() == Job.CLERK).findFirst().orElseThrow();
+        int limit = Math.min(rank, journey.rank());
+        List<String> pool = new ArrayList<>(QuestDef.all().entrySet().stream().filter(entry -> entry.getValue().isPosted()
+                && entry.getValue().type() != QuestType.LEGEND && entry.getValue().rank().ordinal() <= limit && entry.getValue().rank().ordinal() >= limit - 2
+                && entry.getValue().country().orElse(site.country()) == site.country() && find(player, entry.getKey()).isEmpty())
+                .map(Map.Entry::getKey).toList());
+        return pool.isEmpty() ? null : prepare(player, clerk, pool.get(player.getRandom().nextInt(pool.size())), player.getRandom());
     }
 
     /** Semana do jogo, contada a partir de 1. */
@@ -152,6 +202,9 @@ public final class Guild {
         }
         offers(player, clerk).stream().filter(quest -> quest.id().equals(id)).findFirst().ifPresent(quest -> {
             Journey.change(player, before -> before.with(quest).counted(taken(clerk, id), 1, Journey.today(player)));
+            if (Contracts.isContract(quest)) {
+                Contracts.accepted(player, quest);
+            }
             if (quest.type() == QuestType.LEGEND) {
                 Reputation.feat(player, LEGEND_WEEK, week(Journey.today(player)));
             }

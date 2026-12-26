@@ -7,6 +7,7 @@ import dev.minesla.rpg.dungeon.GateBlock;
 import dev.minesla.rpg.dungeon.SealBlock;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.gear.OreMaterial;
+import dev.minesla.rpg.kingdom.city.NewsBoardBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -57,6 +58,11 @@ public final class ModBlocks {
     static {
         WITH_ITEM.put("violet_lantern", VIOLET_LANTERN);
     }
+
+    /** Só existe nas praças das cidades. */
+    public static final DeferredBlock<NewsBoardBlock> NEWS_BOARD = BLOCKS.registerBlock("news_board", NewsBoardBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(-1, 3600000).noLootTable()
+                    .noOcclusion().pushReaction(PushReaction.BLOCK));
 
     /** Altar e barreira só existem dentro das dungeons, então não têm item. */
     public static final DeferredBlock<AltarBlock> ALTAR = BLOCKS.registerBlock("boss_altar", AltarBlock::new,

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera as texturas em pixel art do mod. Uso: python3 tools/gerar_texturas.py (requer Pillow)."""
 import math
+import random
 from pathlib import Path
 
 from PIL import Image
@@ -365,6 +366,34 @@ def violet_lantern():
     save(icon, "item/violet_lantern.png")
 
 
+def news_board():
+    """Madeira com papéis pregados, em três versões que ficam lado a lado sem repetir."""
+    wood = [(116, 78, 44, 255), (104, 69, 38, 255), (92, 60, 32, 255), (74, 47, 25, 255)]
+    papers = [(238, 226, 194, 255), (226, 208, 168, 255), (244, 238, 220, 255), (214, 190, 150, 255)]
+    pins = [(196, 52, 42, 255), (66, 104, 176, 255), (208, 160, 52, 255)]
+    layouts = [[(1, 1, 6, 7), (9, 2, 5, 5), (3, 10, 5, 5), (10, 9, 5, 6)], [(1, 3, 5, 6), (8, 1, 7, 8), (2, 11, 6, 4), (10, 11, 4, 4)],
+               [(2, 1, 5, 5), (9, 1, 6, 6), (1, 8, 7, 7), (10, 9, 4, 5)]]
+    for index, layout in enumerate(layouts):
+        rng = random.Random(f"news_board/{index}")
+        image = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                image.putpixel((x, y), wood[3] if y % 5 == 4 else wood[rng.choice((0, 1, 1, 2))])
+        for number, (left, top, width, height) in enumerate(layout):
+            paper = papers[(number + index) % 4]
+            for y in range(top, top + height):
+                for x in range(left, left + width):
+                    image.putpixel((x, y), paper)
+            for x in range(left, left + width):
+                if top + height < 16:
+                    image.putpixel((x, top + height), wood[3])
+            for y in range(top + 2, top + height - 1, 2):
+                for x in range(left + 1, left + rng.randint(max(2, width - 2), width - 1)):
+                    image.putpixel((x, y), (112, 92, 70, 255))
+            image.putpixel((left + width // 2, top), pins[(number + index) % 3])
+        save(image, f"block/news_board_{index}.png")
+
+
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
         pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
@@ -379,3 +408,4 @@ if __name__ == "__main__":
     arena_barrier()
     blue_spruce_leaves()
     violet_lantern()
+    news_board()

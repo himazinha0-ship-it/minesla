@@ -299,15 +299,7 @@ public final class Citizen extends Person {
             }
             BlockPos next = aim;
             if (left > 18) {
-                List<BlockPos> corners = CityPlan.of(resident.site()).streetsNear(getX(), getZ(), 17);
-                double best = Double.MAX_VALUE;
-                for (BlockPos corner : corners) {
-                    double score = Math.sqrt(corner.distSqr(aim)) + random.nextInt(stuck > 0 ? 24 : 5);
-                    if (score < best && corner.distToCenterSqr(position()) > 36) {
-                        best = score;
-                        next = corner;
-                    }
-                }
+                next = CityPlan.of(resident.site()).cornerToward(position(), aim, stuck > 0 ? 24 : 5, random);
             }
             boolean found = getNavigation().moveTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, goal == null ? 0.75 : 0.6);
             stuck = found ? 0 : stuck + 1;

@@ -18,11 +18,17 @@ public record DialoguePayload(int speaker, Component name, Component role, Compo
                 ComponentSerialization.STREAM_CODEC, Choice::label, ByteBufCodecs.BOOL, Choice::enabled, Choice::new);
     }
 
+    /** Fecha a conversa aberta. */
+    public static final DialoguePayload CLOSE = new DialoguePayload(-1, Component.empty(), Component.empty(), Component.empty(), List.of());
     public static final Type<DialoguePayload> TYPE = new Type<>(Minesla.id("dialogue"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DialoguePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DialoguePayload::speaker, ComponentSerialization.STREAM_CODEC, DialoguePayload::name,
             ComponentSerialization.STREAM_CODEC, DialoguePayload::role, ComponentSerialization.STREAM_CODEC, DialoguePayload::text,
             Choice.STREAM_CODEC.apply(ByteBufCodecs.list()), DialoguePayload::choices, DialoguePayload::new);
+
+    public boolean isClosing() {
+        return speaker < 0;
+    }
 
     @Override
     public Type<DialoguePayload> type() {

@@ -41,6 +41,8 @@ public final class Cinema {
     static final int FADE = 8;
 
     private static Shot shot;
+    /** A fala da cena, embaixo da imagem. */
+    private static Component caption;
     private static int held;
     private static float shade;
     private static float shadeBefore;
@@ -60,7 +62,12 @@ public final class Cinema {
             minecraft.setScreen(null);
             held = 0;
         }
+        caption = null;
         shot = next;
+    }
+
+    static void caption(Component text) {
+        caption = text;
     }
 
     static void stop() {
@@ -157,6 +164,16 @@ public final class Cinema {
             graphics.fill(0, height - bar, width, height, 0xFF000000);
             graphics.drawCenteredString(Minecraft.getInstance().font, Component.translatable("gui.minesla.skip_scene",
                     Component.keybind("key.jump")), width / 2, height - bar / 2 - 4, 0xFFB0B0B0);
+            if (caption != null) {
+                var font = Minecraft.getInstance().font;
+                var lines = font.split(caption, Math.min(360, width - 40));
+                for (int i = 0; i < lines.size(); i++) {
+                    int y = height - bar - 8 - (lines.size() - i) * 11;
+                    int half = font.width(lines.get(i)) / 2;
+                    graphics.fill(width / 2 - half - 4, y - 2, width / 2 + half + 4, y + 9, 0x90000000);
+                    graphics.drawCenteredString(font, lines.get(i), width / 2, y, 0xFFFFFFFF);
+                }
+            }
             event.setCanceled(true);
         }
     }

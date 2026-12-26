@@ -1,0 +1,9 @@
+{
+  "country": "umbralia",
+  "type": "bounty",
+  "target": "marionete",
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

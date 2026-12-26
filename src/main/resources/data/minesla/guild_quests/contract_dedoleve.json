@@ -1,0 +1,9 @@
+{
+  "country": "trovalia",
+  "type": "bounty",
+  "target": "dedoleve",
+  "rank": "D",
+  "coins": 350,
+  "points": 60,
+  "contract": true
+}

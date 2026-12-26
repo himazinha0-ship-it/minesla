@@ -1,6 +1,8 @@
 package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.adventure.Adventurer;
+import dev.minesla.rpg.kingdom.adventure.HeroTalk;
 import dev.minesla.rpg.kingdom.court.Court;
 import dev.minesla.rpg.kingdom.court.Emissary;
 import dev.minesla.rpg.kingdom.fame.Reputation;
@@ -82,6 +84,10 @@ public final class Talk {
             return;
         }
         Entity entity = player.level().getEntity(entityId);
+        if (entity instanceof Adventurer adventurer && player.isAlive() && !player.isSpectator() && player.distanceToSqr(entity) <= REACH * REACH) {
+            HeroTalk.act(player, adventurer, action, detail);
+            return;
+        }
         if (!(entity instanceof Citizen citizen) || citizen.resident() == null || !player.isAlive() || player.isSpectator()
                 || player.distanceToSqr(citizen) > REACH * REACH) {
             return;

@@ -4,6 +4,9 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.AstralSerpent;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.kingdom.adventure.Adventurer;
+import dev.minesla.rpg.kingdom.adventure.Fighter;
+import dev.minesla.rpg.kingdom.adventure.Villain;
 import dev.minesla.rpg.kingdom.people.Bandit;
 import dev.minesla.rpg.kingdom.people.Carriage;
 import dev.minesla.rpg.kingdom.people.Citizen;
@@ -84,6 +87,10 @@ public final class ModEntities {
             () -> person(Lost::new, MobCategory.MISC).noSummon().build("lost"));
     public static final DeferredHolder<EntityType<?>, EntityType<Bandit>> BANDIT = TYPES.register("bandit",
             () -> person(Bandit::new, MobCategory.MONSTER).build("bandit"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Adventurer>> ADVENTURER = TYPES.register("adventurer",
+            () -> person(Adventurer::new, MobCategory.MISC).noSave().noSummon().build("adventurer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Villain>> VILLAIN = TYPES.register("villain",
+            () -> person(Villain::new, MobCategory.MISC).noSave().noSummon().build("villain"));
     public static final DeferredHolder<EntityType<?>, EntityType<Carriage>> CARRIAGE = TYPES.register("carriage",
             () -> EntityType.Builder.<Carriage>of(Carriage::new, MobCategory.MISC).sized(3, 3.2F).noSave().noSummon().fireImmune()
                     .clientTrackingRange(8).updateInterval(20).build("carriage"));
@@ -134,6 +141,8 @@ public final class ModEntities {
             event.put(CITIZEN.get(), Citizen.attributes().build());
             event.put(LOST.get(), Lost.attributes().build());
             event.put(BANDIT.get(), Bandit.attributes().build());
+            event.put(ADVENTURER.get(), Fighter.attributes().build());
+            event.put(VILLAIN.get(), Fighter.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
             WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
             event.put(WIND_HORSE.get(), WindHorse.attributes().build());
