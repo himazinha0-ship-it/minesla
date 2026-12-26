@@ -210,7 +210,7 @@ public final class AdventureTests {
                 helper.assertTrue(def.type() != QuestType.BOUNTY || Outlaw.byId(def.target()).rank == def.rank(), "rank errado em " + id);
             }
         });
-        helper.assertTrue(kinds.equals(Map.of(QuestType.BOUNTY, 12, QuestType.CAMP, 4, QuestType.HUNT, 6)), "contratos: " + kinds);
+        helper.assertTrue(kinds.equals(Map.of(QuestType.BOUNTY, 12, QuestType.CAMP, 6, QuestType.HUNT, 6)), "contratos: " + kinds);
         List<String> missing = new ArrayList<>();
         for (Hero hero : Hero.values()) {
             missing.add("hero.minesla.bio." + hero.id());

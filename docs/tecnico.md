@@ -45,13 +45,14 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `dungeon.quest` | Dungeons das missões: surgir, desmoronar, fuga e saque guardado | `QuestDungeons`, `QuestDungeon`, `Escape`, `Spoils`, `QuestCrew` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
 | `kingdom` | Progresso do jogador nos reinos, borda e proteção das cidades | `Journey`, `KingdomEvents` |
-| `kingdom.world` | Países, biomas, terreno, estradas e onde fica cada cidade | `KingdomMap`, `Country`, `Site` |
+| `kingdom.world` | Países, biomas, terreno, estradas, a caverna de Cindária, as ilhas de Estelária e onde fica cada cidade | `KingdomMap`, `Country`, `Site`, `Cavern`, `Isles`, `OldDimensions` |
 | `kingdom.city` | A planta de cada cidade e a construção, chunk por chunk | `CityPlan`, `CityBuilder`, `Landmarks` |
 | `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
 | `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
 | `kingdom.fame`, `kingdom.court` | Reputação, títulos, audiências, histórias, cenas, emissário e casa de Lorde | `Reputation`, `Title`, `Court`, `RoyalScenes` |
 | `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `Wits`, `Pack`, `Outfit`, `HeroTrade`, `HeroTalk`, `Contracts` |
-| `kingdom.trade` | Lojas, preços vivos, banco e moedas | `Shop`, `Market`, `Bank`, `CrownItem` |
+| `kingdom.trade` | Lojas, serviços, preços vivos, banco e moedas | `Shop`, `Services`, `Market`, `Bank`, `CrownItem` |
+| `kingdom.gateway` | A guarda e a cena do portão de Estelária, os portais e as saídas | `Watch`, `GateScenes`, `Gateways`, `StarGateBlock` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `EstelariaAttacks`, `WildSpawns`, `EstelariaSpawns`, `Sky` |
