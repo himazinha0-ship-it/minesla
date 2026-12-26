@@ -5,6 +5,12 @@
     "#minecraft:snow",
     "#minecraft:ice",
     "minecraft:stone",
-    "minecraft:gravel"
+    "minecraft:gravel",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:smooth_red_sandstone"
   ]
 }

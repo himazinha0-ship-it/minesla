@@ -63,6 +63,10 @@ ORES = [
 NEVARIA = Ore("nevaria", "Nevária", "Nevaria", "overworld", True,
               ("#4a5668", "#7a889c", "#aab8c8", "#d6e0ea", "#ffffff"), Material("nevaria_blue", ramp("#10244e", "#1c3c7c", "#2c5cac", "#4c84d4", "#8cb8f4")),
               ("#3a9ae0", "#7cccff", "#c4f0ff", "#ffffff"), ("#0e1e44", "#182f64", "#264688", "#3c64ac", "#648cd0"))
+# O mesmo para Solária: arenito dourado, pano vermelho e pano creme.
+SOLARIA = Ore("solaria", "Solária", "Solaria", "overworld", True,
+              ("#7a4a1a", "#aa7228", "#d8a244", "#f4cc74", "#fff0c0"), Material("solaria_red", ramp("#4c0c10", "#7a161a", "#ac2822", "#d04a34", "#ec7c5c"), "cloth"),
+              ("#d8500c", "#ff8c1c", "#ffc850", "#fff6cc"), ("#a08c68", "#c4b08a", "#e0d0ac", "#f4eacc", "#fffcf0"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

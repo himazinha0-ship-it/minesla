@@ -103,6 +103,8 @@ final class SmokeClient {
             KingdomSmoke.script(script);
         } else if (script.startsWith("nevaria")) {
             NevariaSmoke.script(script);
+        } else if (script.startsWith("solaria")) {
+            SolariaSmoke.script(script);
         } else if (script.equals("atlas")) {
             AtlasSmoke.script();
         } else if (script.equals("magias")) {

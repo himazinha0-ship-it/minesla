@@ -180,7 +180,10 @@ SKILLS |= {
                                                 line(w, 0.9, (3, 3), (6.4, 11)), line(w, 0.9, (13, 3), (9.6, 11)), disc("#f0f8ff", 3, 13, 1), disc("#f0f8ff", 13.4, 12.6, 0.8), disc(c, 8, 4, 1)]),
 }
 EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"],
-           "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)])}
+           "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)]),
+           # Solária: uma pimenta em brasa.
+           "zest": ("fire", lambda d, c, l, w: [poly("#dc3420", (3, 4), (8, 3), (12, 7), (14, 14.6), (9, 12), (5, 9)), line("#f86c44", 1.2, (5, 5), (9, 7.4), (11.6, 11)), line("#489038", 1.8, (5, 3.6), (3.4, 1)),
+                                                disc(w, 6.4, 5.4, 0.8)])}
 
 
 def render(palette, recipe, size=16, background=True):

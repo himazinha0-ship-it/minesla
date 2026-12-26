@@ -56,15 +56,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class NevariaTests {
     private static final String PLATFORM = "platform";
     /** Golpes que sempre alcançam quem está parado, então dá para apará-los. */
-    private static final Set<String> MELEE = Set.of("bite", "swipe", "slash");
+    private static final Set<String> MELEE = Set.of("bite", "swipe", "slash", "pinch", "sting", "maul", "claw", "drain");
 
-    private record Turn(WildKind kind, WildAttack attack) {}
+    private static final List<WildKind> KINDS = List.copyOf(EnumSet.range(WildKind.MOOSE, WildKind.ICE_SPIDER));
 
-    private static Item item(String name) {
+    record Turn(WildKind kind, WildAttack attack) {}
+
+    static Item item(String name) {
         return BuiltInRegistries.ITEM.get(Minesla.id(name));
     }
 
-    private static Mob spawn(GameTestHelper helper, WildKind kind, double z) {
+    static Mob spawn(GameTestHelper helper, WildKind kind, double z) {
         Mob mob = ModEntities.wild(kind).create(helper.getLevel());
         Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1, z));
         mob.moveTo(spot.x, spot.y, spot.z, 180, 0);
@@ -74,8 +76,13 @@ public final class NevariaTests {
 
     @GameTest(template = PLATFORM, batch = "nevaria1", timeoutTicks = 6000)
     public static void wildAttacksHurtAndCanBeParried(GameTestHelper helper) {
+        attacksHurt(helper, KINDS);
+    }
+
+    /** Cada golpe desses bichos fere quem fica parado, e os corpo a corpo podem ser aparados. */
+    static void attacksHurt(GameTestHelper helper, List<WildKind> kinds) {
         List<Turn> turns = new ArrayList<>();
-        for (WildKind kind : WildKind.values()) {
+        for (WildKind kind : kinds) {
             helper.assertTrue(WildAttacks.of(kind).isEmpty() == (kind.temper() == WildKind.Temper.PEACEFUL), "golpes de " + kind);
             WildAttacks.of(kind).forEach(attack -> turns.add(new Turn(kind, attack)));
         }
@@ -99,6 +106,7 @@ public final class NevariaTests {
         reset(helper, player);
         player.removeAllEffects();
         player.setTicksFrozen(0);
+        player.clearFire();
         double distance = Math.min(attack.min() + 1, attack.max()) + kind.width() / 2;
         Mob mob = spawn(helper, kind, 1.5 + distance);
         Vec3 spot = mob.position();
@@ -135,7 +143,8 @@ public final class NevariaTests {
             if (parry) {
                 helper.assertTrue(seen[0], name + ": o parry nao atordoou");
             } else {
-                helper.assertTrue(hurt[0] > 0, name + " nao feriu o jogador");
+                // O riso da hiena só chama o bando.
+                helper.assertTrue(hurt[0] > 0 || attack.animation().equals("laugh") && mob.hasEffect(MobEffects.MOVEMENT_SPEED), name + " nao feriu o jogador");
                 helper.assertTrue(kind != WildKind.FROZEN_ZOMBIE || seen[1], "o zumbi nao congelou");
                 helper.assertTrue(!attack.animation().equals("spit") || seen[1] && seen[2], "a aranha nao prendeu");
             }
@@ -148,20 +157,24 @@ public final class NevariaTests {
     /** O alce revida, os outros animais não; o urso só ataca quem entra no território; o resto caça. */
     @GameTest(template = PLATFORM, batch = "nevaria2", timeoutTicks = 3000)
     public static void temperDecidesWhoIsAttacked(GameTestHelper helper) {
+        temperIsRespected(helper, KINDS);
+    }
+
+    static void temperIsRespected(GameTestHelper helper, List<WildKind> kinds) {
         BossTests.floor(helper, 18);
         whenTicking(helper, () -> withFighter(helper, Items.AIR, Items.AIR, player -> {
             player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
             player.setHealth(player.getMaxHealth());
-            meet(helper, player, 0);
+            meet(helper, player, kinds, 0);
         }));
     }
 
-    private static void meet(GameTestHelper helper, ServerPlayer player, int index) {
-        if (index == WildKind.values().length) {
+    private static void meet(GameTestHelper helper, ServerPlayer player, List<WildKind> kinds, int index) {
+        if (index == kinds.size()) {
             finish(helper, player);
             return;
         }
-        WildKind kind = WildKind.values()[index];
+        WildKind kind = kinds.get(index);
         reset(helper, player);
         Mob mob = spawn(helper, kind, 14);
         if (kind.temper().isAnimal()) {
@@ -188,21 +201,25 @@ public final class NevariaTests {
         later(helper, 110, () -> {
             helper.assertTrue(kind.temper() != WildKind.Temper.TERRITORIAL || mob.getTarget() == player, kind + " nao defendeu o territorio");
             mob.discard();
-            later(helper, 5, () -> meet(helper, player, index + 1));
+            later(helper, 5, () -> meet(helper, player, kinds, index + 1));
         });
     }
 
     @GameTest(template = PLATFORM, batch = "nevaria3", timeoutTicks = 1200)
     public static void animalsBreedAndEverythingHasLoot(GameTestHelper helper) {
-        for (WildKind kind : WildKind.values()) {
+        animalsBreed(helper, KINDS, Items.WHEAT, Items.COD, Items.CARROT, Items.WHEAT);
+    }
+
+    /** @param foods o que atrai cada animal, na ordem de {@code kinds} */
+    static void animalsBreed(GameTestHelper helper, List<WildKind> kinds, Item... foods) {
+        for (WildKind kind : kinds) {
             var table = ModEntities.wild(kind).getDefaultLootTable();
             helper.assertTrue(helper.getLevel().getServer().reloadableRegistries().getLootTable(table) != LootTable.EMPTY, "sem saque: " + kind);
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Minesla.id(kind.id() + "_spawn_egg")), "sem ovo: " + kind);
         }
-        Item[] foods = {Items.WHEAT, Items.COD, Items.CARROT, Items.WHEAT};
         BossTests.floor(helper, 6);
         whenTicking(helper, () -> withFighter(helper, Items.AIR, Items.AIR, player -> {
-            List<WildKind> animals = WildKind.animals();
+            List<WildKind> animals = kinds.stream().filter(kind -> kind.temper().isAnimal()).toList();
             for (int i = 0; i < animals.size(); i++) {
                 Animal first = (Animal) spawn(helper, animals.get(i), 3);
                 Animal second = (Animal) spawn(helper, animals.get(i), 4);
@@ -225,7 +242,7 @@ public final class NevariaTests {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         Set<WildKind> found = EnumSet.noneOf(WildKind.class);
         for (NevariaBiome biome : NevariaBiome.values()) {
-            for (WildKind kind : WildKind.values()) {
+            for (WildKind kind : KINDS) {
                 EntityType<?> type = ModEntities.wild(kind);
                 MobCategory category = kind.temper().isAnimal() ? MobCategory.CREATURE : MobCategory.MONSTER;
                 helper.assertTrue(type.getCategory() == category, "categoria de " + kind);
@@ -235,7 +252,7 @@ public final class NevariaTests {
                 }
             }
         }
-        helper.assertTrue(found.size() == WildKind.values().length, "nascem so " + found);
+        helper.assertTrue(found.size() == KINDS.size(), "nascem so " + found);
 
         BlockPos ground = helper.absolutePos(new BlockPos(2, 3, 2));
         helper.getLevel().setBlockAndUpdate(ground, Blocks.SNOW_BLOCK.defaultBlockState());

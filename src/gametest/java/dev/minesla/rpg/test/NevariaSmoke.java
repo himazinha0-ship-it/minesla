@@ -12,6 +12,7 @@ import dev.minesla.rpg.kingdom.wild.Wild;
 import dev.minesla.rpg.kingdom.wild.WildAttack;
 import dev.minesla.rpg.kingdom.wild.WildAttacks;
 import dev.minesla.rpg.kingdom.wild.WildKind;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
@@ -25,17 +26,19 @@ import net.minecraft.world.phys.Vec3;
 final class NevariaSmoke {
     private static final String[][] GUARD = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 
+    private static final List<WildKind> KINDS = List.copyOf(EnumSet.range(WildKind.MOOSE, WildKind.ICE_SPIDER));
+
     private NevariaSmoke() {}
 
     static void script(String name) {
         SmokeClient.prepareStudio();
         command(1, "fill -20 -61 -20 100 -61 20 snow_block");
         if (!name.endsWith(":itens")) {
-            lineUp("1-animais", WildKind.animals());
-            lineUp("2-monstros", WildKind.monsters());
+            lineUp("1-animais", of(KINDS, true));
+            lineUp("2-monstros", of(KINDS, false));
             command(1, "gamemode survival");
             command(1, "effect give @s resistance infinite 4 true");
-            WildKind.monsters().forEach(NevariaSmoke::attacks);
+            of(KINDS, false).forEach(NevariaSmoke::attacks);
             attacks(WildKind.MOOSE);
         }
         if (!name.endsWith(":mobs")) {
@@ -43,8 +46,12 @@ final class NevariaSmoke {
         }
     }
 
+    static List<WildKind> of(List<WildKind> kinds, boolean animals) {
+        return kinds.stream().filter(kind -> kind.temper().isAnimal() == animals).toList();
+    }
+
     /** Todos parados, com um filhote na frente de cada animal. */
-    private static void lineUp(String name, List<WildKind> kinds) {
+    static void lineUp(String name, List<WildKind> kinds) {
         command(1, "kill @e[type=!player]");
         look();
         for (int i = 0; i < kinds.size(); i++) {
@@ -67,12 +74,12 @@ final class NevariaSmoke {
     }
 
     /** Câmera livre: as cenas sem o jogador usam os olhos dele. */
-    private static void look() {
+    static void look() {
         SmokeClient.firstPerson();
         command(1, "gamemode spectator");
     }
 
-    private static void attacks(WildKind kind) {
+    static void attacks(WildKind kind) {
         List<WildAttack> attacks = WildAttacks.of(kind);
         for (WildAttack attack : attacks) {
             scene(0.5, "air", "air");
@@ -139,7 +146,7 @@ final class NevariaSmoke {
             step(1, () -> Minecraft.getInstance().player.getInventory().selected = slot);
             shot(15, "6-mao-" + hand[i]);
         }
-        for (WildKind kind : WildKind.values()) {
+        for (WildKind kind : KINDS) {
             command(1, "give @s minesla:" + kind.id() + "_spawn_egg");
         }
         step(10, () -> Minecraft.getInstance().setScreen(
