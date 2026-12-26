@@ -145,9 +145,33 @@
         "weight": 25,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:marsh_witch",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minesla:fungal_zombie",
+        "weight": 60,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [
+      {
+        "type": "minesla:glow_toad",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:giant_snail",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "minecraft:sheep",
         "weight": 3,

@@ -4,11 +4,12 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
 
 /** Persegue o alvo e usa os golpes de {@link WildFight}. */
 final class WildFightGoal extends Goal {
     /** Distância em que ele para de andar e só golpeia. */
-    private static final double CLOSE = 1.1;
+    static final double CLOSE = 1.1;
     /** O arqueiro para a esta distância e recua se o alvo chegar à segunda. */
     private static final double SHOOTING = 11;
     private static final double TOO_CLOSE = 5;
@@ -68,7 +69,12 @@ final class WildFightGoal extends Goal {
                 mob.getNavigation().stop();
                 fight.turnTo(target.position());
             } else if (mob.tickCount % 5 == 0 || mob.getNavigation().isDone()) {
-                mob.getNavigation().moveTo(target, speed);
+                Vec3 way = fight.approach(target);
+                if (way == null) {
+                    mob.getNavigation().stop();
+                } else if (way.equals(target.position()) || !mob.getNavigation().moveTo(way.x, way.y, way.z, speed)) {
+                    mob.getNavigation().moveTo(target, speed);
+                }
             }
         }
         fight.tick(target);

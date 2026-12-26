@@ -50,7 +50,19 @@ public enum WildKind {
     HYENA(Temper.HOSTILE, Body.HYENA, 0.9F, 1.3F, 22, 3.5, 0.32, Voice.WOLF, 1.4F, 0xA0855C, 0x281E1A),
     FIRE_LION(Temper.HOSTILE, Body.LION, 1.8F, 2, 150, 12, 0.28, Voice.TROLL, 1.1F, 0xB84E1A, 0xFFB63C),
     MUMMIFIED_ZOMBIE(Temper.HOSTILE, Body.MUMMY, 0.6F, 1.95F, 30, 4.5, 0.21, Voice.HUSK, 0.8F, 0xB4A27A, 0x2060B8),
-    DUNE_SPIDER(Temper.HOSTILE, Body.DUNE_SPIDER, 1.6F, 0.9F, 26, 4.5, 0.3, Voice.SPIDER, 0.8F, 0xCEA264, 0x5C3318);
+    DUNE_SPIDER(Temper.HOSTILE, Body.DUNE_SPIDER, 1.6F, 0.9F, 26, 4.5, 0.3, Voice.SPIDER, 0.8F, 0xCEA264, 0x5C3318),
+
+    // Umbrália
+    VIOLET_DEER(Temper.PEACEFUL, Body.DEER, 0.9F, 1.9F, 20, 0, 0.27, Voice.DEER, 1.3F, 0x745094, 0xDCAAFF),
+    OWL(Temper.PEACEFUL, Body.OWL, 0.6F, 1.1F, 10, 0, 0.2, Voice.OWL, 0.45F, 0x604A64, 0xFFAE28),
+    GLOW_TOAD(Temper.PEACEFUL, Body.TOAD, 0.8F, 0.7F, 12, 0, 0.22, Voice.FROG, 0.7F, 0x2A685A, 0x2CD8B8),
+    GIANT_SNAIL(Temper.PEACEFUL, Body.SNAIL, 1.1F, 1.3F, 30, 0, 0.09, Voice.SLIME, 0.7F, 0x703E7C, 0xE4CEB0),
+
+    SHADOW_SPIDER(Temper.HOSTILE, Body.SHADOW, 1.3F, 1.3F, 26, 5, 0.29, Voice.SPIDER, 0.6F, 0x1D1630, 0xB866FF),
+    NIGHT_PANTHER(Temper.HOSTILE, Body.PANTHER, 0.9F, 1.1F, 32, 6, 0.33, Voice.CAT, 0.5F, 0x201A34, 0xB866FF),
+    AWAKENED_TREE(Temper.TERRITORIAL, Body.TREE, 1.6F, 4.2F, 170, 12, 0.18, Voice.WOOD, 0.5F, 0x392A3C, 0x8A58C6),
+    FUNGAL_ZOMBIE(Temper.HOSTILE, Body.FUNGAL, 0.6F, 1.95F, 30, 4, 0.22, Voice.ZOMBIE, 0.65F, 0x5E6C50, 0x9658C8),
+    MARSH_WITCH(Temper.HOSTILE, Body.WITCH, 0.6F, 1.95F, 30, 4, 0.24, Voice.WITCH, 0.8F, 0x283E3A, 0x86D828);
 
     public enum Temper {
         /** Foge quando apanha. */
@@ -76,7 +88,11 @@ public enum WildKind {
 
         // Solária
         CAMEL("wild_camel"), ANTELOPE("wild_antelope"), MEERKAT("wild_meerkat"), TOUCAN("wild_toucan"), SCORPION("wild_scorpion"),
-        HYENA("wild_hyena"), LION("wild_lion"), MUMMY("wild_mummy"), DUNE_SPIDER("wild_dune_spider");
+        HYENA("wild_hyena"), LION("wild_lion"), MUMMY("wild_mummy"), DUNE_SPIDER("wild_dune_spider"),
+
+        // Umbrália
+        DEER("wild_deer"), OWL("wild_owl"), TOAD("wild_toad"), SNAIL("wild_snail"), SHADOW("wild_shadow"), PANTHER("wild_panther"), TREE("wild_tree"),
+        FUNGAL("wild_fungal"), WITCH("wild_witch");
 
         private final String animations;
 
@@ -90,7 +106,8 @@ public enum WildKind {
 
         /** Tem a animação {@code run}. */
         boolean runs() {
-            return this == BEAST || this == HORSE || this == BOAR || this == CAMEL || this == ANTELOPE || this == HYENA || this == LION;
+            return this == BEAST || this == HORSE || this == BOAR || this == CAMEL || this == ANTELOPE || this == HYENA || this == LION
+                    || this == DEER || this == PANTHER;
         }
     }
 
@@ -114,6 +131,14 @@ public enum WildKind {
         SKELETON(SoundEvents.SKELETON_AMBIENT, SoundEvents.SKELETON_HURT, SoundEvents.SKELETON_DEATH),
         /** Silencioso até acender, como o do jogo. */
         CREEPER(null, SoundEvents.CREEPER_HURT, SoundEvents.CREEPER_DEATH),
+        // Umbrália
+        DEER(SoundEvents.LLAMA_AMBIENT, SoundEvents.LLAMA_HURT, SoundEvents.LLAMA_DEATH),
+        OWL(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH),
+        FROG(SoundEvents.FROG_AMBIENT, SoundEvents.FROG_HURT, SoundEvents.FROG_DEATH),
+        SLIME(SoundEvents.SLIME_SQUISH_SMALL, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL),
+        CAT(SoundEvents.OCELOT_AMBIENT, SoundEvents.OCELOT_HURT, SoundEvents.OCELOT_DEATH),
+        WOOD(SoundEvents.WOOD_STEP, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundEvents.RAVAGER_DEATH),
+        WITCH(SoundEvents.WITCH_AMBIENT, SoundEvents.WITCH_HURT, SoundEvents.WITCH_DEATH),
 
         // Solária
         CAMEL(SoundEvents.CAMEL_AMBIENT, SoundEvents.CAMEL_HURT, SoundEvents.CAMEL_DEATH),
@@ -202,11 +227,11 @@ public enum WildKind {
     }
 
     boolean climbs() {
-        return body == Body.SPIDER || body == Body.DUNE_SPIDER;
+        return body == Body.SPIDER || body == Body.DUNE_SPIDER || body == Body.SHADOW;
     }
 
     boolean flies() {
-        return this == TOUCAN || this == STORM_FALCON;
+        return this == TOUCAN || this == STORM_FALCON || this == OWL;
     }
 
     /** Vive em bando, e todos respondem quando um apanha. */
@@ -216,7 +241,7 @@ public enum WildKind {
 
     /** O mais forte do país: raro, com saque e XP maiores. */
     boolean rare() {
-        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION;
+        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE;
     }
 
     public boolean fireproof() {
@@ -239,5 +264,20 @@ public enum WildKind {
             case SHOCK_RAM, STORM_FALCON, ELECTRIC_BOAR, BROKEN_COPPER_GOLEM, LIGHTNING_SKELETON, STORM_CREEPER -> true;
             default -> false;
         };
+    }
+
+    /** Ficam fora das cavernas, mas a copa das árvores não atrapalha. */
+    boolean livesInForests() {
+        return this == NIGHT_PANTHER || this == AWAKENED_TREE;
+    }
+
+    /** Animais que se fecham na casca em vez de fugir. */
+    boolean hasShell() {
+        return this == GIANT_SNAIL;
+    }
+
+    /** Raio, em blocos, em que um bicho territorial ataca quem entra. */
+    double territory() {
+        return this == AWAKENED_TREE ? 6.5 : 9;
     }
 }

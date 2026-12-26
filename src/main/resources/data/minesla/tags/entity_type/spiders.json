@@ -3,6 +3,7 @@
     "minecraft:spider",
     "minecraft:cave_spider",
     "minesla:ice_spider",
-    "minesla:dune_spider"
+    "minesla:dune_spider",
+    "minesla:shadow_spider"
   ]
 }

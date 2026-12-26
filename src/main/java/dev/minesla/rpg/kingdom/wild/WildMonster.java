@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,14 +38,19 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class WildMonster extends Monster implements Wild, Foes.Striker {
     private static final EntityDataAccessor<Boolean> CLIMBING =
             SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.BOOLEAN);
     private static final double SIGHT = 24;
-    /** O urso ataca quem entra neste raio e desiste depois do segundo, contados do lugar dele. */
-    private static final double TERRITORY = 9;
+    /** Quem é territorial desiste a esta distância do lugar dele. */
     private static final int CHASE = 26;
+    /** A Árvore Desperta leva este tempo para acordar e, sem inimigos, volta a dormir depois do segundo. */
+    private static final int WAKING = 24;
+    private static final int DROWSY = 80;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WildKind kind;
     private final WildFight fight;
+    private int waking;
+    private int idle;
 
     public WildMonster(EntityType<? extends WildMonster> type, Level level, WildKind kind) {
         super(type, level);
@@ -52,11 +58,23 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         this.fight = new WildFight(this, kind);
         xpReward = kind.rare() ? 30 : kind == WildKind.CAVE_BEAR ? 10 : 6;
         if (kind.climbs()) {
-            navigation = new WallClimberNavigation(this, level);
+            // Mesmo parada, esta navegação insiste no último destino, e a aranha morderia de costas para o alvo.
+            navigation = new WallClimberNavigation(this, level) {
+                @Override
+                public void tick() {
+                    LivingEntity target = getTarget();
+                    if (!fight.isAttacking() && (target == null || fight.distanceTo(target) > WildFightGoal.CLOSE)) {
+                        super.tick();
+                    }
+                }
+            };
         } else if (kind.flies()) {
             navigation = new FlyingPathNavigation(this, level);
             moveControl = new FlyingMoveControl(this, 20, true);
             setNoGravity(true);
+        }
+        if (sleeps()) {
+            setHidden(true);
         }
         if (!level.isClientSide) {
             addGoals();
@@ -70,14 +88,16 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         if (territorial) {
             goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.8));
         }
-        goalSelector.addGoal(3, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
-        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8));
-        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        if (!sleeps()) {
+            goalSelector.addGoal(3, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
+            goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8));
+            goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        }
         HurtByTargetGoal revenge = new HurtByTargetGoal(this);
         // A matilha inteira responde por um.
         targetSelector.addGoal(1, kind.hunts() ? revenge.setAlertOthers() : revenge);
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                target -> !territorial || distanceTo(target) < TERRITORY));
+                target -> !territorial || distanceTo(target) < kind.territory()));
     }
 
     public static AttributeSupplier.Builder attributes(WildKind kind) {
@@ -100,6 +120,26 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLIMBING, false);
+        builder.define(HIDDEN, false);
+    }
+
+    private boolean sleeps() {
+        return kind == WildKind.AWAKENED_TREE;
+    }
+
+    @Override
+    public boolean isHidden() {
+        return entityData.get(HIDDEN);
+    }
+
+    void setHidden(boolean hidden) {
+        entityData.set(HIDDEN, hidden);
+    }
+
+    /** Acordando, ela ainda não anda nem bate. */
+    @Override
+    protected boolean isImmobile() {
+        return waking > 0 || super.isImmobile();
     }
 
     @Override
@@ -112,19 +152,46 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
             // Atordoado ou morto, despenca.
             setNoGravity(isAlive() && !hasEffect(ModEffects.STUNNED));
         }
+        if (waking > 0) {
+            waking--;
+        }
     }
 
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (sleeps()) {
+            doze();
+        } else if (isHidden() && !fight.isAttacking()) {
+            // O sumiço foi interrompido por um parry ou atordoamento.
+            setHidden(false);
+        }
         if (kind.temper() == WildKind.Temper.TERRITORIAL) {
             if (!hasRestriction()) {
-                restrictTo(blockPosition(), (int) TERRITORY);
+                restrictTo(blockPosition(), (int) kind.territory());
             }
             LivingEntity target = getTarget();
             if (target != null && getRestrictCenter().distSqr(blockPosition()) > CHASE * CHASE) {
                 setTarget(null);
                 setLastHurtByMob(null);
+            }
+        }
+    }
+
+    private void doze() {
+        if (getTarget() == null) {
+            if (!isHidden() && getNavigation().isDone() && ++idle > DROWSY) {
+                setHidden(true);
+            }
+            return;
+        }
+        idle = 0;
+        if (isHidden()) {
+            setHidden(false);
+            if (!fight.isAttacking()) {
+                waking = WAKING;
+                triggerAnim("main", "wake");
+                fight.sound(SoundEvents.CHERRY_WOOD_BREAK, 1.5F, 0.4F);
             }
         }
     }
@@ -177,7 +244,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return kind.voice.ambient;
+        return isHidden() ? null : kind.voice.ambient;
     }
 
     @Override

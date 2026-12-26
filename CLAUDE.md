@@ -15,6 +15,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo;
   `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
+  `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -124,6 +125,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Solária** fica em arquivos próprios: `tools/bichos_solaria.py`, `itens_solaria.py`, `dados_solaria.py` e `nascimentos_solaria.py`, lidos pelos
   geradores, e `SolariaAttacks`. O fogo dos monstros só acende quem apanha, nunca blocos. O Tempero nunca passa de +15% de dano, e cada
   peça da guarda segura 10% do dano de fogo (`KingdomArmorItem.fireLeft`). A aranha enterrada e o voo do tucano são poses escolhidas em `Wild`.
+- **Umbrália:** modelos em `bichos_umbralia.py`, `armadura_umbralia.py` e `itens_umbralia.py`, chamados pelos geradores; golpes em `UmbraliaAttacks`;
+  biomas de cada bicho em `nascimentos_umbralia.py`. `Wild.isHidden` vale para a árvore dormindo, o caracol na casca e a aranha sumida. A Lucidez
+  (comidas) nunca passa de +15% de mana. `WitchFlask` usa o item de poção do jogo, só com outra cor.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).

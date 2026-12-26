@@ -113,6 +113,12 @@ def recipes():
         "result": {"id": MOD + "fruit_juice", "count": 1}}, "minecraft:melon_slice")
     solaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
                                                                       "result": {"id": MOD + name, "count": 1}}, unlock))
+    # Umbrália. A batata separa a sopa do ensopado de cogumelos do jogo.
+    for name, unlock, count, items in (("mushroom_soup", "red_mushroom", 1, ["red_mushroom", "brown_mushroom", "potato", "bowl"]),
+                                       ("purple_jelly", "slime_ball", 2, ["slime_ball", "sweet_berries", "sugar"]),
+                                       ("berry_wine", "sweet_berries", 1, ["glass_bottle", "sweet_berries", "sweet_berries", "sweet_berries", "sugar"])):
+        recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:" + item} for item in items],
+                      "result": {"id": MOD + name, "count": count}}, "minecraft:" + unlock)
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],
@@ -220,6 +226,22 @@ TROVALIA_WILD = {
 WILD |= TROVALIA_WILD
 TROVALIA_MONSTERS = [name for name, row in TROVALIA_WILD.items() if not row[2]]
 WILD |= solaria.WILD
+# Umbrália
+UMBRALIA_WILD = {
+    "violet_deer": ("Cervo Violeta", "Violet Deer", True, ["sweet_berries", "glow_berries", "apple"], [("mutton", 1, 3), ("leather", 1, 2)], [("amethyst_shard", 1, 2, 0.3)]),
+    "owl": ("Coruja", "Owl", True, ["rabbit", "chicken"], [("feather", 1, 2), ("chicken", 1, 1, 0.5)], []),
+    "glow_toad": ("Sapo Luminoso", "Glow Toad", True, ["spider_eye", "slime_ball"], [("slime_ball", 1, 2), ("glow_berries", 1, 2, 0.6)], [("glow_ink_sac", 1, 1, 0.3)]),
+    "giant_snail": ("Caracol Gigante", "Giant Snail", True, ["brown_mushroom", "red_mushroom"], [("slime_ball", 1, 3), ("brown_mushroom", 1, 2), ("red_mushroom", 0, 1)],
+                    [("nautilus_shell", 1, 1, 0.1)]),
+    "shadow_spider": ("Aranha das Sombras", "Shadow Spider", False, [], [("string", 0, 2)], [("spider_eye", 1, 1, 0.33), ("ender_pearl", 1, 1, 0.1)]),
+    "night_panther": ("Pantera Noturna", "Night Panther", False, [], [("leather", 1, 2)], [("bone", 1, 2, 0.4), ("phantom_membrane", 1, 1, 0.15)]),
+    "awakened_tree": ("Árvore Desperta", "Awakened Tree", False, [], [("dark_oak_log", 4, 8), ("apple", 1, 3)],
+                      [("emerald", 2, 5, 1), ("minesla:mana_crystal", 2, 4, 1), ("minesla:mithril_ingot", 1, 2, 0.6), ("minesla:sangrite_ingot", 1, 1, 0.3)]),
+    "fungal_zombie": ("Zumbi Fúngico", "Fungal Zombie", False, [], [("rotten_flesh", 0, 2), ("red_mushroom", 0, 1), ("brown_mushroom", 0, 1)], [("iron_nugget", 1, 3, 0.2)]),
+    "marsh_witch": ("Bruxa do Charco", "Marsh Witch", False, [], [("glass_bottle", 0, 2), ("stick", 0, 1)],
+                    [("glowstone_dust", 1, 2, 0.4), ("redstone", 1, 2, 0.4), ("minesla:mana_crystal", 1, 1, 0.15)]),
+}
+WILD |= UMBRALIA_WILD
 
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
@@ -339,12 +361,13 @@ def wild_tags():
     tag("entity_type/solaria_monsters", *[MOD + name for name in solaria.MONSTERS], namespace="minesla")
     tag("entity_type/freeze_immune_entity_types", *everyone)
     tag("entity_type/powder_snow_walkable_mobs", *everyone)
-    tag("entity_type/zombies", MOD + "frozen_zombie", *[MOD + name for name in solaria.ZOMBIES])
-    tag("entity_type/arthropod", MOD + "ice_spider", *[MOD + name for name in solaria.ARTHROPODS])
+    tag("entity_type/zombies", MOD + "frozen_zombie", *[MOD + name for name in solaria.ZOMBIES], MOD + "fungal_zombie")
+    tag("entity_type/arthropod", MOD + "ice_spider", *[MOD + name for name in solaria.ARTHROPODS], MOD + "shadow_spider")
     # Trovália
     tag("entity_type/trovalia_monsters", *[MOD + name for name in TROVALIA_MONSTERS], namespace="minesla")
     tag("entity_type/skeletons", MOD + "lightning_skeleton")
     tag("entity_type/fall_damage_immune", MOD + "silver_heron", MOD + "storm_falcon", MOD + "broken_copper_golem")
+    tag("entity_type/umbralia_monsters", *[MOD + name for name, row in UMBRALIA_WILD.items() if not row[2]], namespace="minesla")
     tag("block/animals_spawn_on", "#minecraft:animals_spawnable_on", "#minecraft:dirt", "#minecraft:snow", "#minecraft:ice", "minecraft:stone",
         "minecraft:gravel", *solaria.SPAWN_GROUND, namespace="minesla")
 
@@ -409,6 +432,7 @@ BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcan
 KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
 KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # Trovália
 KINGDOM_SKILLS |= solaria.SKILLS
+KINGDOM_SKILLS |= {"umbral_scythe": "reap", "nightfang": "backstab"}
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -437,7 +461,7 @@ def tags():
         tag(f"item/{kind}s", *[f"{MOD}{ore.id}_{kind}" for ore in METALS])
     for piece, slot in SLOTS.items():
         tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}",
-            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}")
+            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}")
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
     tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", f"#{MOD}weapon/kingdom", namespace="minesla")
@@ -459,7 +483,7 @@ def tags():
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", *solaria.ONE_HANDED)],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED)],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -536,6 +560,8 @@ KINGDOM_TEXT = {
 KINGDOM_TEXT |= {
     "stormneedle": ("Agulha da Tempestade", "Costura o céu ao chão.", "Stormneedle", "It stitches the sky to the ground."),
     "lightning_spear": ("Lança do Raio", "O trovão chega depois dela.", "Lightning Spear", "Thunder arrives after it."),
+    "umbral_scythe": ("Foice Umbral", "O que ela corta vem mais perto.", "Umbral Scythe", "Whatever it cuts comes closer."),
+    "nightfang": ("Presa da Noite", "Fere mais quem não a vê chegar.", "Nightfang", "It bites deeper when unseen."),
 }
 KINGDOM_TEXT |= solaria.WEAPON_TEXT
 BOSS_NAMES = {
@@ -597,6 +623,14 @@ OTHER = {
     "death.attack.minesla.spell.item": ("%1$s foi morto pela magia de %2$s com %3$s", "%1$s was killed by %2$s's magic using %3$s"),
 }
 
+OTHER |= {
+    "item.minesla.mushroom_soup": ("Sopa de Cogumelos", "Mushroom Soup"),
+    "item.minesla.purple_jelly": ("Geleia Roxa", "Purple Jelly"),
+    "item.minesla.berry_wine": ("Vinho de Amoras", "Berry Wine"),
+    "effect.minesla.lucidity": ("Lucidez", "Lucidity"),
+    "entity.minesla.witch_flask": ("Frasco da Bruxa", "Witch's Flask"),
+}
+
 
 ATLAS = {
     "item.minesla.traveler_atlas": ("Atlas do Viajante", "Traveler's Atlas"),
@@ -650,6 +684,7 @@ def lang():
         text[f"item.minesla.nevaria_guard_{piece}"] = (f"{pt} da Guarda de Nevária", f"Nevaria Guard {en}")
         text[f"item.minesla.trovalia_guard_{piece}"] = (f"{pt} da Guarda de Trovália", f"Trovalia Guard {en}")
         text.update(solaria.guard_text(piece, pt, en))
+        text[f"item.minesla.umbralia_guard_{piece}"] = (f"{'Capuz' if piece == 'helmet' else pt} da Guarda de Umbrália", f"Umbralia Guard {'Hood' if piece == 'helmet' else en}")
     for name, (pt, en, *_) in {**MOB_NAMES, **WILD}.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")

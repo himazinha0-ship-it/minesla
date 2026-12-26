@@ -71,6 +71,10 @@ TROVALIA = Ore("trovalia", "Trovália", "Trovalia", "overworld", True,
 SOLARIA = Ore("solaria", "Solária", "Solaria", "overworld", True,
               ("#7a4a1a", "#aa7228", "#d8a244", "#f4cc74", "#fff0c0"), Material("solaria_red", ramp("#4c0c10", "#7a161a", "#ac2822", "#d04a34", "#ec7c5c"), "cloth"),
               ("#d8500c", "#ff8c1c", "#ffc850", "#fff6cc"), ("#a08c68", "#c4b08a", "#e0d0ac", "#f4eacc", "#fffcf0"))
+# Umbrália: couro escuro, metal roxo e brilho do Vazio.
+UMBRALIA = Ore("umbralia", "Umbrália", "Umbralia", "overworld", True,
+               ("#241038", "#42206a", "#6a3aa0", "#9a68d0", "#d8b4f8"), Material("umbralia_dark", ramp("#0c0812", "#181020", "#281c34", "#3e2e4e", "#5a466c")),
+               ("#7a1cd0", "#ac50f8", "#dca0ff", "#fcf0ff"), ("#140c1c", "#22162e", "#342344", "#4a345e", "#66507c"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

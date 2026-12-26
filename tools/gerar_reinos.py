@@ -293,7 +293,7 @@ def shops_and_quests():
         write({"sells": lines(sells), "buys": lines(buys)}, f"minesla/shops/{kind}.json")
     for name, quest in QUESTS.items():
         write({"country": NEVARIA, **quest}, f"minesla/guild_quests/{name}.json")
-    write({"values": [MC + "spider", MC + "cave_spider", SPIDER, MOD + "dune_spider"]}, "minesla/tags/entity_type/spiders.json")
+    write({"values": [MC + "spider", MC + "cave_spider", SPIDER, MOD + "dune_spider", MOD + "shadow_spider"]}, "minesla/tags/entity_type/spiders.json")
     write({"values": [MOD + "tomb_king", MOD + "corrupted_archmage"]}, "minesla/tags/entity_type/overworld_bosses.json")
 
 

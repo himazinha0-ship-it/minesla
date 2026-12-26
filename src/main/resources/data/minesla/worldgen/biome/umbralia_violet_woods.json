@@ -141,9 +141,39 @@
         "weight": 25,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:night_panther",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minesla:shadow_spider",
+        "weight": 50,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minesla:awakened_tree",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:violet_deer",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:owl",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "minecraft:sheep",
         "weight": 3,

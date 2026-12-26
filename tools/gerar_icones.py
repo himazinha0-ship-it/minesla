@@ -187,6 +187,8 @@ EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pa
 # Trovália: uma rajada de vento com um raio no meio.
 EFFECTS["second_wind"] = ("soul", lambda d, c, l, w: [arc(c, 1.6, 9.6, 4.6, 3, 180, 90), line(c, 1.6, (1, 7), (9.6, 7)), line(l, 1.4, (2.4, 10), (13, 10)), arc(l, 1.4, 11.6, 12.2, 2.4, 270, 120),
                                                       bolt("#f8cc20", "#fff8c0", 4.4, 5.4, 0.62)])
+# Umbrália: um olho aberto sobre uma gota de mana.
+EFFECTS["lucidity"] = ("void", lambda d, c, l, w: [disc(c, 8, 9.6, 5.4), poly(c, (8, 0.6), (12.4, 7.4), (3.6, 7.4)), disc(w, 8, 9.4, 4.2, 2.4), disc(d, 8, 9.4, 1.7), disc(w, 8.6, 8.8, 0.6)])
 
 
 def render(palette, recipe, size=16, background=True):

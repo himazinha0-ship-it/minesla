@@ -12,6 +12,7 @@ import dev.minesla.rpg.kingdom.wild.Wild;
 import dev.minesla.rpg.kingdom.wild.WildAttack;
 import dev.minesla.rpg.kingdom.wild.WildAttacks;
 import dev.minesla.rpg.kingdom.wild.WildKind;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
@@ -30,6 +31,7 @@ final class NevariaSmoke {
 
     private NevariaSmoke() {}
 
+
     static void script(String name) {
         SmokeClient.prepareStudio();
         command(1, "fill -20 -61 -20 100 -61 20 snow_block");
@@ -42,7 +44,7 @@ final class NevariaSmoke {
             attacks(WildKind.MOOSE);
         }
         if (!name.endsWith(":mobs")) {
-            items();
+            items("nevaria_guard", new String[] {"frostfang", "glacier_halberd"}, new String[] {"hot_tea", "northern_stew", "honey_bread"}, "warmth", KINDS);
         }
     }
 
@@ -57,9 +59,9 @@ final class NevariaSmoke {
         for (int i = 0; i < kinds.size(); i++) {
             WildKind kind = kinds.get(i);
             double x = i * 2.6 - (kinds.size() - 1) * 1.3 + 0.5;
-            command(1, "summon minesla:" + kind.id() + " " + x + " -60 4 {NoAI:1b,Rotation:[205f,0f]}");
+            command(1, "summon minesla:" + kind.id() + " " + x + " -60 4 {NoAI:1b,OnGround:1b,Rotation:[205f,0f]}");
             if (kind.temper().isAnimal()) {
-                command(1, "summon minesla:" + kind.id() + " " + (x - 1.3) + " -60 0.4 {NoAI:1b,Age:-24000,Rotation:[205f,0f]}");
+                command(1, "summon minesla:" + kind.id() + " " + (x - 1.3) + " -60 0.4 {NoAI:1b,OnGround:1b,Age:-24000,Rotation:[205f,0f]}");
             }
         }
         step(1, () -> SmokeClient.view(new Vec3(0.5, -57.6, -3.2), new BlockPos(0, -59, 4)));
@@ -90,14 +92,14 @@ final class NevariaSmoke {
                 mob.setTarget(mob.level().getNearestPlayer(mob, 20));
                 ((Wild) mob).fight().begin(attack);
             }));
-            int[] waits = {5, 4, 3, 6};
+            int[] waits = {5, 4, 3, 6, 11};
             for (int i = 0; i < waits.length; i++) {
                 shot(waits[i], "3-" + kind.id() + "-" + attacks.indexOf(attack) + "-" + (char) ('a' + i));
             }
         }
     }
 
-    private static void onWild(Consumer<Mob> action) {
+    static void onWild(Consumer<Mob> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().getAllEntities().forEach(entity -> {
             if (entity instanceof Wild) {
@@ -106,25 +108,25 @@ final class NevariaSmoke {
         }));
     }
 
-    private static void items() {
+    /** Armas em uso, a armadura vestida, tudo na mão em primeira pessoa e no inventário. */
+    static void items(String set, String[] weapons, String[] foods, String effect, List<WildKind> kinds) {
         command(1, "gamemode survival");
         command(1, "effect clear @s");
         KeyMapping attack = Minecraft.getInstance().options.keyAttack;
-        String[] weapons = {"frostfang", "glacier_halberd"};
         for (int i = 0; i < weapons.length; i++) {
             scene(30.5 + i * 12, "minesla:" + weapons[i], "air", "~ ~ ~3", "~1.4 ~ ~3.4");
             for (String[] piece : GUARD) {
-                command(1, "item replace entity @s armor." + piece[0] + " with minesla:nevaria_guard_" + piece[1]);
+                command(1, "item replace entity @s armor." + piece[0] + " with minesla:" + set + "_" + piece[1]);
             }
             shot(15, "4-" + weapons[i] + "-parado");
             burst("4-" + weapons[i] + "-golpe", 3, () -> SmokeClient.click(attack));
             burst("4-" + weapons[i] + "-habilidade", 5, () -> SmokeClient.click(ClientCombat.SKILL_KEY));
         }
-        scene(60.5, "minesla:hot_tea", "air");
+        scene(60.5, "minesla:" + foods[0], "air");
         for (int i = 0; i < 3; i++) {
             StringBuilder armor = new StringBuilder();
             for (int piece = GUARD.length - 1; piece >= 0; piece--) {
-                armor.append(armor.isEmpty() ? "" : ",").append("{id:\"minesla:nevaria_guard_").append(GUARD[piece][1]).append("\",count:1}");
+                armor.append(armor.isEmpty() ? "" : ",").append("{id:\"minesla:" + set + "_").append(GUARD[piece][1]).append("\",count:1}");
             }
             command(1, "summon armor_stand " + (58.7 + i * 1.8) + " -60 4 {Rotation:[" + (180 + i * 90) + "f,0f],ShowArms:1b,NoBasePlate:1b,ArmorItems:["
                     + armor + "]}");
@@ -135,18 +137,19 @@ final class NevariaSmoke {
         command(1, "gamemode survival");
         step(1, () -> Minecraft.getInstance().options.hideGui = false);
         command(1, "clear @s");
-        for (String item : new String[] {"hot_tea", "northern_stew", "honey_bread", "frostfang", "glacier_halberd", "nevaria_guard_helmet",
-                "nevaria_guard_chestplate", "nevaria_guard_leggings", "nevaria_guard_boots"}) {
-            command(1, "give @s minesla:" + item);
+        List<String> hand = new ArrayList<>(List.of(foods));
+        hand.addAll(List.of(weapons));
+        hand.forEach(item -> command(1, "give @s minesla:" + item));
+        for (String[] piece : GUARD) {
+            command(1, "give @s minesla:" + set + "_" + piece[1]);
         }
-        command(1, "effect give @s minesla:warmth 300 2");
-        String[] hand = {"cha", "ensopado", "pao", "presa", "alabarda"};
-        for (int i = 0; i < hand.length; i++) {
+        command(1, "effect give @s minesla:" + effect + " 300 2");
+        for (int i = 0; i < hand.size(); i++) {
             int slot = i;
             step(1, () -> Minecraft.getInstance().player.getInventory().selected = slot);
-            shot(15, "6-mao-" + hand[i]);
+            shot(15, "6-mao-" + hand.get(i));
         }
-        for (WildKind kind : KINDS) {
+        for (WildKind kind : kinds) {
             command(1, "give @s minesla:" + kind.id() + "_spawn_egg");
         }
         step(10, () -> Minecraft.getInstance().setScreen(

@@ -54,6 +54,7 @@ public final class WildAttacks {
         put(WildKind.LIGHTNING_SKELETON, strike("bash", 18, BASH, 30, 1.7, 110, 0.7F, 0.8, SoundEvents.PLAYER_ATTACK_KNOCKBACK), shootArrow(1));
         put(WildKind.STORM_CREEPER, burst());
         SolariaAttacks.fill(ATTACKS);
+        ATTACKS.putAll(UmbraliaAttacks.table());
     }
 
     private WildAttacks() {}

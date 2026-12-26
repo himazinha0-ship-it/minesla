@@ -45,6 +45,12 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
         return (int) Math.clamp(ready - player.level().getGameTime(), 0L, spell.cooldown());
     }
 
+    /** Tira mana sem conjurar nada; as recargas continuam como estão. */
+    public static void drain(Player player, float amount) {
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - amount), player.level().getGameTime(),
+                player.getData(ModAttachments.MANA).readyAt));
+    }
+
     static void spend(Player player, Spell spell) {
         long now = player.level().getGameTime();
         Map<Spell, Long> ready = new EnumMap<>(Spell.class);

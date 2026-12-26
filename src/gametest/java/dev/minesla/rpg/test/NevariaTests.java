@@ -109,22 +109,27 @@ public final class NevariaTests {
         player.clearFire();
         double distance = Math.min(attack.min() + 1, attack.max()) + kind.width() / 2;
         Mob mob = spawn(helper, kind, 1.5 + distance);
+        // Se visse o jogador antes do golpe, a árvore ainda estaria acordando quando ele começasse.
+        mob.setNoAi(((Wild) mob).isHidden());
         Vec3 spot = mob.position();
         float[] hurt = {0};
-        boolean[] seen = {false, false, false};
+        boolean[] seen = {false, false, false, false};
         int end = attack.length() + 25;
         for (int tick = 3; tick < end; tick++) {
             boolean first = tick == 3;
             boolean over = tick > attack.length() + 4;
             later(helper, tick, () -> {
                 if (first) {
-                    mob.teleportTo(spot.x, spot.y, spot.z);
+                    mob.setNoAi(false);
+                    mob.moveTo(spot.x, spot.y, spot.z, 180, 0);
                     mob.setTarget(player);
                     ((Wild) mob).fight().begin(attack);
                 }
                 seen[0] |= mob.hasEffect(ModEffects.STUNNED);
                 seen[1] |= player.isFullyFrozen();
                 seen[2] |= player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                // O jogador de teste não sofre os efeitos, então o veneno conta como ferimento.
+                seen[3] |= player.hasEffect(MobEffects.POISON);
                 hurt[0] += player.getMaxHealth() - player.getHealth();
                 player.setHealth(player.getMaxHealth());
                 player.invulnerableTime = 0;
@@ -144,7 +149,7 @@ public final class NevariaTests {
                 helper.assertTrue(seen[0], name + ": o parry nao atordoou");
             } else {
                 // O riso da hiena só chama o bando.
-                helper.assertTrue(hurt[0] > 0 || attack.animation().equals("laugh") && mob.hasEffect(MobEffects.MOVEMENT_SPEED), name + " nao feriu o jogador");
+                helper.assertTrue(hurt[0] > 0 || seen[3] || attack.animation().equals("laugh") && mob.hasEffect(MobEffects.MOVEMENT_SPEED), name + " nao feriu o jogador");
                 helper.assertTrue(kind != WildKind.FROZEN_ZOMBIE || seen[1], "o zumbi nao congelou");
                 helper.assertTrue(!attack.animation().equals("spit") || seen[1] && seen[2], "a aranha nao prendeu");
             }
@@ -257,7 +262,7 @@ public final class NevariaTests {
                 }
             }
         }
-        helper.assertTrue(found.size() == KINDS.size(), "nascem so " + found);
+        helper.assertTrue(found.size() == WildKind.values().length, "nascem so " + found);
 
         BlockPos ground = helper.absolutePos(new BlockPos(2, 3, 2));
         helper.getLevel().setBlockAndUpdate(ground, Blocks.SNOW_BLOCK.defaultBlockState());

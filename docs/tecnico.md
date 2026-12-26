@@ -50,8 +50,8 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.guild`, `kingdom.trade`, `kingdom.travel` | Missões e ranks, lojas e a viagem de carruagem | `Guild`, `QuestScenes`, `Shop`, `Travel` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
-| `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `WildSpawns` |
-| `kingdom.food` | Comidas dos reinos e os efeitos Aconchego e Fôlego | `KingdomFoodItem` |
+| `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `WildSpawns` |
+| `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |

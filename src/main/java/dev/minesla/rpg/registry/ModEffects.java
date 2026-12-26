@@ -5,6 +5,7 @@ import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
 import dev.minesla.rpg.kingdom.food.SecondWindEffect;
+import dev.minesla.rpg.kingdom.food.LucidityEffect;
 import dev.minesla.rpg.kingdom.food.WarmthEffect;
 import dev.minesla.rpg.kingdom.food.ZestEffect;
 import net.minecraft.core.registries.Registries;
@@ -42,6 +43,9 @@ public final class ModEffects {
 
     /** Tempero das comidas de Solária: 5% de dano corpo a corpo por nível, até 15%. */
     public static final DeferredHolder<MobEffect, ZestEffect> ZEST = EFFECTS.register("zest", ZestEffect::new);
+
+    /** Comidas de Umbrália: 5% de mana máxima por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, LucidityEffect> LUCIDITY = EFFECTS.register("lucidity", LucidityEffect::new);
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

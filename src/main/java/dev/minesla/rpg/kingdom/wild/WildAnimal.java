@@ -1,6 +1,9 @@
 package dev.minesla.rpg.kingdom.wild;
 
 import dev.minesla.rpg.registry.ModEffects;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
@@ -43,11 +46,16 @@ public final class WildAnimal extends Animal implements Wild {
     /** A lã do carneiro leva este tempo para se carregar de novo. */
     private static final int SHOCK_COOLDOWN = 60;
     private static final float SHOCK_STRENGTH = 0.5F;
+    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
+    /** O caracol fica na casca por este tempo, que recomeça a cada golpe, e lá só um quinto do dano passa. */
+    private static final int SHELL_TICKS = 100;
+    private static final float SHELL_DAMAGE = 0.2F;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WildKind kind;
     private final WildFight fight;
     private int nextShock;
+    private int shell;
 
     public WildAnimal(EntityType<? extends WildAnimal> type, Level level, WildKind kind) {
         super(type, level);
@@ -57,9 +65,10 @@ public final class WildAnimal extends Animal implements Wild {
             setPathfindingMalus(PathType.WATER, 0);
         }
         if (kind.flies()) {
-            moveControl = new FlyingMoveControl(this, 10, false);
-            navigation = new FlyingPathNavigation(this, level);
-            setPathfindingMalus(PathType.DANGER_FIRE, -1);
+            moveControl = new FlyingMoveControl(this, 12, false);
+            FlyingPathNavigation wings = new FlyingPathNavigation(this, level);
+            wings.setCanFloat(true);
+            navigation = wings;
         }
         if (!level.isClientSide) {
             addGoals();
@@ -82,7 +91,7 @@ public final class WildAnimal extends Animal implements Wild {
         goalSelector.addGoal(1, new PanicGoal(this, 1.7) {
             @Override
             public boolean canUse() {
-                return (!fightsBack || isBaby()) && super.canUse();
+                return (!fightsBack || isBaby()) && !kind.hasShell() && super.canUse();
             }
         });
         goalSelector.addGoal(2, new BreedGoal(this, 1));
@@ -92,16 +101,35 @@ public final class WildAnimal extends Animal implements Wild {
             // Arisco: só deixa chegar perto quem se agacha ou traz comida.
             goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 9, 1, 1.5, player -> !player.isDiscrete()));
         }
-        goalSelector.addGoal(5, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : swims() ? new RandomStrollGoal(this, 1, 80) : new WaterAvoidingRandomStrollGoal(this, kind == WildKind.ANTELOPE ? 0.65 : 1));
+        goalSelector.addGoal(5, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) 
+                : swims() ? new RandomStrollGoal(this, 1, 80)
+                : new WaterAvoidingRandomStrollGoal(this, kind == WildKind.ANTELOPE ? 0.65 : 1));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
     public static AttributeSupplier.Builder attributes(WildKind kind) {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage)
+        AttributeSupplier.Builder builder = Mob.createMobAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage)
                 .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.STEP_HEIGHT, 1.1)
-                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, kind == WildKind.PENGUIN ? 1 : 0).add(Attributes.FLYING_SPEED, 0.45)
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, kind == WildKind.PENGUIN ? 1 : 0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, kind.health >= 30 ? 0.5 : 0);
+        return kind.flies() ? builder.add(Attributes.FLYING_SPEED, 0.5) : builder;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HIDDEN, false);
+    }
+
+    @Override
+    public boolean isHidden() {
+        return entityData.get(HIDDEN);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return isHidden() || super.isImmobile();
     }
 
     private boolean swims() {
@@ -111,6 +139,9 @@ public final class WildAnimal extends Animal implements Wild {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (shell > 0 && --shell == 0) {
+            entityData.set(HIDDEN, false);
+        }
         Vec3 motion = getDeltaMovement();
         if (glides() && !onGround() && motion.y < 0) {
             setDeltaMovement(motion.multiply(1, 0.6, 1));
@@ -157,8 +188,14 @@ public final class WildAnimal extends Animal implements Wild {
         if (kind.isCharged() && source.is(DamageTypeTags.IS_LIGHTNING)) {
             return false;
         }
-        boolean hurt = super.hurt(source, amount);
+        boolean shielded = isHidden() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        boolean hurt = super.hurt(source, shielded ? amount * SHELL_DAMAGE : amount);
         if (hurt && !level().isClientSide) {
+            if (kind.hasShell() && isAlive()) {
+                shell = SHELL_TICKS;
+                entityData.set(HIDDEN, true);
+                getNavigation().stop();
+            }
             if (kind == WildKind.SILVER_HERON && onGround()) {
                 setDeltaMovement(getDeltaMovement().add(0, 0.75, 0));
             }

@@ -13,6 +13,11 @@ public interface Wild extends GeoEntity {
 
     WildFight fight();
 
+    /** Escondido: o caracol na casca, a árvore dormindo ou a aranha fora de vista. */
+    default boolean isHidden() {
+        return false;
+    }
+
     /** Parado, andando ou nadando, mais os golpes, que são disparados pelo servidor. */
     static <T extends Mob & Wild> void addController(T mob, AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<T> controller = new AnimationController<>(mob, "main", 4, state -> {
@@ -24,6 +29,9 @@ public interface Wild extends GeoEntity {
         });
         WildAttacks.of(mob.kind()).stream().map(WildAttack::animation).distinct()
                 .forEach(name -> controller.triggerableAnim(name, RawAnimation.begin().thenPlay(name)));
+        if (mob.kind().body() == WildKind.Body.TREE) {
+            controller.triggerableAnim("wake", RawAnimation.begin().thenPlay("wake"));
+        }
         controllers.add(controller);
     }
 
@@ -37,7 +45,10 @@ public interface Wild extends GeoEntity {
         if (body == WildKind.Body.HERON && inTheAir) {
             return "glide";
         }
-        if (body == WildKind.Body.TOUCAN && inTheAir) {
+        if (mob.isHidden() && body != WildKind.Body.SHADOW) {
+            return "hide";
+        }
+        if ((body == WildKind.Body.TOUCAN || body == WildKind.Body.OWL) && inTheAir) {
             return "fly";
         }
         if (mob instanceof WindHorse horse && horse.isStanding()) {

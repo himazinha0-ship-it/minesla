@@ -24,41 +24,63 @@ public final class KingdomFoodItem extends Item {
     private static final int MINUTE = 20 * 60;
 
     private final boolean drink;
+    private final boolean hot;
 
-    private KingdomFoodItem(boolean drink, Properties properties) {
+    private KingdomFoodItem(boolean drink, boolean hot, Properties properties) {
         super(properties);
         this.drink = drink;
+        this.hot = hot;
     }
 
     public static KingdomFoodItem northernStew(Properties properties) {
-        return new KingdomFoodItem(false, properties.stacksTo(16).food(warm(10, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
+        return new KingdomFoodItem(false, false, properties.stacksTo(16).food(warm(10, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
     }
 
     public static KingdomFoodItem honeyBread(Properties properties) {
-        return new KingdomFoodItem(false, properties.food(warm(7, 0.7F, 4, 0).build()));
+        return new KingdomFoodItem(false, false, properties.food(warm(7, 0.7F, 4, 0).build()));
     }
 
     /** Dá para beber sem fome, porque também serve para descongelar. */
     public static KingdomFoodItem hotTea(Properties properties) {
-        return new KingdomFoodItem(true, properties.stacksTo(16)
+        return new KingdomFoodItem(true, true, properties.stacksTo(16)
                 .food(warm(2, 0.3F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
     }
 
     /** Solária: comida temperada, que aumenta o dano corpo a corpo. */
     public static KingdomFoodItem spicedSkewer(Properties properties) {
-        return new KingdomFoodItem(false, properties.food(spicy(8, 0.8F, 4, 1).usingConvertsTo(Items.STICK).build()));
+        return new KingdomFoodItem(false, false, properties.food(spicy(8, 0.8F, 4, 1).usingConvertsTo(Items.STICK).build()));
     }
 
     public static KingdomFoodItem goldenRice(Properties properties) {
-        return new KingdomFoodItem(false, properties.stacksTo(16).food(spicy(9, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
+        return new KingdomFoodItem(false, false, properties.stacksTo(16).food(spicy(9, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
     }
 
     public static KingdomFoodItem dateSweet(Properties properties) {
-        return new KingdomFoodItem(false, properties.food(spicy(4, 0.4F, 4, 0).fast().build()));
+        return new KingdomFoodItem(false, false, properties.food(spicy(4, 0.4F, 4, 0).fast().build()));
     }
 
     private static FoodProperties.Builder spicy(int nutrition, float saturation, int minutes, int amplifier) {
         return meal(ModEffects.ZEST, nutrition, saturation, minutes, amplifier);
+    }
+
+    // Umbrália
+
+    public static KingdomFoodItem mushroomSoup(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.stacksTo(16).food(lucid(9, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
+    }
+
+    public static KingdomFoodItem purpleJelly(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.food(lucid(5, 0.6F, 4, 0).build()));
+    }
+
+    /** Dá para beber sem fome e não deixa ninguém tonto. */
+    public static KingdomFoodItem berryWine(Properties properties) {
+        return new KingdomFoodItem(true, false, properties.stacksTo(16)
+                .food(lucid(2, 0.3F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
+    }
+
+    private static FoodProperties.Builder lucid(int nutrition, float saturation, int minutes, int amplifier) {
+        return meal(ModEffects.LUCIDITY, nutrition, saturation, minutes, amplifier);
     }
 
     private static FoodProperties.Builder warm(int nutrition, float saturation, int minutes, int amplifier) {
@@ -68,15 +90,15 @@ public final class KingdomFoodItem extends Item {
     // Trovália
 
     public static KingdomFoodItem meatPie(Properties properties) {
-        return new KingdomFoodItem(false, properties.stacksTo(16).food(hearty(10, 0.8F, 5, 2).build()));
+        return new KingdomFoodItem(false, false, properties.stacksTo(16).food(hearty(10, 0.8F, 5, 2).build()));
     }
 
     public static KingdomFoodItem silverCheese(Properties properties) {
-        return new KingdomFoodItem(false, properties.food(hearty(6, 0.7F, 4, 0).build()));
+        return new KingdomFoodItem(false, false, properties.food(hearty(6, 0.7F, 4, 0).build()));
     }
 
     public static KingdomFoodItem fruitJuice(Properties properties) {
-        return new KingdomFoodItem(true, properties.stacksTo(16)
+        return new KingdomFoodItem(true, false, properties.stacksTo(16)
                 .food(hearty(4, 0.4F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
     }
 
@@ -101,9 +123,7 @@ public final class KingdomFoodItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
-        boolean thaws = drink && food != null && food.effects().stream().anyMatch(each -> each.effect().is(ModEffects.WARMTH));
-        if (thaws && !level.isClientSide) {
+        if (hot && !level.isClientSide) {
             entity.setTicksFrozen(0);
         }
         return super.finishUsingItem(stack, level, entity);
