@@ -39,7 +39,10 @@ final class QuestCard {
         if (open) {
             Component state = ready ? Component.translatable("gui.minesla.ready") : quest.type() == QuestType.DELIVER || quest.needed() == 1
                     ? Component.translatable("gui.minesla.ongoing") : Component.literal(quest.progress() + "/" + quest.needed());
-            Component where = quest.located() && !quest.isDone() ? Component.translatable("gui.minesla.state_where", state,
+            boolean elsewhere = quest.dimension() != Minecraft.getInstance().level.dimension();
+            Component where = quest.located() && !quest.isDone() && elsewhere ? Component.translatable("gui.minesla.elsewhere", state,
+                    Component.translatable("dimension.minesla." + quest.dimension().location().getPath()))
+                    : quest.located() && !quest.isDone() ? Component.translatable("gui.minesla.state_where", state,
                     KingdomClient.direction(quest.x(), quest.z())) : state;
             graphics.drawString(font, where, x + 20, y + 33, ready ? Ui.GREEN : Ui.XP);
         } else if (!quest.isTrial()) {

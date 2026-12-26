@@ -124,6 +124,8 @@ final class SmokeClient {
             UmbraliaSmoke.script(script);
         } else if (script.startsWith("estelaria")) {
             EstelariaSmoke.script(script);
+        } else if (script.startsWith("cindaria")) {
+            CindariaSmoke.script(script);
         } else if (script.equals("atlas")) {
             AtlasSmoke.script();
         } else if (script.equals("magias")) {

@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.wild;
 
 import dev.minesla.rpg.boss.Foes;
 import dev.minesla.rpg.registry.ModEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,6 +32,8 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +58,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WildKind kind;
     private final WildFight fight;
+    private final @Nullable LavaSwim swim;
     private int waking;
     private int idle;
 
@@ -62,6 +66,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         super(type, level);
         this.kind = kind;
         this.fight = new WildFight(this, kind);
+        this.swim = kind.swimsInLava() ? new LavaSwim(this) : null;
         xpReward = kind.rare() ? 30 : kind == WildKind.CAVE_BEAR ? 10 : 6;
         if (kind.climbs()) {
             // Mesmo parada, esta navegação insiste no último destino, e a aranha morderia de costas para o alvo.
@@ -79,6 +84,9 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
             moveControl = new FlyingMoveControl(this, 20, true);
             setNoGravity(true);
         }
+        if (swim != null) {
+            setPathfindingMalus(PathType.LAVA, 0);
+        }
         if (sleeps()) {
             setHidden(true);
         }
@@ -89,13 +97,15 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
 
     private void addGoals() {
         boolean territorial = kind.temper() == WildKind.Temper.TERRITORIAL;
-        goalSelector.addGoal(0, new FloatGoal(this));
+        if (swim == null) {
+            goalSelector.addGoal(0, new FloatGoal(this));
+        }
         goalSelector.addGoal(1, new WildFightGoal(this, fight, 1));
         if (territorial) {
             goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.8));
         }
         if (!sleeps()) {
-            goalSelector.addGoal(3, kind.drifts() ? new DriftGoal(this, 7, 16, 40, 0.16) : kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
+            goalSelector.addGoal(3, swim != null ? swim.new Drift() : kind.drifts() ? new DriftGoal(this, 7, 16, 40, 0.16) : kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
             goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8));
             goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         }
@@ -132,6 +142,33 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         builder.define(HIDDEN, false);
     }
 
+    @Nullable LavaSwim swim() {
+        return swim;
+    }
+
+    // A serpente se move por conta própria na lava, que para os outros é um freio.
+
+    @Override
+    protected boolean isAffectedByFluids() {
+        return swim == null && super.isAffectedByFluids();
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return swim == null && super.isPushedByFluid();
+    }
+
+    @Override
+    public boolean checkSpawnObstruction(LevelReader level) {
+        return swim == null ? super.checkSpawnObstruction(level) : level.isUnobstructed(this);
+    }
+
+    /** Os outros monstros evitam lugares claros, e a lava é um deles. */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return swim == null ? super.getWalkTargetValue(pos, level) : 0;
+    }
+
     private boolean sleeps() {
         return kind == WildKind.AWAKENED_TREE;
     }
@@ -163,6 +200,9 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         }
         if (!level().isClientSide && kind.drifts()) {
             Sky.keepAloft(this);
+        }
+        if (!level().isClientSide && swim != null) {
+            swim.tick();
         }
         if (waking > 0) {
             waking--;
@@ -223,20 +263,26 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         return kind.hunts() ? 5 : super.getMaxSpawnClusterSize();
     }
 
-    /** O que cairia no vazio vai para quem a venceu. */
+    /** O que cairia no vazio ou na lava vai para quem a venceu. */
     @Override
     public @Nullable ItemEntity spawnAtLocation(ItemStack stack, float offset) {
         ItemEntity item = super.spawnAtLocation(stack, offset);
         if (item != null && kind.drifts() && lastHurtByPlayer != null && !Sky.isOverLand(this)) {
             item.setPos(lastHurtByPlayer.position());
             item.setDeltaMovement(Vec3.ZERO);
+        } else if (item != null && swim != null && isInLava() && getKillCredit() instanceof LivingEntity winner) {
+            // O que a serpente solta queimaria na lava.
+            item.moveTo(winner.position());
         }
         return item;
     }
 
-    /** O modelo dela é bem mais comprido que a caixa de colisão. */
+    /** A baleia e a cauda da serpente vão muito além da caixa de colisão. */
     @Override
     public AABB getBoundingBoxForCulling() {
+        if (swim != null) {
+            return getBoundingBox().inflate(4, 1.5, 4);
+        }
         return kind == WildKind.STAR_WHALE ? super.getBoundingBoxForCulling().inflate(4) : super.getBoundingBoxForCulling();
     }
 

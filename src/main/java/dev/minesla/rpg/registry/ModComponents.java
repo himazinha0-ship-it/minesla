@@ -24,6 +24,10 @@ public final class ModComponents {
             COMPONENTS.registerComponentType("artifact", builder -> builder
                     .persistent(Artifact.CODEC).networkSynchronized(Artifact.STREAM_CODEC));
 
+    /** A peça já passou pela forja de Cindária, que só reforça uma vez. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TEMPERED =
+            COMPONENTS.registerComponentType("tempered", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModComponents() {}
 
     public static void register(IEventBus modBus) {

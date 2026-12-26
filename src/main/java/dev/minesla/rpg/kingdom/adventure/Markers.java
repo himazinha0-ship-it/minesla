@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** O que muda de lugar no Atlas de cada jogador. Só é enviado quando alguém andou o bastante para aparecer. */
@@ -76,16 +77,16 @@ final class Markers {
                         Component.translatable("task.minesla." + state.task.id())), state, GREEN));
             }
         }
-        for (Site site : KingdomMap.sites(level)) {
+        for (Site site : KingdomMap.everywhere(level.getServer())) {
             BlockPos house = site.isCapital() ? LordHouses.of(player, site) : null;
             if (house != null) {
-                marks.add(new Mark(Icon.HOME, Component.translatable("marker.minesla.house"), house.getX(), house.getZ(), GOLD));
+                marks.add(new Mark(Icon.HOME, Component.translatable("marker.minesla.house"), house.getX(), house.getZ(), GOLD, site.country().dimension));
             }
         }
         return marks;
     }
 
     private static Mark mark(Icon icon, Component name, Journeyer someone, int color) {
-        return new Mark(icon, name, (int) someone.x >> 2 << 2, (int) someone.z >> 2 << 2, color);
+        return new Mark(icon, name, (int) someone.x >> 2 << 2, (int) someone.z >> 2 << 2, color, Level.OVERWORLD);
     }
 }

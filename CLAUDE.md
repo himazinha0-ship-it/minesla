@@ -16,6 +16,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
   `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália; `estelaria` (e `:mobs`, `:golpes`, `:itens`), os de Estelária.
+  `-Proteiro=cindaria` (ou `:fila`, `:lava`, `:golpes`, `:itens`), os de Cindária.
   `-Proteiro=missao` (ou `missao:<tema>`, `missao:fuga:<tema>`), as dungeons das missões; `bosses:missao`, os 12 bosses e armas delas.
   `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses; `dano`, os números de dano e o texto dos conjuntos. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
@@ -171,6 +172,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Estelária:** modelos em `bichos_estelaria.py` e `itens_estelaria.py`, textos e receitas em `dados_estelaria.py`, nascimentos (`neoforge:add_spawns` nos biomas do
   jogo) em `nascimentos_estelaria.py`. `EstelariaSpawns` recusa a menos de 1.000 blocos do centro. O End não tem luz do céu, então `canSeeSky` é sempre falso lá: use a
   altura do terreno. `Sky` mantém quem voa acima das ilhas. `Temper.NEUTRAL` só luta com quem o fere; a baleia fica encalhada depois do mergulho para quem não voa.
+- **Cindária:** `tools/bichos_cindaria.py`, `itens_cindaria.py`, `dados_cindaria.py` e `nascimentos_cindaria.py`; golpes em `CindariaAttacks`. Os bichos
+  entram nos biomas do próprio Nether por `neoforge:add_spawns`. `LavaSwim` move a serpente: ela boia, salta para terra e fica 4 s ao alcance de quem luta da
+  margem. A Pele de Cinza (comidas) nunca passa de 45% do dano de fogo e lava.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.

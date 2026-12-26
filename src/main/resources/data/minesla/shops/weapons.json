@@ -97,6 +97,34 @@
       "price": 400,
       "limit": 1,
       "country": "umbralia"
+    },
+    {
+      "item": "minesla:forge_hammer",
+      "count": 1,
+      "price": 560,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cinder_blade",
+      "count": 1,
+      "price": 430,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:eclipse_scythe",
+      "count": 1,
+      "price": 580,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:astral_rapier",
+      "count": 1,
+      "price": 450,
+      "limit": 1,
+      "country": "estelaria"
     }
   ],
   "buys": [

@@ -167,13 +167,13 @@ final class KingdomSmoke {
         };
         picture.accept("mundo-1-praca", () -> eye(-30, 14, 34, 10, 6, -2));
         picture.accept("mundo-2-praca-alto", () -> eye(-70, 45, 60, 0, 2, 0));
-        picture.accept("mundo-3-portao-sul", () -> eye(40, 22, 610, 0, 6, 498));
+        picture.accept("mundo-3-portao-sul", () -> eye(country == Country.CINDARIA ? 26 : 40, 14, country == Country.CINDARIA ? 548 : 610, 0, 6, 498));
         picture.accept("mundo-4-ponte", () -> eye(0, 5, 590, 0, 8, 500));
-        picture.accept("mundo-5-lateral", () -> eye(-640, 30, 40, -480, 5, 0));
+        picture.accept("mundo-5-lateral", () -> eye(country == Country.CINDARIA ? -545 : -640, country == Country.CINDARIA ? 12 : 30, 40, -480, 5, 0));
         if (country == Country.CINDARIA) {
             picture.accept("mundo-6-tunel", () -> eye(0, 4, 700, 0, 3, 600));
             picture.accept("mundo-7-taverna", () -> landmark(site[0], Landmark.INN));
-            picture.accept("mundo-8-longe", () -> eye(-300, 62, 300, 60, 10, -100));
+            picture.accept("mundo-8-longe", () -> eye(-200, 45, 200, 20, 10, -100));
         } else {
             picture.accept("mundo-6-entrada", () -> eye(60, 40, 770, 0, 0, 680));
             picture.accept("mundo-7-chegada", () -> eye(0, 3, 706, 0, 5, 640));

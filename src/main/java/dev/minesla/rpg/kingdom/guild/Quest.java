@@ -2,12 +2,16 @@ package dev.minesla.rpg.kingdom.guild;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.minesla.rpg.kingdom.world.Country;
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 
 /**
  * Uma missão aceita ou oferecida, com tudo que o jogador precisa ver.
@@ -46,6 +50,13 @@ public record Quest(String id, QuestType type, int rank, String giver, boolean l
 
     public Quest withLimit(long end) {
         return new Quest(id, type, rank, giver, located, x, z, place, progress, needed, points, coins, end);
+    }
+
+    /** Em que mundo fica o lugar da missão. Só as encomendas saem do mundo normal: tudo o que tem cenário acontece nele. */
+    public ResourceKey<Level> dimension() {
+        String country = place.split(":")[0];
+        return type != QuestType.PARCEL ? Level.OVERWORLD
+                : Arrays.stream(Country.values()).filter(each -> each.id().equals(country)).findFirst().map(each -> each.dimension).orElse(Level.OVERWORLD);
     }
 
     /** Entregas são conferidas no balcão, então nunca ficam prontas antes. */

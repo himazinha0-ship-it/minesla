@@ -57,6 +57,34 @@
       "price": 180,
       "limit": 1,
       "country": "umbralia"
+    },
+    {
+      "item": "minesla:apprentice_fire_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:apprentice_void_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 1,
+      "price": 40,
+      "limit": 4,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1,
+      "price": 160,
+      "limit": 2,
+      "country": "estelaria"
     }
   ],
   "buys": [
@@ -83,6 +111,13 @@
       "count": 8,
       "price": 6,
       "limit": 24
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "estelaria"
     }
   ]
 }

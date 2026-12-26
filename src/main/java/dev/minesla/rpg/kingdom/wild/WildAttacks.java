@@ -56,6 +56,7 @@ public final class WildAttacks {
         SolariaAttacks.fill(ATTACKS);
         ATTACKS.putAll(UmbraliaAttacks.table());
         EstelariaAttacks.fill(ATTACKS);
+        ATTACKS.putAll(CindariaAttacks.table());
     }
 
     private WildAttacks() {}

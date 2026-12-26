@@ -135,6 +135,62 @@
       "price": 220,
       "limit": 1,
       "country": "umbralia"
+    },
+    {
+      "item": "minesla:cindaria_guard_helmet",
+      "count": 1,
+      "price": 250,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_chestplate",
+      "count": 1,
+      "price": 410,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_leggings",
+      "count": 1,
+      "price": 350,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_boots",
+      "count": 1,
+      "price": 230,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_helmet",
+      "count": 1,
+      "price": 260,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_chestplate",
+      "count": 1,
+      "price": 420,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_leggings",
+      "count": 1,
+      "price": 360,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_boots",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "estelaria"
     }
   ],
   "buys": [

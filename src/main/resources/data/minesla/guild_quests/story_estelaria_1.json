@@ -1,0 +1,9 @@
+{
+  "country": "estelaria",
+  "rank": "E",
+  "coins": 150,
+  "type": "deliver",
+  "target": "minecraft:glowstone",
+  "count": 16,
+  "story": 1
+}

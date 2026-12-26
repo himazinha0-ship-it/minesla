@@ -33,7 +33,11 @@ public enum KingdomSet {
     /** Perto da de Infernita, para quem não para no lugar: anda, rola e cai melhor. */
     ESTELARIA_GUARD(46, 4, 7, 9, 4, 3, 0.05F, WAR, 3, new ArmorSet.Tiers(List.of(ArmorSet.percent(Attributes.MOVEMENT_SPEED, 0.12)),
             List.of(ArmorSet.percent(Attributes.MOVEMENT_SPEED, 0.08), ArmorSet.energy(80), ArmorSet.add(Attributes.SAFE_FALL_DISTANCE, 10)),
-            new SetPower(Kind.ENDURANCE, 30)));
+            new SetPower(Kind.ENDURANCE, 30))),
+    // Cindária
+    /** Pedra negra, quase tão dura quanto a Infernita: feita para aguentar. */
+    CINDARIA_GUARD(44, 4, 7, 9, 4, 3.25F, 0.05F, WAR, 2.5, new ArmorSet.Tiers(List.of(ArmorSet.cut(0.1)),
+            List.of(ArmorSet.damage(0.15), ArmorSet.cut(0.05)), new SetPower(Kind.LAST_STAND, 30)));
 
     private final String id = name().toLowerCase(Locale.ROOT);
     private final int durability;
@@ -70,8 +74,17 @@ public enum KingdomSet {
     }
 
     public ArmorMaterial armor() {
-        return new ArmorMaterial(defense, 14, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModItems.material(OreMaterial.MITHRIL)),
+        return new ArmorMaterial(defense, 14, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModItems.material(repair())),
                 List.of(), toughness, knockback);
+    }
+
+    private OreMaterial repair() {
+        return this == CINDARIA_GUARD ? OreMaterial.INFERNITE : OreMaterial.MITHRIL;
+    }
+
+    /** Feita em cima de um lago de lava: não queima se cair nela. */
+    public boolean fireproof() {
+        return this == CINDARIA_GUARD;
     }
 
     List<ArmorSet.Bonus> piece(EquipmentSlot slot) {

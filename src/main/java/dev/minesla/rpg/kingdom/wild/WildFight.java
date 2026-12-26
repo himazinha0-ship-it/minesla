@@ -93,6 +93,11 @@ public final class WildFight {
         ((Wild) mob).triggerAnim("main", chosen.animation());
     }
 
+    /** Adia um golpe, para o bando não usar todos o mesmo de uma vez. */
+    void delay(WildAttack attack, int ticks) {
+        readyAt.merge(attack, mob.tickCount + ticks, Math::max);
+    }
+
     /** Um parry, um atordoamento ou a morte interrompem o golpe. */
     void cancel() {
         if (attack != null) {
@@ -228,6 +233,12 @@ public final class WildFight {
     void circle(LivingEntity target) {
         Vec3 away = mob.position().subtract(target.position()).multiply(1, 0, 1);
         away = away.lengthSqr() < 0.01 ? forward().reverse() : away.normalize();
+        if (kind == WildKind.ASH_BAT) {
+            // Baixo o bastante para uma espada alcançar.
+            fly(target.position().add(away.yRot(0.9F).scale(2.6)).add(0, 1.9 + Math.sin(mob.tickCount * 0.25 + mob.getId()) * 0.6, 0));
+            turnTo(target.position());
+            return;
+        }
         // Um corpo grande precisa de mais espaço, senão o próprio voo esbarraria no alvo.
         double room = 5 + mob.getBbWidth() * (kind.drifts() ? 0.8 : 0);
         fly(target.position().add(away.yRot(0.5F).scale(room)).add(0, 5 + Math.sin(mob.tickCount * 0.08) * 0.5, 0));
@@ -381,6 +392,7 @@ public final class WildFight {
         if (attack != null) {
             SolariaAttacks.afflict(kind, attack, target);
             EstelariaAttacks.afflict(kind, attack, target);
+            CindariaAttacks.afflict(kind, attack, target);
         }
         if (kind == WildKind.FROZEN_ZOMBIE) {
             chill(target);

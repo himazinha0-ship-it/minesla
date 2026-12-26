@@ -51,6 +51,20 @@
       "price": 6,
       "limit": 16,
       "country": "umbralia"
+    },
+    {
+      "item": "minesla:charcoal_bread",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:moon_cake",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "estelaria"
     }
   ],
   "buys": [

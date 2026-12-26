@@ -68,7 +68,11 @@ public enum WildKind {
     DRIFTING_JELLYFISH(Temper.PEACEFUL, Body.JELLYFISH, 0.9F, 1.3F, 14, 0, 0.12, Voice.JELLYFISH, 1.2F, 0x463C98, 0xD8CCF2),
     ECLIPSE_HUNTER(Temper.HOSTILE, Body.HUNTER, 0.7F, 2.5F, 44, 8, 0.31, Voice.ILLUSIONER, 0.6F, 0x101434, 0xFFBC58),
     /** Só luta com quem a fere. */
-    STAR_WHALE(Temper.NEUTRAL, Body.WHALE, 5, 3.4F, 260, 14, 0.4, Voice.WHALE, 0.4F, 0x242C70, 0xE0C4FF);
+    STAR_WHALE(Temper.NEUTRAL, Body.WHALE, 5, 3.4F, 260, 14, 0.4, Voice.WHALE, 0.4F, 0x242C70, 0xE0C4FF),
+    // Cindária, nos biomas do Nether
+    BASALT_ARMADILLO(Temper.PEACEFUL, Body.ARMADILLO, 0.9F, 0.9F, 26, 0, 0.19, Voice.LIZARD, 0.6F, 0x504C56, 0xFF8C1C),
+    ASH_BAT(Temper.HOSTILE, Body.BAT, 0.9F, 0.8F, 18, 4.5, 0.34, Voice.BAT, 0.6F, 0x242124, 0xA8A0A2),
+    LAVA_SERPENT(Temper.HOSTILE, Body.LAVA_SERPENT, 1.6F, 1.5F, 180, 13, 0.26, Voice.SERPENT, 0.5F, 0x1E161C, 0xFF7414);
 
     public enum Temper {
         /** Foge quando apanha. */
@@ -103,7 +107,9 @@ public enum WildKind {
         FUNGAL("wild_fungal"), WITCH("wild_witch"),
 
         // Estelária
-        JELLYFISH("wild_jellyfish"), HUNTER("wild_hunter"), WHALE("wild_whale");
+        JELLYFISH("wild_jellyfish"), HUNTER("wild_hunter"), WHALE("wild_whale"),
+        // Cindária
+        ARMADILLO("wild_armadillo"), BAT("wild_bat"), LAVA_SERPENT("wild_lava_serpent");
 
         private final String animations;
 
@@ -162,7 +168,10 @@ public enum WildKind {
         // Estelária
         JELLYFISH(SoundEvents.AMETHYST_BLOCK_CHIME, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL),
         ILLUSIONER(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH),
-        WHALE(SoundEvents.DOLPHIN_AMBIENT, SoundEvents.DOLPHIN_HURT, SoundEvents.DOLPHIN_DEATH);
+        WHALE(SoundEvents.DOLPHIN_AMBIENT, SoundEvents.DOLPHIN_HURT, SoundEvents.DOLPHIN_DEATH),
+        // Cindária
+        BAT(SoundEvents.BAT_AMBIENT, SoundEvents.BAT_HURT, SoundEvents.BAT_DEATH),
+        SERPENT(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
 
         final @Nullable SoundEvent ambient;
         final SoundEvent hurt;
@@ -247,7 +256,7 @@ public enum WildKind {
     }
 
     boolean flies() {
-        return this == TOUCAN || this == STORM_FALCON || this == OWL || drifts();
+        return this == TOUCAN || this == STORM_FALCON || this == OWL || this == ASH_BAT || drifts();
     }
 
     /** Vive no ar e passa por cima do vazio, sem nunca pousar: veja {@link Sky}. */
@@ -262,22 +271,32 @@ public enum WildKind {
 
     /** Vive em bando, e todos respondem quando um apanha. */
     boolean hunts() {
-        return this == ICE_WOLF || this == HYENA;
+        return this == ICE_WOLF || this == HYENA || this == ASH_BAT;
     }
 
     /** O mais forte do país: raro, com saque e XP maiores. */
     boolean rare() {
         return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE
-                || this == STAR_WHALE;
+                || this == STAR_WHALE || this == LAVA_SERPENT;
     }
 
     public boolean fireproof() {
-        return this == EMBER_SCORPION || this == FIRE_LION;
+        return this == EMBER_SCORPION || this == FIRE_LION || livesInTheNether();
+    }
+
+    /** Bichos de Cindária: nascem nos biomas do Nether, onde não há céu nem dia. */
+    public boolean livesInTheNether() {
+        return this == BASALT_ARMADILLO || this == ASH_BAT || this == LAVA_SERPENT;
+    }
+
+    /** Nada na lava e volta para ela: veja {@link LavaSwim}. */
+    boolean swimsInLava() {
+        return this == LAVA_SERPENT;
     }
 
     /** Os que não cabem ou não fazem sentido em cavernas. */
     boolean onlyUnderTheSky() {
-        return hunts() || rare() || flies() || this == ELECTRIC_BOAR;
+        return !livesInTheNether() && (hunts() || rare() || flies() || this == ELECTRIC_BOAR);
     }
 
     /** Luta de longe e recua de quem chega perto. */
@@ -300,7 +319,7 @@ public enum WildKind {
 
     /** Animais que se fecham na casca em vez de fugir. */
     boolean hasShell() {
-        return this == GIANT_SNAIL;
+        return this == GIANT_SNAIL || this == BASALT_ARMADILLO;
     }
 
     /** Raio, em blocos, em que um bicho territorial ataca quem entra. */

@@ -15,6 +15,7 @@ import dev.minesla.rpg.kingdom.people.Dialogue;
 import dev.minesla.rpg.kingdom.world.Country;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -34,7 +35,10 @@ public final class Court {
     private static final int KNIGHT_GIFT = 200;
     private static final int[] STORY_REPUTATION = {30, 30, 40, 40, 60};
     /** O presente do fim de cada história. */
-    private static final List<String> TREASURES = List.of("winter_oath", "bastion_hammer", "noon_saber", "last_secret");
+    private static final List<String> TREASURES = List.of("winter_oath", "bastion_hammer", "noon_saber", "last_secret", "masterpiece", "unasked");
+    /** A experiência que o dragão daria a quem o vencesse. */
+    public static final int DRAGON_XP = 12_000;
+    private static final String EGG = "dragon_egg";
 
     private Court() {}
 
@@ -83,6 +87,9 @@ public final class Court {
         if (standing.atLeast(Standing.LORD) && KingdomData.of(player.serverLevel()).house(player.getUUID(), country) == null) {
             dialogue.choice("house", "", Component.translatable("court.minesla.house"));
         }
+        if (mayTakeEgg(player, country)) {
+            dialogue.choice("egg", "", Component.translatable("court.minesla.egg"));
+        }
         if (Journey.get(player).count(asked(country), Journey.today(player)) == 0) {
             dialogue.choice("ask", "", Component.translatable("court.minesla.ask"));
         }
@@ -121,6 +128,7 @@ public final class Court {
             case "accept" -> accept(player, ruler, country, standing);
             case "deliver" -> deliver(player, ruler, country);
             case "knight" -> knight(player, ruler, country, standing);
+            case "egg" -> egg(player, ruler, country);
             case "house" -> house(player, ruler, country, standing);
             default -> open(player, ruler);
         }
@@ -210,6 +218,21 @@ public final class Court {
         Journey.change(player, before -> before.withCoins(KNIGHT_GIFT));
         RoyalScenes.start(player, ruler, RoyalScenes.Kind.KNIGHT, new ItemStack(treasure(country)), ItemStack.EMPTY,
                 Component.translatable(key(country, "knighted"), player.getDisplayName()));
+    }
+
+    private static boolean mayTakeEgg(ServerPlayer player, Country country) {
+        return country == Country.ESTELARIA && Reputation.standing(player, country).atLeast(Standing.LORD) && Reputation.of(player).feat(EGG) == 0;
+    }
+
+    /** O ovo do dragão que ninguém mais vai enfrentar, com a experiência da vitória. Um por jogador, para sempre. */
+    private static void egg(ServerPlayer player, Citizen ruler, Country country) {
+        if (mayTakeEgg(player, country)) {
+            Reputation.feat(player, EGG, 1);
+            player.giveExperiencePoints(DRAGON_XP);
+            player.sendSystemMessage(Component.translatable("message.minesla.dragon_egg", DRAGON_XP).withStyle(ChatFormatting.LIGHT_PURPLE));
+            RoyalScenes.start(player, ruler, RoyalScenes.Kind.REWARD, new ItemStack(Items.POPPED_CHORUS_FRUIT), new ItemStack(Items.DRAGON_EGG),
+                    Component.translatable("court.minesla.egg.words"));
+        }
     }
 
     private static void house(ServerPlayer player, Citizen ruler, Country country, Standing standing) {

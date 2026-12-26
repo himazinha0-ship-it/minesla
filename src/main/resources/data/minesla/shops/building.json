@@ -150,6 +150,76 @@
       "price": 10,
       "limit": 32,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:polished_blackstone_bricks",
+      "count": 32,
+      "price": 10,
+      "limit": 32,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:nether_bricks",
+      "count": 32,
+      "price": 12,
+      "limit": 32,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:gilded_blackstone",
+      "count": 4,
+      "price": 18,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:shroomlight",
+      "count": 4,
+      "price": 14,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:basalt",
+      "count": 32,
+      "price": 8,
+      "limit": 32,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:end_stone_bricks",
+      "count": 32,
+      "price": 10,
+      "limit": 32,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:purpur_block",
+      "count": 32,
+      "price": 12,
+      "limit": 32,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:quartz_bricks",
+      "count": 16,
+      "price": 14,
+      "limit": 32,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:end_rod",
+      "count": 4,
+      "price": 12,
+      "limit": 16,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:pearlescent_froglight",
+      "count": 4,
+      "price": 20,
+      "limit": 8,
+      "country": "estelaria"
     }
   ],
   "buys": [
@@ -218,6 +288,34 @@
       "price": 5,
       "limit": 16,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:blackstone",
+      "count": 32,
+      "price": 5,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:netherrack",
+      "count": 64,
+      "price": 4,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:end_stone",
+      "count": 64,
+      "price": 6,
+      "limit": 16,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4,
+      "price": 8,
+      "limit": 16,
+      "country": "estelaria"
     }
   ]
 }

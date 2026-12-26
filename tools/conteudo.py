@@ -79,6 +79,10 @@ UMBRALIA = Ore("umbralia", "Umbrália", "Umbralia", "overworld", True,
 ESTELARIA = Ore("estelaria", "Estelária", "Estelaria", "end", True,
                 ("#6e6478", "#a89eb0", "#d8d0d8", "#f2ecea", "#ffffff"), Material("estelaria_night", ramp("#0a0e2c", "#141c4c", "#222e74", "#3a4a9c", "#6474c4")),
                 ("#9a50e8", "#c08cff", "#e0c4ff", "#ffffff"), ("#0c1034", "#161e50", "#242e70", "#364292", "#5664b4"))
+# Cindária: pedra negra, ouro, brasa e pano vermelho-escuro.
+CINDARIA = Ore("cindaria", "Cindária", "Cindaria", "nether", True,
+               ("#0e0b10", "#1f1a21", "#352d36", "#50464f", "#73666e"), Material("cindaria_gold", ramp("#4e2c0c", "#7e4c16", "#b47a28", "#dca848", "#f8dc90")),
+               ("#d04408", "#ff7c18", "#ffb844", "#fff2c0"), ("#24080a", "#3e0f10", "#5e1a18", "#822a22", "#ac4636"), "rock")
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

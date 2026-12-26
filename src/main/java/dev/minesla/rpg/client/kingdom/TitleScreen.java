@@ -16,10 +16,10 @@ import net.minecraft.network.chat.Component;
 /** Reputação em cada reino e os títulos, com o que cada um dá e como ganhar os que faltam. */
 public final class TitleScreen extends Screen {
     private static final int WIDTH = 340;
-    private static final int HEIGHT = 232;
+    private static final int HEIGHT = 238;
     private static final int ROW = 27;
     private static final int VISIBLE = 5;
-    private static final int LIST_TOP = 80;
+    private static final int LIST_TOP = 87;
 
     private final Screen parent;
     private List<Title> titles = List.of();
@@ -70,7 +70,7 @@ public final class TitleScreen extends Screen {
         graphics.drawString(font, title, left + 10, top + 9, Ui.GOLD);
         for (Country country : Country.values()) {
             int x = left + 10 + country.ordinal() % 2 * 162;
-            int y = top + 23 + country.ordinal() / 2 * 27;
+            int y = top + 22 + country.ordinal() / 2 * 21;
             reputation(graphics, country, x, y);
         }
         for (int i = 0; i < VISIBLE; i++) {

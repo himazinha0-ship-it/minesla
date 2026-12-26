@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "minecraft:soul_sand_valley",
+  "spawners": [
+    {
+      "type": "minesla:ash_bat",
+      "weight": 10,
+      "minCount": 3,
+      "maxCount": 4
+    },
+    {
+      "type": "minesla:lava_serpent",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

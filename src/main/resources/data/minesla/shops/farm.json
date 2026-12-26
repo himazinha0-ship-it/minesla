@@ -119,6 +119,48 @@
       "price": 8,
       "limit": 16,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:nether_wart",
+      "count": 4,
+      "price": 14,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 2,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus",
+      "count": 2,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "count": 8,
+      "price": 10,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:chorus_flower",
+      "count": 1,
+      "price": 10,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 8,
+      "price": 10,
+      "limit": 16,
+      "country": "estelaria"
     }
   ],
   "buys": [
@@ -194,6 +236,34 @@
       "price": 4,
       "limit": 24,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 4,
+      "price": 4,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus",
+      "count": 4,
+      "price": 4,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 16,
+      "price": 5,
+      "limit": 24,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:popped_chorus_fruit",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "estelaria"
     }
   ]
 }

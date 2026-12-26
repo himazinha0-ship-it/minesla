@@ -184,7 +184,7 @@ public final class Guild {
             place = receiver.key();
         } else if (def.type().isStaged()) {
             int reach = site.size() / 2 + (def.type() == QuestType.TRIAL ? 110 : 160 + random.nextInt(140) + 90 * def.rank().ordinal());
-            if (def.place().equals("abroad")) {
+            if (def.place().equals("abroad") || !site.country().isLand()) {
                 List<Site> abroad = KingdomMap.sites(player.server.overworld()).stream().filter(other -> other.country() != clerk.site().country()).toList();
                 site = abroad.isEmpty() ? site : abroad.get(random.nextInt(abroad.size()));
                 reach = site.size() / 2 + 260;
@@ -201,6 +201,13 @@ public final class Guild {
         if (def.place().equals("town")) {
             List<Site> others = KingdomMap.sites(player.server.overworld()).stream()
                     .filter(other -> other.country() == clerk.site().country() && !other.equals(clerk.site())).toList();
+            if (others.isEmpty()) {
+                return null;
+            }
+            site = others.get(random.nextInt(others.size()));
+        }
+        if (def.place().equals("abroad")) {
+            List<Site> others = KingdomMap.sites(player.server.overworld()).stream().filter(other -> other.country() != clerk.site().country()).toList();
             if (others.isEmpty()) {
                 return null;
             }

@@ -79,6 +79,34 @@
       "price": 6,
       "limit": 16,
       "country": "umbralia"
+    },
+    {
+      "item": "minesla:ember_steak",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:stuffed_pepper",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:star_fruit",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:nectar",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "estelaria"
     }
   ],
   "buys": [

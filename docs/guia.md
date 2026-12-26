@@ -1174,6 +1174,43 @@ Não têm receita. As armas ficam perto das de Astralita.
 | Foice do Eclipse (duas mãos) | 17 | 1,15, com +1 bloco de alcance | Colheita | Enfraquece o alvo por 3 s |
 
 A **Armadura da Guarda de Estelária** dá 24 de proteção, e as peças valem como as de Infernita de Guerra. Com 2 peças, +12% de velocidade de andar. Com 4, também +8% de velocidade, +80 de energia, 10 blocos a mais de queda sem dano, e roll, parry e habilidades gastam 30% menos energia. O limite de 4x de velocidade continua valendo. As armas são consertadas com fragmentos de ametista.
+## Cindária: animais, monstros e itens
+
+### Animais e monstros de Cindária
+
+Vivem nos biomas do Nether, em basalto, pedra negra, netherrack e afins, e nenhum se queima. Os monstros acompanham o seu nível, e os golpes corpo a corpo podem ser aparados.
+
+| Animal | Vida | Comida que atrai | Solta | Ao apanhar |
+| --- | --- | --- | --- | --- |
+| Tatu de Basalto | 26 | Fungo carmesim, fungo distorcido, fungo do Nether | Costeleta de porco crua e basalto | Enrola-se por 5 s, e só um décimo do dano passa. Também se enrola se você correr perto dele; chegue andando |
+
+| Monstro | Vida | Dano | Como luta |
+| --- | --- | --- | --- |
+| Morcego de Cinza | 18 | 4,5 | Voa em bando e desce para morder. Quando pairar em cima de você sacudindo as asas, saia de baixo: a cinza cega por 2 s. O bando não solta cinza todo de uma vez |
+| Serpente de Lava | 180 | 13 | Rara. Nada na lava, morde e chicoteia quem está na margem, cospe fogo em quem se afasta e salta para terra |
+
+Não é preciso entrar na lava para vencer a Serpente. Fique a alguns passos da margem: ela mergulha a cabeça, salta e passa uns 4 segundos em terra, ao alcance da espada, antes de voltar. O que ela solta não se perde na lava: cai aos seus pés. São esmeraldas, creme de magma, Sangrita e, às vezes, Cristal de Brasa ou Infernita.
+
+### Comidas de Cindária
+
+Todas dão Pele de Cinza, que segura parte do dano de fogo e de lava, até 45%. Comer outra não soma: vale o efeito mais forte. Diferente da poção de Resistência ao Fogo, ela nunca anula o dano.
+
+| Comida | Receita (bancada) | Fome | Dano de fogo e lava |
+| --- | --- | --- | --- |
+| Pão de Carvão (2) | Um carvão vegetal entre dois trigos, em linha | 6 | -15% por 4 min |
+| Carne na Brasa | Carne crua de boi, porco ou carneiro e pó de blaze | 9 | -30% por 4 min |
+| Pimenta Recheada | Fungo carmesim, batata assada e cogumelo marrom | 8 | -45% por 5 min |
+
+### Armas e armadura da guarda de Cindária
+
+Não têm receita: serão vendidas nas lojas de Cindária. São mais fortes que as de Sangrita e um pouco mais fracas que as de Infernita, e não queimam se caírem na lava.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Malho da Forja (duas mãos) | 19,5 | 0,8, com +0,25 bloco de alcance | Terremoto | Queima por 3 s; se o alvo já queimava, as brasas acendem os monstros em volta |
+| Lâmina de Cinza (uma mão) | 9,75 | 1,7 | Redemoinho | Queima por 3 s; 20% a mais de dano em quem está em chamas |
+
+A **Armadura da Guarda de Cindária** dá 24 de proteção, e as peças ficam entre as de Sangrita e as de Infernita de Guerra. Com 2 peças, corta 10% do dano recebido. Com 4, também +15% de dano, mais 5% de corte e, com menos de 40% da vida, recebe 30% menos dano. As armas são consertadas com creme de magma e a armadura, com barras de Infernita.
 
 ## Configuração
 

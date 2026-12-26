@@ -8,6 +8,7 @@ import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
+import dev.minesla.rpg.gear.CindariaWeaponItem;
 import dev.minesla.rpg.gear.GearFocus;
 import dev.minesla.rpg.gear.KingdomArmorItem;
 import dev.minesla.rpg.gear.KingdomSet;
@@ -158,7 +159,7 @@ public final class ModItems {
             DeferredHolder<ArmorMaterial, ArmorMaterial> armor = ARMOR.register(set.id(), set::armor);
             for (ArmorItem.Type type : ARMOR_PIECES) {
                 ITEMS.registerItem(set.id() + "_" + type.getName(), properties -> new KingdomArmorItem(set, armor, type, properties),
-                        new Item.Properties().rarity(Rarity.RARE));
+                        set.fireproof() ? new Item.Properties().rarity(Rarity.RARE).fireResistant() : new Item.Properties().rarity(Rarity.RARE));
             }
         }
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
@@ -176,6 +177,14 @@ public final class ModItems {
         }, properties), epic());
         ITEMS.registerItem("last_secret", properties ->
                 new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 8.75F, 2.6F, 0, false, properties), epic());
+        ITEMS.registerItem("masterpiece", properties -> new KingdomWeaponItem(Items.NETHERITE_SCRAP, 18, 1.1F, 0.75F, true, (target, attacker) -> {
+            target.igniteForSeconds(5);
+            attacker.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, false, false, true));
+        }, properties.fireResistant()), epic());
+        ITEMS.registerItem("unasked", properties -> new KingdomWeaponItem(Items.AMETHYST_SHARD, 12, 1.9F, 0.75F, true, (target, attacker) -> {
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false, true), attacker);
+            attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, false, false, true));
+        }, properties), epic());
         // Trovália
         ITEMS.registerItem("stormneedle", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 7.25F, 2, 0.25F, properties));
         ITEMS.registerItem("lightning_spear", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 11, 1.35F, 1.75F, properties));
@@ -207,6 +216,14 @@ public final class ModItems {
         ITEMS.registerItem("star_fruit", KingdomFoodItem::starFruit);
         ITEMS.registerItem("moon_cake", KingdomFoodItem::moonCake);
         ITEMS.registerItem("nectar", KingdomFoodItem::nectar);
+        // Cindária
+        ITEMS.registerItem("forge_hammer", properties ->
+                new CindariaWeaponItem(CindariaWeaponItem.Edge.EMBERS, 19.5F, 0.8F, 0.25F, false, properties.fireResistant()));
+        ITEMS.registerItem("cinder_blade", properties ->
+                new CindariaWeaponItem(CindariaWeaponItem.Edge.SEAR, 9.75F, 1.7F, 0, true, properties.fireResistant()));
+        ITEMS.registerItem("ember_steak", KingdomFoodItem::emberSteak);
+        ITEMS.registerItem("stuffed_pepper", KingdomFoodItem::stuffedPepper);
+        ITEMS.registerItem("charcoal_bread", KingdomFoodItem::charcoalBread);
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));

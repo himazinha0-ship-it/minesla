@@ -29,6 +29,13 @@
       "count": 1,
       "price": 10,
       "limit": 8
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "count": 1,
+      "price": 120,
+      "limit": 3,
+      "country": "estelaria"
     }
   ],
   "buys": [

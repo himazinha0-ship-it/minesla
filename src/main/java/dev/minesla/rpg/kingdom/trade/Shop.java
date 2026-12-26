@@ -29,7 +29,14 @@ public final class Shop {
 
     private Shop() {}
 
+    /** Alguns balcões também fazem serviços: neles a conversa vem antes da loja. */
     public static void open(ServerPlayer player, Citizen keeper) {
+        if (!Services.open(player, keeper)) {
+            browse(player, keeper);
+        }
+    }
+
+    static void browse(ServerPlayer player, Citizen keeper) {
         Resident person = keeper.resident();
         if (Reputation.isWanted(player, person.site().country())) {
             SpeechPayload.say(keeper, Component.translatable("talk.minesla.closed"));
@@ -86,6 +93,9 @@ public final class Shop {
 
     /** @param action {@code buy} ou {@code sell}, do ponto de vista do jogador */
     public static void trade(ServerPlayer player, Citizen keeper, String action, String detail, int amount) {
+        if (Services.act(player, keeper, action)) {
+            return;
+        }
         Resident person = keeper.resident();
         ShopStock stock = ShopStock.of(person.shop());
         boolean buying = action.equals("buy");
@@ -102,7 +112,7 @@ public final class Shop {
         }
         ShopStock.Line line = lines.get(index);
         if (Reputation.isWanted(player, country) || buying && isReserved(player, country, line)) {
-            open(player, keeper);
+            browse(player, keeper);
             return;
         }
         String side = buying ? "b" : "s";
@@ -139,7 +149,7 @@ public final class Shop {
         } else {
             player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
         }
-        open(player, keeper);
+        browse(player, keeper);
     }
 
     /** Só pilhas sem dano nem dados próprios: ninguém vende sem querer a espada encantada. */

@@ -127,7 +127,7 @@ public final class AtlasScreen extends Screen {
         Ui.panel(graphics, MARGIN, MARGIN, width - 2 * MARGIN, height - 2 * MARGIN);
         graphics.drawString(font, title, MARGIN + 8, MARGIN + 6, Ui.GOLD);
         graphics.enableScissor(view.left, view.top, view.left + view.width, view.top + view.height);
-        boolean countries = dimension == Level.OVERWORLD && !AtlasRecorder.sites().isEmpty();
+        boolean countries = dimension == Level.OVERWORLD && !sites().isEmpty();
         renderLand(graphics, countries);
         List<Mark> marks = marks();
         Mark hovered = renderMarks(graphics, marks, mouseX, mouseY, countries, partialTick);
@@ -161,14 +161,14 @@ public final class AtlasScreen extends Screen {
         quads.addVertex(pose, right, top, 0).setColor(UNKNOWN);
         BufferUploader.drawWithShader(quads.buildOrThrow());
         if (countries) {
-            for (Country country : Country.values()) {
+            for (Country country : Country.LANDS) {
                 fillCountry(pose, country, half);
             }
         }
         renderTiles(pose);
         if (countries) {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            for (Country country : Country.values()) {
+            for (Country country : Country.LANDS) {
                 outlineCountry(pose, country, half);
             }
         }
@@ -256,6 +256,11 @@ public final class AtlasScreen extends Screen {
         quads.addVertex(pose, to.x + sideX, to.y + sideY, 0).setColor(color);
     }
 
+    /** As cidades da dimensão aberta. */
+    private List<Site> sites() {
+        return AtlasRecorder.sites().stream().filter(site -> site.country().dimension == dimension).toList();
+    }
+
     /** Tudo o que tem marca nesta dimensão, do mais importante para o menos. */
     private List<Mark> marks() {
         List<Mark> marks = new ArrayList<>();
@@ -263,23 +268,21 @@ public final class AtlasScreen extends Screen {
             marks.add(new Mark(marker.name(), marker.x(), marker.z(), marker.color(), marker.icon(), 1, true));
         }
         Discoveries known = minecraft.player.getData(ModAttachments.DISCOVERIES);
-        if (dimension == Level.OVERWORLD) {
-            for (Site site : AtlasRecorder.sites()) {
-                Discoveries.City city = Discoveries.City.of(site);
-                if (site.isCapital()) {
-                    marks.add(new Mark(site.displayName(), site.x(), site.z(), CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
-                    boolean close = site.size() / 4.0 / view.scale() >= QUARTER_LABELS;
-                    if (site.size() / view.scale() >= 70) {
-                        for (Discoveries.Quarter quarter : known.quarters()) {
-                            Vec2 center = quarter.country() == city.country() ? quarter.district().center(site) : null;
-                            if (center != null) {
-                                marks.add(new Mark(quarter.district().displayName(), center.x, center.y, QUARTER_COLOR, AtlasIcon.QUARTER, 4, close));
-                            }
+        for (Site site : sites()) {
+            Discoveries.City city = Discoveries.City.of(site);
+            if (site.isCapital()) {
+                marks.add(new Mark(site.displayName(), site.x(), site.z(), CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
+                boolean close = site.size() / 4.0 / view.scale() >= QUARTER_LABELS;
+                if (site.size() / view.scale() >= 70) {
+                    for (Discoveries.Quarter quarter : known.quarters()) {
+                        Vec2 center = quarter.country() == city.country() ? quarter.district().center(site) : null;
+                        if (center != null) {
+                            marks.add(new Mark(quarter.district().displayName(site.country()), center.x, center.y, QUARTER_COLOR, AtlasIcon.QUARTER, 4, close));
                         }
                     }
-                } else if (known.cities().contains(city)) {
-                    marks.add(new Mark(site.displayName(), site.x(), site.z(), CITY_COLOR, AtlasIcon.CITY, 2, true));
                 }
+            } else if (known.cities().contains(city)) {
+                marks.add(new Mark(site.displayName(), site.x(), site.z(), CITY_COLOR, AtlasIcon.CITY, 2, true));
             }
         }
         for (Discoveries.Dungeon dungeon : known.dungeons()) {
@@ -318,7 +321,7 @@ public final class AtlasScreen extends Screen {
             }
         }
         if (countries) {
-            for (Country country : Country.values()) {
+            for (Country country : Country.LANDS) {
                 countryName(graphics, country, taken);
             }
         }
@@ -337,11 +340,8 @@ public final class AtlasScreen extends Screen {
 
     /** O contorno da muralha, quando a cidade fica maior do que a marca dela. */
     private void renderCityWalls(GuiGraphics graphics) {
-        if (dimension != Level.OVERWORLD) {
-            return;
-        }
         Discoveries known = minecraft.player.getData(ModAttachments.DISCOVERIES);
-        for (Site site : AtlasRecorder.sites()) {
+        for (Site site : sites()) {
             int size = (int) (site.size() / view.scale());
             if (size >= 16 && (site.isCapital() || known.cities().contains(Discoveries.City.of(site)))) {
                 graphics.renderOutline((int) Math.round(view.screenX(site.minX())), (int) Math.round(view.screenY(site.minZ())), size, size,

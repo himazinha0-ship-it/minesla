@@ -1,5 +1,5 @@
 """Os presentes dos reis: uma arma única no fim da história de cada país. Usado por ``gerar_itens.py`` e ``gerar_dados.py``."""
-from conteudo import BY_ID, ESTELARIA, GOLD, LEATHER, NEVARIA, SILVER, SOLARIA, TROVALIA, UMBRALIA, WOOD
+from conteudo import BY_ID, DARK, ESTELARIA, GOLD, LEATHER, NEVARIA, SILVER, SOLARIA, TROVALIA, UMBRALIA, WOOD
 from modelagem import Model
 
 C = 8

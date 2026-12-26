@@ -333,7 +333,8 @@ if __name__ == "__main__":
         write_set(arcane(ore), f"{ore.id}_arcane")
     from armadura_umbralia import umbralia_guard
     from itens_solaria import solaria_guard
-    for build in (*KINGDOM_SETS, solaria_guard, umbralia_guard):
+    from itens_cindaria import cindaria_guard
+    for build in (*KINGDOM_SETS, solaria_guard, umbralia_guard, cindaria_guard):
         write_set(build(), build.__name__)
     # Estelária
     from itens_estelaria import estelaria_guard

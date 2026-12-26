@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,12 +48,12 @@ public final class AtlasService {
         // O id espalha as conferências, para jogadores diferentes não caírem no mesmo tick.
         if (event.getEntity() instanceof ServerPlayer player && (player.tickCount + player.getId()) % CHECK_TICKS == 0 && player.isAlive()) {
             ServerLevel level = player.serverLevel();
-            check(player, level.dimension() == Level.OVERWORLD ? KingdomMap.sites(level) : List.of());
+            check(player, KingdomMap.sites(level));
         }
     }
 
     public static AtlasWorldPayload payload(MinecraftServer server) {
-        return new AtlasWorldPayload(WorldId.of(server), withoutSeeds(KingdomMap.sites(server.overworld())));
+        return new AtlasWorldPayload(WorldId.of(server), withoutSeeds(KingdomMap.everywhere(server)));
     }
 
     /** A conta que faz a semente de uma cidade pode ser desfeita até chegar à do mundo, então ela nunca sai do servidor. */
@@ -85,7 +84,7 @@ public final class AtlasService {
                 known = after;
                 after = after.with(new Discoveries.Quarter(city.country(), district));
                 if (after != known) {
-                    subtitle = district.displayName();
+                    subtitle = district.displayName(site.country());
                     title = title == null ? CommonComponents.EMPTY : title;
                 }
             }

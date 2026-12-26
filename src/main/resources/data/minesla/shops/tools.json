@@ -53,6 +53,27 @@
       "count": 1,
       "price": 200,
       "limit": 1
+    },
+    {
+      "item": "minecraft:lava_bucket",
+      "count": 1,
+      "price": 35,
+      "limit": 4,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:netherite_upgrade_smithing_template",
+      "count": 1,
+      "price": 700,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 2,
+      "price": 14,
+      "limit": 12,
+      "country": "cindaria"
     }
   ],
   "buys": [
@@ -73,6 +94,13 @@
       "count": 8,
       "price": 7,
       "limit": 24
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1,
+      "price": 60,
+      "limit": 4,
+      "country": "cindaria"
     }
   ]
 }

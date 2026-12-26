@@ -11,7 +11,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 
 /** A casa que um Lorde ganha na capital. Dentro do lote dela, só o dono pode construir e quebrar. */
 public final class LordHouses {
@@ -53,7 +52,7 @@ public final class LordHouses {
     /** Se aquele bloco fica na casa do jogador. */
     public static boolean isOwner(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
-        if (level.dimension() != Level.OVERWORLD || !KingdomData.of(level).hasHouse(player.getUUID())) {
+        if (!KingdomData.of(level).hasHouse(player.getUUID())) {
             return false;
         }
         for (Site site : KingdomMap.sites(level)) {

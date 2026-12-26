@@ -1,0 +1,11 @@
+{
+  "country": "cindaria",
+  "rank": "A",
+  "type": "hunt",
+  "target": "#minesla:strong_bosses",
+  "count": 2,
+  "rule": "no_potion",
+  "minutes": 0,
+  "points": 160,
+  "coins": 500
+}

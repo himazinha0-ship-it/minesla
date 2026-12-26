@@ -75,6 +75,55 @@
       "price": 10,
       "limit": 2,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:respawn_anchor",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4,
+      "price": 28,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus_on_a_stick",
+      "count": 1,
+      "price": 30,
+      "limit": 2,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1,
+      "price": 3200,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 8,
+      "price": 24,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:wind_charge",
+      "count": 8,
+      "price": 26,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:ender_chest",
+      "count": 1,
+      "price": 160,
+      "limit": 1,
+      "country": "estelaria"
     }
   ],
   "buys": [

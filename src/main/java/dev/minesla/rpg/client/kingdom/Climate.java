@@ -2,6 +2,7 @@ package dev.minesla.rpg.client.kingdom;
 
 import com.mojang.blaze3d.shaders.FogShape;
 import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.kingdom.world.Weather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
@@ -43,6 +44,16 @@ final class Climate {
     /** A névoa de Umbrália encurta a vista aos poucos, sem nunca passar do que o jogador escolheu nas opções. */
     static void fog(ViewportEvent.RenderFog event) {
         float amount = mistBefore + (mist - mistBefore) * (float) event.getPartialTick();
+        Level level = Minecraft.getInstance().level;
+        if (level != null && level.dimension() == Level.NETHER && event.getType() == FogType.NONE
+                && KingdomBiome.of(level.getBiome(event.getCamera().getBlockPosition())) == KingdomBiome.CINDARIA_CITY) {
+            // O Nether esconde tudo a menos de 100 blocos; dentro da caverna de Cindária dá para ver a cidade.
+            float far = Minecraft.getInstance().gameRenderer.getRenderDistance();
+            event.setFarPlaneDistance(Math.max(event.getFarPlaneDistance(), far));
+            event.setNearPlaneDistance(Math.max(event.getNearPlaneDistance(), far * 0.2F));
+            event.setCanceled(true);
+            return;
+        }
         if (amount <= 0 || event.getType() != FogType.NONE) {
             return;
         }

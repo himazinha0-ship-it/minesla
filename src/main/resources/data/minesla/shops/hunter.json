@@ -87,6 +87,27 @@
       "price": 6,
       "limit": 24,
       "country": "umbralia"
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 2,
+      "price": 5,
+      "limit": 24,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2,
+      "price": 8,
+      "limit": 16,
+      "country": "estelaria"
     }
   ]
 }

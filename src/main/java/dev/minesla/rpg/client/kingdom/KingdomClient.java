@@ -77,7 +77,7 @@ public final class KingdomClient {
             Climate.tick(minecraft);
             if (minecraft.player.tickCount % 20 == 0) {
                 AtlasMarkers.set("quests", Journey.get(minecraft.player).quests().stream().filter(quest -> quest.located() && !quest.isDone())
-                        .map(quest -> new AtlasMarkers.Marker(quest.title(), quest.x(), quest.z(), Ui.GOLD & 0xFFFFFF, AtlasIcon.QUEST)).toList());
+                        .map(quest -> new AtlasMarkers.Marker(quest.title(), quest.x(), quest.z(), Ui.GOLD & 0xFFFFFF, AtlasIcon.QUEST, quest.dimension())).toList());
             }
         }
     }
@@ -183,7 +183,7 @@ public final class KingdomClient {
                     case TARGET -> AtlasIcon.TARGET;
                     case ADVENTURER -> AtlasIcon.ADVENTURER;
                     case HOME -> AtlasIcon.CITY;
-                })).toList());
+                }, mark.dimension())).toList());
     }
 
     public static void onDestinations(DestinationsPayload payload) {

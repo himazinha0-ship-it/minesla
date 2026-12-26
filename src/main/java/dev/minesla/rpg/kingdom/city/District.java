@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
@@ -51,6 +52,11 @@ public enum District {
             }
         }
         return null;
+    }
+
+    /** O bairro do teatro, em Estelária, é o dos portais. */
+    public Component displayName(Country country) {
+        return this == THEATER && country == Country.ESTELARIA ? Component.translatable("district.minesla.portals") : displayName();
     }
 
     public Component displayName() {
