@@ -5,6 +5,7 @@
     "#minecraft:is_jungle",
     "minecraft:plains",
     "minecraft:meadow",
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "#minesla:nevaria"
   ]
 }

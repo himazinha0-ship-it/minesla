@@ -12,7 +12,9 @@ import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -40,6 +42,11 @@ public final class ModBlocks {
                 case ASTRALITE, VOIDITE, STAR_CRYSTAL -> ore(ore, "", MapColor.SAND, SoundType.STONE, 5.0F);
             }
         }
+    }
+
+    static {
+        WITH_ITEM.put("blue_spruce_leaves", BLOCKS.register("blue_spruce_leaves",
+                () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.COLOR_LIGHT_BLUE))));
     }
 
     /** Altar e barreira só existem dentro das dungeons, então não têm item. */

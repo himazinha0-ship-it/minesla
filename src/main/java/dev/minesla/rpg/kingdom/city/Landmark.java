@@ -8,7 +8,7 @@ public enum Landmark {
     MINE(48, 48), HARBOR(64, 48), SAWMILL(48, 40), HOT_SPRINGS(48, 44), LODGE(46, 40), WALL_TOWER(17, 17), GATE(38, 17);
 
     /** O que cada uma das cinco cidades tem de só dela. */
-    static final Landmark[] TOWNS = {MINE, HARBOR, SAWMILL, HOT_SPRINGS, LODGE};
+    public static final Landmark[] TOWNS = {MINE, HARBOR, SAWMILL, HOT_SPRINGS, LODGE};
 
     final int width;
     final int depth;

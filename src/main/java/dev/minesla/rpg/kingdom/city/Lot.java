@@ -13,11 +13,11 @@ import net.minecraft.core.Direction;
 public record Lot(int id, int u, int v, int width, int depth, Direction facing, int level, District district, Landmark landmark,
         ShopKind shop, long seed) {
     /** Tamanho no eixo leste-oeste. */
-    int sizeU() {
+    public int sizeU() {
         return facing.getAxis() == Direction.Axis.Z ? width : depth;
     }
 
-    int sizeV() {
+    public int sizeV() {
         return facing.getAxis() == Direction.Axis.Z ? depth : width;
     }
 

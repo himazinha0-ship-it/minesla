@@ -297,6 +297,19 @@ def arena_barrier():
     save(image, "block/arena_barrier.png")
 
 
+def blue_spruce_leaves():
+    """Agulhas azuladas em tufos, com furos por onde se vê o céu."""
+    random = __import__("random").Random(7)
+    image = Image.new("RGBA", (16, 16))
+    tones = [(30, 66, 88), (40, 86, 112), (54, 108, 136), (78, 138, 164), (120, 176, 196)]
+    for _ in range(62):
+        x, y, tone = random.randrange(16), random.randrange(16), random.randrange(5)
+        for step in range(4):
+            image.putpixel(((x + step) % 16, (y + step // 2) % 16), (*tones[max(0, min(4, tone - step // 2))], 255))
+            image.putpixel(((x - step) % 16, (y + step // 2) % 16), (*tones[max(0, min(4, tone - 1))], 255))
+    save(image, "block/blue_spruce_leaves.png")
+
+
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
         pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
@@ -308,3 +321,4 @@ if __name__ == "__main__":
     dungeon_seal()
     dungeon_gate()
     arena_barrier()
+    blue_spruce_leaves()

@@ -5,6 +5,7 @@ import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.command.MineslaCommands;
+import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -16,6 +17,7 @@ import dev.minesla.rpg.registry.ModGameRules;
 import dev.minesla.rpg.registry.ModItems;
 import dev.minesla.rpg.registry.ModMenus;
 import dev.minesla.rpg.registry.ModStructures;
+import dev.minesla.rpg.stats.SpeedService;
 import dev.minesla.rpg.stats.StatEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -45,10 +47,12 @@ public final class Minesla {
         container.registerConfig(ModConfig.Type.SERVER, MineslaConfig.SPEC);
 
         NeoForge.EVENT_BUS.register(StatEvents.class);
+        NeoForge.EVENT_BUS.register(SpeedService.class);
         NeoForge.EVENT_BUS.register(CombatEvents.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
+        NeoForge.EVENT_BUS.register(KingdomEvents.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

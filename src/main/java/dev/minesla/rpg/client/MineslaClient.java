@@ -54,6 +54,7 @@ public final class MineslaClient {
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(STATUS_KEY);
             event.register(BACKPACK_KEY);
+            event.register(SpeedKey.KEY);
             event.register(ClientCombat.ROLL_KEY);
             event.register(ClientCombat.PARRY_KEY);
             event.register(ClientCombat.SKILL_KEY);
@@ -78,6 +79,7 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
             openRequestedScreens();
+            SpeedKey.tick();
             ClientCombat.tick();
             CombatAnimations.tick();
             CombatHud.tick();
@@ -91,6 +93,9 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
+        // Antes da troca de magia, que também usa a roda do mouse.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpeedKey::onScroll);
+        NeoForge.EVENT_BUS.addListener(SpeedKey::onFov);
         NeoForge.EVENT_BUS.addListener(ClientMagic::onScroll);
         NeoForge.EVENT_BUS.addListener(ClientMagic::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(ClientMagic::render);

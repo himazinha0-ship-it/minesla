@@ -5,6 +5,7 @@
     "minecraft:plains",
     "minecraft:desert",
     "minecraft:snowy_plains",
-    "#minecraft:is_badlands"
+    "#minecraft:is_badlands",
+    "#minesla:nevaria"
   ]
 }
