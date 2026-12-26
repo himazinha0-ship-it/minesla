@@ -697,7 +697,7 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | A | 3.000 | +75% | +25% |
 | S | 6.000 | +100% | +30% |
 
-O bônus do rank e o do título em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 65 corações e chega ao rank S fica com 130. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
+O bônus do rank e os dos títulos em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 65 corações e chega ao rank S fica com 130. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
 
 ### Carruagem
 
@@ -740,14 +740,14 @@ As entregas e a cerimônia são cenas. Segure Espaço para pular.
 
 ### Títulos
 
-Você guarda todos os títulos que ganhar, mas só o que está em uso dá bônus e aparece embaixo do seu nome.
+Você guarda todos os títulos que ganhar e usa **até 2 ao mesmo tempo**. Os bônus deles se somam, e os dois aparecem acima do seu nome. Se pôr um terceiro, sai o mais antigo. Nenhum título dá Defesa.
 
 | Título | Como ganhar | Bônus |
 | --- | --- | --- |
-| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status |
+| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status, menos Defesa |
 | Caçador de Recompensas | 20 contratos | +30% de Força |
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
-| Senhor das Dungeons | Vencer os 6 bosses | +15% em cinco atributos e +2 corações |
+| Senhor das Dungeons | Vencer os 6 bosses | +45% em todos os status, menos Defesa, e +2 corações |
 
 Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
 

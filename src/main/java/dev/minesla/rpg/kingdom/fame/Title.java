@@ -10,7 +10,7 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
-/** Títulos. O jogador junta quantos quiser, mas só o que está usando dá bônus. */
+/** Títulos. O jogador junta quantos quiser, mas só os que está usando dão bônus. Nenhum dá Defesa. */
 public enum Title implements StringRepresentable {
     NEVARIA_FRIEND(Country.NEVARIA, Standing.FRIEND, 10), NEVARIA_KNIGHT(Country.NEVARIA, Standing.KNIGHT, 20),
     NEVARIA_LORD(Country.NEVARIA, Standing.LORD, 50),
@@ -22,9 +22,11 @@ public enum Title implements StringRepresentable {
     UMBRALIA_LORD(Country.UMBRALIA, Standing.LORD, 50),
     BOUNTY_HUNTER(30, 0, Stat.STRENGTH),
     PUBLIC_ENEMY(30, 0, Stat.DEXTERITY),
-    DUNGEON_LORD(15, 2, Stat.STRENGTH, Stat.DEFENSE, Stat.DEXTERITY, Stat.MAGIC, Stat.VIGOR);
+    DUNGEON_LORD(45, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR);
 
     public static final Codec<Title> CODEC = StringRepresentable.fromEnum(Title::values);
+    /** Quantos podem ser usados ao mesmo tempo. */
+    public static final int WORN = 2;
     /** Contratos cumpridos para {@link #BOUNTY_HUNTER}. */
     public static final int CONTRACTS = 20;
     /** Reinos em que é preciso ser procurado para {@link #PUBLIC_ENEMY}. */
@@ -43,7 +45,7 @@ public enum Title implements StringRepresentable {
         this.standing = standing;
         this.percent = percent;
         this.hearts = 0;
-        this.stats = EnumSet.allOf(Stat.class);
+        this.stats = EnumSet.complementOf(EnumSet.of(Stat.DEFENSE));
     }
 
     Title(int percent, int hearts, Stat... stats) {
@@ -67,7 +69,7 @@ public enum Title implements StringRepresentable {
         return Component.translatable("title.minesla." + getSerializedName());
     }
 
-    /** Por exemplo "+20% de Defesa". */
+    /** Por exemplo "+30% de Força". */
     public Component effect() {
         return country != null ? Component.translatable("title.minesla.effect_every", percent) : stats.size() == 1 ? Component.translatable("title.minesla.effect", percent, stats.iterator().next().displayName())
                 : Component.translatable("title.minesla.effect_all", percent, hearts);

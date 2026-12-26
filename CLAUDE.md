@@ -129,8 +129,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
-- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e o título em uso se somam em `StatService.honor` e multiplicam o que os
-  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status e somem com quem é procurado; Inimigo Público nunca.
+- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
+  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.
 - **Bolsa e juízo dos aventureiros (pedido do Ever em 26/12/2026):** `Pack` é só dado e enche em `Life`, sem criatura; `Outfit` é a escada de armaduras, `Goods` os achados e
   `HeroTrade` o negócio. Na luta, `Wits` decide avançar, estudar, recuar e desviar, e `Adventurer.judge`, fugir ou se render. `-Proteiro=reino:briga` mostra uma briga inteira; `reino:conversas`, as falas.
 - **Cenas do trono** (`RoyalScenes`): o prêmio é entregue no fim da cena, e também se o jogador pular, sair ou cair a conexão.

@@ -88,7 +88,7 @@ public final class StatService {
         }
     }
 
-    /** O rank da guilda e o título em uso, juntos, multiplicam o resultado dos pontos e do equipamento, sem respeitar o teto dos pontos. */
+    /** O rank da guilda e os títulos em uso, somados, multiplicam o resultado dos pontos e do equipamento, sem respeitar o teto dos pontos. */
     public static double honor(Player player, Stat stat) {
         Journey journey = Journey.get(player);
         return (journey.guildRank().bonus + journey.fame().percent(stat)) / 100.0;

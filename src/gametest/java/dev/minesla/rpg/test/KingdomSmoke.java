@@ -575,6 +575,7 @@ final class KingdomSmoke {
         command(1, "minesla guilda @s 9000");
         command(1, "minesla nivel @s 300");
         step(5, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(0, "title", "nevaria_lord", 1)));
+        step(5, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(0, "title", "nevaria_knight", 1)));
         step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.kingdom.TitleScreen(null)));
         shot(10, "briga-8-titulos");
         step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.StatusScreen()));
