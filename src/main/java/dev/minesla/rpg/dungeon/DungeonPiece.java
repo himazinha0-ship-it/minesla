@@ -55,6 +55,9 @@ public final class DungeonPiece extends StructurePiece {
     static final int FLOOR = 8;
     /** Do piso de um andar de salas ao do seguinte. */
     static final int STOREY = 12;
+    /** Em {@code doors}, onde começam as portas marcadas do caminho direto e as da sala de cima de uma escada. */
+    static final int WAY = 4;
+    static final int UPSTAIRS = 8;
     /** Valor de {@code extra} das salas de passagem, que não trancam. */
     static final int PASSAGE = 1;
     private static final int WALL = 7;
@@ -259,6 +262,19 @@ public final class DungeonPiece extends StructurePiece {
                 }
                 if (hasDoor(doors, DungeonStructure.EAST)) {
                     brush.door(half, y, along, frame);
+                }
+            }
+        }
+        // O caminho direto até a descida, ou até o boss, tem uma luz sobre a porta e uma faixa no chão.
+        for (int along = 3; along <= half; along++) {
+            int[][] ends = {{0, -along, DungeonStructure.NORTH}, {along, 0, DungeonStructure.EAST}, {0, along, DungeonStructure.SOUTH},
+                    {-along, 0, DungeonStructure.WEST}};
+            for (int[] end : ends) {
+                if ((doors >> WAY & end[2]) != 0) {
+                    brush.set(end[0], -1, end[1], brush.palette.accent());
+                    if (along == half) {
+                        brush.set(end[0], 4, end[1], brush.solidLight());
+                    }
                 }
             }
         }
@@ -490,7 +506,7 @@ public final class DungeonPiece extends StructurePiece {
     private void stairs(DungeonBrush brush, DungeonBrush above) {
         for (DungeonBrush each : new DungeonBrush[] {brush, above}) {
             shell(each, WALL, CEILING);
-            doorways(each, WALL, each == brush ? doors & 15 : doors >> 4);
+            doorways(each, WALL, each == brush ? doors : doors >> UPSTAIRS);
             lights(each);
             if (theme.isQuest()) {
                 QuestDecor.trim(each, theme);

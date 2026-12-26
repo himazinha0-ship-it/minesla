@@ -123,6 +123,11 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Dungeons das missões (pedido do Ever em 26/12/2026):** duas por rank do E ao S, em `tools/dungeons_missao.py` (textos, saques, pagamento) e `chefes_missao.py`
   (modelos). `QuestDungeons` guarda cada uma (dono, semente, estado) e constrói um pedaço por tick, com a entrada por último, a 160 blocos do dono. Nada dela está
   no gerador do mundo.
+- **Andares (pedido do Ever em 26/12/2026):** `DungeonTheme.size()` diz andares, salas por andar e fração que tranca; `DungeonStructure.rooms` faz a planta. `STAIRS` é uma
+  peça só com a sala de baixo e a de cima, e `doors` guarda portas, caminho marcado (`WAY`) e o andar de cima (`UPSTAIRS`). A sala do boss fica a leste de tudo, porque é
+  mais alta que um andar. As de missão são construídas em até 5 ms por tick. Nas que nascem com o mundo, o jogo ignora peças a mais de 8 chunks do início.
+- **Quebra-selos** (`SealBreakerItem`): marca a dungeon como `unsealed`, e cada selo abre sozinho. O tesouro que ninguém ganhou fica trancado, para não virar saque de graça.
+- **XP das missões (pedido do Ever em 26/12/2026):** `GuildRank.questXp`, pago só em `Guild.claim`. Missões do trono e testes de rank não dão XP.
 - **Saque das missões:** é sorteado e gravado em `Spoils` (data attachment, mantido na morte) no instante em que o boss cai, antes de qualquer cena. A tela só mostra o
   que está gravado, e cada clique grava de novo. `/saque` reabre. `Escape` anda no servidor; `EscapeScene` só filma, e as pedras que caem existem só no cliente.
 - **"Vença um boss"** do rank B em diante usa a tag `minesla:strong_bosses`, porque os bosses de missão E a C são mais fracos que os do mundo.

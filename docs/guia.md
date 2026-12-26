@@ -99,6 +99,7 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 
 - **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
+- **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
 | Minério | XP | Minério | XP |
@@ -608,7 +609,26 @@ Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão 
 | S | Santuário do Eclipse | Serafim do Eclipse | 3.500 | 20 | Ondas de sombra, orbes e um eclipse na sala inteira | 500 e 2.100 |
 
 - Cada guilda oferece uma dungeon por dia, do seu rank ou do anterior; a guilda central da capital oferece duas. Quem é rank F ainda não recebe nenhuma.
-- As salas trancam como nas outras dungeons, e quanto maior o rank, mais salas: de 3 no E a 7 no S. Os mobs têm a força do rank.
+- Elas têm vários andares, um embaixo do outro, ligados por escadas em caracol. O boss fica no último. Quanto maior o rank, mais andares e mais salas:
+
+| Rank | Andares | Salas por andar | Salas comuns que trancam |
+| --- | --- | --- | --- |
+| E | 2 | 4 | Todas |
+| D | 3 | 8 a 10 | 80% |
+| C | 3 a 4 | 14 a 18 | 65% |
+| B | 4 a 5 | 21 a 25 | 55% |
+| A | 5 a 6 | 28 a 32 | 45% |
+| S | 5 a 8 | 33 a 44 | 40% |
+
+- **Para não se perder:** uma luz sobre a porta e uma faixa no chão marcam o caminho direto até a escada seguinte, ou até o boss. Fora dele ficam os baús de tesouro, de um a cinco por andar.
+- As salas que trancam funcionam como nas outras dungeons, e os mobs têm a força do rank. As que não trancam são de passagem e quase nunca têm baú. As de tesouro sempre trancam.
+- Ninguém quebra paredes nem constrói lá dentro, para não cavar um atalho.
+- **Quebra-selos:** na aba **Loja** do balcão da guilda. Use dentro da dungeon e nenhuma sala tranca mais até ela acabar; quem estiver lutando em uma é solto na hora. A luta com o boss continua igual. Em troca, os baús de tesouro que você ainda não ganhou ficam trancados. Um só serve para o grupo todo, é gasto no uso, e funciona em dungeons até o rank dele. Você compra até o seu rank:
+
+| Rank | E | D | C | B | A | S |
+| --- | --- | --- | --- | --- | --- | --- |
+| Coroas | 150 | 220 | 350 | 570 | 900 | 1.400 |
+
 - Do rank B em diante, os bosses são mais fortes que os seis bosses do mundo.
 - **Quando o boss cai, a dungeon desmorona.** Uma cena mostra a sua fuga até o lado de fora. Segure Espaço para pular.
 - O saque do boss e o do baú da sala dele aparecem em uma tela de baú. O que estava no chão e nos baús que você abriu vai junto. Os baús que ninguém abriu se perdem.

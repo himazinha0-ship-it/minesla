@@ -8,6 +8,7 @@ import dev.minesla.rpg.registry.ModStructures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -130,6 +131,25 @@ public final class DungeonStructure extends Structure {
             }
         }
 
+        /** As portas de cada sala que ficam no caminho mais curto da chegada até {@code goal}. Elas ganham uma marca. */
+        private Map<Cell, Integer> way(Cell goal) {
+            Map<Cell, Integer> steps = steps();
+            Map<Cell, Integer> way = new HashMap<>();
+            for (Cell at = goal; !at.equals(first); ) {
+                Cell next = at;
+                for (int[] step : STEPS) {
+                    Cell to = new Cell(at.x + step[0], at.z + step[1]);
+                    if (next.equals(at) && (doors.get(at) & step[2]) != 0 && steps.getOrDefault(to, Integer.MAX_VALUE) < steps.get(at)) {
+                        way.merge(at, step[2], (a, b) -> a | b);
+                        way.merge(to, step[3], (a, b) -> a | b);
+                        next = to;
+                    }
+                }
+                at = next;
+            }
+            return way;
+        }
+
         /** Quantas salas é preciso atravessar desde a chegada até cada uma. */
         private Map<Cell, Integer> steps() {
             Map<Cell, Integer> steps = new LinkedHashMap<>(Map.of(first, 0));
@@ -138,7 +158,8 @@ public final class DungeonStructure extends Structure {
                 Cell at = next.poll();
                 for (int[] step : STEPS) {
                     Cell to = new Cell(at.x + step[0], at.z + step[1]);
-                    if ((doors.get(at) & step[2]) != 0 && steps.putIfAbsent(to, steps.get(at) + 1) == null) {
+                    // A porta para o boss não leva a nenhuma outra sala.
+                    if ((doors.get(at) & step[2]) != 0 && doors.containsKey(to) && steps.putIfAbsent(to, steps.get(at) + 1) == null) {
                         next.add(to);
                     }
                 }
@@ -172,29 +193,37 @@ public final class DungeonStructure extends Structure {
         BlockPos base = start.below(bottom * DungeonPiece.STOREY);
         builder.addPiece(new DungeonPiece(theme, Part.ARENA, base.offset(arrival.x * DungeonPiece.ROOM + half + 1 + DungeonPiece.ARENA / 2, 0,
                 arrival.z * DungeonPiece.ROOM), WEST, 0, bottom, random.nextLong()));
+        Map<Cell, Integer> belowWay = Map.of();
         for (int floor = bottom; floor >= 0; floor--) {
             Storey storey = storeys.get(floor);
             Storey below = floor == bottom ? null : storeys.get(floor + 1);
             BlockPos origin = start.below(floor * DungeonPiece.STOREY);
             int treasures = 1 + storey.order.size() / 10;
+            Map<Cell, Integer> way = storey.way(below == null ? arrival : below.first);
+            if (below == null) {
+                way.merge(arrival, EAST, (a, b) -> a | b);
+            }
             for (Cell cell : storey.order) {
                 int open = storey.doors.get(cell);
+                int marked = way.getOrDefault(cell, 0) << DungeonPiece.WAY;
                 BlockPos center = origin.offset(cell.x * DungeonPiece.ROOM, 0, cell.z * DungeonPiece.ROOM);
                 if (below != null && cell.equals(below.first)) {
                     // Uma peça só para os dois andares: as portas do de cima vão nos bits seguintes.
-                    builder.addPiece(new DungeonPiece(theme, Part.STAIRS, center.below(DungeonPiece.STOREY), below.doors.get(cell) | open << 4, 0,
-                            floor, random.nextLong()));
+                    builder.addPiece(new DungeonPiece(theme, Part.STAIRS, center.below(DungeonPiece.STOREY),
+                            below.doors.get(cell) | belowWay.getOrDefault(cell, 0) << DungeonPiece.WAY | (open | marked) << DungeonPiece.UPSTAIRS, 0, floor,
+                            random.nextLong()));
                 } else if (cell.equals(storey.first)) {
                     if (floor == 0) {
-                        builder.addPiece(new DungeonPiece(theme, Part.ENTRANCE, center, open, 0, floor, random.nextLong()));
+                        builder.addPiece(new DungeonPiece(theme, Part.ENTRANCE, center, open | marked, 0, floor, random.nextLong()));
                     }
                 } else {
                     boolean treasure = Integer.bitCount(open) == 1 && (floors == 1 || treasures-- > 0);
                     boolean sealed = treasure || random.nextDouble() < size.sealed();
-                    builder.addPiece(new DungeonPiece(theme, treasure ? Part.TREASURE : Part.ROOM, center, open, sealed ? 0 : DungeonPiece.PASSAGE,
+                    builder.addPiece(new DungeonPiece(theme, treasure ? Part.TREASURE : Part.ROOM, center, open | marked, sealed ? 0 : DungeonPiece.PASSAGE,
                             floor, random.nextLong()));
                 }
             }
+            belowWay = way;
         }
         if (theme.layout == DungeonTheme.Layout.SANCTUM) {
             builder.addPiece(new DungeonPiece(theme, Part.LANDING, start.west(DungeonPiece.ROOM), 0, 0, 0, random.nextLong()));

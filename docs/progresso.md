@@ -22,3 +22,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.9.4:** junta o rebalanceamento, os números de dano, as dungeons das missões, os artefatos e os dois títulos. Falta o Ever testar.
 - **Fase 10, Cindária e Estelária (0.10.0):** pronta para testar, em um mundo novo ou em um onde o Nether e o End ainda não foram visitados. Não conferido:
   som, multiplayer de verdade, Windows, FPS em uma placa de vídeo, equilíbrio, nascimento dos bichos ao longo do tempo. As fases 11 e 12 não foram aprovadas.
+- **Dungeons das missões em andares, quebra-selos e XP nas missões (pedidos do Ever em 26/12/2026):** de 2 andares no E a 5 a 8 no S. Entra no jar
+  depois da fase 10. Não conferido: som, multiplayer, FPS no computador do Ever e quanto tempo uma dungeon S leva jogando de verdade.

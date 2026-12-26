@@ -394,7 +394,6 @@ public final class QuestDungeonTests {
                 seals.forEach(seal -> level.setChunkForced(seal.getX() >> 4, seal.getZ() >> 4, true));
                 BlockPos treasure = seals.stream().filter(seal -> level.getBlockEntity(seal.above(2)) instanceof ChestBlockEntity
                         && level.getBlockState(seal.offset(2, 1, 2)).getBlock() instanceof SlabBlock).findFirst().orElseThrow();
-                player.setInvulnerable(true);
                 ItemStack weak = SealBreakerItem.of(GuildRank.E);
                 use(player, weak);
                 helper.assertTrue(weak.getCount() == 1, "gastou do lado de fora");
