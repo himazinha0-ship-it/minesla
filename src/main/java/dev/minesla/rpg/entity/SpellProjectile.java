@@ -38,17 +38,19 @@ public final class SpellProjectile extends Projectile {
 
     private final Set<Entity> pierced = new HashSet<>();
     private float power = 1;
+    private float area = 1;
 
     public SpellProjectile(EntityType<? extends SpellProjectile> type, Level level) {
         super(type, level);
         setNoGravity(true);
     }
 
-    public SpellProjectile(ServerPlayer owner, Spell spell, float power) {
+    public SpellProjectile(ServerPlayer owner, Spell spell, float power, float area) {
         this(ModEntities.SPELL_PROJECTILE.get(), owner.level());
         setOwner(owner);
         entityData.set(SPELL, spell.ordinal());
         this.power = power;
+        this.area = area;
     }
 
     @Override
@@ -154,7 +156,8 @@ public final class SpellProjectile extends Projectile {
         discard();
     }
 
-    private void explode(ServerPlayer owner, Vec3 at, double radius, float damage, Consumer<LivingEntity> effect) {
+    private void explode(ServerPlayer owner, Vec3 at, double size, float damage, Consumer<LivingEntity> effect) {
+        double radius = size * area;
         for (LivingEntity target : SkillCast.enemies(owner, AABB.ofSize(at, radius * 2, radius * 2, radius * 2))) {
             double distance = target.getBoundingBox().getCenter().distanceTo(at) - target.getBbWidth() / 2;
             if (distance <= radius && MagicService.hurt(owner, this, target,

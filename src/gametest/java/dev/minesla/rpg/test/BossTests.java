@@ -314,8 +314,8 @@ public final class BossTests {
                 float weak = damage(boss, player, 10);
                 StatService.set(player, StatService.get(player).withLevel(300));
                 float strong = damage(boss, player, 10);
-                helper.assertTrue(weak > strong * 16 && weak < strong * 25, "o nivel nao ajustou o dano: " + weak + " e " + strong);
-                float huge = damage(boss, player, boss.getMaxHealth() * 7) / boss.getMaxHealth();
+                helper.assertTrue(weak > strong * 25 && weak < strong * 38, "o nivel nao ajustou o dano: " + weak + " e " + strong);
+                float huge = damage(boss, player, boss.getMaxHealth() * 10) / boss.getMaxHealth();
                 helper.assertTrue(huge > 0.3 && huge <= 0.375F, "um golpe enorme devia tirar pouco mais de um terço da vida: " + huge);
                 boss.setHealth(boss.getMaxHealth() * 0.4F);
                 later(helper, 2, () -> {

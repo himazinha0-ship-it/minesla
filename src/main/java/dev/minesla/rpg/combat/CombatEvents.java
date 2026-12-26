@@ -31,6 +31,10 @@ public final class CombatEvents {
         if (state.cast != null && (!player.isAlive() || player.hasEffect(ModEffects.STUNNED) || !state.cast.tick(player))) {
             state.cast = null;
         }
+        if (state.echo != null && player.tickCount >= state.echoAt
+                && (!player.isAlive() || player.hasEffect(ModEffects.STUNNED) || !state.echo.tick(player))) {
+            state.echo = null;
+        }
     }
 
     /** Antes da Defesa, para o parry e o roll decidirem se o golpe chega a acontecer. */

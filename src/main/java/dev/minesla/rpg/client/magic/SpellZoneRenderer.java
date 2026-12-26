@@ -43,9 +43,9 @@ public final class SpellZoneRenderer extends EntityRenderer<SpellZone> {
         pose.translate(0, 0.08, 0);
         pose.mulPose(Axis.YP.rotationDegrees(-zone.getYRot()));
         switch (zone.spell()) {
-            case FLAME_WALL -> flameWall(pose, buffers, age, fade);
+            case FLAME_WALL -> flameWall(pose, buffers, (float) zone.wallHalf(), age, fade);
             case ERUPTION -> {
-                seal(pose, buffers, school, 4, age, fade);
+                seal(pose, buffers, school, radius, age, fade);
                 float burst = 1 - Mth.frac((age - 8) / 11);
                 if (age > 8) {
                     glow(pose, buffers).tube(0, 1.6F, 5.5F * (1.2F - burst), 0.5F, 14, age * 0.2F, 0xFF4A00, burst * 0.8F, school.light(), 0);
@@ -92,7 +92,7 @@ public final class SpellZoneRenderer extends EntityRenderer<SpellZone> {
                 }
             }
             case JUDGMENT -> judgment(pose, buffers, school, radius, age);
-            case RIFT -> rift(pose, buffers, school, age, fade);
+            case RIFT -> rift(pose, buffers, school, (float) zone.riftLength(), age, fade);
             case BLACK_HOLE -> blackHole(pose, buffers, school, age, zone.life());
             default -> { }
         }
@@ -131,9 +131,8 @@ public final class SpellZoneRenderer extends EntityRenderer<SpellZone> {
                 color, alpha, color, alpha);
     }
 
-    private static void flameWall(PoseStack pose, MultiBufferSource buffers, float age, float fade) {
+    private static void flameWall(PoseStack pose, MultiBufferSource buffers, float half, float age, float fade) {
         Glow glow = glow(pose, buffers);
-        float half = (float) SpellZone.WALL_HALF;
         int tongues = 22;
         for (int i = 0; i < tongues; i++) {
             float x = -half + 2 * half * i / tongues;
@@ -205,6 +204,7 @@ public final class SpellZoneRenderer extends EntityRenderer<SpellZone> {
     private static void avalanche(SpellZone zone, PoseStack pose, MultiBufferSource buffers, School school, float age, float fade) {
         RandomSource random = RandomSource.create(zone.getId());
         int light = getLight(zone);
+        pose.scale(zone.area(), 1, 1);
         for (int i = 0; i < 26; i++) {
             float x = random.nextFloat() * 8 - 4;
             float back = random.nextFloat() * 2.4F;
@@ -246,8 +246,8 @@ public final class SpellZoneRenderer extends EntityRenderer<SpellZone> {
     }
 
     /** Um rasgo comprido no ar: escuro no meio, com a borda acesa. */
-    private static void rift(PoseStack pose, MultiBufferSource buffers, School school, float age, float fade) {
-        float open = Math.min((float) SpellZone.RIFT_LENGTH, age);
+    private static void rift(PoseStack pose, MultiBufferSource buffers, School school, float length, float age, float fade) {
+        float open = Math.min(length, age);
         int steps = 24;
         for (int pass = 0; pass < 2; pass++) {
             Glow glow = new Glow(buffers.getBuffer(pass == 0 ? RenderType.debugQuads() : RenderType.lightning()), pose);

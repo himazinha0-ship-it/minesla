@@ -112,6 +112,8 @@ final class SmokeClient {
             roomScript();
         } else if (script.equals("artefatos")) {
             artifactScript();
+        } else if (script.equals("encantamentos")) {
+            enchantScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
         } else if (script.startsWith("missao")) {
@@ -701,6 +703,44 @@ final class SmokeClient {
         step(30, () -> onServer(player -> MagicService.cast(player, Spell.FIREBALL, 2.6F)));
         for (int i = 0; i < 5; i++) {
             shot(4, "dano-magia-" + i);
+        }
+    }
+
+    /** O texto dos livros e das peças, o meteoro caindo e a onda do Ceifador. */
+    private static void enchantScript() {
+        step(1, () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720));
+        prepareStudio();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 100");
+        for (String[] book : new String[][] {{"arcane_resistance", "5"}, {"echo", "3"}, {"meteor", "1"}}) {
+            command(1, "item replace entity @s armor.head with enchanted_book[stored_enchantments={levels:{\"minesla:" + book[0] + "\":" + book[1] + "}}]");
+            tooltip("livro-" + book[0]);
+        }
+        command(1, "item replace entity @s armor.head with minesla:voidite_war_helmet[enchantments={levels:{\"minesla:vitality\":5,"
+                + "\"minesla:regeneration\":3,\"minesla:soulmate\":1}}]");
+        tooltip("elmo-encantado");
+        command(1, "clear @s");
+        command(1, "minesla livros @s");
+        step(10, () -> Minecraft.getInstance().setScreen(
+                new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "todos-os-livros");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        for (String unique : List.of("meteor", "reaper")) {
+            boolean reaper = unique.equals("reaper");
+            command(1, "kill @e[type=husk]");
+            command(1, "item replace entity @s weapon.mainhand with minesla:voidite_sword[enchantments={levels:{\"minesla:" + unique + "\":1}}]");
+            command(1, "tp @s 0.5 -60 0.5 0 5");
+            command(1, "effect give @s minecraft:regeneration infinite 1 true");
+            for (int i = -1; i <= 1; i++) {
+                command(1, "summon husk " + (0.5 + i * 1.4) + " -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:"
+                        + (reaper && i == 0 ? 1 : 900) + "f,attributes:[{id:\"minecraft:generic.max_health\",base:900}]}");
+            }
+            for (int i = 0; i < (reaper ? 1 : 10); i++) {
+                strike(16);
+            }
+            for (int i = 0; i < 12; i++) {
+                shot(reaper ? 1 : 3, unique + "-" + (char) ('a' + i));
+            }
         }
     }
 

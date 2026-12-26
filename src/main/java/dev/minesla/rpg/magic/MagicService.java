@@ -2,6 +2,7 @@ package dev.minesla.rpg.magic;
 
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatService;
+import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.SpellCastPayload;
@@ -23,6 +24,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class MagicService {
     public static final ResourceKey<DamageType> SPELL_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Minesla.id("spell"));
 
+    /** Ticks entre o fim da magia e a repetição dela, e a força da repetição. */
+    private static final int ECHO_DELAY = 4;
+    private static final float ECHO_POWER = 0.5F;
+
     private MagicService() {}
 
     /** Os dois lados usam este teste: o cliente, para avisar que falta mana. */
@@ -36,17 +41,23 @@ public final class MagicService {
             return;
         }
         float power = staffPower * (float) player.getAttributeValue(ModAttributes.SPELL_POWER);
+        ItemStack staff = StaffItem.held(player);
+        power *= 1 + Enchant.ARCANE_POWER.share(Enchant.ARCANE_POWER.level(staff));
+        float area = 1 + Enchant.AMPLITUDE.share(Enchant.AMPLITUDE.level(staff));
         float combo = SetPower.strength(player, SetPower.Kind.SPELL_COMBO);
         if (combo > 0 && CombatService.state(player).countSpell()) {
             power *= 1 + combo;
         }
-        if (!CombatService.begin(player, spell.duration(), new SpellCast(spell, power))) {
+        if (!CombatService.begin(player, spell.duration(), new SpellCast(spell, power, area))) {
             return;
         }
         if (!player.getAbilities().instabuild) {
             ManaStatus.spend(player, spell);
         }
         Challenge.onSpell(player);
+        if (spell.echoes() && player.getRandom().nextFloat() < Enchant.ECHO.share(Enchant.ECHO.level(staff))) {
+            CombatService.echo(player, spell.duration() + ECHO_DELAY, new SpellCast(spell, power * ECHO_POWER, area));
+        }
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SpellCastPayload(player.getId(), spell));
         CombatService.sound(player, switch (spell.school()) {
             case FIRE -> SoundEvents.BLAZE_SHOOT;

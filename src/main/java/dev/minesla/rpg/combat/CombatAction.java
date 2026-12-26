@@ -16,7 +16,7 @@ public enum CombatAction {
     KINGS_RUIN(WeaponSkill.KINGS_RUIN), ARCANE_GAZE(WeaponSkill.ARCANE_GAZE), ARCANE_BLADE(WeaponSkill.ARCANE_BLADE),
     FORGE_HEART(WeaponSkill.FORGE_HEART), ASH_HARVEST(WeaponSkill.ASH_HARVEST), RITUAL(WeaponSkill.RITUAL),
     HORIZON(WeaponSkill.HORIZON), VOID_RIFT(WeaponSkill.VOID_RIFT), ASTRAL_FANGS(WeaponSkill.ASTRAL_FANGS),
-    GROUND_SLAM_IMPACT, STORM_DASH_IMPACT, FISSURE_IMPACT, QUAKE_IMPACT, SWORD_WAVE_RELEASE;
+    GROUND_SLAM_IMPACT, STORM_DASH_IMPACT, FISSURE_IMPACT, QUAKE_IMPACT, SWORD_WAVE_RELEASE, VOID_STEP;
 
     private static final IntFunction<CombatAction> BY_ID =
             ByIdMap.continuous(CombatAction::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);

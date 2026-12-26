@@ -59,8 +59,8 @@ public abstract class Fighter extends Person implements Foes.Striker {
     /** O dano recebido de jogadores é dividido por 1 + isto vezes o nível, de 0 a 1, e mais um tanto no fim ({@link #LATE_TOUGHNESS}). */
     private static final float TOUGHNESS_AT_MAX_LEVEL = 4;
     /** Quanto mais o dano é dividido perto do nível máximo, onde os jogadores têm bons artefatos, como nos bosses. Até o nível 150, quase nada. */
-    private static final float LATE_TOUGHNESS = 13;
-    private static final double LATE_CURVE = 5;
+    private static final float LATE_TOUGHNESS = 22;
+    private static final double LATE_CURVE = 6;
     private static final int HEALTH = 40;
     private static final float HEALTH_PER_LEVEL = 2;
     private static final int DAMAGE = 5;

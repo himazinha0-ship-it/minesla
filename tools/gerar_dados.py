@@ -535,7 +535,7 @@ def tags():
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
         tag(f"item/enchantable/{enchantable}", f"#{MOD}weapons")
-    tag("damage_type/no_knockback", MOD + "spell")
+    tag("damage_type/no_knockback", MOD + "spell", MOD + "enchantment")
     write({"message_id": "minesla.spell", "scaling": "never", "exhaustion": 0.1}, "minesla/damage_type/spell.json")
 
 
