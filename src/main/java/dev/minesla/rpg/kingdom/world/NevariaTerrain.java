@@ -23,12 +23,12 @@ public final class NevariaTerrain {
         if (!Country.NEVARIA.contains(pos.getMiddleBlockX(), pos.getMiddleBlockZ())) {
             return;
         }
-        boolean nearCity = map.sites().stream().anyMatch(site -> site.distance(pos.getMiddleBlockX(), pos.getMiddleBlockZ()) < Site.MARGIN + 24);
-        if (!nearCity) {
+        int city = map.sites().stream().mapToInt(site -> site.distance(pos.getMiddleBlockX(), pos.getMiddleBlockZ())).min().orElse(Integer.MAX_VALUE);
+        if (city > Site.MARGIN + 16) {
             ground(level, chunk, map.seed());
         }
         Roads.build(chunk, map);
-        if (nearCity) {
+        if (city < Site.MARGIN + 40) {
             CityBuilder.build(chunk, map.sites());
         }
     }

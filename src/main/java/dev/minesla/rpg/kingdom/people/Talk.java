@@ -1,0 +1,93 @@
+package dev.minesla.rpg.kingdom.people;
+
+import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.guild.Guild;
+import dev.minesla.rpg.kingdom.guild.Quest;
+import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.kingdom.trade.Shop;
+import dev.minesla.rpg.kingdom.travel.Travel;
+import dev.minesla.rpg.network.GuildPayload;
+import dev.minesla.rpg.network.SpeechPayload;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Conversas: quem tem serviço abre a tela dele; o resto responde com uma frase curta. */
+public final class Talk {
+    private static final double REACH = 8;
+    private static final int LINES = 4;
+
+    private Talk() {}
+
+    static void start(ServerPlayer player, Citizen citizen) {
+        Resident person = citizen.resident();
+        for (Quest quest : Journey.get(player).quests()) {
+            if (quest.type() == QuestType.PARCEL && !quest.isDone() && quest.place().equals(person.key())) {
+                Guild.deliver(player, quest);
+                SpeechPayload.say(citizen, Component.translatable("talk.minesla.parcel"));
+                return;
+            }
+        }
+        switch (person.job()) {
+            case SHOPKEEPER -> Shop.open(player, citizen);
+            case CLERK -> openGuild(player, citizen);
+            case COACHMAN -> Travel.open(player, citizen);
+            default -> SpeechPayload.say(citizen, line(player, person));
+        }
+    }
+
+    private static MutableComponent line(ServerPlayer player, Resident person) {
+        String country = person.site().country().id();
+        int roll = player.getRandom().nextInt(6);
+        if (roll == 0 && player.serverLevel().isNight()) {
+            return Component.translatable("talk.minesla." + country + ".night." + player.getRandom().nextInt(LINES));
+        }
+        if (roll <= 2) {
+            return Component.translatable("talk.minesla." + country + ".any." + player.getRandom().nextInt(8));
+        }
+        return Component.translatable("talk.minesla." + country + "." + person.job().id() + "." + player.getRandom().nextInt(LINES));
+    }
+
+    private static void openGuild(ServerPlayer player, Citizen clerk) {
+        Resident person = clerk.resident();
+        String trial = Guild.trial(player, person.site().country());
+        int left = Guild.REWARDS_PER_DAY - Journey.get(player).count("r:" + person.site().country().id(), Journey.today(player));
+        List<String> ready = Journey.get(player).quests().stream().filter(quest -> Guild.isReady(player, quest)).map(Quest::id).toList();
+        PacketDistributor.sendToPlayer(player, new GuildPayload(clerk.getId(), person.site().country().id(), Guild.offers(player, person), ready,
+                trial == null ? "" : trial, Math.max(0, left)));
+    }
+
+    /** Um pedido vindo de uma tela aberta. Só vale perto da pessoa certa. */
+    public static void act(ServerPlayer player, int entityId, String action, String detail, int amount) {
+        if (action.equals("abandon")) {
+            Guild.abandon(player, detail);
+            return;
+        }
+        Entity entity = player.level().getEntity(entityId);
+        if (!(entity instanceof Citizen citizen) || citizen.resident() == null || !player.isAlive() || player.isSpectator()
+                || player.distanceToSqr(citizen) > REACH * REACH) {
+            return;
+        }
+        Resident person = citizen.resident();
+        switch (person.job()) {
+            case CLERK -> {
+                if (action.equals("accept")) {
+                    Guild.accept(player, person, detail);
+                } else if (action.equals("claim")) {
+                    Guild.claim(player, person, detail);
+                }
+                openGuild(player, citizen);
+            }
+            case SHOPKEEPER -> Shop.trade(player, citizen, action, detail, amount);
+            case COACHMAN -> {
+                if (action.equals("ride")) {
+                    Travel.ride(player, citizen, detail);
+                }
+            }
+            default -> { }
+        }
+    }
+}

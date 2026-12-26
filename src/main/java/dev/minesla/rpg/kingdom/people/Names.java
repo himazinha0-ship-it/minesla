@@ -1,0 +1,34 @@
+package dev.minesla.rpg.kingdom.people;
+
+import dev.minesla.rpg.kingdom.world.Country;
+import net.minecraft.util.RandomSource;
+
+/** Nomes próprios, um jeito para cada país. */
+public final class Names {
+    private static final String[][] FIRST = {
+            {"Astrid", "Bjorn", "Sigrid", "Leif", "Freya", "Ulf", "Ingrid", "Ivar", "Helga", "Torsten", "Runa", "Sven", "Liv", "Erik", "Ylva", "Gunnar",
+                    "Dagny", "Haldor", "Tove", "Ragnar", "Signe", "Orm", "Eira", "Knut", "Solveig", "Vidar", "Thora", "Aksel", "Brynja", "Hakon"},
+            {"Berta", "Osvaldo", "Greta", "Ferro", "Hilda", "Bruno", "Odila", "Conrado", "Marta", "Tibor", "Elga", "Dimas", "Runhild", "Otto", "Petra", "Gastão",
+                    "Zelda", "Magno", "Irma", "Rufo", "Tilda", "Baldur", "Norma", "Hugo", "Adela", "Klaus", "Vera", "Ernesto", "Lotte", "Anselmo"},
+            {"Amira", "Samir", "Leila", "Omar", "Nadia", "Karim", "Safira", "Rashid", "Yasmin", "Tariq", "Dalila", "Hakim", "Samara", "Nasser", "Zaira", "Jamal",
+                    "Aisha", "Farid", "Soraya", "Malik", "Inaya", "Zayd", "Layla", "Idris", "Mina", "Bashir", "Nura", "Salim", "Hana", "Yusuf"},
+            {"Selene", "Corvo", "Lilith", "Mordan", "Nyx", "Vesper", "Isolda", "Dorian", "Morgana", "Silas", "Ravena", "Lucian", "Hester", "Ambros", "Elvira",
+                    "Balthus", "Ondina", "Cassius", "Sibila", "Edgar", "Lenora", "Viktor", "Mirela", "Osric", "Perpétua", "Radu", "Zora", "Emil", "Ofélia", "Igor"}};
+    private static final String[][] LAST = {
+            {"Neveforte", "Pinhobravo", "Geleira", "Lobocinza", "Barbagelo", "Ventonorte", "Pedrafria", "Ursoalto", "Nevoalta", "Fogobrando",
+                    "Machadazul", "Montebranco", "Chifredouro", "Gelofino", "Aurora", "Rioquieto", "Peleclara", "Lanternal", "Trenobom", "Invernal"},
+            {"Martelouro", "Pedraviva", "Ferrugem", "Bigorna", "Carvalhal", "Minafunda", "Penhasco", "Ouropreto", "Forjalta", "Granito",
+                    "Trovoada", "Barbaruiva", "Cinzel", "Rochedo", "Picareta", "Bronzeado", "Fundição", "Montalto", "Lascapedra", "Faísca"},
+            {"Areiadourada", "Solnascente", "Palmeiral", "Ventoquente", "Dunalta", "Oásis", "Luzclara", "Escaravelho", "Canelal", "Âmbar",
+                    "Miragem", "Falcão", "Sedafina", "Pratazul", "Turquesa", "Caravana", "Estrelasul", "Mirra", "Açafrão", "Tâmara"},
+            {"Luanova", "Corvonegro", "Sombralta", "Brumal", "Espinheiro", "Velafria", "Noitefunda", "Cinzaprata", "Roxanoite", "Olhodelua",
+                    "Teiafina", "Cripta", "Murmúrio", "Névoa", "Crepúsculo", "Salgueiro", "Morcegal", "Lamúria", "Vinhanegra", "Penumbra"}};
+
+    private Names() {}
+
+    public static String pick(Country country, RandomSource random) {
+        String[] first = FIRST[country.ordinal()];
+        String[] last = LAST[country.ordinal()];
+        return first[random.nextInt(first.length)] + " " + last[random.nextInt(last.length)];
+    }
+}

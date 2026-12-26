@@ -1,0 +1,78 @@
+{
+  "sells": [
+    {
+      "item": "minecraft:iron_pickaxe",
+      "count": 1,
+      "price": 40,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "count": 1,
+      "price": 40,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_shovel",
+      "count": 1,
+      "price": 25,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:shears",
+      "count": 1,
+      "price": 18,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:bucket",
+      "count": 1,
+      "price": 25,
+      "limit": 4
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 16,
+      "price": 8,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:ladder",
+      "count": 8,
+      "price": 6,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:flint_and_steel",
+      "count": 1,
+      "price": 12,
+      "limit": 2
+    },
+    {
+      "item": "minesla:mithril_pickaxe",
+      "count": 1,
+      "price": 200,
+      "limit": 1
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:coal",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 8,
+      "price": 8,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 8,
+      "price": 7,
+      "limit": 24
+    }
+  ]
+}

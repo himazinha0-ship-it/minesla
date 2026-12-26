@@ -3,6 +3,7 @@ package dev.minesla.rpg.registry;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
+import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
@@ -23,6 +24,14 @@ public final class ModAttachments {
                     .serialize(PlayerStats.CODEC)
                     .copyOnDeath()
                     .sync((holder, viewer) -> holder == viewer, PlayerStats.STREAM_CODEC)
+                    .build());
+
+    /** Coroas, guilda, missões e cidades visitadas. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Journey>> JOURNEY =
+            ATTACHMENTS.register("journey", () -> AttachmentType.builder(() -> Journey.NEW)
+                    .serialize(Journey.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, Journey.STREAM_CODEC)
                     .build());
 
     /** Energia e recargas. Não é salvo: ao entrar ou renascer, a energia volta cheia. */

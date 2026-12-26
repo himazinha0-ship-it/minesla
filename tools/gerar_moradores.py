@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Gera as aparências dos moradores, guardas e bandidos, e a carruagem. Uso: python3 tools/gerar_moradores.py"""
+import random
+
+from PIL import Image
+
+from modelagem import Material, Model, ramp, rgb, save_image, save_json
+
+SKIN_TONES = ["#F2CDB0", "#E3B391", "#C98F68", "#9C6846", "#6E4630", "#F6DCC6"]
+HAIR = {"nevaria": ["#E8D49A", "#B5793C", "#6B4426", "#D9D9DE", "#A8472A"], "trovalia": ["#7A3E1E", "#3A2A20", "#A8472A", "#8C8C90"],
+        "solaria": ["#1E1612", "#2E2018", "#4A3020", "#120E0C"], "umbralia": ["#17141C", "#C9C4D6", "#3C2A4A", "#5A1E2A"]}
+# Cores de cada país: roupa principal (quatro variações), detalhe, couro e pele de bicho.
+CLOTHES = {
+    "nevaria": (["#3E6A9A", "#56708A", "#7A4A42", "#4E6E5E"], "#D8E4EE", "#5A3E2A", "#E8E4DA"),
+    "trovalia": (["#8A4A2A", "#6A5A3A", "#4E5A62", "#7A3228"], "#D8A040", "#4A2E1C", "#8A6A48"),
+    "solaria": (["#E8DCC0", "#D8A048", "#3E8A8A", "#B8543A"], "#F0C850", "#7A5230", "#F4ECD8"),
+    "umbralia": (["#4A3466", "#2E2A3E", "#5E2438", "#3A4A4E"], "#A884D8", "#241C2A", "#6A6078"),
+}
+
+
+def tint(color, amount):
+    return tuple(max(0, min(255, round(channel + amount))) for channel in color)
+
+
+class Skin:
+    """Uma textura 64x64 no formato dos jogadores."""
+    PARTS = {"head": (0, 0, 8, 8, 8), "body": (16, 16, 8, 12, 4), "right_arm": (40, 16, 4, 12, 4), "left_arm": (32, 48, 4, 12, 4),
+             "right_leg": (0, 16, 4, 12, 4), "left_leg": (16, 48, 4, 12, 4)}
+    OVER = {"head": (32, 0), "body": (16, 32), "right_arm": (40, 32), "left_arm": (48, 48), "right_leg": (0, 32), "left_leg": (0, 48)}
+
+    def __init__(self, seed):
+        self.image = Image.new("RGBA", (64, 64))
+        self.random = random.Random(seed)
+
+    def faces(self, part, over):
+        u, v, w, h, d = self.PARTS[part]
+        if over:
+            u, v = self.OVER[part]
+        return {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d), "right": (u, v + d, d, h), "front": (u + d, v + d, w, h),
+                "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
+
+    def fill(self, part, color, rows=(0, 99), over=False, sides=None, rough=7, shade=True):
+        """Pinta as linhas ``rows`` das laterais; o topo entra se a linha 0 entrar e a base se a última entrar."""
+        color = rgb(color) if isinstance(color, str) else color
+        height = self.PARTS[part][3]
+        for side, (u, v, w, h) in self.faces(part, over).items():
+            if sides and side not in sides or side == "up" and rows[0] > 0 or side == "down" and rows[1] < height:
+                continue
+            for y in range(h):
+                if side not in ("up", "down") and not rows[0] <= y < rows[1]:
+                    continue
+                for x in range(w):
+                    light = 8 if side == "up" else -16 if side == "down" else (4 - y * 1.3 if shade else 0)
+                    if w > 2 and x in (0, w - 1) and side not in ("up", "down"):
+                        light -= 9
+                    self.image.putpixel((u + x, v + y), (*tint(color, light + self.random.randint(-rough, rough)), 255))
+
+    def dot(self, part, side, x, y, color, over=False, w=1, h=1):
+        u, v, _, _ = self.faces(part, over)[side]
+        color = rgb(color) if isinstance(color, str) else color
+        for i in range(w):
+            for j in range(h):
+                self.image.putpixel((u + x + i, v + y + j), (*color, 255))
+
+    def both(self, limb, *args, **kwargs):
+        self.fill("right_" + limb, *args, **kwargs)
+        self.fill("left_" + limb, *args, **kwargs)
+
+    def save(self, name):
+        save_image(self.image, f"textures/entity/people/{name}.png")
+
+
+def face(skin, tone, hair, style, eyes, beard):
+    skin.fill("head", tone, rough=4)
+    # Cabelo: cobre o topo, as costas e desce pelos lados conforme o corte.
+    skin.fill("head", hair, (0, 2), sides=("up", "front", "right", "left", "back"))
+    length = (3, 5, 8, 8)[style]
+    skin.fill("head", hair, (0, length), sides=("right", "left"))
+    skin.fill("head", hair, (0, 8 if style else 6), sides=("back",))
+    if style < 3:
+        skin.fill("head", tone, (2, 8), sides=(), rough=4)
+    for x in range(8):
+        if skin.random.random() < 0.45:
+            skin.dot("head", "front", x, 2, tint(rgb(hair), skin.random.randint(-8, 8)))
+    if style >= 2:
+        # Cabelo comprido também na camada de fora, caindo sobre o rosto.
+        skin.fill("head", hair, (0, 8), over=True, sides=("back", "right", "left"))
+        skin.fill("head", hair, (0, 1), over=True, sides=("up", "front"))
+        skin.dot("head", "front", 0, 1, tint(rgb(hair), -6), True, 1, 5)
+        skin.dot("head", "front", 7, 1, tint(rgb(hair), -6), True, 1, 5)
+    for x in (1, 5):
+        skin.dot("head", "front", x, 3, tint(rgb(hair), -14), w=2)
+        skin.dot("head", "front", x, 4, "#F4F4F4", w=2)
+        skin.dot("head", "front", x + (1 if x == 1 else 0), 4, eyes)
+    skin.dot("head", "front", 3, 5, tint(rgb(tone), -18), w=2)
+    skin.dot("head", "front", 3, 6, tint(rgb(tone), -46), w=2)
+    if beard:
+        skin.dot("head", "front", 1, 6, hair, w=2)
+        skin.dot("head", "front", 5, 6, hair, w=2)
+        skin.fill("head", hair, (7, 8), sides=("front", "right", "left", "down"))
+        skin.fill("head", hair, (5, 8), sides=("right", "left"))
+        if beard > 1:
+            skin.dot("body", "front", 2, 0, hair, True, 4, 2)
+            skin.dot("body", "front", 3, 2, hair, True, 2, 1)
+
+
+def outfit(skin, main, accent, leather, fur, robe=False, apron=None, sleeves=None, belt=True, collar=False, trousers=None, gloves=False, boots=None):
+    skin.fill("body", main)
+    skin.both("arm", sleeves or main, (0, 9))
+    skin.both("arm", tint(rgb(sleeves or main), -26), (8, 9))
+    legs = main if robe else trousers or tint(rgb(leather), 18)
+    skin.both("leg", legs)
+    skin.both("leg", boots or leather, (8 if not robe else 10, 12))
+    skin.dot("body", "front", 3, 0, tint(rgb(main), 26), w=2, h=5)
+    if belt:
+        skin.fill("body", leather, (8, 10), sides=("front", "back", "left", "right"))
+        skin.dot("body", "front", 3, 8, accent, w=2, h=2)
+    if robe:
+        skin.fill("body", main, (10, 12), over=True, sides=("front", "back", "left", "right"))
+        skin.both("leg", main, (0, 11), over=True, sides=("front", "back", "left", "right"))
+        skin.both("leg", accent, (10, 11), over=True, sides=("front", "back", "left", "right"))
+        skin.dot("body", "front", 3, 0, accent, w=2, h=8)
+    if apron:
+        skin.dot("body", "front", 1, 2, apron, True, 6, 10)
+        skin.dot("right_leg", "front", 0, 0, apron, True, 4, 5)
+        skin.dot("left_leg", "front", 0, 0, apron, True, 4, 5)
+    if collar:
+        skin.fill("body", fur, (0, 2), over=True, rough=14)
+        skin.both("arm", fur, (0, 2), over=True, rough=14)
+        skin.both("arm", fur, (8, 9), over=True, rough=14, sides=("front", "back", "left", "right"))
+    if gloves:
+        skin.both("arm", leather, (8, 12))
+
+
+def hood(skin, color, down=8):
+    skin.fill("head", color, (0, down), over=True, sides=("up", "back", "right", "left"))
+    skin.fill("head", color, (0, 2), over=True, sides=("front",))
+    skin.dot("head", "front", 0, 2, tint(rgb(color), -12), True, 1, 6)
+    skin.dot("head", "front", 7, 2, tint(rgb(color), -12), True, 1, 6)
+
+
+def cap(skin, color, band, rows=3):
+    skin.fill("head", color, (0, rows), over=True, sides=("up", "front", "back", "right", "left"), rough=10)
+    skin.fill("head", band, (rows - 1, rows), over=True, sides=("front", "back", "right", "left"), rough=8)
+
+
+def armor(skin, metal, trim, cloth):
+    """Couraça, ombreiras, manoplas e botas de metal, com o tabardo do reino no peito."""
+    skin.fill("body", metal, rough=5)
+    skin.both("arm", cloth, (0, 12))
+    skin.both("leg", tint(rgb(metal), -34))
+    skin.fill("body", metal, (0, 9), over=True, rough=5)
+    skin.both("arm", metal, (0, 4), over=True, rough=5)
+    skin.both("arm", metal, (7, 12), over=True, rough=5)
+    skin.both("leg", metal, (6, 12), over=True, rough=5)
+    skin.both("arm", trim, (3, 4), over=True, sides=("front", "back", "left", "right"))
+    skin.dot("body", "front", 2, 1, cloth, True, 4, 8)
+    skin.dot("body", "back", 1, 1, cloth, True, 6, 11)
+    skin.dot("body", "front", 3, 3, trim, True, 2, 3)
+    skin.fill("body", trim, (9, 10), sides=("front", "back", "left", "right"))
+
+
+def helmet(skin, metal, trim):
+    skin.fill("head", metal, (0, 4), over=True, sides=("up", "front", "back", "right", "left"), rough=5)
+    skin.fill("head", metal, (0, 8), over=True, sides=("back",), rough=5)
+    skin.fill("head", metal, (0, 7), over=True, sides=("right", "left"), rough=5)
+    skin.dot("head", "front", 3, 3, metal, True, 2, 3)
+    skin.fill("head", trim, (3, 4), over=True, sides=("back", "right", "left"))
+    skin.dot("head", "front", 0, 3, trim, True, 3, 1)
+    skin.dot("head", "front", 5, 3, trim, True, 3, 1)
+
+
+STEEL = {"nevaria": ("#C8D4DE", "#3E6AB0", "#2E5596"), "trovalia": ("#8C8A88", "#C07838", "#6E2E22"),
+         "solaria": ("#E0C070", "#3E8A8A", "#F0E8D4"), "umbralia": ("#4A4656", "#A070D8", "#2E1E46")}
+
+
+def person(country, job, look):
+    skin = Skin(f"{country}/{job}/{look}")
+    pick = skin.random
+    mains, accent, leather, fur = CLOTHES[country]
+    main = mains[look % 4]
+    tones = SKIN_TONES if country != "umbralia" else ["#E8DCDC", "#D8C8CC", "#C0AEB8", "#F0E4E4"]
+    if country == "solaria":
+        tones = SKIN_TONES[2:5]
+    cold = country == "nevaria"
+    beard = 0 if look % 2 else pick.choice((0, 1, 2) if job != "noble" else (0, 1))
+    hair = pick.choice(HAIR[country])
+    eyes = pick.choice(["#3A6EA8", "#4A7A3E", "#6A4A2A", "#2A2A32"] if country != "umbralia" else ["#B83A4A", "#A070D8", "#5AB0A8"])
+    style = (1, 3, 0, 2)[look % 4]
+    if job == "guard":
+        metal, trim, cloth = STEEL[country]
+        armor(skin, metal, trim, cloth)
+        face(skin, pick.choice(tones), hair, style % 2, eyes, beard)
+        helmet(skin, metal, trim)
+        if cold:
+            skin.both("arm", fur, (0, 1), over=True, rough=12)
+            skin.fill("body", fur, (0, 1), over=True, rough=12)
+        return skin
+    options = {
+        "shopkeeper": dict(apron="#E8E0CC", collar=False), "clerk": dict(collar=False, sleeves="#E8E4DA", trousers="#3A3440"),
+        "coachman": dict(collar=cold, gloves=True, boots="#2A2018"), "smith": dict(apron="#4A3426", gloves=True, sleeves="#8A7A68", trousers="#3A342E"),
+        "farmer": dict(sleeves="#D8CCB0", trousers="#6A5638"), "miner": dict(trousers="#46423E", gloves=True),
+        "mage": dict(robe=True, belt=True), "hunter": dict(collar=True, gloves=True, trousers="#4A3E2E"), "noble": dict(collar=True, robe=look % 2 == 1)}
+    main = {"clerk": "#8A2E30", "coachman": "#2E3A52" if cold else main, "smith": "#6A6058", "miner": "#7A6A4A" if look % 2 else "#5A6068",
+            "mage": ["#4A3E8A", "#2E5A8A", "#6A3A7A", "#2E6A6A"][look % 4], "noble": ["#7A2440", "#2E3E7A", "#4A2E6A", "#1E5A4A"][look % 4],
+            "hunter": ["#5A5A3A", "#6A4E32", "#46563E", "#5E5244"][look % 4]}.get(job, main)
+    accent = "#E8C46A" if job in ("noble", "clerk", "mage") else accent
+    outfit(skin, main, accent, leather, fur, **options[job])
+    face(skin, pick.choice(tones), hair, style, eyes, beard)
+    if job == "mage" or country == "umbralia" and job == "noble":
+        hood(skin, main)
+    elif job == "hunter" or job == "farmer" and cold and look % 2 == 0:
+        cap(skin, "#7A6248", fur)
+    elif job == "coachman":
+        cap(skin, "#1E1A20", "#8A2E30")
+    elif job == "miner":
+        cap(skin, "#C8A040", "#F4E8A0", 3)
+    elif job == "noble" and look % 2 == 0:
+        cap(skin, "#E8C46A", "#B83A4A", 2)
+    elif job == "farmer" and not cold:
+        cap(skin, "#D8B868", "#8A5A2E", 3)
+    elif job == "shopkeeper" and look % 2 == 0:
+        cap(skin, main, accent, 2)
+    return skin
+
+
+def bandit(look):
+    skin = Skin(f"bandit/{look}")
+    main = ["#4A3A30", "#3A3E3A", "#5A3230", "#3E3646"][look]
+    outfit(skin, main, "#8A8A8A", "#2A1E16", "#6A5A48", gloves=True, collar=look % 2 == 0, trousers="#2E2A28")
+    face(skin, skin.random.choice(SKIN_TONES), skin.random.choice(["#2A1E16", "#4A3020", "#6A6A6A"]), look % 2, "#2A2A2A", 0)
+    # Lenço no rosto e capuz.
+    skin.fill("head", ["#8A2A2A", "#2E2E36", "#6A5A2E", "#2A4A3A"][look], (5, 8), over=True, sides=("front", "right", "left", "back"))
+    skin.fill("head", main, (0, 5), over=True, sides=("up", "back", "right", "left"))
+    skin.fill("head", main, (0, 2), over=True, sides=("front",))
+    skin.dot("head", "right", 3, 3, "#1A1210", True, 2, 1)
+    return skin
+
+
+def carriage():
+    wood = Material("carriage_wood", ramp("#3A1E16", "#4E281C", "#6A3624", "#82462E", "#9A5838"), "wood")
+    dark = Material("carriage_dark", ramp("#1E1612", "#2A1E18", "#382A20", "#483628", "#5A4634"), "wood")
+    gold = Material("carriage_gold", ramp("#7A5418", "#A87820", "#D0A038", "#ECC860", "#FFF0A8"))
+    iron = Material("carriage_iron", ramp("#2A2C32", "#3C4048", "#565C66", "#747C88", "#98A2AE"))
+    cloth = Material("carriage_cloth", ramp("#1E3460", "#28447C", "#345698", "#4A70B4", "#6A90CC"), "cloth")
+    glass = Material("carriage_glass", ramp("#4A6A84", "#6A90AC", "#90B8D0", "#B4D8E8", "#E0F4FC"), "crystal")
+    lamp = Material("carriage_lamp", ramp("#C07820", "#E8A838", "#FFD060", "#FFE890", "#FFFFD8"), "glow", glow=True)
+    model = Model()
+    # A frente olha para -z e a porta fica do lado direito de quem dirige.
+    body = "body"
+    model.box((-13, 12, -14), (13, 14, 16), dark, bone=body)
+    model.box((-13, 14, -14), (-11, 40, 16), wood, bone=body)
+    for z0, z1 in ((-14, -6), (8, 16)):
+        model.box((11, 14, z0), (13, 40, z1), wood, bone=body)
+    model.box((11, 36, -6), (13, 40, 8), wood, bone=body)
+    model.box((-11, 14, -14), (11, 40, -12), wood, bone=body)
+    model.box((-11, 14, 14), (11, 40, 16), wood, bone=body)
+    model.box((-13.5, 26, -11), (-13, 35, -1), glass, bone=body)
+    model.box((-13.5, 26, 3), (-13, 35, 13), glass, bone=body)
+    model.box((-7, 27, 15.9), (7, 36, 16.4), glass, bone=body)
+    model.box((-7, 27, -14.4), (7, 36, -13.9), glass, bone=body)
+    model.box((-14.5, 40, -16), (14.5, 42, 18), dark, bone=body)
+    model.box((-12, 42, -13), (12, 44, 15), cloth, bone=body)
+    model.box((-8, 44, -9), (8, 45, 11), cloth, bone=body)
+    for x in (-14.4, 13.4):
+        model.box((x, 14, -14.4), (x + 1, 40, -13.4), gold, bone=body)
+        model.box((x, 14, 15.4), (x + 1, 40, 16.4), gold, bone=body)
+        model.box((x, 39.4, -14), (x + 1, 40.4, 16), gold, bone=body)
+        model.box((x, 21.5, 8 if x > 0 else -14), (x + 1, 22.5, 16), gold, bone=body)
+    # Bancos por dentro e a boleia do cocheiro.
+    model.box((-10, 14, 8), (10, 21, 14), cloth, bone=body)
+    model.box((-10, 14, -12), (10, 21, -7), cloth, bone=body)
+    model.box((-11, 14, -28), (11, 16, -14), dark, bone=body)
+    model.box((-10, 16, -20), (10, 23, -14), cloth, bone=body)
+    model.box((-11, 16, -29), (11, 25, -27), wood, rotation=("x", -22.5), origin=(0, 16, -28), bone=body)
+    model.box((-3, 9, -40), (-1, 11, -26), dark, bone=body)
+    model.box((1, 9, -40), (3, 11, -26), dark, bone=body)
+    for x in (-15.5, 13.5):
+        model.box((x, 27, -17), (x + 2, 32, -15), lamp, bone=body)
+        model.box((x - 0.4, 32, -17.4), (x + 2.4, 33, -14.6), gold, bone=body)
+        model.box((x - 0.4, 26, -17.4), (x + 2.4, 27, -14.6), gold, bone=body)
+    # Porta: gira na dobradiça de trás.
+    model.box((11.4, 14, -6), (13.2, 36, 8), wood, bone="door")
+    model.box((13.1, 25, -4), (13.6, 34, 6), glass, bone="door")
+    model.box((13, 14, -6), (13.7, 15, 8), gold, bone="door")
+    model.box((13.2, 20, -5), (14.6, 21.4, -3), gold, bone="door")
+    model.box((12.5, 6, -4), (17, 7, 6), iron, bone=body)
+    bones = {"root": (None, (0, 0, 0)), "body": ("root", (0, 12, 0)), "door": ("body", (12.4, 14, 8))}
+    for name, z, radius in (("frontWheel", -17, 8), ("backWheel", 11, 10)):
+        bones[name] = ("root", (0, radius, z))
+        for side in (-1, 1):
+            x = side * 15.5
+            for turn in (0, 22.5, 45, -22.5):
+                size = radius * 0.4142
+                for low, high in ((radius - 1.6, radius), (-radius, -radius + 1.6)):
+                    model.box((x - 1, radius + low, z - size), (x + 1, radius + high, z + size), dark, rotation=("x", turn), origin=(x, radius, z), bone=name)
+                if turn in (0, 45, 22.5, -22.5):
+                    model.box((x - 0.6, radius - 0.6, z - radius + 1), (x + 0.6, radius + 0.6, z + radius - 1), wood, rotation=("x", turn), origin=(x, radius, z), bone=name)
+            for low, high in ((radius - 1.6, radius), (-radius, -radius + 1.6)):
+                size = radius * 0.4142
+                for turn in (0, 22.5, 45, -22.5):
+                    model.box((x - 1, radius - size, z + low), (x + 1, radius + size, z + high), dark, rotation=("x", turn), origin=(x, radius, z), bone=name)
+            model.box((x - 1.6, radius - 1.6, z - 1.6), (x + 1.6, radius + 1.6, z + 1.6), gold, bone=name)
+        model.box((-15, radius - 1, z - 1), (15, radius + 1, z + 1), iron, bone=name)
+    model.write_geo("entity/carriage", bones)
+
+    def door(length, start, end):
+        return {"animation_length": length, "loop": "hold_on_last_frame", "bones": {"door": {"rotation": {"0.0": [0, start, 0], str(length): [0, end, 0]}}}}
+    save_json({"format_version": "1.8.0", "animations": {"animation.carriage.open": door(0.5, 0, 95), "animation.carriage.close": door(0.5, 95, 0),
+                                                         "animation.carriage.idle": door(0.05, 0, 0)}}, "animations/carriage.animation.json")
+
+
+COUNTRIES = ("nevaria",)
+JOBS = ("shopkeeper", "clerk", "coachman", "guard", "smith", "farmer", "miner", "mage", "hunter", "noble")
+
+if __name__ == "__main__":
+    for country in COUNTRIES:
+        for job in JOBS:
+            for look in range(4):
+                person(country, job, look).save(f"{country}_{job}_{look}")
+    for look in range(4):
+        bandit(look).save(f"bandit_{look}")
+    carriage()
+    print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + 4)

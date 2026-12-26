@@ -1,0 +1,127 @@
+package dev.minesla.rpg.kingdom;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.minesla.rpg.kingdom.guild.GuildRank;
+import dev.minesla.rpg.kingdom.guild.Quest;
+import dev.minesla.rpg.registry.ModAttachments;
+import dev.minesla.rpg.stats.StatService;
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * O que um jogador construiu nos reinos. Imutável, como {@link dev.minesla.rpg.stats.PlayerStats}, e só o servidor muda.
+ *
+ * @param day   dia a que {@code today} se refere
+ * @param today contagens que zeram a cada dia: missões pegas, prêmios, compras e vendas
+ */
+public record Journey(int coins, int points, int rank, List<Quest> quests, List<String> visited, long day, Map<String, Integer> today) {
+    public static final int MAX_QUESTS = 5;
+    public static final int MAX_COINS = 99_999_999;
+    public static final Journey NEW = new Journey(0, 0, 0, List.of(), List.of(), 0, Map.of());
+
+    public static final Codec<Journey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.intRange(0, MAX_COINS).optionalFieldOf("coins", 0).forGetter(Journey::coins),
+            Codec.INT.optionalFieldOf("points", 0).forGetter(Journey::points),
+            Codec.intRange(0, GuildRank.values().length - 1).optionalFieldOf("rank", 0).forGetter(Journey::rank),
+            Quest.CODEC.listOf().optionalFieldOf("quests", List.of()).forGetter(Journey::quests),
+            Codec.STRING.listOf().optionalFieldOf("visited", List.of()).forGetter(Journey::visited),
+            Codec.LONG.optionalFieldOf("day", 0L).forGetter(Journey::day),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("today", Map.of()).forGetter(Journey::today)
+    ).apply(instance, Journey::new));
+    public static final StreamCodec<ByteBuf, Journey> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+
+    public Journey {
+        quests = List.copyOf(quests);
+        visited = List.copyOf(visited);
+        today = Map.copyOf(today);
+    }
+
+    public static Journey get(Player player) {
+        return player.getData(ModAttachments.JOURNEY);
+    }
+
+    public static void change(ServerPlayer player, UnaryOperator<Journey> change) {
+        Journey before = get(player);
+        Journey after = change.apply(before);
+        if (!after.equals(before)) {
+            player.setData(ModAttachments.JOURNEY, after);
+            if (after.rank != before.rank) {
+                StatService.applyModifiers(player);
+            }
+        }
+    }
+
+    /** O dia do mundo. Vira ao amanhecer, no tick 0. */
+    public static long today(ServerPlayer player) {
+        return player.server.overworld().getDayTime() / 24000;
+    }
+
+    public GuildRank guildRank() {
+        return GuildRank.values()[rank];
+    }
+
+    public Journey withCoins(long amount) {
+        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, visited, day, today);
+    }
+
+    public Journey withPoints(int amount) {
+        return new Journey(coins, points + amount, rank, quests, visited, day, today);
+    }
+
+    public Journey withRank(GuildRank reached) {
+        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, visited, day, today);
+    }
+
+    public Journey withQuests(List<Quest> list) {
+        return new Journey(coins, points, rank, list, visited, day, today);
+    }
+
+    public Journey with(Quest quest) {
+        List<Quest> list = new ArrayList<>(quests);
+        list.add(quest);
+        return withQuests(list);
+    }
+
+    public Journey without(Quest quest) {
+        List<Quest> list = new ArrayList<>(quests);
+        list.remove(quest);
+        return withQuests(list);
+    }
+
+    public Journey replace(Quest old, Quest updated) {
+        List<Quest> list = new ArrayList<>(quests);
+        int at = list.indexOf(old);
+        if (at >= 0) {
+            list.set(at, updated);
+        }
+        return withQuests(list);
+    }
+
+    public Journey visit(String place) {
+        if (visited.contains(place)) {
+            return this;
+        }
+        List<String> list = new ArrayList<>(visited);
+        list.add(place);
+        return new Journey(coins, points, rank, quests, list, day, today);
+    }
+
+    public int count(String what, long now) {
+        return day == now ? today.getOrDefault(what, 0) : 0;
+    }
+
+    public Journey counted(String what, int amount, long now) {
+        Map<String, Integer> counts = day == now ? new HashMap<>(today) : new HashMap<>();
+        counts.merge(what, amount, Integer::sum);
+        return new Journey(coins, points, rank, quests, visited, now, counts);
+    }
+}

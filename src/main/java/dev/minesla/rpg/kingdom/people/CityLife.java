@@ -1,0 +1,189 @@
+package dev.minesla.rpg.kingdom.people;
+
+import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.kingdom.KingdomData;
+import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.kingdom.world.Site;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Transforma moradores em criaturas perto dos jogadores e de volta em números quando eles se afastam. Fora do alcance, ninguém
+ * anda nem pensa: só existe {@link Resident#where}, consultado uma vez por segundo e apenas nas cidades com alguém dentro.
+ */
+public final class CityLife {
+    private static final int NEAR = 44;
+    private static final int FAR = 64;
+    /** Quem tem lugar fixo aparece de mais longe, porque é procurado. */
+    private static final int FIXED_NEAR = 52;
+    private static final int PER_PASS = 6;
+
+    private static final Map<String, Citizen> ACTIVE = new HashMap<>();
+    private static final Map<Integer, Carriage> CARRIAGES = new HashMap<>();
+
+    private record Candidate(Resident resident, BlockPos at, double score) {}
+
+    private CityLife() {}
+
+    public static void clear() {
+        ACTIVE.clear();
+        CARRIAGES.clear();
+    }
+
+    /** Uma morte não é para sempre: a pessoa volta no dia seguinte. */
+    static void fallen(ServerLevel level, Resident resident) {
+        KingdomData.of(level).fallen().put(resident.key(), level.getDayTime() / 24000 + 1);
+        KingdomData.of(level).setDirty();
+        ACTIVE.remove(resident.key());
+    }
+
+    public static Citizen active(String key) {
+        return ACTIVE.get(key);
+    }
+
+    public static int count() {
+        return ACTIVE.size();
+    }
+
+    public static void tick(ServerLevel level) {
+        if (level.getGameTime() % 20 != 0) {
+            return;
+        }
+        List<Site> sites = KingdomMap.sites(level);
+        if (sites.isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> players = level.players().stream().filter(ServerPlayer::isAlive).toList();
+        retire(level, players);
+        Set<String> wanted = new HashSet<>();
+        for (ServerPlayer player : players) {
+            for (Site site : sites) {
+                if (site.distance(player.getBlockX(), player.getBlockZ()) < NEAR) {
+                    populate(level, player, site, wanted);
+                    carriages(level, player, site);
+                }
+            }
+        }
+    }
+
+    private static void retire(ServerLevel level, List<ServerPlayer> players) {
+        for (Iterator<Citizen> each = ACTIVE.values().iterator(); each.hasNext(); ) {
+            Citizen citizen = each.next();
+            if (!citizen.isRemoved() && nearest(players, citizen.position()) > FAR * FAR) {
+                citizen.discard();
+            }
+            if (citizen.isRemoved()) {
+                each.remove();
+            }
+        }
+        for (Iterator<Carriage> each = CARRIAGES.values().iterator(); each.hasNext(); ) {
+            Carriage carriage = each.next();
+            if (!carriage.isRemoved() && nearest(players, carriage.position()) > 100 * 100) {
+                carriage.discard();
+            }
+            if (carriage.isRemoved()) {
+                each.remove();
+            }
+        }
+    }
+
+    private static double nearest(List<ServerPlayer> players, Vec3 at) {
+        return players.stream().mapToDouble(player -> player.distanceToSqr(at.x, at.y, at.z)).min().orElse(Double.MAX_VALUE);
+    }
+
+    private static void populate(ServerLevel level, ServerPlayer player, Site site, Set<String> wanted) {
+        int limit = MineslaConfig.NEARBY_PEOPLE.get();
+        long time = level.getDayTime();
+        Map<String, Long> fallen = KingdomData.of(level).fallen();
+        List<Candidate> candidates = new ArrayList<>();
+        for (Resident resident : Residents.of(site)) {
+            Citizen active = ACTIVE.get(resident.key());
+            BlockPos at = active != null ? active.blockPosition() : resident.where(time);
+            if (at == null) {
+                continue;
+            }
+            double distance = Math.sqrt(player.distanceToSqr(at.getX() + 0.5, player.getY(), at.getZ() + 0.5));
+            boolean fixed = resident.job().isFixed();
+            if (active == null && (distance > (fixed ? FIXED_NEAR : NEAR) || fallen.getOrDefault(resident.key(), 0L) > time / 24000)) {
+                continue;
+            }
+            candidates.add(new Candidate(resident, at, distance - (fixed ? 60 : 0) - (active != null ? 25 : 0)));
+        }
+        candidates.sort(Comparator.comparingDouble(Candidate::score));
+        int added = 0;
+        for (int i = 0; i < candidates.size(); i++) {
+            Candidate candidate = candidates.get(i);
+            String key = candidate.resident().key();
+            if (i >= limit) {
+                Citizen extra = ACTIVE.get(key);
+                if (extra != null && !wanted.contains(key)) {
+                    extra.discard();
+                    ACTIVE.remove(key);
+                }
+                continue;
+            }
+            wanted.add(key);
+            if (!ACTIVE.containsKey(key) && added < PER_PASS && (player.tickCount < 200
+                    || candidate.resident().job().isFixed() || !inPlainSight(player, candidate.at())) && spawn(level, candidate)) {
+                added++;
+            }
+        }
+    }
+
+    /** Ninguém brota do nada bem na frente do jogador. */
+    private static boolean inPlainSight(ServerPlayer player, BlockPos at) {
+        Vec3 way = at.getCenter().subtract(player.getEyePosition());
+        return way.length() < 20 && way.normalize().dot(player.getLookAngle()) > 0.4;
+    }
+
+    private static boolean spawn(ServerLevel level, Candidate candidate) {
+        BlockPos at = candidate.at();
+        if (!level.isPositionEntityTicking(at)) {
+            return false;
+        }
+        Citizen citizen = ModEntities.CITIZEN.get().create(level);
+        citizen.become(candidate.resident());
+        Vec3 spot = at.getBottomCenter();
+        citizen.moveTo(spot.x, spot.y, spot.z, candidate.resident().facing().toYRot(), 0);
+        citizen.setYHeadRot(citizen.getYRot());
+        if (!candidate.resident().job().isFixed() && !level.noCollision(citizen)) {
+            citizen.setPos(spot.x, spot.y + 0.5, spot.z);
+            if (!level.noCollision(citizen)) {
+                return false;
+            }
+        }
+        level.addFreshEntity(citizen);
+        ACTIVE.put(candidate.resident().key(), citizen);
+        return true;
+    }
+
+    private static void carriages(ServerLevel level, ServerPlayer player, Site site) {
+        for (CityPlan.Stop stop : CityPlan.of(site).stops()) {
+            int key = site.country().ordinal() * 1000 + site.index() * 10 + stop.id();
+            BlockPos pos = stop.pos();
+            if (!CARRIAGES.containsKey(key) && player.distanceToSqr(pos.getCenter()) < 80 * 80 && level.isPositionEntityTicking(pos)) {
+                Carriage carriage = ModEntities.CARRIAGE.get().create(level);
+                Vec3 spot = pos.getBottomCenter();
+                carriage.moveTo(spot.x, spot.y, spot.z, stop.facing().toYRot(), 0);
+                level.addFreshEntity(carriage);
+                CARRIAGES.put(key, carriage);
+            }
+        }
+    }
+
+    public static Carriage carriage(Site site, int stop) {
+        return CARRIAGES.get(site.country().ordinal() * 1000 + site.index() * 10 + stop);
+    }
+}

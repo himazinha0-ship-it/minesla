@@ -1,12 +1,28 @@
 package dev.minesla.rpg.kingdom;
 
+import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.guild.QuestDef;
+import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.people.CityLife;
+import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.trade.ShopStock;
+import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.kingdom.world.Site;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 public final class KingdomEvents {
     /** 500.000 × 500.000 blocos, com o centro em 0, 0. */
@@ -29,6 +45,63 @@ public final class KingdomEvents {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
+        CityLife.clear();
+        QuestScenes.clear();
+        Travel.clear();
+        Residents.clear();
         CityPlan.clear();
+    }
+
+    @SubscribeEvent
+    public static void onReload(AddReloadListenerEvent event) {
+        event.addListener(new QuestDef.Loader());
+        event.addListener(new ShopStock.Loader());
+    }
+
+    @SubscribeEvent
+    public static void onTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            CityLife.tick(level);
+            QuestScenes.tick(level);
+            Travel.tick(level);
+            if (level.getGameTime() % 40 == 5) {
+                level.players().forEach(KingdomEvents::arrive);
+            }
+        }
+    }
+
+    private static void arrive(ServerPlayer player) {
+        for (Site site : KingdomMap.sites(player.serverLevel())) {
+            if (site.distance(player.getBlockX(), player.getBlockZ()) == 0) {
+                Journey.change(player, before -> before.visit(site.key()));
+            }
+        }
+    }
+
+    /** As cidades são dos moradores: nelas nada quebra, exceto no modo criativo. {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
+    public static boolean isCity(LevelAccessor access, BlockPos pos) {
+        if (!(access instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || !MineslaConfig.PROTECT_CITIES.get()) {
+            return false;
+        }
+        for (Site site : KingdomMap.sites(level)) {
+            if (site.distance(pos.getX(), pos.getZ()) <= 2 && pos.getY() > site.y() - 12) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onTrample(BlockEvent.FarmlandTrampleEvent event) {
+        if (isCity(event.getLevel(), event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGriefing(EntityMobGriefingEvent event) {
+        if (isCity(event.getEntity().level(), event.getEntity().blockPosition())) {
+            event.setCanGrief(false);
+        }
     }
 }

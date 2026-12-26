@@ -1,0 +1,78 @@
+{
+  "sells": [
+    {
+      "item": "minesla:traveler_atlas",
+      "count": 1,
+      "price": 60,
+      "limit": 1
+    },
+    {
+      "item": "minesla:leather_backpack",
+      "count": 1,
+      "price": 120,
+      "limit": 1
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1,
+      "price": 20,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1,
+      "price": 25,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:saddle",
+      "count": 1,
+      "price": 60,
+      "limit": 1
+    },
+    {
+      "item": "minecraft:lead",
+      "count": 1,
+      "price": 10,
+      "limit": 4
+    },
+    {
+      "item": "minecraft:spruce_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:white_bed",
+      "count": 1,
+      "price": 18,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 16,
+      "price": 8,
+      "limit": 32
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:paper",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1,
+      "price": 8,
+      "limit": 8
+    }
+  ]
+}

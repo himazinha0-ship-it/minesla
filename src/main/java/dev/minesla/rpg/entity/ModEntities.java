@@ -4,6 +4,11 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.AstralSerpent;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.kingdom.people.Bandit;
+import dev.minesla.rpg.kingdom.people.Carriage;
+import dev.minesla.rpg.kingdom.people.Citizen;
+import dev.minesla.rpg.kingdom.people.Lost;
+import dev.minesla.rpg.kingdom.people.Person;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.mob.MobKind;
 import java.util.EnumMap;
@@ -62,12 +67,29 @@ public final class ModEntities {
         }
     }
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Citizen>> CITIZEN = TYPES.register("citizen",
+            () -> person(Citizen::new, MobCategory.MISC).noSave().noSummon().build("citizen"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Lost>> LOST = TYPES.register("lost",
+            () -> person(Lost::new, MobCategory.MISC).noSummon().build("lost"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Bandit>> BANDIT = TYPES.register("bandit",
+            () -> person(Bandit::new, MobCategory.MONSTER).build("bandit"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Carriage>> CARRIAGE = TYPES.register("carriage",
+            () -> EntityType.Builder.<Carriage>of(Carriage::new, MobCategory.MISC).sized(3, 3.2F).noSave().noSummon().fireImmune()
+                    .clientTrackingRange(8).updateInterval(20).build("carriage"));
+
+    private static <T extends Person> EntityType.Builder<T> person(EntityType.EntityFactory<T> factory, MobCategory category) {
+        return EntityType.Builder.of(factory, category).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(5);
+    }
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> {
             BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build()));
+            event.put(CITIZEN.get(), Citizen.attributes().build());
+            event.put(LOST.get(), Lost.attributes().build());
+            event.put(BANDIT.get(), Bandit.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
         });
     }

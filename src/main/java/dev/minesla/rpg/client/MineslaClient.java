@@ -11,6 +11,7 @@ import dev.minesla.rpg.client.combat.CombatAnimations;
 import dev.minesla.rpg.client.combat.CombatHud;
 import dev.minesla.rpg.client.combat.SkillTooltip;
 import dev.minesla.rpg.client.combat.SlashEffects;
+import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.magic.ClientMagic;
 import dev.minesla.rpg.client.magic.MagicHud;
 import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
@@ -50,6 +51,7 @@ public final class MineslaClient {
     public MineslaClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         CombatAnimations.register();
+        KingdomClient.register(modBus);
         LevelHud hud = new LevelHud();
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(STATUS_KEY);

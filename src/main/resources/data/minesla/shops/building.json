@@ -1,0 +1,72 @@
+{
+  "sells": [
+    {
+      "item": "minecraft:stone_bricks",
+      "count": 32,
+      "price": 10,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:calcite",
+      "count": 16,
+      "price": 10,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:polished_diorite",
+      "count": 16,
+      "price": 8,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 16,
+      "price": 10,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:dark_prismarine",
+      "count": 16,
+      "price": 24,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:lantern",
+      "count": 4,
+      "price": 10,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:white_terracotta",
+      "count": 16,
+      "price": 12,
+      "limit": 16
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:spruce_log",
+      "count": 16,
+      "price": 8,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:cobblestone",
+      "count": 64,
+      "price": 5,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 16,
+      "price": 6,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:sand",
+      "count": 32,
+      "price": 5,
+      "limit": 16
+    }
+  ]
+}
