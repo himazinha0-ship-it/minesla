@@ -534,7 +534,7 @@ if __name__ == "__main__":
         shape = backpack(level)
         shape.write_item(f"{name}_backpack", object_display(shape, 14, 0.6))
     shape = atlas()
-    shape.write_item("traveler_atlas", object_display(shape, 14, 0.6))
+    shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))

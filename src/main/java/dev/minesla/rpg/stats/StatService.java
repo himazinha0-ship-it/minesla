@@ -1,6 +1,8 @@
 package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -52,6 +54,7 @@ public final class StatService {
      */
     public static void applyModifiers(ServerPlayer player) {
         PlayerStats stats = get(player);
+        GuildRank rank = Journey.get(player).guildRank();
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.addOrReplacePermanentModifier(
@@ -64,17 +67,25 @@ public final class StatService {
                 if (instance == null) {
                     continue;
                 }
-                if (points == 0) {
+                double amount = Math.min(bonus.atMax(), bonus.amount(points) + rankBonus(rank, stat, bonus));
+                if (amount == 0) {
                     instance.removeModifier(stat.modifierId());
                 } else {
-                    instance.addOrReplacePermanentModifier(new AttributeModifier(
-                            stat.modifierId(), bonus.amount(points), bonus.operation()));
+                    instance.addOrReplacePermanentModifier(new AttributeModifier(stat.modifierId(), amount, bonus.operation()));
                 }
             }
         }
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
+    }
+
+    /** O rank da guilda soma com os pontos, dentro do mesmo teto. */
+    private static double rankBonus(GuildRank rank, Stat stat, Stat.Bonus bonus) {
+        if (stat == Stat.VITALITY) {
+            return rank.hearts * 2;
+        }
+        return bonus.atMax() >= 100 ? rank.bonus : rank.bonus / 100.0;
     }
 
     private static void celebrate(ServerPlayer player, PlayerStats stats) {

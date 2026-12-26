@@ -750,6 +750,10 @@ final class SmokeClient {
         view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));
     }
 
+    static void show(boolean interfaceVisible) {
+        Minecraft.getInstance().options.hideGui = !interfaceVisible;
+    }
+
     static void view(Vec3 from, BlockPos to) {
         Minecraft.getInstance().options.hideGui = true;
         Vec3 way = Vec3.atCenterOf(to).subtract(from);

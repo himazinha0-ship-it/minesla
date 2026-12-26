@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -12,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -201,7 +203,7 @@ public final class KingdomMap {
                 score += (squares / count - mean * mean) + wet * 12 + Math.max(0, mean - 95) * 6 + Math.hypot(dx, dz) * 0.02;
                 if (score < bestScore) {
                     bestScore = score;
-                    best = new Site(index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z, Hash.mix(seed, 20 + index, index));
+                    best = new Site(Country.NEVARIA, index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z, Hash.mix(seed, 20 + index, index));
                 }
             }
         }
@@ -209,6 +211,23 @@ public final class KingdomMap {
             throw new IllegalStateException("Nenhum lugar para a cidade " + index);
         }
         return best;
+    }
+
+    /** Um ponto seco e fora de qualquer cidade, a uns {@code reach} blocos do centro de {@code site}. */
+    public BlockPos wild(ServerLevel level, Site site, int reach, RandomSource random) {
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        BlockPos last = site.center();
+        for (int i = 0; i < 40; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            int x = site.x() + (int) (Math.cos(angle) * reach);
+            int z = site.z() + (int) (Math.sin(angle) * reach);
+            last = new BlockPos(x, 0, z);
+            boolean clear = sites.stream().allMatch(other -> other.distance(x, z) > Site.MARGIN + 30);
+            if (clear && height(sampler, x, z) > 66 && Country.at(x, z) == site.country()) {
+                return last;
+            }
+        }
+        return last;
     }
 
     /** Altura aproximada do chão, tirada do clima e sem gerar terreno: a profundidade cai 1 a cada 128 blocos. */

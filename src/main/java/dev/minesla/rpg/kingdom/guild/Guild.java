@@ -1,0 +1,252 @@
+package dev.minesla.rpg.kingdom.guild;
+
+import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.city.ShopKind;
+import dev.minesla.rpg.kingdom.people.Job;
+import dev.minesla.rpg.kingdom.people.Resident;
+import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.kingdom.world.Site;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+/** As regras do balcão da guilda: o que é oferecido, aceitar, entregar, desistir e subir de rank. */
+public final class Guild {
+    public static final int OFFERS = 3;
+    public static final int REWARDS_PER_DAY = 6;
+
+    private Guild() {}
+
+    /** As missões de hoje daquele balcão. Dependem só do dia, da guilda e do rank, então reabrir a tela não muda nada. */
+    public static List<Quest> offers(ServerPlayer player, Resident clerk) {
+        Journey journey = Journey.get(player);
+        long day = Journey.today(player);
+        Country country = clerk.site().country();
+        List<String> pool = new ArrayList<>();
+        for (Map.Entry<String, QuestDef> entry : QuestDef.all().entrySet()) {
+            QuestDef def = entry.getValue();
+            if (def.type() != QuestType.TRIAL && def.rank().ordinal() <= journey.rank() && def.country().orElse(country) == country) {
+                pool.add(entry.getKey());
+            }
+        }
+        RandomSource random = RandomSource.create(clerk.site().seed() + clerk.id() * 31L + day * 7919);
+        List<Quest> offers = new ArrayList<>();
+        for (int i = 0; i < OFFERS && !pool.isEmpty(); i++) {
+            // A primeira é sempre do rank do jogador, se houver.
+            List<String> best = i > 0 ? pool : pool.stream().filter(id -> QuestDef.get(id).rank().ordinal() == journey.rank()).toList();
+            String id = (best.isEmpty() ? pool : best).get(random.nextInt(best.isEmpty() ? pool.size() : best.size()));
+            pool.remove(id);
+            boolean open = journey.quests().stream().anyMatch(quest -> quest.id().equals(id));
+            if (!open && journey.count(taken(clerk, id), day) == 0) {
+                Quest quest = prepare(player, clerk, id, RandomSource.create(random.nextLong()));
+                if (quest != null) {
+                    offers.add(quest);
+                }
+            }
+        }
+        return offers;
+    }
+
+    private static String taken(Resident clerk, String id) {
+        return "q:" + clerk.key() + ":" + id;
+    }
+
+    /** O teste que o jogador já pode fazer, ou {@code null}. */
+    public static String trial(ServerPlayer player, Country country) {
+        Journey journey = Journey.get(player);
+        GuildRank next = journey.guildRank().next();
+        if (next == null || journey.points() < next.points || journey.quests().stream().anyMatch(Quest::isTrial)) {
+            return null;
+        }
+        return QuestDef.trials().stream().filter(id -> QuestDef.get(id).rank() == next)
+                .min(java.util.Comparator.comparing((String id) -> QuestDef.get(id).country().orElse(null) != country)).orElse(null);
+    }
+
+    private static Quest prepare(ServerPlayer player, Resident clerk, String id, RandomSource random) {
+        QuestDef def = QuestDef.get(id);
+        Site site = clerk.site();
+        BlockPos where = null;
+        String place = "";
+        if (def.type() == QuestType.PARCEL) {
+            Resident receiver = receiver(player, def, clerk, random);
+            if (receiver == null) {
+                return null;
+            }
+            where = receiver.work();
+            place = receiver.key();
+        } else if (def.type().isStaged()) {
+            int reach = site.size() / 2 + (def.type() == QuestType.TRIAL ? 110 : 160 + random.nextInt(140) + 90 * def.rank().ordinal());
+            where = KingdomMap.of(player.server.overworld()).wild(player.server.overworld(), site, reach, random);
+            place = site.key();
+        }
+        return new Quest(id, def.type(), def.rank().ordinal(), clerk.key(), where != null, where == null ? 0 : where.getX(),
+                where == null ? 0 : where.getZ(), place, 0, def.needed(), def.basePoints(), def.baseCoins(), 0);
+    }
+
+    private static Resident receiver(ServerPlayer player, QuestDef def, Resident clerk, RandomSource random) {
+        Site site = clerk.site();
+        if (def.place().equals("town")) {
+            List<Site> others = KingdomMap.sites(player.server.overworld()).stream()
+                    .filter(other -> other.country() == clerk.site().country() && !other.equals(clerk.site())).toList();
+            if (others.isEmpty()) {
+                return null;
+            }
+            site = others.get(random.nextInt(others.size()));
+        }
+        ShopKind kind = null;
+        for (ShopKind each : ShopKind.values()) {
+            kind = def.place().equals("shop:" + each.id()) ? each : kind;
+        }
+        ShopKind wanted = kind;
+        List<Resident> options = Residents.of(site).stream().filter(person -> person.id() != clerk.id() && (def.place().startsWith("shop")
+                ? person.job() == Job.SHOPKEEPER && (wanted == null || person.shop() == wanted) : person.job() == Job.CLERK)).toList();
+        return options.isEmpty() ? null : options.get(random.nextInt(options.size()));
+    }
+
+    public static void accept(ServerPlayer player, Resident clerk, String id) {
+        Journey journey = Journey.get(player);
+        if (id.equals(trial(player, clerk.site().country()))) {
+            Quest quest = prepare(player, clerk, id, player.getRandom());
+            if (quest != null) {
+                Journey.change(player, before -> before.with(quest));
+                note(player, Component.translatable("message.minesla.trial_accepted", quest.title(), QuestDef.get(id).minutes()));
+            }
+            return;
+        }
+        if (journey.quests().stream().filter(quest -> !quest.isTrial()).count() >= Journey.MAX_QUESTS) {
+            note(player, Component.translatable("message.minesla.too_many_quests", Journey.MAX_QUESTS));
+            return;
+        }
+        offers(player, clerk).stream().filter(quest -> quest.id().equals(id)).findFirst().ifPresent(quest -> {
+            Journey.change(player, before -> before.with(quest).counted(taken(clerk, id), 1, Journey.today(player)));
+            player.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
+        });
+    }
+
+    public static void abandon(ServerPlayer player, String id) {
+        find(player, id).ifPresent(quest -> {
+            Journey.change(player, before -> before.without(quest));
+            QuestScenes.cancel(player, quest);
+        });
+    }
+
+    public static java.util.Optional<Quest> find(ServerPlayer player, String id) {
+        return Journey.get(player).quests().stream().filter(quest -> quest.id().equals(id)).findFirst();
+    }
+
+    /** Se o balcão já pode pagar. */
+    public static boolean isReady(ServerPlayer player, Quest quest) {
+        QuestDef def = QuestDef.get(quest.id());
+        return def != null && (quest.type() == QuestType.DELIVER ? held(player, def) >= def.count() : quest.isDone());
+    }
+
+    public static void deliver(ServerPlayer player, Quest quest) {
+        advance(player, quest, 1);
+    }
+
+    /** Entrega em qualquer guilda do mesmo reino. */
+    public static void claim(ServerPlayer player, Resident clerk, String id) {
+        Quest quest = find(player, id).orElse(null);
+        QuestDef def = QuestDef.get(id);
+        if (quest == null || def == null || !quest.giver().startsWith(clerk.site().country().id() + ":")) {
+            return;
+        }
+        long day = Journey.today(player);
+        String rewards = "r:" + clerk.site().country().id();
+        if (!quest.isTrial() && Journey.get(player).count(rewards, day) >= REWARDS_PER_DAY) {
+            note(player, Component.translatable("message.minesla.no_more_rewards", REWARDS_PER_DAY));
+            return;
+        }
+        if (quest.type() == QuestType.DELIVER) {
+            if (held(player, def) < def.count()) {
+                note(player, Component.translatable("message.minesla.missing_items"));
+                return;
+            }
+            take(player, def);
+        } else if (!quest.isDone()) {
+            return;
+        }
+        if (quest.isTrial()) {
+            promote(player, quest);
+            return;
+        }
+        GuildRank rank = Journey.get(player).guildRank();
+        int coins = quest.coins() * (100 + rank.extraCoins) / 100;
+        Journey.change(player, before -> before.without(quest).withCoins(coins).withPoints(quest.points()).counted(rewards, 1, day));
+        player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.5F);
+        player.sendSystemMessage(Component.translatable("message.minesla.quest_paid", quest.title(), coins, quest.points())
+                .withStyle(ChatFormatting.GOLD));
+        GuildRank next = rank.next();
+        if (next != null && Journey.get(player).points() >= next.points && Journey.get(player).points() - quest.points() < next.points) {
+            player.sendSystemMessage(Component.translatable("message.minesla.trial_ready", next.displayName()).withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    private static void promote(ServerPlayer player, Quest quest) {
+        GuildRank reached = quest.guildRank();
+        Journey.change(player, before -> before.without(quest).withRank(reached));
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 15));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.minesla.rank_up.bonus", reached.bonus,
+                reached.hearts, reached.extraCoins)));
+        player.connection.send(new ClientboundSetTitleTextPacket(
+                Component.translatable("message.minesla.rank_up", reached.displayName()).withStyle(ChatFormatting.GOLD)));
+        player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1);
+    }
+
+    public static int held(net.minecraft.world.entity.player.Player player, QuestDef def) {
+        int total = 0;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (def.matches(inventory.getItem(i))) {
+                total += inventory.getItem(i).getCount();
+            }
+        }
+        return total;
+    }
+
+    private static void take(ServerPlayer player, QuestDef def) {
+        int left = def.count();
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (def.matches(stack)) {
+                int amount = Math.min(left, stack.getCount());
+                stack.shrink(amount);
+                left -= amount;
+            }
+        }
+    }
+
+    /** Soma o progresso e avisa. */
+    static void advance(ServerPlayer player, Quest quest, int amount) {
+        Quest updated = quest.withProgress(quest.progress() + amount);
+        if (updated.progress() == quest.progress()) {
+            return;
+        }
+        Journey.change(player, before -> before.replace(quest, updated));
+        if (updated.isDone()) {
+            player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1, 1.4F);
+            player.sendSystemMessage(Component.translatable("message.minesla.quest_done", quest.title()).withStyle(ChatFormatting.GREEN));
+        } else {
+            note(player, Component.translatable("message.minesla.quest_progress", quest.title(), updated.progress(), quest.needed()));
+        }
+    }
+
+    static void note(ServerPlayer player, Component text) {
+        player.displayClientMessage(text, true);
+    }
+}

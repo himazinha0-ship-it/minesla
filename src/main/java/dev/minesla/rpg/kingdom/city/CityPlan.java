@@ -44,6 +44,9 @@ public final class CityPlan {
     private final List<List<Lot>> byChunk = new ArrayList<>();
     private final List<BlockPos> streetPoints = new ArrayList<>();
 
+    private final Map<Integer, List<BlockPos>> streetCells = new java.util.HashMap<>();
+    private final List<Stop> stops = new ArrayList<>();
+
     private CityPlan(Site site) {
         this.site = site;
         size = site.size();
@@ -57,6 +60,7 @@ public final class CityPlan {
         raiseWall(random);
         openGates();
         index();
+        placeStops();
     }
 
     public static CityPlan of(Site site) {
@@ -83,6 +87,68 @@ public final class CityPlan {
     /** Pontos de rua espalhados pela cidade, por onde as pessoas passeiam. */
     public List<BlockPos> streetPoints() {
         return streetPoints;
+    }
+
+    /** Pontos de rua a até {@code radius} blocos, medidos no plano. */
+    public List<BlockPos> streetsNear(double x, double z, int radius) {
+        List<BlockPos> found = new ArrayList<>();
+        int cells = STREET_CELLS;
+        for (int cu = cell(x - radius - site.minX()); cu <= cell(x + radius - site.minX()); cu++) {
+            for (int cv = cell(z - radius - site.minZ()); cv <= cell(z + radius - site.minZ()); cv++) {
+                for (BlockPos point : streetCells.getOrDefault(cu * cells + cv, List.of())) {
+                    if (Mth.square(point.getX() - x) + Mth.square(point.getZ() - z) <= radius * radius) {
+                        found.add(point);
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    /** O ponto de rua mais perto. */
+    public BlockPos streetAt(double x, double z) {
+        for (int radius = 12; radius < size * 2; radius *= 2) {
+            BlockPos best = streetsNear(x, z, radius).stream().min(Comparator.comparingDouble(
+                    point -> Mth.square(point.getX() - x) + Mth.square(point.getZ() - z))).orElse(null);
+            if (best != null) {
+                return best;
+            }
+        }
+        return site.center().above();
+    }
+
+    private static final int STREET_CELLS = 64;
+
+    private static int cell(double offset) {
+        return Math.clamp(Mth.floor(offset) >> 5, 0, STREET_CELLS - 1);
+    }
+
+    /** Onde a carruagem para. A primeira é a estação; na capital há também uma em cada portão e uma na praça central. */
+    public record Stop(int id, BlockPos pos, Direction facing) {}
+
+    public List<Stop> stops() {
+        return stops;
+    }
+
+    private void placeStops() {
+        for (Lot lot : lots) {
+            if (lot.landmark() == Landmark.STATION) {
+                stops.addFirst(new Stop(0, lot.at(this, lot.width() / 2, 1, 10), lot.facing()));
+            } else if (lot.landmark() == Landmark.GATE && site.isCapital()) {
+                // Do lado de dentro do portão, na beira da avenida.
+                Direction inward = lot.facing().getOpposite();
+                Direction side = inward.getClockWise();
+                int u = lot.u() + lot.sizeU() / 2 + inward.getStepX() * 34 + side.getStepX() * 3;
+                int v = lot.v() + lot.sizeV() / 2 + inward.getStepZ() * 34 + side.getStepZ() * 3;
+                stops.add(new Stop(1 + lot.facing().get2DDataValue(),
+                        new BlockPos(site.minX() + u, site.y() + streetY(u, v) + 1, site.minZ() + v), side));
+            }
+        }
+        if (site.isCapital()) {
+            int u = size / 2 - 22;
+            int v = size / 2 + 18;
+            stops.add(new Stop(5, new BlockPos(site.minX() + u, site.y() + streetY(u, v) + 1, site.minZ() + v), Direction.EAST));
+        }
     }
 
     private int avenue() {
@@ -340,7 +406,9 @@ public final class CityPlan {
             for (int v = 16; v < size - 16; v += 7) {
                 Ground here = ground(u, v);
                 if (here == Ground.STREET || here == Ground.AVENUE || here == Ground.PLAZA) {
-                    streetPoints.add(new BlockPos(site.minX() + u, site.y() + streetY(u, v) + 1, site.minZ() + v));
+                    BlockPos point = new BlockPos(site.minX() + u, site.y() + streetY(u, v) + 1, site.minZ() + v);
+                    streetPoints.add(point);
+                    streetCells.computeIfAbsent(cell(u) * STREET_CELLS + cell(v), key -> new ArrayList<>()).add(point);
                 }
             }
         }

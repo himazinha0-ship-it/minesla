@@ -4,9 +4,16 @@ import static dev.minesla.rpg.test.SmokeClient.command;
 import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
 
+import dev.minesla.rpg.client.UiButton;
+import dev.minesla.rpg.client.kingdom.QuestLogScreen;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.Lot;
+import dev.minesla.rpg.kingdom.people.Citizen;
+import dev.minesla.rpg.kingdom.people.CityLife;
+import dev.minesla.rpg.kingdom.people.Job;
+import dev.minesla.rpg.kingdom.people.Resident;
+import dev.minesla.rpg.kingdom.people.Residents;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.List;
@@ -54,6 +61,7 @@ final class KingdomSmoke {
                     shot(5, "cidade-" + i + "-rua");
                 }
             }
+            case "vida" -> life();
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -88,6 +96,91 @@ final class KingdomSmoke {
                 shot(5, "capital-5-guilda");
             }
         }
+    }
+
+    /** Gente na rua, uma loja, a guilda, o diário, o inventário e a viagem de carruagem. */
+    private static void life() {
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 60");
+        command(1, "minesla coroas @s 5230");
+        command(1, "minesla guilda @s 120");
+        command(1, "time set 4000");
+        command(1, "minesla cidade 0");
+        SmokeClient.settle();
+        step(60, () -> { });
+        look(1, () -> SmokeClient.show(true));
+        shot(100, "vida-1-estacao");
+        look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
+        SmokeClient.settle();
+        shot(200, "vida-2-praca");
+        step(1, () -> System.out.println("[reino] moradores ativos: " + CityLife.count()));
+        look(1, () -> meet(Job.SHOPKEEPER));
+        SmokeClient.settle();
+        step(60, () -> talk(Job.SHOPKEEPER));
+        shot(20, "vida-3-loja");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> meet(Job.CLERK));
+        SmokeClient.settle();
+        step(60, () -> talk(Job.CLERK));
+        shot(20, "vida-4-guilda");
+        step(1, () -> press(3));
+        step(10, () -> press(3));
+        step(10, () -> press(1));
+        shot(20, "vida-5-missoes");
+        step(1, () -> press(2));
+        shot(10, "vida-6-rank");
+        step(1, () -> Minecraft.getInstance().setScreen(new QuestLogScreen()));
+        shot(10, "vida-7-diario");
+        step(1, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "vida-8-inventario");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        command(1, "minesla cidade 0");
+        SmokeClient.settle();
+        step(80, () -> talk(Job.COACHMAN));
+        shot(20, "vida-9-destinos");
+        step(1, () -> KingdomSmoke.ride());
+        for (int i = 0; i < 22; i++) {
+            shot(9, "viagem-" + (char) ('a' + i));
+        }
+        shot(200, "viagem-fim");
+    }
+
+    private static void stand(BlockPos at, BlockPos toward) {
+        SmokeClient.view(Vec3.atBottomCenterOf(CityPlan.of(sites.getFirst()).streetAt(at.getX(), at.getZ())).add(0, 1.7, 0), toward.above(2));
+    }
+
+    private static void meet(Job job) {
+        Resident person = Residents.of(sites.getFirst()).stream().filter(each -> each.job() == job).findFirst().orElseThrow();
+        Vec3 front = Vec3.atBottomCenterOf(person.work()).add(Vec3.atLowerCornerOf(person.facing().getNormal()).scale(2.6));
+        SmokeClient.view(front.add(0, 1.62, 0), person.work().above());
+    }
+
+    private static void talk(Job job) {
+        var minecraft = Minecraft.getInstance();
+        minecraft.level.getEntitiesOfClass(Citizen.class, minecraft.player.getBoundingBox().inflate(9)).stream()
+                .filter(person -> person.skin().contains(job.id())).findFirst().ifPresentOrElse(
+                        person -> minecraft.gameMode.interact(minecraft.player, person, net.minecraft.world.InteractionHand.MAIN_HAND),
+                        () -> System.out.println("[reino] ninguem para conversar: " + job));
+    }
+
+    private static void press(int button) {
+        var screen = Minecraft.getInstance().screen;
+        if (screen != null && button < screen.children().size() && screen.children().get(button) instanceof UiButton widget) {
+            widget.onPress();
+        }
+    }
+
+    private static void ride() {
+        var minecraft = Minecraft.getInstance();
+        minecraft.setScreen(null);
+        var server = minecraft.getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            dev.minesla.rpg.kingdom.Journey.change(player, before -> before.visit(sites.get(5).key()));
+            player.serverLevel().getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(9)).stream()
+                    .filter(person -> person.resident().job() == Job.COACHMAN).findFirst()
+                    .ifPresent(driver -> dev.minesla.rpg.kingdom.travel.Travel.ride(player, driver, sites.get(5).key() + ":0"));
+        });
     }
 
     private static void weigh(String name, Runnable go) {

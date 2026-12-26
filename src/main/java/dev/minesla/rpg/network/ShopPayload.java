@@ -1,0 +1,32 @@
+package dev.minesla.rpg.network;
+
+import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.kingdom.city.ShopKind;
+import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
+/** Abre ou atualiza uma loja. {@code sells} é o que ela vende e {@code buys} o que ela compra. */
+public record ShopPayload(int keeper, String name, ShopKind kind, List<Row> sells, List<Row> buys) implements CustomPacketPayload {
+    public static final Type<ShopPayload> TYPE = new Type<>(Minesla.id("shop"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ShopPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ShopPayload::keeper, ByteBufCodecs.STRING_UTF8, ShopPayload::name, NeoForgeStreamCodecs.enumCodec(ShopKind.class),
+            ShopPayload::kind, Row.STREAM_CODEC.apply(ByteBufCodecs.list()), ShopPayload::sells, Row.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            ShopPayload::buys, ShopPayload::new);
+
+    /** @param left quantas trocas ainda cabem hoje */
+    public record Row(int index, ItemStack stack, int price, int left) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Row::index, ItemStack.STREAM_CODEC, Row::stack, ByteBufCodecs.VAR_INT, Row::price,
+                ByteBufCodecs.VAR_INT, Row::left, Row::new);
+    }
+
+    @Override
+    public Type<ShopPayload> type() {
+        return TYPE;
+    }
+}

@@ -27,10 +27,15 @@ public final class CityBuilder {
     public static void build(ChunkAccess chunk, List<Site> sites) {
         ChunkPos pos = chunk.getPos();
         for (Site site : sites) {
-            if (site.distance(pos.getMiddleBlockX(), pos.getMiddleBlockZ()) > Site.MARGIN + 16) {
+            int distance = site.distance(pos.getMiddleBlockX(), pos.getMiddleBlockZ());
+            if (distance > Site.MARGIN + 40) {
                 continue;
             }
             CityPlan plan = CityPlan.of(site);
+            if (distance > Site.MARGIN + 16) {
+                snow(chunk, plan);
+                return;
+            }
             for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
                 for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {
                     column(chunk, plan, x, z);

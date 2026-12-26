@@ -1,0 +1,68 @@
+{
+  "sells": [
+    {
+      "item": "minesla:northern_stew",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:hot_tea",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:cooked_beef",
+      "count": 2,
+      "price": 8,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:cooked_salmon",
+      "count": 2,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:baked_potato",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 2,
+      "price": 16,
+      "limit": 12
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:beef",
+      "count": 4,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:salmon",
+      "count": 4,
+      "price": 4,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:potato",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:carrot",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    }
+  ]
+}

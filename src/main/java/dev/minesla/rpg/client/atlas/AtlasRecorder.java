@@ -37,7 +37,7 @@ import org.slf4j.Logger;
  * tick; juntar, desenhar e gravar em disco fica com uma thread separada.
  */
 public final class AtlasRecorder {
-    private static final int CHUNKS_PER_TICK = 6;
+    private static final int CHUNKS_PER_TICK = 4;
     /** De tempos em tempos, os chunks em volta do jogador são lidos de novo, para mostrar o que foi construído. */
     private static final int REFRESH_TICKS = 40;
     private static final int SAVE_TICKS = 1200;

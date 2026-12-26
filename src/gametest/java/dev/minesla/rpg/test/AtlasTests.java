@@ -9,6 +9,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.client.atlas.AtlasIcon;
 import dev.minesla.rpg.client.atlas.AtlasMarkers;
 import dev.minesla.rpg.client.atlas.AtlasTiles;
+import dev.minesla.rpg.client.atlas.MapView;
 import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
@@ -50,8 +51,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class AtlasTests {
     private static final String PLATFORM = "platform";
     private static final String WORLD = "minecraft:overworld";
-    private static final Site CAPITAL = new Site(0, 0, 70, -5000, 1);
-    private static final Site TOWN = new Site(3, 2000, 70, -6000, 2);
+    private static final Site CAPITAL = new Site(Country.NEVARIA, 0, 0, 70, -5000, 1);
+    private static final Site TOWN = new Site(Country.NEVARIA, 3, 2000, 70, -6000, 2);
 
     private static int[] chunk(int color, int y) {
         int[] colors = new int[16];
@@ -221,6 +222,32 @@ public final class AtlasTests {
         near(helper, AtlasMarkers.in(Level.OVERWORLD).size(), 0, "lista apagada");
         near(helper, AtlasMarkers.in(Level.NETHER).size(), 1, "a lista de outro sistema fica");
         AtlasMarkers.clear();
+        helper.succeed();
+    }
+
+    /** Zoom e arrasto: o ponto embaixo do mouse não foge, o mundo cabe inteiro e o mapa não sai dele. */
+    @GameTest(template = PLATFORM)
+    public static void mapFollowsTheMouse(GameTestHelper helper) {
+        MapView view = new MapView(10, 26, 400, 180, 500_000, 1200, -5000, 4);
+        double x = view.worldX(300);
+        double z = view.worldZ(60);
+        for (int i = 0; i < 6; i++) {
+            view.zoom(300, 60, 1.25);
+        }
+        for (int i = 0; i < 10; i++) {
+            view.zoom(300, 60, 0.8);
+        }
+        near(helper, view.worldX(300), x, "x embaixo do mouse");
+        near(helper, view.worldZ(60), z, "z embaixo do mouse");
+        near(helper, view.screenX(x), 300, "ida e volta");
+        double grabbed = view.worldX(100);
+        view.drag(50, 0);
+        near(helper, view.worldX(150), grabbed, "o mapa acompanha o arrasto");
+        view.show(0, 0, 1e9);
+        helper.assertTrue(view.worldZ(26) < -250_000 && view.worldZ(206) > 250_000 && view.worldX(10) < -250_000, "o mundo nao cabe inteiro");
+        view.show(9e9, -9e9, 10);
+        near(helper, view.worldX(410), 250_000, "borda leste");
+        near(helper, view.worldZ(26), -250_000, "borda norte");
         helper.succeed();
     }
 

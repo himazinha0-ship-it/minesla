@@ -267,7 +267,7 @@ public final class AtlasScreen extends Screen {
             for (Site site : AtlasRecorder.sites()) {
                 Discoveries.City city = Discoveries.City.of(site);
                 if (site.isCapital()) {
-                    marks.add(new Mark(Component.translatable(city.key()), site.x(), site.z(), CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
+                    marks.add(new Mark(site.displayName(), site.x(), site.z(), CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
                     boolean close = site.size() / 4.0 / view.scale() >= QUARTER_LABELS;
                     if (site.size() / view.scale() >= 70) {
                         for (Discoveries.Quarter quarter : known.quarters()) {
@@ -278,7 +278,7 @@ public final class AtlasScreen extends Screen {
                         }
                     }
                 } else if (known.cities().contains(city)) {
-                    marks.add(new Mark(Component.translatable(city.key()), site.x(), site.z(), CITY_COLOR, AtlasIcon.CITY, 2, true));
+                    marks.add(new Mark(site.displayName(), site.x(), site.z(), CITY_COLOR, AtlasIcon.CITY, 2, true));
                 }
             }
         }

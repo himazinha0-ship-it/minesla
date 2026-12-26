@@ -48,10 +48,13 @@ final class AtlasSmoke {
         for (int i = 0; i < 9; i++) {
             int index = i;
             step(1, () -> fly(site(0).x() + (index % 3 - 1) * 330, site(0).z() + (index / 3 - 1) * 330));
-            step(120, () -> { });
             if (i == 0) {
-                shot(1, "atlas-04-nome-na-tela");
+                step(1, () -> Minecraft.getInstance().options.hideGui = false);
+                for (int wait = 0; wait < 4; wait++) {
+                    shot(20, "atlas-04-nome-na-tela-" + wait);
+                }
             }
+            step(120, () -> { });
         }
         settle();
         for (int i = 1; i < 6; i++) {

@@ -362,6 +362,18 @@ O dano das explosões diminui longe do centro. Bosses não são puxados por Fend
 
 ![Buraco Negro](imagens/buraco-negro.jpg)
 
+## Atlas do Viajante
+
+O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e um Cristal de Mana na bancada, em qualquer posição, e abra com o botão direito.
+
+- **O desenho:** tudo o que carrega em volta de você entra no mapa, mesmo sem o Atlas no inventário. O que você nunca viu fica cinza.
+- **Mover:** arraste com o mouse. A roda do mouse, ou `+` e `-`, aproxima e afasta. **Eu** volta para onde você está.
+- **Dimensões:** o mundo normal, o Nether e o End têm mapas separados, nos botões do alto.
+- **Países e capitais:** as fronteiras dos quatro países e as capitais já construídas aparecem desde o começo.
+- **Lugares:** cidades, bairros da capital e dungeons ganham uma marca quando você entra neles, e o nome aparece na tela. Passe o mouse sobre uma marca para ver o nome e a posição.
+
+O desenho fica no seu computador, na pasta `minesla_atlas` do jogo, separado por mundo. As marcas ficam salvas no mundo, com o seu personagem.
+
 ## Mochilas
 
 | Mochila | Espaços | Como fazer |

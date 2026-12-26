@@ -1,5 +1,6 @@
 package dev.minesla.rpg.dungeon;
 
+import dev.minesla.rpg.kingdom.KingdomEvents;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,9 @@ public final class Arenas {
     }
 
     public static boolean isProtected(Level level, BlockPos pos) {
+        if (KingdomEvents.isCity(level, pos)) {
+            return true;
+        }
         Map<BlockPos, AABB> areas = PROTECTED.get(level.dimension());
         if (areas == null || areas.isEmpty()) {
             return false;

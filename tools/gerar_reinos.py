@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera os biomas, as árvores e as tags de Nevária. Uso: python3 tools/gerar_reinos.py"""
-from gerar_dados import DATA, MOD, write
+from gerar_dados import ASSETS, DATA, MOD, write
+from textos_reinos import texts
 
 import json
 import os
@@ -127,7 +128,98 @@ def tags():
     add_to_tag("minecraft/tags/block/mineable/hoe.json", MOD + "blue_spruce_leaves")
 
 
+# Uma loja: o que vende e o que compra, em (item, quantidade, Coroas, trocas por dia[, país]).
+SHOPS = {
+    "weapons": ([(MOD + "frostfang", 1, 400, 1, "nevaria"), (MOD + "glacier_halberd", 1, 520, 1, "nevaria"), ("iron_sword", 1, 45, 3), ("bow", 1, 40, 2),
+                 ("crossbow", 1, 60, 2), ("arrow", 16, 14, 16), ("shield", 1, 35, 2), (MOD + "mithril_sword", 1, 220, 1), (MOD + "mithril_battleaxe", 1, 240, 1)],
+                [(MOD + "mithril_ingot", 1, 12, 32), (MOD + "orichalcum_ingot", 1, 30, 16), ("iron_ingot", 4, 6, 24)]),
+    "armor": ([(MOD + f"nevaria_guard_{piece}", 1, price, 1, "nevaria") for piece, price in (("helmet", 240), ("chestplate", 400), ("leggings", 340), ("boots", 220))]
+              + [("iron_helmet", 1, 50, 2), ("iron_chestplate", 1, 80, 2), ("iron_leggings", 1, 70, 2), ("iron_boots", 1, 45, 2)],
+              [("iron_ingot", 4, 6, 24), ("leather", 4, 5, 32), (MOD + "mithril_ingot", 1, 12, 32)]),
+    "tools": ([("iron_pickaxe", 1, 40, 2), ("iron_axe", 1, 40, 2), ("iron_shovel", 1, 25, 2), ("shears", 1, 18, 2), ("bucket", 1, 25, 4), ("torch", 16, 8, 32),
+               ("ladder", 8, 6, 16), ("flint_and_steel", 1, 12, 2), (MOD + "mithril_pickaxe", 1, 200, 1)],
+              [("coal", 8, 6, 24), ("redstone", 8, 8, 24), ("copper_ingot", 8, 7, 24)]),
+    "food": ([(MOD + "northern_stew", 1, 8, 16, "nevaria"), (MOD + "hot_tea", 1, 6, 16, "nevaria"), ("cooked_beef", 2, 8, 24), ("cooked_salmon", 2, 6, 24), ("baked_potato", 4, 6, 24),
+              ("golden_carrot", 2, 16, 12)],
+             [("beef", 4, 5, 24), ("salmon", 4, 4, 24), ("potato", 8, 4, 32), ("carrot", 8, 4, 32)]),
+    "bakery": ([(MOD + "honey_bread", 1, 7, 16, "nevaria"), ("bread", 2, 5, 32), ("cookie", 8, 6, 16), ("cake", 1, 25, 2), ("pumpkin_pie", 2, 9, 16)],
+               [("wheat", 8, 5, 32), ("egg", 8, 4, 16), ("sugar", 8, 4, 16), ("honey_bottle", 1, 4, 16)]),
+    "potions": ([("glass_bottle", 4, 5, 16), ("experience_bottle", 1, 15, 16), ("golden_apple", 1, 90, 3), ("milk_bucket", 1, 20, 4), ("fermented_spider_eye", 1, 10, 8)],
+                [("nether_wart", 8, 10, 16), ("blaze_powder", 2, 8, 16), ("glowstone_dust", 8, 8, 16), ("ghast_tear", 1, 25, 8), ("spider_eye", 4, 4, 24)]),
+    "magic": ([(MOD + "mana_crystal", 1, 20, 8), (MOD + "arcane_core", 1, 350, 1), (MOD + "apprentice_ice_staff", 1, 180, 1), ("book", 2, 8, 16), ("lapis_lazuli", 8, 14, 16),
+               ("ender_pearl", 1, 20, 8)],
+              [(MOD + "mana_crystal", 1, 8, 32), ("amethyst_shard", 4, 6, 24), ("ender_pearl", 1, 8, 16), ("lapis_lazuli", 8, 6, 24)]),
+    "building": ([("stone_bricks", 32, 10, 32), ("calcite", 16, 10, 32), ("polished_diorite", 16, 8, 32), ("glass", 16, 10, 32), ("dark_prismarine", 16, 24, 16), ("lantern", 4, 10, 16),
+                  ("white_terracotta", 16, 12, 16)],
+                 [("spruce_log", 16, 8, 32), ("cobblestone", 64, 5, 16), ("clay_ball", 16, 6, 16), ("sand", 32, 5, 16)]),
+    "farm": ([("wheat_seeds", 8, 4, 16), ("sweet_berries", 8, 5, 16), ("bone_meal", 8, 6, 24), ("spruce_sapling", 2, 4, 16), ("beehive", 1, 30, 2), ("lead", 1, 10, 4), ("hay_block", 4, 14, 8)],
+             [("wheat", 8, 5, 32), ("potato", 8, 4, 32), ("beetroot", 8, 4, 32), ("wool", 4, 4, 0), ("sweet_berries", 16, 5, 24)]),
+    "hunter": ([("leather", 4, 12, 16), ("arrow", 16, 14, 16), ("bow", 1, 40, 2), ("spyglass", 1, 35, 2), ("leather_boots", 1, 20, 2), ("campfire", 1, 8, 8)],
+               [("leather", 4, 5, 32), ("rabbit_hide", 4, 4, 32), ("bone", 8, 5, 24), ("string", 8, 5, 24), ("rotten_flesh", 16, 4, 24), ("gunpowder", 4, 6, 24)]),
+    "jewels": ([("emerald", 1, 14, 16), ("gold_ingot", 1, 12, 16), ("diamond", 1, 90, 3), ("amethyst_block", 2, 16, 8), ("name_tag", 1, 40, 2)],
+               [("emerald", 1, 10, 32), ("gold_ingot", 1, 6, 32), ("diamond", 1, 40, 8), ("quartz", 16, 10, 16)]),
+    "travel": ([(MOD + "traveler_atlas", 1, 60, 1), (MOD + "leather_backpack", 1, 120, 1), ("compass", 1, 20, 2), ("clock", 1, 25, 2), ("saddle", 1, 60, 1), ("lead", 1, 10, 4),
+                ("spruce_boat", 1, 10, 2), ("white_bed", 1, 18, 2), ("torch", 16, 8, 32)],
+               [("paper", 8, 6, 24), ("leather", 4, 5, 32), ("compass", 1, 8, 8)]),
+}
+
+# Missões de Nevária: rank, tipo e o resto como em QuestDef.
+NEVARIA = "nevaria"
+UNDEAD, SPIDER, WOLF, BEAR, TROLL, BANDIT = MOD + "frozen_zombie", MOD + "ice_spider", MOD + "ice_wolf", MOD + "cave_bear", MOD + "snow_troll", MOD + "bandit"
+
+
+def foes(*pairs):
+    return [{"entity": entity, "count": count} for entity, count in pairs]
+
+
+QUESTS = {
+    "furs": dict(rank="F", type="deliver", target=MC + "leather", count=8),
+    "firewood": dict(rank="F", type="deliver", target=MC + "spruce_log", count=24),
+    "berries": dict(rank="F", type="deliver", target=MC + "sweet_berries", count=16),
+    "undead": dict(rank="F", type="hunt", target="#minecraft:undead", count=8),
+    "spiders": dict(rank="F", type="hunt", target="#minesla:spiders", count=5),
+    "parcel_shop": dict(rank="E", type="parcel", place="shop"),
+    "letter_town": dict(rank="E", type="parcel", place="town", coins=160),
+    "cook_stew": dict(rank="E", type="deliver", target=MOD + "northern_stew", count=3),
+    "cook_bread": dict(rank="E", type="deliver", target=MOD + "honey_bread", count=6),
+    "wolves": dict(rank="E", type="hunt", target=WOLF, count=6),
+    "rescue": dict(rank="D", type="rescue", foes=foes((UNDEAD, 2), (WOLF, 2))),
+    "camp": dict(rank="D", type="camp", foes=foes((BANDIT, 5))),
+    "bears": dict(rank="D", type="hunt", target=BEAR, count=3),
+    "mithril": dict(rank="D", type="deliver", target=MOD + "mithril_ingot", count=12),
+    "treasure": dict(rank="C", type="treasure"),
+    "dungeon": dict(rank="C", type="hunt", target="#minesla:overworld_bosses", count=1, coins=400, points=90),
+    "troll": dict(rank="C", type="hunt", target=TROLL, count=1),
+    "stronghold": dict(rank="C", type="camp", foes=foes((BANDIT, 10))),
+    "trial_e": dict(rank="E", type="trial", minutes=5, foes=foes((UNDEAD, 6))),
+    "trial_d": dict(rank="D", type="trial", minutes=5, foes=foes((BANDIT, 6))),
+    "trial_c": dict(rank="C", type="trial", minutes=6, foes=foes((TROLL, 1), (WOLF, 3))),
+}
+
+
+def shops_and_quests():
+    def lines(rows):
+        return [{"item": named(item), "count": count, "price": price, "limit": limit, **({"country": rest[0]} if rest else {})}
+                for item, count, price, limit, *rest in rows if limit]
+    for kind, (sells, buys) in SHOPS.items():
+        write({"sells": lines(sells), "buys": lines(buys)}, f"minesla/shops/{kind}.json")
+    for name, quest in QUESTS.items():
+        write({"country": NEVARIA, **quest}, f"minesla/guild_quests/{name}.json")
+    write({"values": [MC + "spider", MC + "cave_spider", {"id": SPIDER, "required": False}]}, "minesla/tags/entity_type/spiders.json")
+    write({"values": [MOD + "tomb_king", MOD + "corrupted_archmage"]}, "minesla/tags/entity_type/overworld_bosses.json")
+
+
+def lang():
+    for index, language in enumerate(("pt_br", "en_us")):
+        path = ASSETS / f"lang/{language}.json"
+        values = json.loads(path.read_text(encoding="utf-8"))
+        values.update({key: value[index] for key, value in texts().items()})
+        path.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
+    shops_and_quests()
+    lang()
     biomes()
     trees()
     tags()

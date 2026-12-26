@@ -1,15 +1,18 @@
 package dev.minesla.rpg.kingdom.world;
 
+import com.mojang.serialization.Codec;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringRepresentable;
 
 /** Os quatro países do mundo normal. Cada um ocupa um lado inteiro, da região central até a borda. */
-public enum Country {
+public enum Country implements StringRepresentable {
     NEVARIA(0, -1, 0x9CC8FF, true),
     TROVALIA(1, 0, 0xE0A060, false),
     SOLARIA(0, 1, 0xF0C850, false),
     UMBRALIA(-1, 0, 0xA070D8, false);
 
+    public static final Codec<Country> CODEC = StringRepresentable.fromEnum(Country::values);
     /** Metade da faixa neutra de 500 blocos, medida na diagonal entre dois países. */
     public static final double HALF_STRIP = 250 * Math.sqrt(2);
     /** A região em volta do centro não é de ninguém. */
@@ -30,6 +33,11 @@ public enum Country {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return id();
     }
 
     public Component displayName() {

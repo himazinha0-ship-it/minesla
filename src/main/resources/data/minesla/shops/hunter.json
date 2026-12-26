@@ -1,0 +1,78 @@
+{
+  "sells": [
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 12,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 16,
+      "price": 14,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 40,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "price": 35,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "count": 1,
+      "price": 20,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:campfire",
+      "count": 1,
+      "price": 8,
+      "limit": 8
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 4,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 8,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 16,
+      "price": 4,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    }
+  ]
+}

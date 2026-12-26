@@ -1,0 +1,121 @@
+package dev.minesla.rpg.kingdom.trade;
+
+import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.people.Citizen;
+import dev.minesla.rpg.kingdom.people.Resident;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.network.ShopPayload;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Compra e venda com Coroas. O servidor confere preço, limite do dia, dinheiro e itens. */
+public final class Shop {
+    private Shop() {}
+
+    public static void open(ServerPlayer player, Citizen keeper) {
+        Resident person = keeper.resident();
+        ShopStock stock = ShopStock.of(person.shop());
+        PacketDistributor.sendToPlayer(player, new ShopPayload(keeper.getId(), person.name(), person.shop(),
+                rows(player, person, stock.sells(), "b"), rows(player, person, stock.buys(), "s")));
+    }
+
+    private static List<ShopPayload.Row> rows(ServerPlayer player, Resident person, List<ShopStock.Line> lines, String side) {
+        List<ShopPayload.Row> rows = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            ShopStock.Line line = lines.get(i);
+            if (line.fits(person.site().country())) {
+                rows.add(new ShopPayload.Row(i, new ItemStack(item(line), line.count()), line.price(), left(player, person.site().country(), line, side)));
+            }
+        }
+        return rows;
+    }
+
+    private static Item item(ShopStock.Line line) {
+        return BuiltInRegistries.ITEM.get(line.item());
+    }
+
+    private static String counter(Country country, ShopStock.Line line, String side) {
+        return side + ":" + country.id() + ":" + line.item();
+    }
+
+    private static int left(ServerPlayer player, Country country, ShopStock.Line line, String side) {
+        return Math.max(0, line.limit() - Journey.get(player).count(counter(country, line, side), Journey.today(player)));
+    }
+
+    /** @param action {@code buy} ou {@code sell}, do ponto de vista do jogador */
+    public static void trade(ServerPlayer player, Citizen keeper, String action, String detail, int amount) {
+        Resident person = keeper.resident();
+        ShopStock stock = ShopStock.of(person.shop());
+        boolean buying = action.equals("buy");
+        List<ShopStock.Line> lines = buying ? stock.sells() : stock.buys();
+        int index;
+        try {
+            index = Integer.parseInt(detail);
+        } catch (NumberFormatException exception) {
+            return;
+        }
+        Country country = person.site().country();
+        if (!buying && !action.equals("sell") || index < 0 || index >= lines.size() || !lines.get(index).fits(country)) {
+            return;
+        }
+        ShopStock.Line line = lines.get(index);
+        String side = buying ? "b" : "s";
+        int times = Math.clamp(amount, 1, 64);
+        times = Math.min(times, left(player, country, line, side));
+        times = Math.min(times, buying ? Journey.get(player).coins() / line.price() : held(player.getInventory(), item(line)) / line.count());
+        if (times > 0) {
+            int total = times;
+            Journey.change(player, before -> before.withCoins((long) (buying ? -line.price() : line.price()) * total)
+                    .counted(counter(country, line, side), total, Journey.today(player)));
+            if (buying) {
+                for (int left = total * line.count(); left > 0; ) {
+                    ItemStack stack = new ItemStack(item(line));
+                    stack.setCount(Math.min(left, stack.getMaxStackSize()));
+                    left -= stack.getCount();
+                    if (!player.getInventory().add(stack)) {
+                        player.drop(stack, false);
+                    }
+                }
+            } else {
+                remove(player.getInventory(), item(line), total * line.count());
+            }
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, buying ? 1.2F : 1.5F);
+        } else {
+            player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
+        }
+        open(player, keeper);
+    }
+
+    /** Só pilhas sem dano nem dados próprios: ninguém vende sem querer a espada encantada. */
+    private static boolean sellable(ItemStack stack, Item item) {
+        return stack.is(item) && stack.getComponentsPatch().isEmpty();
+    }
+
+    private static int held(Inventory inventory, Item item) {
+        int total = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            total += sellable(stack, item) ? stack.getCount() : 0;
+        }
+        return total;
+    }
+
+    private static void remove(Inventory inventory, Item item, int amount) {
+        for (int i = 0; i < inventory.getContainerSize() && amount > 0; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (sellable(stack, item)) {
+                int taken = Math.min(amount, stack.getCount());
+                stack.shrink(taken);
+                amount -= taken;
+            }
+        }
+    }
+}

@@ -7,6 +7,8 @@ import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
+import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -55,6 +57,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
         NeoForge.EVENT_BUS.register(KingdomEvents.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
+        NeoForge.EVENT_BUS.register(QuestScenes.class);
+        NeoForge.EVENT_BUS.register(Travel.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

@@ -1,0 +1,76 @@
+{
+  "sells": [
+    {
+      "item": "minesla:nevaria_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_chestplate",
+      "count": 1,
+      "price": 400,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_leggings",
+      "count": 1,
+      "price": 340,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "count": 1,
+      "price": 50,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "price": 80,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1,
+      "price": 70,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1,
+      "price": 45,
+      "limit": 2
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minesla:mithril_ingot",
+      "count": 1,
+      "price": 12,
+      "limit": 32
+    }
+  ]
+}

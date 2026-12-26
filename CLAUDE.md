@@ -95,6 +95,10 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   vencido, mob fora do lugar volta, Pacífico abre e o portão deixa entrar quem está fora. As dungeons não têm mais geradores de mobs; só as ruínas.
 - **Mobs das dungeons:** 4 por dungeon em `MobKind`, golpes em `MobAttacks`, com ticks de impacto iguais aos de `gerar_mobs.py`. O dano
   recebido é dividido por até 4 e o causado sobe até 3x conforme o nível do jogador. `Foes.Striker` é o que bosses e mobs têm em comum.
+- **Atlas:** o cliente desenha o que carrega (`AtlasRecorder`, 16 cores por chunk na thread do jogo) e uma thread própria junta e grava em
+  `minesla_atlas/<id do mundo>` (`AtlasTiles`: 1 pixel vale 4, 16, 64 ou 256 blocos). O servidor só manda o id do mundo e as cidades, sem
+  sementes, porque a conta de `Hash.mix` pode ser desfeita. Lugares visitados ficam em `Discoveries`, conferidos a cada 2 s por
+  `AtlasService`. Missões e caçadas põem alvos com `AtlasMarkers.set(id, lista)`. `-Proteiro=atlas` tira as imagens da tela.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).

@@ -32,11 +32,7 @@ public record Discoveries(Set<City> cities, Set<Quarter> quarters, Set<Dungeon> 
                 byOrdinal(Country.class), City::country, ByteBufCodecs.VAR_INT, City::index, City::new);
 
         public static City of(Site site) {
-            return new City(Country.at(site.x(), site.z()), site.index());
-        }
-
-        public String key() {
-            return "city.minesla." + (country == null ? "unknown" : country.id()) + "." + index;
+            return new City(site.country(), site.index());
         }
     }
 

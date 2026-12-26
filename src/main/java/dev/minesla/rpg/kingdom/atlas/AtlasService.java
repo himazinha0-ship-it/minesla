@@ -59,7 +59,7 @@ public final class AtlasService {
 
     /** A conta que faz a semente de uma cidade pode ser desfeita até chegar à do mundo, então ela nunca sai do servidor. */
     public static List<Site> withoutSeeds(List<Site> sites) {
-        return sites.stream().map(site -> new Site(site.index(), site.x(), site.y(), site.z(), 0)).toList();
+        return sites.stream().map(site -> new Site(site.country(), site.index(), site.x(), site.y(), site.z(), 0)).toList();
     }
 
     /** Anota a cidade, o bairro e a dungeon em que o jogador está e mostra o nome do que for novo. */
@@ -71,13 +71,13 @@ public final class AtlasService {
         BlockPos at = player.blockPosition();
         for (Site site : sites) {
             Discoveries.City city = Discoveries.City.of(site);
-            if (site.distance(at.getX(), at.getZ()) > 0 || city.country() == null) {
+            if (site.distance(at.getX(), at.getZ()) > 0) {
                 continue;
             }
             Discoveries known = after;
             after = after.with(city);
             if (after != known) {
-                title = Component.translatable(city.key());
+                title = site.displayName();
                 subtitle = city.country().displayName();
             }
             if (site.isCapital()) {

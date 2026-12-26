@@ -75,7 +75,7 @@ public final class GearTests {
                 made.add(recipe.value().getResultItem(helper.getLevel().registryAccess()).getItem()));
         for (Item item : ours()) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
-            if (!name.endsWith("_ore") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
+            if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof BossWeaponItem) && !name.equals("archmage_eye")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }

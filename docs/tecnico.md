@@ -43,6 +43,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `boss` | Os seis bosses e os golpes deles | `BossKind`, `BossMoves`, `BossEntity` |
 | `dungeon` | Geração das estruturas, salas trancadas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
+| `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
