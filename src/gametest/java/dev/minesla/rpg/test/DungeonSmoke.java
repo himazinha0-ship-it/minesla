@@ -5,16 +5,15 @@ import static dev.minesla.rpg.test.SmokeClient.settle;
 import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
 
+import dev.minesla.rpg.dungeon.DungeonPiece;
 import dev.minesla.rpg.dungeon.DungeonTheme;
-import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -71,30 +70,36 @@ final class DungeonSmoke {
             seals = List.of();
             var server = Minecraft.getInstance().getSingleplayerServer();
             server.execute(() -> {
-                List<BlockPos> found = new ArrayList<>();
-                for (int x = -1; x <= 12; x++) {
-                    for (int z = -3; z <= 3; z++) {
-                        BlockPos at = dungeon.start().offset(x * 15, -1, z * 15);
-                        BlockEntity entity = server.overworld().hasChunkAt(at) ? server.overworld().getBlockEntity(at) : null;
-                        if (entity instanceof SealBlockEntity) {
-                            found.add(entity.getBlockPos().above());
-                        }
-                    }
-                }
-                seals = found;
+                seals = QuestDungeonTests.seals(server.overworld(), dungeon).stream().map(BlockPos::above)
+                        .sorted(Comparator.comparingInt(at -> -at.getY())).toList();
             });
         });
         SmokeClient.until(() -> !seals.isEmpty());
-        for (int i = 0; i < 3; i++) {
-            int room = i;
-            step(5, () -> SmokeClient.view(Vec3.atCenterOf(seals.get(Math.min(room, seals.size() - 1))).add(-4.6, 2.6, -4.4),
-                    seals.get(Math.min(room, seals.size() - 1)).offset(1, 0, 1)));
+        for (int i = 0; i < 4; i++) {
+            int part = i;
+            // Espalhadas do andar de cima ao de baixo.
+            step(5, () -> look(seals.get(part * (seals.size() - 1) / 3), 2.6));
+            settle();
             shot(25, name + "-3-sala-" + i);
         }
+        step(5, () -> look(stairs(), 3.4));
+        shot(25, name + "-3-escada-baixo");
+        step(5, () -> look(stairs().above(12), 4.4));
+        shot(25, name + "-3-escada-cima");
+        step(5, () -> SmokeClient.view(dungeon.arena().add(-10, 6, -9), BlockPos.containing(dungeon.arena().add(2, 1, 2))));
+        settle();
         step(5, () -> SmokeClient.view(dungeon.arena().add(-10, 6, -9), BlockPos.containing(dungeon.arena().add(2, 1, 2))));
         shot(25, name + "-4-boss");
         step(5, () -> SmokeClient.view(dungeon.arena().add(9, 3, 8), BlockPos.containing(dungeon.arena().add(-3, 1, -2))));
         shot(20, name + "-5-boss");
+    }
+
+    private static void look(BlockPos room, double high) {
+        SmokeClient.view(Vec3.atCenterOf(room).add(-4.9, high, -4.7), room.offset(1, 0, 1));
+    }
+
+    private static BlockPos stairs() {
+        return dungeon.pieces().stream().filter(DungeonPiece::isStairs).findFirst().orElseThrow().center();
     }
 
     private static void escape(String name) {
@@ -110,8 +115,8 @@ final class DungeonSmoke {
         shot(60, name + "-fuga-00-boss");
         shot(40, name + "-fuga-01-boss");
         step(1, () -> Minecraft.getInstance().player.connection.sendCommand("kill @e[type=minesla:" + dungeon.theme().boss().id() + "]"));
-        for (int i = 0; i < 57; i++) {
-            shot(i >= 33 && i < 45 ? 1 : 5, name + "-fuga-" + (i + 10));
+        for (int i = 0; i < 74; i++) {
+            shot(i >= 50 && i < 62 ? 1 : 5, name + "-fuga-" + (i + 10));
         }
         SmokeClient.until(() -> Minecraft.getInstance().screen != null);
         shot(5, name + "-saque");

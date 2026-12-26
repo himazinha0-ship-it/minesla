@@ -26,3 +26,8 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30 encantamentos em livros, nas dungeons e nas missões da guilda. Bosses, aventureiros e procurados ficaram mais
   resistentes perto do nível 300, para o Arquimago continuar caindo em 10 golpes com tudo no máximo. Não conferido: som, multiplayer de verdade e Windows.
 - **Versão 0.11.0 (pedido do Ever em 26/12/2026):** 30 encantamentos próprios em livros. Não conferido: som, multiplayer de verdade e o equilíbrio jogando.
+- **Dungeons das missões em andares, quebra-selos e XP nas missões (pedidos do Ever em 26/12/2026):** de 2 andares no E a 5 a 8 no S. Entra no jar
+  depois da fase 10. Não conferido: som, multiplayer, FPS no computador do Ever e quanto tempo uma dungeon S leva jogando de verdade.
+- **Dungeons base maiores (pedido do Ever em 26/12/2026):** 2 a 3 andares de 24 a 28 salas nas quatro de salas; andares com 2,5 vezes a área nas torres. As salas dos
+  bosses continuam iguais. Construir custa uns 3 ms por chunk na nuvem. Não conferido: FPS no computador do Ever, multiplayer e quanto tempo cada uma leva jogando.
+- **Versão 0.12.0 (pedidos do Ever em 26/12/2026):** junta as dungeons base e das missões em andares, o quebra-selos e o XP das missões. Falta o Ever testar.

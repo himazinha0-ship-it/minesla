@@ -133,9 +133,15 @@ public final class EscapeScene implements Cinema.Shot {
         ROCKS.add(rock);
     }
 
+    /** Correndo dentro da dungeon. */
+    private boolean isRunning() {
+        return escape.step() == Step.RUN || escape.step() == Step.CLIMB;
+    }
+
     @Override
     public boolean isDark() {
-        return escape.step() == Step.DARK || escape.step() == Step.NIGHT || escape.step() == Step.RUN && age > Step.RUN.ticks - Cinema.FADE;
+        return escape.step() == Step.DARK || escape.step() == Step.TURN || escape.step() == Step.NIGHT
+                || isRunning() && age > escape.step().ticks - Cinema.FADE;
     }
 
     @Override
@@ -146,19 +152,21 @@ public final class EscapeScene implements Cinema.Shot {
         boolean watching = escape.step() == Step.OUT && age > LAND + 6;
         // Corre para o oeste; do lado de fora, no fim, vira para ver a entrada cair.
         Cinema.hold(player, at, watching ? -90 : 90);
-        player.setSprinting(escape.step() == Step.RUN || escape.step() == Step.OUT && age < LEAP);
+        player.setSprinting(isRunning() || escape.step() == Step.OUT && age < LEAP);
         RandomSource random = player.getRandom();
-        if (escape.step() == Step.RUN) {
+        if (isRunning()) {
+            // No primeiro andar o teto é baixo.
+            double roof = escape.step() == Step.RUN ? 11 : 6.5;
             // As pedras vêm logo atrás e cada vez mais perto.
-            double gap = Mth.lerp((double) age / Step.RUN.ticks, 2.5, -1.5);
+            double gap = Mth.lerp((double) age / escape.step().ticks, 2.5, -1.5);
             for (int i = 0; i < 3; i++) {
-                rock(player, at.add(gap + random.nextDouble() * 7, 6 + random.nextDouble() * 5, random.nextGaussian() * 4));
+                rock(player, at.add(gap + random.nextDouble() * 7, roof - random.nextDouble() * 5, random.nextGaussian() * 4));
             }
             if (age % 5 == 0) {
-                rock(player, at.add(-random.nextDouble() * 5, 11, (random.nextBoolean() ? 1 : -1) * (2.4 + random.nextDouble() * 4)));
+                rock(player, at.add(-random.nextDouble() * 5, roof, (random.nextBoolean() ? 1 : -1) * (2.4 + random.nextDouble() * 4)));
             }
             for (int i = 0; i < 8; i++) {
-                dust(player, at.add(random.nextDouble() * 9 - 2, 1 + random.nextDouble() * 8, random.nextGaussian() * 4), 1);
+                dust(player, at.add(random.nextDouble() * 9 - 2, 1 + random.nextDouble() * (roof - 3), random.nextGaussian() * 4), 1);
             }
         } else if (escape.step() == Step.OUT) {
             if (age == LEAP) {
@@ -184,7 +192,7 @@ public final class EscapeScene implements Cinema.Shot {
     /** Onde o jogador está neste tick. */
     private Vec3 place(float time) {
         return switch (escape.step()) {
-            case RUN -> escape.from().lerp(escape.to(), Math.min(1, time / Step.RUN.ticks));
+            case RUN, CLIMB -> escape.from().lerp(escape.to(), Math.min(1, time / escape.step().ticks));
             case OUT -> {
                 Vec3 way = escape.to().subtract(escape.from());
                 if (time < START) {
@@ -205,7 +213,7 @@ public final class EscapeScene implements Cinema.Shot {
     public Cinema.View view(float partialTick) {
         float time = age + partialTick;
         Vec3 at = place(time);
-        float tremble = escape.step() == Step.RUN ? 0.05F + 0.07F * time / Step.RUN.ticks
+        float tremble = isRunning() ? 0.05F + 0.07F * time / escape.step().ticks
                 : escape.step() == Step.OUT ? 0.16F * (float) Math.exp(-Math.pow((time - LEAP - 4) / 14, 2)) : 0;
         Vec3 jolt = new Vec3(Mth.sin(time * 2.7F), Mth.sin(time * 3.9F + 1), Mth.sin(time * 3.1F + 2)).scale(tremble);
         if (escape.step() == Step.OUT) {
@@ -214,6 +222,10 @@ public final class EscapeScene implements Cinema.Shot {
             Vec3 eye = escape.to().add(-3.2 - back * 2.2, 1.5 + back * 1.1, 3.4 + back * 0.8);
             Vec3 look = at.lerp(escape.from(), 0.25 + 0.35 * back).add(0, 1.3 + back * 0.6, 0);
             return new Cinema.View(eye.add(jolt), look.add(jolt.scale(0.5)));
+        }
+        if (escape.step() == Step.CLIMB) {
+            // De frente e de perto, porque ele passa por uma porta estreita.
+            return new Cinema.View(at.add(-4.2, 1.7, 0.7 - time / 60).add(jolt), at.add(1.2, 1.2, 0).add(jolt.scale(0.5)));
         }
         float progress = time / Step.RUN.ticks;
         Vec3 look = at.add(1.2, 1.3, 0);

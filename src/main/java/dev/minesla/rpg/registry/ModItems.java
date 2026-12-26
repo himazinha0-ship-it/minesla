@@ -25,6 +25,7 @@ import dev.minesla.rpg.gear.StormWeaponItem;
 import dev.minesla.rpg.gear.UmbraliaWeaponItem;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
+import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
@@ -72,6 +73,9 @@ public final class ModItems {
     public static final DeferredItem<CrownItem> CROWN_BAG = ITEMS.registerItem("crown_bag", properties -> new CrownItem(100, properties));
     public static final DeferredItem<OblivionOrbItem> OBLIVION_ORB = ITEMS.registerItem("oblivion_orb",
             OblivionOrbItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+
+    public static final DeferredItem<SealBreakerItem> SEAL_BREAKER = ITEMS.registerItem("seal_breaker",
+            SealBreakerItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
     private static final List<ArmorItem.Type> ARMOR_PIECES =
             List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
@@ -305,6 +309,7 @@ public final class ModItems {
                 case BlockItem chest when chest.getBlock() instanceof DungeonChestBlock -> DECOR;
                 case DecorItem piece -> piece.spec().tab().equals("furniture") ? FURNITURE : DECOR;
                 case TrainingDummy.Kit kit -> DECOR;
+                case SealBreakerItem breaker -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };

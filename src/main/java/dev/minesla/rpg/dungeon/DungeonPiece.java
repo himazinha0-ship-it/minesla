@@ -29,10 +29,12 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class DungeonPiece extends StructurePiece {
     enum Part {
         ENTRANCE(7, 3, 8), ROOM(7, 3, 8), TREASURE(7, 3, 8), ARENA(17, 6, 16), SHAFT(7, 2, 12),
-        TOWER_FLOOR(12, 3, 8), TOWER_TOP(18, 7, 18), RUIN(9, 6, 17),
+        TOWER_FLOOR(18, 3, 8), TOWER_TOP(18, 7, 18), RUIN(9, 6, 17),
+        /** Escada entre dois andares: a sala de baixo e a de cima em uma peça só. */
+        STAIRS(7, 3, 20),
         /** Terreno limpo diante da entrada das dungeons de missão. */
         PORCH(7, 9, 10),
-        /** Patamar e escada diante da porta do santuário. */
+        /** Patamar e escada diante da porta das que não ficam sob a terra. */
         LANDING(7, 14, 6);
 
         private final int half;
@@ -49,27 +51,29 @@ public final class DungeonPiece extends StructurePiece {
     /** Largura de uma sala, contando as paredes. */
     static final int ROOM = 15;
     static final int ARENA = 33;
-    /** Altura de um andar da torre. */
-    static final int FLOOR = 8;
+    /** Do piso de um andar de salas ao do seguinte. */
+    static final int STOREY = 12;
+    /** Em {@code doors}, onde começam as portas marcadas do caminho direto e as da sala de cima de uma escada. */
+    static final int WAY = 4;
+    static final int UPSTAIRS = 8;
+    /** Valor de {@code extra} das salas de passagem, que não trancam. */
+    static final int PASSAGE = 1;
     private static final int WALL = 7;
     private static final int CEILING = 7;
     private static final int ARENA_RADIUS = 15;
     private static final int ARENA_HEIGHT = 14;
-    private static final int TOP_RADIUS = 14;
-    static final double TOWER_RADIUS = 10.4;
-    private static final double STAIR_INNER = 6.4;
-    private static final double STAIR_OUTER = 9.4;
-    private static final double STAIR_SPAN = 1.9;
 
     private final DungeonTheme theme;
     private final Part part;
     private final BlockPos center;
     private final int doors;
-    /** Andar da torre ou profundidade da escada, conforme a parte. */
+    /** Andar da torre, profundidade da escada ou {@link #PASSAGE}, conforme a parte. */
     private final int extra;
+    /** Andar das salas: 0 é o de cima. */
+    private final int floor;
     private final long seed;
 
-    DungeonPiece(DungeonTheme theme, Part part, BlockPos center, int doors, int extra, long seed) {
+    DungeonPiece(DungeonTheme theme, Part part, BlockPos center, int doors, int extra, int floor, long seed) {
         super(ModStructures.PIECE.get(), 0, new BoundingBox(center.getX() - part.half, center.getY() - part.below, center.getZ() - part.half,
                 center.getX() + part.half, center.getY() + part.above + (part == Part.SHAFT ? extra : 0), center.getZ() + part.half));
         this.theme = theme;
@@ -77,6 +81,7 @@ public final class DungeonPiece extends StructurePiece {
         this.center = center;
         this.doors = doors;
         this.extra = extra;
+        this.floor = floor;
         this.seed = seed;
     }
 
@@ -87,6 +92,7 @@ public final class DungeonPiece extends StructurePiece {
         center = new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
         doors = tag.getInt("Doors");
         extra = tag.getInt("Extra");
+        floor = tag.getInt("Floor");
         seed = tag.getLong("Seed");
     }
 
@@ -99,6 +105,7 @@ public final class DungeonPiece extends StructurePiece {
         tag.putInt("Z", center.getZ());
         tag.putInt("Doors", doors);
         tag.putInt("Extra", extra);
+        tag.putInt("Floor", floor);
         tag.putLong("Seed", seed);
     }
 
@@ -110,7 +117,7 @@ public final class DungeonPiece extends StructurePiece {
         switch (part) {
             case ENTRANCE, ROOM, TREASURE -> {
                 shell(brush, WALL, CEILING);
-                doorways(brush, WALL);
+                doorways(brush, WALL, doors);
                 furnish(brush, random);
             }
             case ARENA -> {
@@ -119,12 +126,13 @@ public final class DungeonPiece extends StructurePiece {
                     QuestDecor.arena(brush, theme);
                 }
             }
+            case STAIRS -> stairs(brush, new DungeonBrush(level, box, center.above(STOREY), theme, seed + 1));
             case SHAFT -> shaft(brush);
-            case TOWER_FLOOR -> towerFloor(brush, random);
-            case TOWER_TOP -> towerTop(brush, random);
+            case TOWER_FLOOR -> Towers.floor(brush, theme, extra, random);
+            case TOWER_TOP -> Towers.top(brush, theme, extra, random);
             case RUIN -> Ruins.build(brush, theme, random);
             case PORCH -> QuestDecor.porch(brush);
-            case LANDING -> SanctumDecor.landing(brush);
+            case LANDING -> landing(brush);
         }
     }
 
@@ -135,6 +143,21 @@ public final class DungeonPiece extends StructurePiece {
 
     public boolean isArena() {
         return part == Part.ARENA;
+    }
+
+    /** A sala por onde se entra. */
+    boolean isFirst() {
+        return part == Part.ENTRANCE || part == Part.TOWER_FLOOR && extra == 0;
+    }
+
+    /** 0 é o andar de cima. */
+    public int floor() {
+        return floor;
+    }
+
+    /** Uma escada entre dois andares. O centro é o da sala de baixo. */
+    public boolean isStairs() {
+        return part == Part.STAIRS;
     }
 
     /** A escada e o que aparece na superfície. */
@@ -217,46 +240,68 @@ public final class DungeonPiece extends StructurePiece {
         }
     }
 
-    private boolean hasDoor(int side) {
+    private boolean hasDoor(int doors, int side) {
         // A entrada das dungeons sem escada abre para fora, a oeste.
         return (doors & side) != 0 || part == Part.ENTRANCE && side == DungeonStructure.WEST && theme.layout != Layout.BURIED;
     }
 
-    private void doorways(DungeonBrush brush, int half) {
+    private void doorways(DungeonBrush brush, int half, int doors) {
         for (int along = -2; along <= 2; along++) {
             for (int y = 0; y <= 4; y++) {
                 boolean frame = Math.abs(along) == 2 || y == 4;
-                if (hasDoor(DungeonStructure.NORTH)) {
+                if (hasDoor(doors, DungeonStructure.NORTH)) {
                     brush.door(along, y, -half, frame);
                 }
-                if (hasDoor(DungeonStructure.SOUTH)) {
+                if (hasDoor(doors, DungeonStructure.SOUTH)) {
                     brush.door(along, y, half, frame);
                 }
-                if (hasDoor(DungeonStructure.WEST)) {
+                if (hasDoor(doors, DungeonStructure.WEST)) {
                     brush.door(-half, y, along, frame);
                 }
-                if (hasDoor(DungeonStructure.EAST)) {
+                if (hasDoor(doors, DungeonStructure.EAST)) {
                     brush.door(half, y, along, frame);
                 }
             }
         }
-        if (part == Part.ENTRANCE && theme.layout == Layout.HALLS) {
-            // Um patamar do lado de fora, para dar para chegar à porta.
-            for (int x = half + 1; x <= half + 4; x++) {
-                for (int z = -3; z <= 3; z++) {
-                    brush.wall(-x, -1, z);
-                    brush.foundation(-x, -2, z, 30);
-                    for (int y = 0; y <= 4; y++) {
-                        brush.air(-x, y, z);
+        // O caminho direto até a descida, ou até o boss, tem uma luz sobre a porta e uma faixa no chão.
+        for (int along = 3; along <= half; along++) {
+            int[][] ends = {{0, -along, DungeonStructure.NORTH}, {along, 0, DungeonStructure.EAST}, {0, along, DungeonStructure.SOUTH},
+                    {-along, 0, DungeonStructure.WEST}};
+            for (int[] end : ends) {
+                if ((doors >> WAY & end[2]) != 0) {
+                    brush.set(end[0], -1, end[1], brush.palette.accent());
+                    if (along == half) {
+                        brush.set(end[0], 4, end[1], brush.solidLight());
                     }
                 }
             }
-            brush.set(-half - 2, 0, -3, brush.palette.light());
-            brush.set(-half - 2, 0, 3, brush.palette.light());
         }
     }
 
-    private void furnish(DungeonBrush brush, RandomSource random) {
+    /** Patamar e escada diante da única entrada, para dar para chegar à porta em qualquer terreno. */
+    private static void landing(DungeonBrush brush) {
+        for (int x = -WALL; x <= WALL; x++) {
+            // A porta fica a leste; os quatro primeiros blocos são planos e o resto desce um por bloco.
+            int drop = Math.max(0, WALL - 3 - x);
+            for (int z = -3; z <= 3; z++) {
+                boolean side = Math.abs(z) == 3;
+                for (int y = -drop; y <= 5; y++) {
+                    brush.air(x, y, z);
+                }
+                brush.set(x, -1 - drop, z, side ? brush.palette.wallBroken() : brush.palette.floor());
+                brush.foundation(x, -2 - drop, z, 24);
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            for (int y = 0; y < 4; y++) {
+                brush.set(WALL - 3, y, side * 3, brush.palette.accent());
+            }
+            brush.lamp(WALL - 3, 4, side * 3);
+        }
+    }
+
+    /** Quatro luzes no teto. */
+    private void lights(DungeonBrush brush) {
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sz = -1; sz <= 1; sz += 2) {
                 // Lanternas pendem do teto; os outros blocos de luz ficam embutidos nele.
@@ -267,10 +312,19 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
+    }
+
+    private void furnish(DungeonBrush brush, RandomSource random) {
+        lights(brush);
         if (part == Part.ENTRANCE) {
             return;
         }
-        brush.seal(RoomShape.ROOM, part == Part.TREASURE);
+        if (extra == PASSAGE) {
+            // Sem luta não há prêmio, menos em uma a cada quatro.
+            brush.hasChests = random.nextInt(4) == 0;
+        } else {
+            brush.seal(RoomShape.ROOM, part == Part.TREASURE);
+        }
         if (part == Part.TREASURE) {
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
@@ -399,7 +453,7 @@ public final class DungeonPiece extends StructurePiece {
     private void arena(DungeonBrush brush) {
         int half = ARENA_RADIUS + 1;
         shell(brush, half, ARENA_HEIGHT);
-        doorways(brush, half);
+        doorways(brush, half, doors);
         rings(brush);
         for (int i = 0; i < 8; i++) {
             double angle = (i + 0.5) * Math.PI / 4;
@@ -439,7 +493,7 @@ public final class DungeonPiece extends StructurePiece {
     }
 
     /** Desenho no chão em volta do altar. */
-    private static void rings(DungeonBrush brush) {
+    static void rings(DungeonBrush brush) {
         for (int x = -11; x <= 11; x++) {
             for (int z = -11; z <= 11; z++) {
                 double distance = Math.sqrt(x * x + z * z);
@@ -448,6 +502,51 @@ public final class DungeonPiece extends StructurePiece {
                 } else if (distance < 4) {
                     brush.set(x, -1, z, brush.palette.wall());
                 }
+            }
+        }
+    }
+
+    // Escada entre os andares
+
+    /** Caracol em volta de uma coluna, da sala de baixo ao vão no piso da de cima. */
+    private void stairs(DungeonBrush brush, DungeonBrush above) {
+        for (DungeonBrush each : new DungeonBrush[] {brush, above}) {
+            shell(each, WALL, CEILING);
+            doorways(each, WALL, each == brush ? doors : doors >> UPSTAIRS);
+            lights(each);
+            if (theme.isQuest()) {
+                QuestDecor.trim(each, theme);
+            }
+        }
+        for (int y = 0; y < STOREY + CEILING - 1; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    int ring = Math.max(Math.abs(x), Math.abs(z));
+                    if (ring < 2 && y < STOREY) {
+                        brush.set(x, y, z, y % 5 == 4 ? brush.palette.accent() : brush.palette.wall());
+                    } else if (ring < 3) {
+                        brush.air(x, y, z);
+                    } else if (y >= CEILING && y < STOREY - 1) {
+                        brush.wall(x, y, z);
+                    }
+                }
+            }
+        }
+        for (int step = 1; step <= STOREY * 2; step++) {
+            int[] cell = ringCell((step - 1) % 16);
+            brush.halfStep(cell[0], cell[1], step);
+        }
+        for (int y = 2; y < STOREY; y += 5) {
+            brush.set(1, y, 0, brush.solidLight());
+            brush.set(-1, y, 0, brush.solidLight());
+        }
+        // Em cima, a coluna termina em um marco com luz e quatro postes avisam do vão.
+        above.set(0, 0, 0, above.palette.accent());
+        above.lamp(0, 1, 0);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                above.set(sx * 3, 0, sz * 3, above.palette.accent());
+                above.set(sx * 3, 1, sz * 3, above.palette.slab());
             }
         }
     }
@@ -527,180 +626,5 @@ public final class DungeonPiece extends StructurePiece {
             }
             brush.foundation(-7, top - 1, side * 2, 8);
         }
-    }
-
-    // Torre
-
-    private static double stairProgress(int floor, int x, int z) {
-        double turn = (Math.atan2(z, x) - floor * 2.4) % (Math.PI * 2);
-        return (turn < 0 ? turn + Math.PI * 2 : turn) / STAIR_SPAN;
-    }
-
-    private static boolean onStairPath(double distance) {
-        return distance >= STAIR_INNER && distance < STAIR_OUTER;
-    }
-
-    /** O vão por onde chega a escada do andar de baixo. */
-    private void stairwell(DungeonBrush brush) {
-        for (int x = -10; x <= 10; x++) {
-            for (int z = -10; z <= 10; z++) {
-                double progress = stairProgress(extra - 1, x, z);
-                if (onStairPath(Math.sqrt(x * x + z * z)) && progress > 0.45 && progress < 1) {
-                    int step = (int) (progress * FLOOR * 2) + 1;
-                    for (int y = -4; y < 0; y++) {
-                        if (y * 2 + FLOOR * 2 >= step) {
-                            brush.air(x, y, z);
-                        }
-                    }
-                    brush.halfStep(x, z, step - FLOOR * 2);
-                }
-            }
-        }
-    }
-
-    private void towerFloor(DungeonBrush brush, RandomSource random) {
-        for (int x = -11; x <= 11; x++) {
-            for (int z = -11; z <= 11; z++) {
-                double distance = Math.sqrt(x * x + z * z);
-                if (distance > TOWER_RADIUS) {
-                    continue;
-                }
-                boolean ring = distance > TOWER_RADIUS - 1.2;
-                if (ring) {
-                    brush.wall(x, -1, z);
-                } else {
-                    brush.floor(x, -1, z);
-                }
-                if (extra == 0) {
-                    brush.foundation(x, -2, z, 24);
-                }
-                double angle = Math.atan2(z, x);
-                boolean window = Math.abs(Math.sin(angle * 4 + extra)) < 0.22;
-                for (int y = 0; y < FLOOR - 1; y++) {
-                    if (ring && window && y >= 2 && y <= 4) {
-                        brush.set(x, y, z, theme.boss.color() == 0xA070FF ? Blocks.PURPLE_STAINED_GLASS : Blocks.AIR);
-                    } else if (ring) {
-                        brush.wall(x, y, z);
-                    } else {
-                        brush.air(x, y, z);
-                    }
-                }
-            }
-        }
-        if (extra > 0) {
-            stairwell(brush);
-        } else {
-            for (int x = -11; x <= -8; x++) {
-                for (int z = -2; z <= 2; z++) {
-                    if (x == -11) {
-                        brush.wall(x, -1, z);
-                        brush.foundation(x, -2, z, 24);
-                    }
-                    for (int y = 0; y <= 4; y++) {
-                        if (Math.abs(z) < 2 && y < 4) {
-                            brush.air(x, y, z);
-                        } else if (x == -11) {
-                            brush.set(x, y, z, brush.palette.accent());
-                        }
-                    }
-                }
-            }
-        }
-        for (int x = -10; x <= 10; x++) {
-            for (int z = -10; z <= 10; z++) {
-                double progress = stairProgress(extra, x, z);
-                if (onStairPath(Math.sqrt(x * x + z * z)) && progress < 1) {
-                    brush.halfStep(x, z, (int) (progress * FLOOR * 2) + 1);
-                }
-            }
-        }
-        // Coluna central com luz, e o conteúdo do andar em volta dela, longe da escada.
-        for (int y = 0; y < FLOOR - 1; y++) {
-            brush.set(0, y, 0, y == 3 ? brush.solidLight() : brush.palette.accent());
-        }
-        for (int i = 0; i < 3; i++) {
-            double angle = extra * 2.4 + 3.4 + i * 0.55;
-            int x = Mth.floor(Math.cos(angle) * 8 + 0.5);
-            int z = Mth.floor(Math.sin(angle) * 8 + 0.5);
-            // O primeiro andar tem a porta deste lado.
-            if (extra > 0 || Math.abs(z) > 3) {
-                for (int y = 0; y < 3; y++) {
-                    brush.prop(x, y, z, random);
-                }
-            }
-        }
-        brush.seal(RoomShape.TOWER, false);
-        switch (random.nextInt(3)) {
-            case 0 -> {
-                brush.chest(-3, 0, -3, random, false);
-            }
-            case 1 -> {
-                brush.chest(2, 0, 4, random, extra >= 2);
-            }
-            default -> {
-                for (int side = -1; side <= 1; side += 2) {
-                    for (int y = 0; y < 3; y++) {
-                        brush.prop(side * 3, y, 2, random);
-                        brush.prop(side * 3, y, 3, random);
-                    }
-                }
-                brush.chest(0, 0, 4, random, extra >= 2);
-            }
-        }
-    }
-
-    private void towerTop(DungeonBrush brush, RandomSource random) {
-        boolean dome = theme == DungeonTheme.BROKEN_OBSERVATORY;
-        for (int x = -18; x <= 18; x++) {
-            for (int z = -18; z <= 18; z++) {
-                double distance = Math.sqrt(x * x + z * z);
-                if (distance > 17.4) {
-                    continue;
-                }
-                brush.floor(x, -1, z);
-                // Mísulas: o topo alarga aos poucos a partir da torre.
-                for (int y = 0; y < 6; y++) {
-                    if (distance > TOWER_RADIUS - 1.2 && distance < TOWER_RADIUS + 6.6 - y * 1.3) {
-                        brush.wall(x, -2 - y, z);
-                    }
-                }
-                for (int y = 0; y < 17; y++) {
-                    brush.air(x, y, z);
-                }
-                if (distance > 16.2) {
-                    boolean merlon = Math.sin(Math.atan2(z, x) * 14) > 0;
-                    int tall = merlon ? 3 : 1;
-                    for (int y = 0; y < tall; y++) {
-                        brush.wall(x, y, z);
-                    }
-                }
-            }
-        }
-        rings(brush);
-        if (dome) {
-            // Só metade da cúpula ainda está de pé.
-            for (int x = -17; x <= 17; x++) {
-                for (int z = -17; z <= 17; z++) {
-                    for (int y = 1; y <= 17; y++) {
-                        double distance = Math.sqrt(x * x + y * y + z * z);
-                        if (distance > 16.3 && distance < 17.4 && x + z * 0.4 + brush.noise(x, y, z) * 8 > 7) {
-                            brush.set(x, y, z, brush.noise(z, y, x) > 0.8 ? Blocks.BLUE_STAINED_GLASS : brush.palette.wall());
-                        }
-                    }
-                }
-            }
-        }
-        for (int i = 0; i < 6; i++) {
-            double angle = i * Math.PI / 3 + 0.3;
-            int x = Mth.floor(Math.cos(angle) * 14.6 + 0.5);
-            int z = Mth.floor(Math.sin(angle) * 14.6 + 0.5);
-            int tall = 3 + random.nextInt(5);
-            for (int y = 0; y < tall; y++) {
-                brush.set(x, y, z, brush.palette.accent());
-            }
-            brush.lamp(x, tall, z);
-        }
-        stairwell(brush);
-        brush.altar(theme.boss, TOP_RADIUS, ARENA_HEIGHT);
     }
 }

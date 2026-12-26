@@ -11,7 +11,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -42,11 +46,14 @@ public final class QuestDungeon {
     private final List<Part> parts = new ArrayList<>();
     private final List<DungeonPiece> pieces;
     private final BlockPos arena;
+    private final BoundingBox bounds;
     State state = State.BUILDING;
     int step;
     /** O dono já recebeu a vitória na missão. */
     boolean credited;
     boolean won;
+    /** Alguém usou um quebra-selos: nenhuma sala tranca mais. */
+    boolean unsealed;
     /** Há quantos ticks a sala treme. Não é salvo: depois de reabrir o mundo, treme de novo. */
     int shaking;
 
@@ -60,6 +67,7 @@ public final class QuestDungeon {
         pieces = DungeonStructure.planAt(theme, new WorldgenRandom(new LegacyRandomSource(seed)), start, ground).pieces().stream()
                 .map(piece -> (DungeonPiece) piece).toList();
         arena = pieces.stream().filter(DungeonPiece::isArena).findFirst().orElseThrow().center();
+        bounds = BoundingBox.encapsulatingBoxes(pieces.stream().map(DungeonPiece::getBoundingBox).toList()).orElseThrow();
         // A entrada fica por último: ela só abre quando o resto já existe.
         for (boolean entrance : new boolean[] {false, true}) {
             for (DungeonPiece piece : pieces) {
@@ -80,6 +88,7 @@ public final class QuestDungeon {
         dungeon.step = tag.getInt("Step");
         dungeon.credited = tag.getBoolean("Credited");
         dungeon.won = tag.getBoolean("Won");
+        dungeon.unsealed = tag.getBoolean("Unsealed");
         return dungeon;
     }
 
@@ -95,6 +104,7 @@ public final class QuestDungeon {
         tag.putInt("Step", step);
         tag.putBoolean("Credited", credited);
         tag.putBoolean("Won", won);
+        tag.putBoolean("Unsealed", unsealed);
         return tag;
     }
 
@@ -118,6 +128,10 @@ public final class QuestDungeon {
         return state;
     }
 
+    public List<DungeonPiece> pieces() {
+        return pieces;
+    }
+
     List<Part> parts() {
         return parts;
     }
@@ -132,6 +146,24 @@ public final class QuestDungeon {
         return Vec3.atBottomCenterOf(arena);
     }
 
+    /** Na segunda sala do primeiro andar, que sempre se liga à escada pelo oeste. É onde a fuga continua. */
+    Vec3 corridor() {
+        return Vec3.atBottomCenterOf(start).add(20.5, 0, 0);
+    }
+
+    /** Tira o que estiver no caminho da segunda sala até a escada, para ninguém correr através dos móveis. */
+    void clearWay(ServerLevel level) {
+        for (BlockPos pos : BlockPos.betweenClosed(start.offset(3, -1, -1), start.offset(21, 3, 1))) {
+            BlockState found = level.getBlockState(pos);
+            boolean floor = pos.getY() < start.getY();
+            if (floor ? !found.isSolidRender(level, pos) : !found.isAir()) {
+                Clearable.tryClear(level.getBlockEntity(pos));
+                level.setBlock(pos, floor ? theme.debris().getFirst().defaultBlockState() : Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+    }
+
     /** Dentro da entrada, diante da porta. */
     public Vec3 door() {
         return new Vec3(start.getX() - 3.5, ground, start.getZ() + 0.5);
@@ -143,7 +175,7 @@ public final class QuestDungeon {
     }
 
     public boolean contains(BlockPos pos) {
-        return pieces.stream().anyMatch(piece -> piece.holds(pos));
+        return bounds.isInside(pos) && pieces.stream().anyMatch(piece -> piece.holds(pos));
     }
 
     /** Se o ponto está nas salas ou na escada, abaixo da superfície. */
@@ -151,8 +183,8 @@ public final class QuestDungeon {
         return pos.getY() < ground - 1 && contains(pos);
     }
 
-    BoundingBox bounds() {
-        return BoundingBox.encapsulatingBoxes(pieces.stream().map(DungeonPiece::getBoundingBox).toList()).orElseThrow();
+    public BoundingBox bounds() {
+        return bounds;
     }
 
     void build(ServerLevel level, Part part) {

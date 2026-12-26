@@ -339,6 +339,11 @@ public final class KingdomTests {
             }
         }
         near(helper, Journey.get(player).coins(), Guild.REWARDS_PER_DAY * 60, "limite de premios por dia");
+        PlayerStats expected = PlayerStats.NEW;
+        for (int i = 0; i < Guild.REWARDS_PER_DAY; i++) {
+            expected = expected.withXp(StatService.scaled(GuildRank.F.questXp));
+        }
+        helper.assertTrue(StatService.get(player).equals(expected), "XP das entregas: " + StatService.get(player));
         near(helper, amount(player, Items.SPRUCE_LOG), 30, "o limite nao come os itens");
         finish(helper, player);
     }

@@ -28,6 +28,10 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TEMPERED =
             COMPONENTS.registerComponentType("tempered", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Rank mais alto de dungeon em que um quebra-selos funciona. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GUILD_RANK =
+            COMPONENTS.registerComponentType("guild_rank", builder -> builder.persistent(Codec.intRange(0, 6)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModComponents() {}
 
     public static void register(IEventBus modBus) {

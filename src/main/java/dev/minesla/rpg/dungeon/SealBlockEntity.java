@@ -3,6 +3,7 @@ package dev.minesla.rpg.dungeon;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.dungeon.quest.QuestCrew;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.mob.MobKind;
 import dev.minesla.rpg.registry.ModBlocks;
 import java.util.ArrayList;
@@ -101,6 +102,10 @@ public final class SealBlockEntity extends BlockEntity {
             return;
         }
         Arenas.protect(level, worldPosition, shape.shell(worldPosition));
+        if (theme.isQuest() && (level.getGameTime() + worldPosition.asLong()) % 10 == 0 && QuestDungeons.isUnsealed(level, worldPosition)) {
+            unseal(level);
+            return;
+        }
         if (state == State.WAITING) {
             // No Pacífico não há com quem lutar, então a sala fica aberta.
             if (level.getDifficulty() != Difficulty.PEACEFUL && !players(level, 0.4).isEmpty()) {
@@ -139,6 +144,10 @@ public final class SealBlockEntity extends BlockEntity {
     }
 
     private void tryStart(ServerLevel level) {
+        if (theme.isQuest() && QuestDungeons.isUnsealed(level, worldPosition)) {
+            unseal(level);
+            return;
+        }
         List<BlockPos> gaps = shape.gaps(level, worldPosition);
         AABB shell = shape.shell(worldPosition).inflate(1);
         for (ServerPlayer player : level.getPlayers(player -> player.isAlive() && !player.isSpectator()
@@ -170,7 +179,7 @@ public final class SealBlockEntity extends BlockEntity {
         RandomSource random = level.getRandom();
         List<MobKind> kinds = new ArrayList<>(QuestCrew.of(theme));
         Collections.shuffle(kinds, new Random(random.nextLong()));
-        int count = MOBS_PER_WAVE + (shape == RoomShape.TOWER && wave == WAVES ? 1 : 0) + Math.min(MAX_EXTRA_MOBS, players.size() - 1);
+        int count = MOBS_PER_WAVE + shape.extraMobs(wave == WAVES) + Math.min(MAX_EXTRA_MOBS, players.size() - 1);
         for (int i = 0; i < count; i++) {
             DungeonMob mob = ModEntities.MOBS.get(kinds.get(i % kinds.size())).get().create(level);
             Vec3 spot = mob == null ? null : findSpot(level, mob, players);
@@ -283,6 +292,23 @@ public final class SealBlockEntity extends BlockEntity {
         sound(level, SoundEvents.IRON_DOOR_OPEN, 0.6F);
         sound(level, SoundEvents.PLAYER_LEVELUP, 1.2F);
         players.forEach(player -> player.displayClientMessage(Component.translatable("message.minesla.room.clear"), true));
+    }
+
+    /** Um quebra-selos foi usado na dungeon: a sala abre sem luta, e o baú do tesouro, que era o prêmio dela, não abre mais. */
+    private void unseal(ServerLevel level) {
+        if (state == State.FIGHTING) {
+            reset(level);
+        }
+        state = State.CLEARED;
+        Arenas.release(level, worldPosition);
+        level.setBlockAndUpdate(worldPosition, getBlockState().setValue(SealBlock.LIT, false));
+        if (treasure && level.getBlockEntity(worldPosition.above(2)) instanceof DungeonChestBlock.Box chest) {
+            CompoundTag tag = chest.saveWithoutMetadata(level.registryAccess());
+            tag.putString("Lock", "minesla:" + worldPosition.asLong());
+            chest.loadWithComponents(tag, level.registryAccess());
+            chest.setChanged();
+        }
+        setChanged();
     }
 
     /** Ninguém sobrou: a sala volta a esperar, com a luta do começo. */

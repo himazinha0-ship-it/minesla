@@ -6,8 +6,6 @@ import net.minecraft.world.level.block.Blocks;
 
 /** O que é só do Santuário do Vazio: salas fechadas de obsidiana e púrpura sobre uma rocha que flutua. */
 final class SanctumDecor {
-    private static final int LANDING_REACH = 7;
-
     private SanctumDecor() {}
 
     /** Frisos, colunas nas paredes, painéis de luz e o telhado em degraus. Vem antes das portas, que abrem por cima. */
@@ -58,32 +56,11 @@ final class SanctumDecor {
             for (int z = -half; z <= half; z++) {
                 double inward = 1 - Math.sqrt(x * x + z * z) / (half * 1.45);
                 int thick = Mth.floor(inward * 6 + brush.noise(x, 1, z) * 2);
-                for (int y = 0; y < thick; y++) {
+                // Para no que já existir embaixo: terreno ou o teto do andar de baixo.
+                for (int y = 0; y < thick && !brush.at(x, -4 - y, z).blocksMotion(); y++) {
                     brush.set(x, -4 - y, z, brush.noise(x, y, z) < 0.2 ? brush.palette.wall() : Blocks.END_STONE);
                 }
             }
-        }
-    }
-
-    /** Patamar e escada diante da única entrada, para dar para chegar à porta em qualquer terreno. */
-    static void landing(DungeonBrush brush) {
-        for (int x = -LANDING_REACH; x <= LANDING_REACH; x++) {
-            // A porta fica a leste; os quatro primeiros blocos são planos e o resto desce um por bloco.
-            int drop = Math.max(0, LANDING_REACH - 3 - x);
-            for (int z = -3; z <= 3; z++) {
-                boolean side = Math.abs(z) == 3;
-                for (int y = -drop; y <= 5; y++) {
-                    brush.air(x, y, z);
-                }
-                brush.set(x, -1 - drop, z, side ? brush.palette.wallBroken() : brush.palette.floor());
-                brush.foundation(x, -2 - drop, z, 24);
-            }
-        }
-        for (int side = -1; side <= 1; side += 2) {
-            for (int y = 0; y < 4; y++) {
-                brush.set(LANDING_REACH - 3, y, side * 3, brush.palette.accent());
-            }
-            brush.lamp(LANDING_REACH - 3, 4, side * 3);
         }
     }
 }

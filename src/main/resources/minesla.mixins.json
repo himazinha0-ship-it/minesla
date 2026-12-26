@@ -4,7 +4,7 @@
   "package": "dev.minesla.rpg.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["BiomeSourceMixin", "ChunkGeneratorMixin", "EndDragonFightMixin", "EndPortalBlockMixin", "LivingEntityMixin",
-             "NetherPortalBlockMixin"],
+             "NetherFeatureMixin", "NetherPortalBlockMixin"],
   "client": ["CameraAccess", "GuiMixin"],
   "injectors": { "defaultRequire": 1 }
 }

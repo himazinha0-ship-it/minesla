@@ -99,6 +99,7 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 
 - **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
+- **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
 | Minério | XP | Minério | XP |
@@ -606,11 +607,19 @@ O Santuário do Vazio é todo fechado, com paredes e teto de obsidiana e púrpur
 
 ![Santuário do Vazio](imagens/santuario.jpg)
 
+### Andares
+
+- **Cripta, Forja, Catedral e Santuário** têm 2 ou 3 andares, um embaixo do outro, com 24 a 28 salas cada, ligados por escadas em caracol. O boss fica no último.
+- **Torre Arcana e Observatório** têm 4 ou 5 andares redondos, com 2,5 vezes a área que tinham, e o boss no topo.
+- **Para não se perder:** uma luz sobre a porta e uma faixa no chão marcam o caminho direto até a escada seguinte, ou até o boss. Fora dele ficam os baús de tesouro, até 3 por andar.
+
+Isso vale para as dungeons geradas depois da versão 0.11.0. As que já existem no seu mundo ficam do tamanho antigo.
+
 ### Salas trancadas
 
-Cada sala ou andar, fora a entrada, tranca quando você entra. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
+Nas torres, todo andar tranca quando você entra. Nas outras, trancam as salas de tesouro e cerca de 4 em cada 10 das comuns; as demais são só de passagem. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
 
-- Cada onda tem 3 inimigos. A última onda de cada andar das torres tem 1 a mais, e cada jogador extra na sala soma 1, até 4.
+- Cada onda tem 3 inimigos. Nos andares das torres são 5, e 6 na última onda. Cada jogador extra na sala soma 1, até 4.
 - Nas salas de tesouro, a última onda traz um campeão: maior e com o dobro da vida.
 - A mensagem acima da barra mostra a onda e quantos inimigos faltam. Se a luta parar por 15 segundos, os que faltam brilham através das paredes; aos 30 segundos, voltam para o meio da sala.
 - Enquanto está trancada, não dá para quebrar as paredes nem sair com pérola do Ender ou fruta do coro.
@@ -654,7 +663,7 @@ Cada dungeon tem quatro mobs próprios. Eles anunciam os golpes, que podem ser d
 
 Todos soltam materiais da dimensão deles.
 
-Muitas salas têm um baú. Nas dungeons de salas, os becos sem saída guardam o baú do tesouro. Nas torres, o tesouro fica nos andares de cima.
+A maioria das salas que trancam tem um baú, e algumas das de passagem também. Nas dungeons de salas, becos sem saída guardam o baú do tesouro. Nas torres, cada andar tem dois baús, e o tesouro fica do terceiro andar em diante.
 
 ### Baús
 
@@ -690,7 +699,26 @@ Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão 
 | S | Santuário do Eclipse | Serafim do Eclipse | 3.500 | 20 | Ondas de sombra, orbes e um eclipse na sala inteira | 500 e 2.100 |
 
 - Cada guilda oferece uma dungeon por dia, do seu rank ou do anterior; a guilda central da capital oferece duas. Quem é rank F ainda não recebe nenhuma.
-- As salas trancam como nas outras dungeons, e quanto maior o rank, mais salas: de 3 no E a 7 no S. Os mobs têm a força do rank.
+- Elas têm vários andares, um embaixo do outro, ligados por escadas em caracol. O boss fica no último. Quanto maior o rank, mais andares e mais salas:
+
+| Rank | Andares | Salas por andar | Salas comuns que trancam |
+| --- | --- | --- | --- |
+| E | 2 | 4 | Todas |
+| D | 3 | 8 a 10 | 80% |
+| C | 3 a 4 | 14 a 18 | 65% |
+| B | 4 a 5 | 21 a 25 | 55% |
+| A | 5 a 6 | 28 a 32 | 45% |
+| S | 5 a 8 | 33 a 44 | 40% |
+
+- **Para não se perder:** uma luz sobre a porta e uma faixa no chão marcam o caminho direto até a escada seguinte, ou até o boss. Fora dele ficam os baús de tesouro, de um a cinco por andar.
+- As salas que trancam funcionam como nas outras dungeons, e os mobs têm a força do rank. As que não trancam são de passagem e quase nunca têm baú. As de tesouro sempre trancam.
+- Ninguém quebra paredes nem constrói lá dentro, para não cavar um atalho.
+- **Quebra-selos:** na aba **Loja** do balcão da guilda. Use dentro da dungeon e nenhuma sala tranca mais até ela acabar; quem estiver lutando em uma é solto na hora. A luta com o boss continua igual. Em troca, os baús de tesouro que você ainda não ganhou ficam trancados. Um só serve para o grupo todo, é gasto no uso, e funciona em dungeons até o rank dele. Você compra até o seu rank:
+
+| Rank | E | D | C | B | A | S |
+| --- | --- | --- | --- | --- | --- | --- |
+| Coroas | 150 | 220 | 350 | 570 | 900 | 1.400 |
+
 - Do rank B em diante, os bosses são mais fortes que os seis bosses do mundo.
 - **Quando o boss cai, a dungeon desmorona.** Uma cena mostra a sua fuga até o lado de fora. Segure Espaço para pular.
 - O saque do boss e o do baú da sala dele aparecem em uma tela de baú. O que estava no chão e nos baús que você abriu vai junto. Os baús que ninguém abriu se perdem.
@@ -942,15 +970,17 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
 
-| Rank | Missões | Pontos por missão | Coroas |
-| --- | --- | --- | --- |
-| F | Três entregas simples e duas caçadas | 10 | 60 |
-| E | Encomendas na cidade e em outra cidade, cozinhar duas comidas do país e caçar | 20 | 100 a 160 |
-| D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 |
-| C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 |
-| B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 |
-| A | Dois bosses com condição e uma expedição a outro país | 160 | 500 |
-| S | Uma caçada lendária em três etapas, uma vez por semana do jogo | 300 | 1.000 |
+| Rank | Missões | Pontos por missão | Coroas | XP |
+| --- | --- | --- | --- | --- |
+| F | Três entregas simples e duas caçadas | 10 | 60 | 100 |
+| E | Encomendas na cidade e em outra cidade, cozinhar duas comidas do país e caçar | 20 | 100 a 160 | 250 |
+| D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 | 500 |
+| C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 | 900 |
+| B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 | 1.500 |
+| A | Dois bosses com condição e uma expedição a outro país | 160 | 500 | 2.500 |
+| S | Uma caçada lendária em três etapas, uma vez por semana do jogo | 300 | 1.000 | 5.000 |
+
+O XP é o do mod e vem na entrega. Dungeons e contratos pagam o mesmo XP do rank deles; as missões do trono e os testes de rank não dão XP.
 
 A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 

@@ -61,7 +61,10 @@ final class Canvas {
     /** Uma peça de decoração, com a célula 0 em (a, y, b). Peças com uma versão por reino usam a do país. */
     void decor(String piece, int a, int y, int b, Direction facing) {
         String own = palette.country.id() + "_" + piece;
-        if (DecorBlocks.get(DecorBlocks.has(own) ? own : piece) instanceof DecorBlock block) {
+        Block chosen = DecorBlocks.get(DecorBlocks.has(own) ? own : piece);
+        if (!(chosen instanceof DecorBlock block)) {
+            raw(a, y, b, chosen.defaultBlockState());
+        } else {
             BlockPos main = new BlockPos(a, y, b);
             block.build(main, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing), (pos, state) -> raw(pos.getX(), pos.getY(), pos.getZ(), state));
         }

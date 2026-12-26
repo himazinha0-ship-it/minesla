@@ -84,7 +84,7 @@ public final class ModEntities {
     }
 
     public static final DeferredHolder<EntityType<?>, EntityType<Citizen>> CITIZEN = TYPES.register("citizen",
-            () -> person(Citizen::new, MobCategory.MISC).noSave().noSummon().build("citizen"));
+            () -> person(Citizen::new, MobCategory.MISC).ridingOffset(-0.6F).noSave().noSummon().build("citizen"));
     public static final DeferredHolder<EntityType<?>, EntityType<Lost>> LOST = TYPES.register("lost",
             () -> person(Lost::new, MobCategory.MISC).noSummon().build("lost"));
     public static final DeferredHolder<EntityType<?>, EntityType<Bandit>> BANDIT = TYPES.register("bandit",

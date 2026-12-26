@@ -118,6 +118,16 @@ public enum DungeonTheme implements StringRepresentable {
     record Palette(Block wall, Block wallAlt, Block wallBroken, Block floor, Block floorAlt, Block accent, Block slab,
             Block light, @Nullable Block fluid, Block prop) {}
 
+    /**
+     * Quantos andares e quantas salas em cada um, sem contar a escada para o de baixo.
+     *
+     * @param sealed fração das salas comuns que trancam; as outras são de passagem. As de tesouro sempre trancam.
+     */
+    record Size(int minFloors, int maxFloors, int minRooms, int maxRooms, double sealed) {}
+
+    /** As que nascem com o mundo: cada andar tem 2,5 vezes as salas da dungeon inteira até a 0.10. */
+    private static final Size BASE = new Size(2, 3, 24, 28, 0.4);
+
     private final String id = name().toLowerCase(Locale.ROOT);
     final Layout layout;
     final @Nullable BossKind boss;
@@ -156,6 +166,23 @@ public enum DungeonTheme implements StringRepresentable {
     /** O rank da missão, ou {@code null} nas estruturas que nascem com o mundo. */
     public @Nullable GuildRank rank() {
         return rank;
+    }
+
+    /** Um andar comum tem 11 salas. As de missão vão de menores que ele, no rank E, a 3 ou 4 vezes maiores, no S. */
+    Size size() {
+        return rank == null ? BASE : switch (rank) {
+            case F, E -> new Size(2, 2, 4, 4, 1);
+            case D -> new Size(3, 3, 8, 10, 0.8);
+            case C -> new Size(3, 4, 14, 18, 0.65);
+            case B -> new Size(4, 5, 21, 25, 0.55);
+            case A -> new Size(5, 6, 28, 32, 0.45);
+            case S -> new Size(5, 8, 33, 44, 0.4);
+        };
+    }
+
+    /** Quanto o andar mais fundo pode ficar abaixo do primeiro. */
+    public int deepest() {
+        return (size().maxFloors - 1) * DungeonPiece.STOREY;
     }
 
     public boolean isQuest() {

@@ -10,6 +10,8 @@ import dev.minesla.rpg.client.SpeedKey;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
+import dev.minesla.rpg.dungeon.DungeonPiece;
+import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.magic.Spell;
@@ -25,6 +27,7 @@ import dev.minesla.rpg.stats.Stat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.Comparator;
 import java.util.List;
@@ -65,6 +68,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -94,7 +98,7 @@ final class SmokeClient {
             bossScript();
         } else if (script.equals("parry")) {
             parryScript();
-        } else if (script.equals("dungeons")) {
+        } else if (script.startsWith("dungeons")) {
             dungeonScript();
         } else if (script.startsWith("mobs")) {
             mobScript();
@@ -1026,6 +1030,7 @@ final class SmokeClient {
 
     /** Constrói cada estrutura no mundo normal, no Nether e no End e fotografa por fora e por dentro. */
     private static void dungeonScript() {
+        String only = System.getProperty("minesla.smoke").replaceFirst("dungeons:?", "");
         prepareStudio();
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
@@ -1035,6 +1040,9 @@ final class SmokeClient {
         for (String[] place : places) {
             for (int i = 1; i < place.length; i++) {
                 String name = place[i];
+                if (!only.isEmpty() && !only.equals(name)) {
+                    continue;
+                }
                 int x = 3000 * i;
                 command(5, "execute in " + place[0] + " run tp @s " + x + " 100 1200");
                 step(5, () -> locate(name));
@@ -1046,7 +1054,7 @@ final class SmokeClient {
                 for (int room = 1; i <= 2 && room <= 7; room++) {
                     int index = room;
                     step(2, () -> lookInside(index));
-                    shot(25, name + "-sala-" + room);
+                    shot(room == 7 ? 120 : 25, name + "-sala-" + room);
                 }
             }
         }
@@ -1078,7 +1086,8 @@ final class SmokeClient {
 
     private static void lookOutside() {
         if (built.isValid()) {
-            BoundingBox box = built.getPieces().getFirst().getBoundingBox();
+            BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+            BoundingBox box = new BoundingBox(door).inflatedBy(7);
             BoundingBox all = built.getBoundingBox();
             boolean tall = all.getYSpan() > 40;
             view(new Vec3(all.minX() - (tall ? 26 : 14), all.maxY() + (tall ? 0 : 5), box.minZ() - (tall ? 26 : 14)), all.getCenter().above(tall ? 4 : all.getYSpan() / 3));
@@ -1090,10 +1099,14 @@ final class SmokeClient {
         if (!built.isValid()) {
             return;
         }
-        var pieces = built.getPieces();
-        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : index == 6 ? Math.max(0, pieces.size() - 2) : Math.min(index, pieces.size() - 1)).getBoundingBox();
+        // Primeiro a entrada, depois as escadas, as salas e, por último, a do boss.
+        BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+        var pieces = new ArrayList<>(built.getPieces());
+        pieces.sort(Comparator.comparing(piece -> piece.getBoundingBox().getCenter().equals(door) ? 0 : piece instanceof DungeonPiece dungeon
+                && dungeon.isStairs() ? 1 : piece.getBoundingBox().getXSpan() > 30 && built.getPieces().size() > 10 ? 3 : 2));
+        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : Math.min(index, pieces.size() - 1)).getBoundingBox();
         BlockPos center = box.getCenter();
-        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 20 ? 6 : 2.5);
+        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 36 ? 10 : box.getXSpan() > 20 ? 6 : 2.5);
         view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));
     }
 
@@ -1178,7 +1191,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|atlas|missao.*");
     }
 
     private static void tick() {

@@ -15,17 +15,26 @@ public enum RoomShape {
     ROOM(7, 7, 3),
     /** Plataforma ao ar livre: a caixa inteira em volta dela. Só existe em santuários gerados até a 0.9.4. */
     ISLAND(7, 8, 6),
-    /** Andar redondo: portas, janelas e os dois vãos da escada. */
-    TOWER(11, 7, 1);
+    /** Andar redondo e estreito. Só existe em torres geradas até a 0.10. */
+    TOWER(11, 7, 1, 9.2),
+    /** Andar redondo: porta e os dois vãos da escada. */
+    WIDE_TOWER(17, 7, 1, Towers.INNER);
 
-    private static final double TOWER_INNER = DungeonPiece.TOWER_RADIUS - 1.2;
+    private static final double TOWER_WALL = 1.2;
 
     private final int half;
     /** Blocos livres acima do piso. */
     private final int height;
     private final int below;
+    /** Raio livre dos andares redondos, ou 0 nas salas quadradas. */
+    private final double inner;
 
     RoomShape(int half, int height, int below) {
+        this(half, height, below, 0);
+    }
+
+    RoomShape(int half, int height, int below, double inner) {
+        this.inner = inner;
         this.half = half;
         this.height = height;
         this.below = below;
@@ -46,7 +55,7 @@ public enum RoomShape {
         if (y < (this == ROOM ? -2 : -0.1) - Math.max(0, -margin) || y > height) {
             return false;
         }
-        return this == TOWER ? Math.sqrt(x * x + z * z) <= TOWER_INNER - margin
+        return round() ? Math.sqrt(x * x + z * z) <= inner - margin
                 : Math.max(Math.abs(x), Math.abs(z)) <= half - 0.5 - margin;
     }
 
@@ -57,15 +66,15 @@ public enum RoomShape {
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
                 double distance = Math.sqrt(x * x + z * z);
-                boolean side = this == TOWER ? distance > TOWER_INNER && distance <= DungeonPiece.TOWER_RADIUS
+                boolean side = round() ? distance > inner && distance <= inner + TOWER_WALL
                         : Math.max(Math.abs(x), Math.abs(z)) == half;
-                boolean column = this == TOWER ? distance <= TOWER_INNER : this == ISLAND;
+                boolean column = round() ? distance <= inner : this == ISLAND;
                 for (int y = -1; y <= top; y++) {
                     if (side && (y >= 0 || this == ISLAND) || column && (y == -1 || y == top)) {
                         BlockPos pos = seal.offset(x, y + 1, z);
                         if (passable(level, pos)) {
                             gaps.add(pos);
-                        } else if (this == TOWER && y == top && passable(level, pos.above()) && halfOpen(level, pos)) {
+                        } else if (round() && y == top && passable(level, pos.above()) && halfOpen(level, pos)) {
                             // O último degrau é uma laje: daria para passar por cima dela.
                             gaps.add(pos.above());
                         }
@@ -92,6 +101,20 @@ public enum RoomShape {
 
     /** Alcance, a partir do centro, em que os mobs aparecem. */
     int reach() {
-        return this == TOWER ? 8 : this == ISLAND ? 4 : 5;
+        return switch (this) {
+            case ROOM -> 5;
+            case ISLAND -> 4;
+            case TOWER -> 8;
+            case WIDE_TOWER -> 13;
+        };
+    }
+
+    /** Mobs a mais em cada onda, porque os andares das torres são bem maiores que uma sala. */
+    int extraMobs(boolean lastWave) {
+        return (this == WIDE_TOWER ? 2 : 0) + (round() && lastWave ? 1 : 0);
+    }
+
+    private boolean round() {
+        return inner > 0;
     }
 }

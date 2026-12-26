@@ -251,14 +251,15 @@ WILD |= UMBRALIA_WILD
 WILD |= estelaria.WILD
 WILD |= cindaria.WILD
 
+# As do Nether e o santuário são construídos por último: colunas de basalto, deltas e coro nasceriam dentro das salas.
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
                         "#minecraft:is_badlands", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert",
                         "minecraft:meadow", "minecraft:swamp", "#minesla:nevaria", "#minesla:trovalia", "#minesla:solaria", "#minesla:umbralia"]),
     "arcane_tower": ("overworld", "surface_structures", 26, 9, 720229, ["#minecraft:is_mountain", "#minecraft:is_hill", "minecraft:windswept_savanna"]),
-    "infernal_forge": ("nether", "surface_structures", 22, 8, 720331, ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:basalt_deltas"]),
-    "cathedral_of_ashes": ("nether", "surface_structures", 24, 9, 720431, ["minecraft:soul_sand_valley", "minecraft:warped_forest"]),
-    "void_sanctuary": ("end", "surface_structures", 24, 9, 720541, ["minecraft:end_highlands", "minecraft:end_midlands"]),
+    "infernal_forge": ("nether", "top_layer_modification", 22, 8, 720331, ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:basalt_deltas"]),
+    "cathedral_of_ashes": ("nether", "top_layer_modification", 24, 9, 720431, ["minecraft:soul_sand_valley", "minecraft:warped_forest"]),
+    "void_sanctuary": ("end", "top_layer_modification", 24, 9, 720541, ["minecraft:end_highlands", "minecraft:end_midlands"]),
     "broken_observatory": ("end", "surface_structures", 28, 10, 720647, ["minecraft:end_highlands", "minecraft:end_midlands"]),
     "ruined_shrine": ("overworld", "surface_structures", 22, 8, 720743, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_jungle", "minecraft:plains",
                       "minecraft:meadow", "minecraft:swamp", "#minesla:nevaria", "#minesla:trovalia", "#minesla:solaria", "#minesla:umbralia"]),

@@ -1,7 +1,6 @@
 package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.Minesla;
-import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -121,7 +120,7 @@ public final class StatEvents {
     /** O Aprendiz vale na arma, no cajado ou na ferramenta em qualquer uma das mãos. */
     private static void award(ServerPlayer player, int xp) {
         int level = Math.max(Enchant.APPRENTICE.level(player.getMainHandItem()), Enchant.APPRENTICE.level(player.getOffhandItem()));
-        int amount = (int) Math.round(xp * MineslaConfig.XP_MULTIPLIER.get() * (1 + Enchant.APPRENTICE.share(level)));
+        int amount = StatService.scaled(xp * (1 + Enchant.APPRENTICE.share(level)));
         if (amount > 0 && !(player instanceof FakePlayer)) {
             StatService.addXp(player, amount);
         }
