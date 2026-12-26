@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -85,6 +86,21 @@ public final class KingdomFoodItem extends Item {
 
     private static FoodProperties.Builder warm(int nutrition, float saturation, int minutes, int amplifier) {
         return meal(ModEffects.WARMTH, nutrition, saturation, minutes, amplifier);
+    }
+
+    // Estelária: queda lenta, o efeito do próprio jogo. A fruta é para comer já caindo.
+
+    public static KingdomFoodItem starFruit(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.food(meal(MobEffects.SLOW_FALLING, 4, 0.4F, 1, 0).alwaysEdible().fast().build()));
+    }
+
+    public static KingdomFoodItem moonCake(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.food(meal(MobEffects.SLOW_FALLING, 9, 0.8F, 5, 0).build()));
+    }
+
+    public static KingdomFoodItem nectar(Properties properties) {
+        return new KingdomFoodItem(true, false, properties.stacksTo(16)
+                .food(meal(MobEffects.SLOW_FALLING, 3, 0.4F, 3, 0).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
     }
 
     // Trovália

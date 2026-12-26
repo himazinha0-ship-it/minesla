@@ -28,7 +28,12 @@ public enum KingdomSet {
             List.of(ArmorSet.damage(0.05), ArmorSet.percent(Attributes.MOVEMENT_SPEED, 0.05)), new SetPower(Kind.BURN, 20))),
     /** Couro e capuz para quem conjura: protege menos que a de Nevária, mais que as arcanas. */
     UMBRALIA_GUARD(40, 3, 5, 7, 3, 1, 0, ARCANE, 2, new ArmorSet.Tiers(List.of(ArmorSet.mana(100)),
-            List.of(ArmorSet.power(0.14), ArmorSet.regen(0.3)), new SetPower(Kind.HASTE, 20)));
+            List.of(ArmorSet.power(0.14), ArmorSet.regen(0.3)), new SetPower(Kind.HASTE, 20))),
+    // Estelária
+    /** Perto da de Infernita, para quem não para no lugar: anda, rola e cai melhor. */
+    ESTELARIA_GUARD(46, 4, 7, 9, 4, 3, 0.05F, WAR, 3, new ArmorSet.Tiers(List.of(ArmorSet.percent(Attributes.MOVEMENT_SPEED, 0.12)),
+            List.of(ArmorSet.percent(Attributes.MOVEMENT_SPEED, 0.08), ArmorSet.energy(80), ArmorSet.add(Attributes.SAFE_FALL_DISTANCE, 10)),
+            new SetPower(Kind.ENDURANCE, 30)));
 
     private final String id = name().toLowerCase(Locale.ROOT);
     private final int durability;

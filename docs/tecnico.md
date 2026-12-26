@@ -54,7 +54,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.trade` | Lojas, preços vivos, banco e moedas | `Shop`, `Market`, `Bank`, `CrownItem` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
-| `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `WildSpawns` |
+| `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `EstelariaAttacks`, `WildSpawns`, `EstelariaSpawns`, `Sky` |
 | `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
 | `artifact` | Artefatos: sorteio, níveis, conjuntos e a tela. O crítico fica em `combat.Criticals` | `Artifact`, `Artifacts`, `ArtifactSet`, `SetPowers`, `ArtifactMenu` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |

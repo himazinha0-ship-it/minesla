@@ -143,7 +143,7 @@ final class NevariaSmoke {
         for (String[] piece : GUARD) {
             command(1, "give @s minesla:" + set + "_" + piece[1]);
         }
-        command(1, "effect give @s minesla:" + effect + " 300 2");
+        command(1, "effect give @s " + (effect.contains(":") ? "" : "minesla:") + effect + " 300 2");
         for (int i = 0; i < hand.size(); i++) {
             int slot = i;
             step(1, () -> Minecraft.getInstance().player.getInventory().selected = slot);

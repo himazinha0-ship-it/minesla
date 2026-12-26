@@ -267,6 +267,14 @@ public final class NevariaTests {
                 }
             }
         }
+        // Os do Nether e do End nascem nos biomas do próprio jogo.
+        for (WildKind kind : WildKind.values()) {
+            MobCategory category = kind.temper().isAnimal() ? MobCategory.CREATURE : MobCategory.MONSTER;
+            if (biomes.stream().filter(biome -> biomes.getKey(biome).getNamespace().equals("minecraft"))
+                    .anyMatch(biome -> biome.getMobSettings().getMobs(category).unwrap().stream().anyMatch(entry -> entry.type == ModEntities.wild(kind)))) {
+                found.add(kind);
+            }
+        }
         helper.assertTrue(found.size() == WildKind.values().length, "nascem so " + found);
 
         BlockPos ground = helper.absolutePos(new BlockPos(2, 3, 2));

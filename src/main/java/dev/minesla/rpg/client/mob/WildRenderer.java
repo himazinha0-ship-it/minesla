@@ -85,9 +85,9 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
         super.scaleModelForRender(width * size, height * size, pose, mob, model, isReRender, partialTick, light, overlay);
     }
 
-    /** A aranha some de verdade, com a sombra e os olhos; só a fumaça a denuncia. */
+    /** Quem some leva junto a sombra e os olhos; só a fumaça o denuncia. */
     private static boolean isGone(Wild mob) {
-        return mob.isHidden() && mob.kind().body() == WildKind.Body.SHADOW;
+        return mob.isHidden() && mob.kind().vanishes();
     }
 
     @Override

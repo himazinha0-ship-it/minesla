@@ -28,6 +28,7 @@ public final class WildSpawns {
                         && (!kind.livesInForests() || !natural(reason) || level.getBrightness(LightLayer.SKY, pos) >= 8)
                         && Monster.checkMonsterSpawnRules(entity, level, reason, pos, random),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        EstelariaSpawns.register(event);
     }
 
     /** Como os animais do jogo, mas também em neve, gelo compacto e na pedra dos picos. */
@@ -44,7 +45,7 @@ public final class WildSpawns {
         return biome == null || !biome.isCity();
     }
 
-    private static boolean natural(MobSpawnType reason) {
+    static boolean natural(MobSpawnType reason) {
         return reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
     }
 }

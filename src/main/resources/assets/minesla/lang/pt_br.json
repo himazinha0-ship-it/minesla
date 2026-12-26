@@ -2099,5 +2099,22 @@
   "quest.minesla.dungeon_clockwork_reliquary": "Relicário do Tempo",
   "quest.minesla.dungeon_clockwork_reliquary.desc": "Todos os relógios de %2$s pararam no mesmo minuto. O Relojoeiro está dando corda em alguma coisa muito maior.",
   "quest.minesla.dungeon_eclipse_sanctum": "Santuário do Eclipse",
-  "quest.minesla.dungeon_eclipse_sanctum.desc": "Ao meio-dia, perto de %2$s, o sol piscou. O Serafim quer que da próxima vez ele não abra mais."
+  "quest.minesla.dungeon_eclipse_sanctum.desc": "Ao meio-dia, perto de %2$s, o sol piscou. O Serafim quer que da próxima vez ele não abra mais.",
+  "item.minesla.star_fruit": "Fruta Estelar",
+  "item.minesla.moon_cake": "Bolo Lunar",
+  "item.minesla.nectar": "Néctar",
+  "item.minesla.astral_rapier": "Florete Astral",
+  "item.minesla.astral_rapier.lore": "Fino como a luz de uma estrela distante.",
+  "item.minesla.eclipse_scythe": "Foice do Eclipse",
+  "item.minesla.eclipse_scythe.lore": "Por onde ela passa, falta um pedaço do dia.",
+  "item.minesla.estelaria_guard_helmet": "Elmo da Guarda de Estelária",
+  "item.minesla.estelaria_guard_chestplate": "Peitoral da Guarda de Estelária",
+  "item.minesla.estelaria_guard_leggings": "Calças da Guarda de Estelária",
+  "item.minesla.estelaria_guard_boots": "Botas da Guarda de Estelária",
+  "entity.minesla.drifting_jellyfish": "Medusa Flutuante",
+  "item.minesla.drifting_jellyfish_spawn_egg": "Ovo de Medusa Flutuante",
+  "entity.minesla.eclipse_hunter": "Caçador do Eclipse",
+  "item.minesla.eclipse_hunter_spawn_egg": "Ovo de Caçador do Eclipse",
+  "entity.minesla.star_whale": "Baleia Estelar",
+  "item.minesla.star_whale_spawn_egg": "Ovo de Baleia Estelar"
 }

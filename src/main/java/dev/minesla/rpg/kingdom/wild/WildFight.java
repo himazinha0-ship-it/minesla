@@ -228,7 +228,9 @@ public final class WildFight {
     void circle(LivingEntity target) {
         Vec3 away = mob.position().subtract(target.position()).multiply(1, 0, 1);
         away = away.lengthSqr() < 0.01 ? forward().reverse() : away.normalize();
-        fly(target.position().add(away.yRot(0.5F).scale(5)).add(0, 5 + Math.sin(mob.tickCount * 0.08) * 0.5, 0));
+        // Um corpo grande precisa de mais espaço, senão o próprio voo esbarraria no alvo.
+        double room = 5 + mob.getBbWidth() * (kind.drifts() ? 0.8 : 0);
+        fly(target.position().add(away.yRot(0.5F).scale(room)).add(0, 5 + Math.sin(mob.tickCount * 0.08) * 0.5, 0));
         turnTo(target.position());
     }
 
@@ -378,6 +380,7 @@ public final class WildFight {
     private void afflict(Entity direct, LivingEntity target) {
         if (attack != null) {
             SolariaAttacks.afflict(kind, attack, target);
+            EstelariaAttacks.afflict(kind, attack, target);
         }
         if (kind == WildKind.FROZEN_ZOMBIE) {
             chill(target);

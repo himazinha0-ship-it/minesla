@@ -26,9 +26,13 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -40,6 +44,8 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
             SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.BOOLEAN);
     private static final double SIGHT = 24;
+    /** Da Baleia Estelar, que precisa achar quem atirou nela de longe. */
+    private static final double FAR_SIGHT = 48;
     /** Quem é territorial desiste a esta distância do lugar dele. */
     private static final int CHASE = 26;
     /** A Árvore Desperta leva este tempo para acordar e, sem inimigos, volta a dormir depois do segundo. */
@@ -89,20 +95,23 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
             goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.8));
         }
         if (!sleeps()) {
-            goalSelector.addGoal(3, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
+            goalSelector.addGoal(3, kind.drifts() ? new DriftGoal(this, 7, 16, 40, 0.16) : kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
             goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8));
             goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         }
         HurtByTargetGoal revenge = new HurtByTargetGoal(this);
         // A matilha inteira responde por um.
         targetSelector.addGoal(1, kind.hunts() ? revenge.setAlertOthers() : revenge);
+        if (kind.temper() == WildKind.Temper.NEUTRAL) {
+            return;
+        }
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> !territorial || distanceTo(target) < kind.territory()));
     }
 
     public static AttributeSupplier.Builder attributes(WildKind kind) {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage)
-                .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, SIGHT).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.FLYING_SPEED, 0.8)
+                .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, kind == WildKind.STAR_WHALE ? FAR_SIGHT : SIGHT).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.FLYING_SPEED, 0.8)
                 .add(Attributes.KNOCKBACK_RESISTANCE, kind.health >= 100 ? 0.9 : kind.health >= 40 ? 0.6 : 0.1);
     }
 
@@ -149,8 +158,11 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
             entityData.set(CLIMBING, horizontalCollision);
         }
         if (!level().isClientSide && kind.flies()) {
-            // Atordoado ou morto, despenca.
-            setNoGravity(isAlive() && !hasEffect(ModEffects.STUNNED));
+            // Atordoado ou morto, despenca; quem vive sobre o vazio, só se houver chão embaixo.
+            setNoGravity(isAlive() && !hasEffect(ModEffects.STUNNED) || kind.drifts() && !Sky.isOverLand(this));
+        }
+        if (!level().isClientSide && kind.drifts()) {
+            Sky.keepAloft(this);
         }
         if (waking > 0) {
             waking--;
@@ -209,6 +221,28 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
     @Override
     public int getMaxSpawnClusterSize() {
         return kind.hunts() ? 5 : super.getMaxSpawnClusterSize();
+    }
+
+    /** O que cairia no vazio vai para quem a venceu. */
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ItemStack stack, float offset) {
+        ItemEntity item = super.spawnAtLocation(stack, offset);
+        if (item != null && kind.drifts() && lastHurtByPlayer != null && !Sky.isOverLand(this)) {
+            item.setPos(lastHurtByPlayer.position());
+            item.setDeltaMovement(Vec3.ZERO);
+        }
+        return item;
+    }
+
+    /** O modelo dela é bem mais comprido que a caixa de colisão. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return kind == WildKind.STAR_WHALE ? super.getBoundingBoxForCulling().inflate(4) : super.getBoundingBoxForCulling();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return kind == WildKind.STAR_WHALE ? 3 : super.getSoundVolume();
     }
 
     @Override

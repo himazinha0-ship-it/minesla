@@ -82,7 +82,7 @@ final class UmbraliaAttacks {
                 fight.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8F, 0.7F);
                 fight.hide(true);
             } else if (age == MOVE) {
-                moveBehind(fight.body(), target);
+                moveNear(fight.body(), target, 1.2, 0, 45, -45, 90, -90);
             } else if (age == APPEAR) {
                 fight.hide(false);
                 smoke(fight);
@@ -99,11 +99,16 @@ final class UmbraliaAttacks {
         fight.particles(ParticleTypes.REVERSE_PORTAL, fight.body().getBoundingBox().getCenter(), 16, 0.4);
     }
 
-    /** Sem lugar atrás do alvo, tenta os lados e, por fim, volta onde estava. */
-    private static void moveBehind(Mob mob, LivingEntity target) {
+    /**
+     * Reaparece em chão firme e de frente para o alvo; sem lugar nenhum, fica onde estava.
+     *
+     * @param gap   espaço entre os dois corpos
+     * @param turns lados em que tentar, em ordem, em graus a partir das costas do alvo
+     */
+    static void moveNear(Mob mob, LivingEntity target, double gap, int... turns) {
         Vec3 facing = Vec3.directionFromRotation(0, target.getYRot());
-        for (int turn : new int[] {0, 45, -45, 90, -90}) {
-            Vec3 spot = target.position().subtract(facing.yRot(turn * Mth.DEG_TO_RAD).scale(target.getBbWidth() / 2 + mob.getBbWidth() / 2 + 1.2));
+        for (int turn : turns) {
+            Vec3 spot = target.position().subtract(facing.yRot(turn * Mth.DEG_TO_RAD).scale(target.getBbWidth() / 2 + mob.getBbWidth() / 2 + gap));
             for (int up = 0; up <= 1; up++) {
                 Vec3 to = spot.add(0, up, 0);
                 BlockPos below = BlockPos.containing(to.x, to.y - 0.6, to.z);

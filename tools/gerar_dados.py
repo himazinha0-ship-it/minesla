@@ -9,6 +9,7 @@ from pathlib import Path
 
 import itens_realeza as realeza
 import dados_solaria as solaria
+import dados_estelaria as estelaria
 import dungeons_missao as missao
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
@@ -123,6 +124,9 @@ def recipes():
                       "result": {"id": MOD + name, "count": count}}, "minecraft:" + unlock)
     recipe("violet_lantern", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:lantern"}, {"item": "minecraft:amethyst_shard"}],
                               "result": {"id": MOD + "violet_lantern", "count": 1}}, "minecraft:amethyst_shard")
+    # Estelária
+    estelaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
+                                                                        "result": {"id": MOD + name, "count": 1}}, unlock))
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],
@@ -246,6 +250,8 @@ UMBRALIA_WILD = {
                     [("glowstone_dust", 1, 2, 0.4), ("redstone", 1, 2, 0.4), ("minesla:mana_crystal", 1, 1, 0.15)]),
 }
 WILD |= UMBRALIA_WILD
+# Estelária
+WILD |= estelaria.WILD
 
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
@@ -391,8 +397,11 @@ def wild_tags():
     # Trovália
     tag("entity_type/trovalia_monsters", *[MOD + name for name in TROVALIA_MONSTERS], namespace="minesla")
     tag("entity_type/skeletons", MOD + "lightning_skeleton")
-    tag("entity_type/fall_damage_immune", MOD + "silver_heron", MOD + "storm_falcon", MOD + "broken_copper_golem")
+    tag("entity_type/fall_damage_immune", MOD + "silver_heron", MOD + "storm_falcon", MOD + "broken_copper_golem",
+        *[MOD + name for name in estelaria.FLYERS])
     tag("entity_type/umbralia_monsters", *[MOD + name for name, row in UMBRALIA_WILD.items() if not row[2]], namespace="minesla")
+    # Estelária
+    tag("entity_type/estelaria_monsters", *[MOD + name for name in estelaria.MONSTERS], namespace="minesla")
     tag("block/animals_spawn_on", "#minecraft:animals_spawnable_on", "#minecraft:dirt", "#minecraft:snow", "#minecraft:ice", "minecraft:stone",
         "minecraft:gravel", *solaria.SPAWN_GROUND, namespace="minesla")
 
@@ -461,6 +470,7 @@ KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # 
 KINGDOM_SKILLS |= solaria.SKILLS
 KINGDOM_SKILLS |= realeza.SKILLS
 KINGDOM_SKILLS |= {"umbral_scythe": "reap", "nightfang": "backstab"}
+KINGDOM_SKILLS |= estelaria.SKILLS
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -489,7 +499,8 @@ def tags():
         tag(f"item/{kind}s", *[f"{MOD}{ore.id}_{kind}" for ore in METALS])
     for piece, slot in SLOTS.items():
         tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}",
-            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}")
+            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}",
+            f"{MOD}{estelaria.GUARD}_{piece}")
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
     tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", f"#{MOD}weapon/kingdom", namespace="minesla")
@@ -514,6 +525,7 @@ def tags():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
         *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED, *missao.ONE_HANDED)],
+        *[MOD + weapon for weapon in estelaria.ONE_HANDED],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -595,6 +607,7 @@ KINGDOM_TEXT |= {
 }
 KINGDOM_TEXT |= solaria.WEAPON_TEXT
 KINGDOM_TEXT |= realeza.TEXTS
+KINGDOM_TEXT |= estelaria.WEAPON_TEXT
 BOSS_TEXT |= missao.WEAPON_TEXT
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
@@ -681,6 +694,9 @@ OTHER |= {
     "entity.minesla.witch_flask": ("Frasco da Bruxa", "Witch's Flask"),
 }
 
+# Estelária
+OTHER |= estelaria.TEXT
+
 
 ATLAS = {
     "item.minesla.traveler_atlas": ("Atlas do Viajante", "Traveler's Atlas"),
@@ -736,6 +752,7 @@ def lang():
         text[f"item.minesla.trovalia_guard_{piece}"] = (f"{pt} da Guarda de Trovália", f"Trovalia Guard {en}")
         text.update(solaria.guard_text(piece, pt, en))
         text[f"item.minesla.umbralia_guard_{piece}"] = (f"{'Capuz' if piece == 'helmet' else pt} da Guarda de Umbrália", f"Umbralia Guard {'Hood' if piece == 'helmet' else en}")
+        text.update(estelaria.guard_text(piece, pt, en))
     for name, (pt, en, *_) in {**MOB_NAMES, **WILD}.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
@@ -765,3 +782,5 @@ if __name__ == "__main__":
     worldgen()
     tags()
     lang()
+    # Estelária
+    estelaria.spawns(write)
