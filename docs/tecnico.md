@@ -47,7 +47,8 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.world` | Países, biomas, terreno, estradas e onde fica cada cidade | `KingdomMap`, `Country`, `Site` |
 | `kingdom.city` | A planta de cada cidade e a construção, chunk por chunk | `CityPlan`, `CityBuilder`, `Landmarks` |
 | `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
-| `kingdom.guild`, `kingdom.trade`, `kingdom.travel` | Missões e ranks, lojas e a viagem de carruagem | `Guild`, `QuestScenes`, `Shop`, `Travel` |
+| `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
+| `kingdom.trade` | Lojas, preços vivos, banco e moedas | `Shop`, `Market`, `Bank`, `CrownItem` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `WildSpawns` |
@@ -85,7 +86,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_animacoes.py` | Animações do jogador |
 | `gerar_mobs.py` | Modelos, animações e ovos dos mobs das dungeons |
 | `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |
-| `bichos_trovalia.py`, `itens_trovalia.py`, `nascimentos_trovalia.py` | Nada sozinhos: são as tabelas de Trovália para os outros scripts; a de nascimentos espera os biomas |
+| `bichos_<país>.py`, `itens_<país>.py`, `nascimentos_<país>.py`, `pais_<país>.py` | Nada sozinhos: são as tabelas de cada país, lidas pelos outros |
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `gerar_moradores.py` | Aparências dos moradores e a carruagem |
@@ -113,7 +114,7 @@ Depois de mudar um número, atualize também a tabela dele no guia.
 
 ### Mudar preços e missões
 
-Preços e limites ficam em `SHOPS` e missões em `QUESTS`, em `tools/gerar_reinos.py`; os textos, em `textos_reinos.py`. O resultado são arquivos simples em `data/minesla/shops` e `data/minesla/guild_quests`, que um datapack pode trocar ou completar. `/reload` aplica na hora. Um teste impede que algo seja comprado e revendido com lucro.
+O que é igual em todos os países e o que é de Nevária fica em `SHOPS` e `QUESTS`, em `tools/gerar_reinos.py`, com os textos em `textos_reinos.py`. Trovália, Solária e Umbrália têm um arquivo cada, `tools/pais_<nome>.py`, com lojas, preços locais, missões e falas. O resultado são arquivos simples em `data/minesla/shops`, `data/minesla/market` e `data/minesla/guild_quests`, que um datapack pode trocar ou completar. `/reload` aplica na hora. Um teste impede que algo seja comprado e revendido com lucro, mesmo com os preços vivos nos extremos: por unidade, a loja precisa pagar menos de uns 53% do que cobra.
 
 ### Criar uma habilidade de arma
 

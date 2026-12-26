@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 /** O tempo de cada país, só para os olhos: neve em Nevária, chuva em Trovália, sol em Solária e névoa em Umbrália. */
 final class Climate {
     /** Até onde se enxerga em Umbrália, em blocos. */
-    private static final float MIST = 88;
+    private static final float MIST = 112;
     private static final float CEILING = 105;
     private static float clouds;
     private static float mist;
@@ -52,7 +52,7 @@ final class Climate {
         float far = event.getFarPlaneDistance();
         float near = event.getNearPlaneDistance();
         event.setFarPlaneDistance(Math.min(far, far + (reach - far) * amount));
-        event.setNearPlaneDistance(Math.min(near, near + ((sky ? 0 : 8) - near) * amount));
+        event.setNearPlaneDistance(Math.min(near, near + ((sky ? 0 : 16) - near) * amount));
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
     }

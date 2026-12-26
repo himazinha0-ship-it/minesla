@@ -185,7 +185,7 @@ TALK = {"nevaria": {
              ("Magia é só paciência com luz.", "Magic is just patience with light."), ("Núcleo Arcano? Eu trocaria meu cajado por um.", "Arcane Core? I'd trade my staff for one.")],
     "hunter": [("Pegada funda, animal grande. Pegada funda e redonda, corra.", "Deep track, big animal. Deep and round, run."), ("Os alces não atacam. A não ser que você comece.", "Moose don't attack. Unless you start it."),
                ("Lobo de Gelo nunca anda sozinho.", "An Ice Wolf never walks alone."), ("Uma boa pele vale mais que uma boa história.", "A good pelt is worth more than a good story.")],
-    "noble": [("O rei anda preocupado. Não me pergunte com o quê.", "The king has been worried. Don't ask me why."), ("O teatro? Só se a estufa estiver acesa.", "The theater? Only if the stove is lit."),
+    "noble": [("A rainha anda preocupada. Não me pergunte com o quê.", "The queen has been worried. Don't ask me why."), ("O teatro? Só se a estufa estiver acesa.", "The theater? Only if the stove is lit."),
               ("Trovália faz bom aço, mas péssimos sapatos.", "Trovalia makes fine steel and dreadful shoes."), ("Um aventureiro de rank alto senta à mesa de qualquer um.", "A high-ranked adventurer sits at anyone's table.")],
 }}
 

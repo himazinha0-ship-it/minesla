@@ -29,7 +29,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_mobs.py`: modelos, animações e ovos dos mobs das dungeons.
 - `python3 tools/gerar_bichos.py`: modelos, animações e ovos dos animais e monstros dos reinos.
 - `python3 tools/gerar_reinos.py`: biomas, lojas, missões e textos dos reinos (`textos_reinos.py`). Rode depois de `gerar_dados.py`.
-- `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:peso`) mostra os reinos.
+- `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`)
+  mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -111,6 +112,11 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Moradores são dados (pedido do Ever em 25/12/2026):** longe do jogador só existe `Resident.where(hora)`, uma conta. `CityLife` cria a criatura perto
   de alguém, no lugar e no afazer que a conta der, e a desfaz depois; ela nunca é salva. Aventureiros e caravanas devem seguir a mesma regra.
   Cada um só decide o próximo destino no começo da própria volta, senão a posição saltaria. Quem tem lugar fixo (loja, balcão, cocheiro) não se fere.
+- **Um país, um arquivo:** `tools/pais_<nome>.py` tem lojas, preços locais, missões e falas. Os prédios são desenhados uma vez com os blocos de
+  Nevária e `Palette` troca cada bloco; só telhado e árvore mudam de forma. O clima é uma conta do dia (`Weather`), sem nada salvo.
+- **Preços vivos:** `Market` guarda só a pressão de cada item por país. O preço fica entre -30% e +30%, e um teste garante que comprar e revender o
+  mesmo item nunca dá lucro, nem entre países. **Banco:** a conta fica em `Journey`; os juros são contados quando alguém abre o balcão.
+- **Condições de luta** (`Challenge`): valem desde que o boss aparece, contado pela idade dele.
 - **Coroas e guilda:** `Journey` é imutável, como `PlayerStats`, e só o servidor muda. O cliente manda `KingdomActionPayload` e `Talk.act` confere
   distância e profissão. As ofertas dependem do dia, do balcão e do rank, então reabrir a tela não sorteia de novo. O bônus de rank entra no teto de +500%.
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
@@ -121,7 +127,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   persegue e jogadores. Os objetivos da IA são criados no construtor, porque `registerGoals` roda antes de `kind` existir.
 - **Itens dos reinos:** `KingdomWeaponItem` e `KingdomSet` não têm receita, porque são vendidos. O Aconchego das comidas nunca passa de +15% de resistência.
 - **Trovália:** modelos em `bichos_trovalia.py`, itens em `itens_trovalia.py`, lidos pelos geradores de sempre. `nascimentos_trovalia.py` diz o que
-  nasce em cada bioma e entra em `gerar_reinos.py` quando os biomas existirem. O Cavalo dos Ventos (`WindHorse`) herda do cavalo do jogo, por isso não é um `WildAnimal`. O Fôlego para em +15% de energia.
+  nasce em cada bioma. O Cavalo dos Ventos (`WindHorse`) herda do cavalo do jogo, por isso não é um `WildAnimal`. O Fôlego para em +15% de energia.
 - **Solária** fica em arquivos próprios: `tools/bichos_solaria.py`, `itens_solaria.py`, `dados_solaria.py` e `nascimentos_solaria.py`, lidos pelos
   geradores, e `SolariaAttacks`. O fogo dos monstros só acende quem apanha, nunca blocos. O Tempero nunca passa de +15% de dano, e cada
   peça da guarda segura 10% do dano de fogo (`KingdomArmorItem.fireLeft`). A aranha enterrada e o voo do tucano são poses escolhidas em `Wild`.

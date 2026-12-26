@@ -1,6 +1,6 @@
 # Guia de Minesla: Swords, Legends & Arcana
 
-Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para o reino de Nevária. Este guia vale para a versão 0.7.0 do mod.
+Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para quatro reinos. Este guia vale para a versão 0.8.0 do mod.
 
 ## Instalação
 
@@ -601,45 +601,74 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 
 O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
 
-## Nevária, o reino do norte
+## Os reinos
 
-O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. O norte é de Nevária, um país frio em que quase sempre neva. Leste, sul e oeste serão de outros reinos, em próximas versões.
+O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. Cada direção é de um país, com biomas, clima, cidades, bichos, comidas e armas próprios. O Atlas mostra as fronteiras e as capitais desde o começo. No meio, até uns 1.000 blocos do centro, fica o mundo normal do jogo.
 
-A capital, **Coroa de Gelo**, fica a uns 5.000 blocos ao norte e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, muralha e castelo. Cinco cidades menores ficam em volta, cada uma com 8 lojas, uma guilda e um lugar só dela: Minafria, Porto Branco, Serra dos Pinhos, Termas de Bruma e Pouso do Caçador. O Atlas mostra onde está a capital desde o começo.
+| País | Direção | Clima | Capital | Rei ou rainha |
+| --- | --- | --- | --- | --- |
+| Nevária | Norte | Quase sempre neva | Coroa de Gelo | Rainha Isolda |
+| Trovália | Leste | Chuva e raios, que só fazem luz e barulho | Alto Trovão | Rei Bastião |
+| Solária | Sul | Nunca chove | Sol Dourado | Rei Azir |
+| Umbrália | Oeste | Névoa e pouca luz | Véu da Noite | Rainha Morgana |
 
-São oito biomas próprios: Bosque Boreal, Tundra de Cristal, Vale das Termas, Taiga Azul, Picos Congelados, Campo de Geada, Charco Gelado e Floresta Ancestral.
+Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, banco, muralha e castelo. Em volta há cinco cidades menores, cada uma com 8 lojas, uma guilda e um lugar só dela.
+
+| País | Cidades menores | Biomas |
+| --- | --- | --- |
+| Nevária | Minafria, Porto Branco, Serra dos Pinhos, Termas de Bruma, Pouso do Caçador | Bosque Boreal, Tundra de Cristal, Vale das Termas, Taiga Azul, Picos Congelados, Campo de Geada, Charco Gelado, Floresta Ancestral |
+| Trovália | Cobrália, Torre dos Raios, Ventomoinho, Roda d'Água, Campo dos Cascos | Campos do Trovão, Planalto Prateado, Colinas do Vento, Mata de Cobre, Vale das Chuvas, Penhascos da Tempestade, Pradaria Alta, Bosque dos Raios |
+| Solária | Pouso das Caravanas, Pirâmide do Rei, Vidraria, Porto das Pérolas, Areia Alta | Savana de Brasa, Dunas Vermelhas, Oásis, Cânion Dourado, Campos de Trigo, Mata Rubra, Deserto de Vidro, Costa das Palmeiras |
+| Umbrália | Chapéu Rubro, Olho da Lua, Feira das Lanternas, Três Caldeirões, Raiz Antiga | Mata Violeta, Pântano da Névoa, Bosque de Cogumelos, Floresta Sussurrante, Vale das Lanternas, Charco Negro, Colinas dos Salgueiros, Jardim Noturno |
 
 ### Moradores
 
-São 700 moradores e 175 guardas, com nome, profissão e rotina: saem de manhã, trabalham, passam pela praça e voltam para casa à noite. As lojas abrem de dia; a guilda e a carruagem funcionam sempre. Clique com o botão direito para conversar.
+Cada país tem 700 moradores e 175 guardas, com nome, profissão e rotina: saem de manhã, trabalham, passam pela praça e voltam para casa à noite. As lojas abrem de dia; a guilda, o banco e a carruagem funcionam sempre. Clique com o botão direito para conversar.
 
 - Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
 - Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
 
 ### Coroas e lojas
 
-A moeda se chama **Coroa**. O saldo aparece acima do inventário e não se perde ao morrer. Você ganha Coroas em missões e vendendo coisas; cada loja compra só o que combina com ela. Cada item tem um limite de trocas por dia, que volta ao amanhecer. Clique para trocar uma vez ou use Shift para trocar o máximo.
+A moeda se chama **Coroa** e vale em todos os reinos. O saldo aparece acima do inventário e não se perde ao morrer. Você ganha Coroas em missões e vendendo coisas; cada loja compra só o que combina com ela. Cada item tem um limite de trocas por dia, que volta ao amanhecer. Clique para trocar uma vez ou use Shift para trocar o máximo.
 
-| Loja | Destaques |
-| --- | --- |
-| Armas e Armaduras | Presa de Gelo (400), Alabarda da Geleira (520) e as peças da Guarda de Nevária (220 a 400) |
-| Comida e Padaria | Ensopado do Norte, Chá Quente e Pão de Mel |
-| Magia | Cristal de Mana (20), Núcleo Arcano (350) e Cajado de Gelo (180) |
-| Viagem | Atlas do Viajante (60), mochila de couro (120) e sela |
-| Joias | Compra e vende ouro, esmeraldas e diamantes |
+| Só em | Armas | Guarda (cada peça) | Comidas | Cajado (180) |
+| --- | --- | --- | --- | --- |
+| Nevária | Presa de Gelo (400), Alabarda da Geleira (520) | 220 a 400 | Ensopado do Norte, Chá Quente, Pão de Mel | Gelo |
+| Trovália | Agulha da Tempestade (410), Lança do Raio (500) | 210 a 380 | Torta de Carne, Suco de Frutas, Queijo Prateado | Raio |
+| Solária | Cimitarra Solar (420), Glaive de Brasa (540) | 220 a 390 | Espetinho, Arroz Temperado, Doce de Tâmara | Fogo |
+| Umbrália | Presa da Noite (400), Foice Umbral (520) | 220 a 390 | Sopa de Cogumelos, Vinho de Amoras, Geleia Roxa | Vazio |
 
-As outras vendem ferramentas, poções, blocos, produtos da fazenda e da caça.
+Em todos: Atlas do Viajante (60), mochila de couro (120), Cristal de Mana (20), Núcleo Arcano (350), ferramentas, poções, blocos e produtos da fazenda e da caça. A loja de joias troca ouro, esmeraldas e diamantes.
+
+### Preços vivos
+
+Uma seta mostra quanto o preço está acima ou abaixo do normal. Ele muda no máximo 30%, por dois motivos:
+
+- **Falta ou sobra no país.** Madeira de pinheiro é barata em Nevária e cara em Solária; trigo é barato em Solária e caro em Umbrália. Vale a pena levar mercadoria de um país para outro, dentro do limite de cada dia.
+- **O que é negociado.** Vender muito de um item derruba o preço dele naquele país; comprar muito o levanta. Todo dia o preço volta 5 pontos na direção do normal.
+
+Ouro, esmeraldas e diamantes não mudam de preço. Comprar e revender o mesmo item nunca dá lucro, nem entre países: o ganho está no que você colhe, minera ou caça.
+
+### Banco
+
+Há um banco na praça central de cada capital, e a conta é a mesma em todas. O dinheiro guardado rende 1% por dia do jogo, até 100 Coroas por dia, mesmo se você não passar lá.
+
+O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a alguém ou guardar em um baú: a **Coroa** vale 1 e o **Saco de Coroas** vale 100. Use a moeda para devolvê-la à carteira; agachado, vai uma de cada vez.
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 18 que existem. Você pode ter 5 abertas e receber 6 prêmios por dia no reino, e pode entregar em qualquer guilda dele. Os lugares aparecem no diário (`L`) e no Atlas.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 21 que o país tem. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
 
 | Rank | Missões | Pontos por missão | Coroas |
 | --- | --- | --- | --- |
-| F | Couro, lenha, bagas, mortos-vivos e aranhas | 10 | 60 |
-| E | Encomendas na cidade e em outra cidade, cozinhar e caçar lobos | 20 | 100 a 160 |
-| D | Resgate, acampamento de bandidos, ursos e Mithril | 35 | 150 |
-| C | Tesouro enterrado, fortaleza de bandidos, troll e um boss do mundo normal | 60 a 90 | 250 a 400 |
+| F | Três entregas simples e duas caçadas | 10 | 60 |
+| E | Encomendas na cidade e em outra cidade, cozinhar duas comidas do país e caçar | 20 | 100 a 160 |
+| D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 |
+| C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 |
+| B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 |
+
+A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 
 Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
 
@@ -648,12 +677,13 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | E | 100 | +3% | 0 | +5% |
 | D | 300 | +6% | +1 | +10% |
 | C | 700 | +10% | +1 | +15% |
+| B | 1.500 | +15% | +2 | +20% |
 
-Os ranks B, A e S já aparecem na tabela da guilda, mas os testes deles chegam nas próximas versões. O bônus respeita o máximo de +500% de cada status.
+Os ranks A e S já aparecem na tabela da guilda, mas os testes deles chegam na próxima versão. O bônus respeita o máximo de +500% de cada status.
 
 ### Carruagem
 
-Fale com o cocheiro da estação. Dentro da capital a viagem custa 5 Coroas; até outra cidade que você já visitou, 10 mais 1 a cada 40 blocos. A cena dura uns 10 segundos. Não dá para viajar em combate.
+Fale com o cocheiro da estação ou de um dos portões. Dentro da capital a viagem custa 5 Coroas; até outra cidade que você já visitou, 10 mais 1 a cada 40 blocos. A cena dura uns 10 segundos. Não dá para viajar em combate.
 
 ## Nevária: animais, monstros e itens
 
