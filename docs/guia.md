@@ -524,16 +524,16 @@ Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão 
 | --- | --- | --- | --- | --- | --- | --- |
 | E | Mina Enferrujada | Capataz Enferrujado | 800 | 8 | Pedras que caem do teto e pedregulhos arremessados | 40 e 220 |
 | E | Covil dos Goblins | Rei Goblin | 850 | 8 | Bombas, um salto esmagador e três homúnculos | 40 e 220 |
-| D | Jardim Apodrecido | Matrona dos Fungos | 1.300 | 12 | Nuvens de esporos que ficam no chão e envenenam | 70 e 320 |
-| D | Prisão dos Condenados | Carrasco Sem Cabeça | 1.400 | 13 | Puxa você com um gancho e arremessa a própria cabeça | 70 e 320 |
-| C | Salão Congelado | Cavaleiro da Geada | 1.900 | 16 | Espinhos de gelo em linha e em anéis | 120 e 520 |
-| C | Ninho de Seda | Tecelã Rubra | 1.800 | 15 | Teias que prendem os pés, botes e aranhas | 120 e 520 |
-| B | Arsenal Abandonado | General de Ferro | 2.550 | 22 | Barragem de fogo e reforços na metade da vida | 200 e 850 |
-| B | Templo Afundado | Sumo Sacerdote Abissal | 2.450 | 21 | Gêiseres e um redemoinho que puxa | 200 e 850 |
-| A | Cidadela da Tempestade | Arauto do Trovão | 3.000 | 30 | Raios em linha e uma tempestade que segue você | 320 e 1.350 |
-| A | Mansão Carmesim | Conde Carmesim | 2.900 | 29 | Cortes rápidos que o curam e poças de sangue | 320 e 1.350 |
-| S | Relicário do Tempo | Relojoeiro Eterno | 3.400 | 38 | Ponteiros que varrem a sala e uma parada no tempo | 500 e 2.100 |
-| S | Santuário do Eclipse | Serafim do Eclipse | 3.500 | 40 | Ondas de sombra, orbes e um eclipse na sala inteira | 500 e 2.100 |
+| D | Jardim Apodrecido | Matrona dos Fungos | 1.300 | 10 | Nuvens de esporos que ficam no chão e envenenam | 70 e 320 |
+| D | Prisão dos Condenados | Carrasco Sem Cabeça | 1.400 | 11 | Puxa você com um gancho e arremessa a própria cabeça | 70 e 320 |
+| C | Salão Congelado | Cavaleiro da Geada | 1.900 | 13 | Espinhos de gelo em linha e em anéis | 120 e 520 |
+| C | Ninho de Seda | Tecelã Rubra | 1.800 | 12 | Teias que prendem os pés, botes e aranhas | 120 e 520 |
+| B | Arsenal Abandonado | General de Ferro | 2.550 | 16 | Barragem de fogo e reforços na metade da vida | 200 e 850 |
+| B | Templo Afundado | Sumo Sacerdote Abissal | 2.450 | 15 | Gêiseres e um redemoinho que puxa | 200 e 850 |
+| A | Cidadela da Tempestade | Arauto do Trovão | 3.000 | 18 | Raios em linha e uma tempestade que segue você | 320 e 1.350 |
+| A | Mansão Carmesim | Conde Carmesim | 2.900 | 17 | Cortes rápidos que o curam e poças de sangue | 320 e 1.350 |
+| S | Relicário do Tempo | Relojoeiro Eterno | 3.400 | 20 | Ponteiros que varrem a sala e uma parada no tempo | 500 e 2.100 |
+| S | Santuário do Eclipse | Serafim do Eclipse | 3.500 | 20 | Ondas de sombra, orbes e um eclipse na sala inteira | 500 e 2.100 |
 
 - Cada guilda oferece uma dungeon por dia, do seu rank ou do anterior; a guilda central da capital oferece duas. Quem é rank F ainda não recebe nenhuma.
 - As salas trancam como nas outras dungeons, e quanto maior o rank, mais salas: de 3 no E a 7 no S. Os mobs têm a força do rank.
@@ -582,7 +582,7 @@ A D A
 
 Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. No nível 300 eles também recebem um oitavo do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
 
-Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 70. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie. Os bosses das missões A e S podem derrubar essa pessoa com um golpe só.
+Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 70. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
 
 | Boss | Vida | Dano base | XP | Armas que solta |
 | --- | --- | --- | --- | --- |

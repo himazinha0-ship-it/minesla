@@ -119,7 +119,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   recebido é dividido por até 4 e o causado sobe até 3x conforme o nível do jogador. `Foes.Striker` é o que bosses e mobs têm em comum.
 - **Dungeons das missões (pedido do Ever em 26/12/2026):** duas por rank do E ao S, em `tools/dungeons_missao.py` (textos, saques, pagamento) e `chefes_missao.py`
   (modelos). `QuestDungeons` guarda cada uma (dono, semente, estado) e constrói um pedaço por tick, com a entrada por último, a 160 blocos do dono. Nada dela está
-  no gerador do mundo. A vida de um boss acima de 1.000 vira divisão do dano, porque o atributo do jogo para em 1.024.
+  no gerador do mundo.
 - **Saque das missões:** é sorteado e gravado em `Spoils` (data attachment, mantido na morte) no instante em que o boss cai, antes de qualquer cena. A tela só mostra o
   que está gravado, e cada clique grava de novo. `/saque` reabre. `Escape` anda no servidor; `EscapeScene` só filma, e as pedras que caem existem só no cliente.
 - **"Vença um boss"** do rank B em diante usa a tag `minesla:strong_bosses`, porque os bosses de missão E a C são mais fracos que os do mundo.

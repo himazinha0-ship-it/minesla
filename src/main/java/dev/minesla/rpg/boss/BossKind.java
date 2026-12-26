@@ -22,16 +22,16 @@ public enum BossKind {
     // Missões, do rank E ao S.
     RUSTED_FOREMAN(1.7F, 3.5F, 800, 8, 0.24, 0xFFB45A, BossBarColor.YELLOW, "foremans_pick", null, true),
     GOBLIN_KING(2.0F, 3.1F, 850, 8, 0.27, 0x9CD04A, BossBarColor.GREEN, "royal_club", null, true),
-    FUNGAL_MATRON(1.6F, 4.4F, 1300, 12, 0.24, 0xB8E05A, BossBarColor.GREEN, "spore_sickle", null, true),
-    HEADLESS_EXECUTIONER(1.8F, 3.9F, 1400, 13, 0.25, 0x7FE8E0, BossBarColor.WHITE, "last_sentence", null, true),
-    FROST_KNIGHT(1.6F, 4.4F, 1900, 16, 0.27, 0x7FD8FF, BossBarColor.BLUE, "everfrost", null, true),
-    SILK_WEAVER(2.0F, 3.7F, 1800, 15, 0.32, 0xFF5A78, BossBarColor.RED, "widow_fang", "widow_fang", true),
-    IRON_GENERAL(1.8F, 4.8F, 2550, 22, 0.28, 0xFFA060, BossBarColor.RED, "warbanner", null, true),
-    ABYSSAL_PRIEST(1.7F, 4.6F, 2450, 21, 0.26, 0x4CE0E8, BossBarColor.BLUE, "tide_trident", null, true),
-    THUNDER_HERALD(1.8F, 4.3F, 3000, 30, 0.32, 0xFFE860, BossBarColor.YELLOW, "skybreaker", null, true),
-    CRIMSON_COUNT(1.4F, 3.9F, 2900, 29, 0.33, 0xFF3048, BossBarColor.RED, "crimson_rapier", null, true),
-    ETERNAL_CLOCKMAKER(1.7F, 4.9F, 3400, 38, 0.29, 0xFFD070, BossBarColor.YELLOW, "minute_hand", null, true),
-    ECLIPSE_SERAPH(1.8F, 4.8F, 3500, 40, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, true);
+    FUNGAL_MATRON(1.6F, 4.4F, 1300, 10, 0.24, 0xB8E05A, BossBarColor.GREEN, "spore_sickle", null, true),
+    HEADLESS_EXECUTIONER(1.8F, 3.9F, 1400, 11, 0.25, 0x7FE8E0, BossBarColor.WHITE, "last_sentence", null, true),
+    FROST_KNIGHT(1.6F, 4.4F, 1900, 13, 0.27, 0x7FD8FF, BossBarColor.BLUE, "everfrost", null, true),
+    SILK_WEAVER(2.0F, 3.7F, 1800, 12, 0.32, 0xFF5A78, BossBarColor.RED, "widow_fang", "widow_fang", true),
+    IRON_GENERAL(1.8F, 4.8F, 2550, 16, 0.28, 0xFFA060, BossBarColor.RED, "warbanner", null, true),
+    ABYSSAL_PRIEST(1.7F, 4.6F, 2450, 15, 0.26, 0x4CE0E8, BossBarColor.BLUE, "tide_trident", null, true),
+    THUNDER_HERALD(1.8F, 4.3F, 3000, 18, 0.32, 0xFFE860, BossBarColor.YELLOW, "skybreaker", null, true),
+    CRIMSON_COUNT(1.4F, 3.9F, 2900, 17, 0.33, 0xFF3048, BossBarColor.RED, "crimson_rapier", null, true),
+    ETERNAL_CLOCKMAKER(1.7F, 4.9F, 3400, 20, 0.29, 0xFFD070, BossBarColor.YELLOW, "minute_hand", null, true),
+    ECLIPSE_SERAPH(1.8F, 4.8F, 3500, 20, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, true);
 
     private final String id = name().toLowerCase(Locale.ROOT);
     final float width;

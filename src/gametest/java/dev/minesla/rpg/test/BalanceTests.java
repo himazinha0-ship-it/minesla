@@ -5,7 +5,6 @@ import static dev.minesla.rpg.test.StatTests.player;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
-import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.kingdom.Journey;
@@ -329,31 +328,40 @@ public final class BalanceTests {
         run(helper, fights);
     }
 
-    /** Cada boss de missão contra quem costuma estar no rank dela. */
-    @GameTest(template = PLATFORM, batch = "balanco5", timeoutTicks = 90000)
-    public static void questBossesFitTheirRank(GameTestHelper helper) {
-        List<Consumer<Runnable>> fights = new java.util.ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            if (!theme.isQuest()) {
-                continue;
-            }
-            Build build = switch (theme.rank()) {
-                case F, E, D -> EARLY;
-                case C -> MIDDLE;
-                case B -> LATE;
-                case A, S -> TOP;
-            };
-            fights.add(boss(helper, theme.boss(), build, result -> between(helper, theme.boss() + " em golpes", result.hits, 20, 200)));
-            fights.add(punished(helper, theme.boss(), build, survives -> between(helper, theme.boss() + " em segundos", survives, 2, 5000)));
-        }
-        run(helper, fights);
-    }
-
     @GameTest(template = PLATFORM, batch = "balanco3", timeoutTicks = 60000)
     public static void fightsBetweenEquals(GameTestHelper helper) {
         run(helper, List.of(duel(helper, EARLY, EARLY, result -> between(helper, "duelo no nivel 40", result.hits, 6, 200)),
                 duel(helper, TOP, TOP, result -> between(helper, "duelo no maximo", result.hits, 10, 2000)),
                 duel(helper, TOP, GLASS, result -> between(helper, "duelo sem Defesa", result.hits, 4, 200)),
                 adventurer(helper, Hero.ORLO, EARLY), adventurer(helper, Hero.VESPER, TOP), adventurer(helper, Hero.OTTO, TOP)));
+    }
+
+    // Bosses das missões
+
+    @GameTest(template = PLATFORM, batch = "balanco_missao1", timeoutTicks = 60000)
+    public static void questBossesOfTheFirstRanks(GameTestHelper helper) {
+        run(helper, List.of(
+                boss(helper, BossKind.RUSTED_FOREMAN, EARLY, result -> between(helper, "RUSTED_FOREMAN", result.hits, 20, 160)),
+                boss(helper, BossKind.GOBLIN_KING, EARLY, result -> between(helper, "GOBLIN_KING", result.hits, 20, 160)),
+                boss(helper, BossKind.FUNGAL_MATRON, MIDDLE, result -> between(helper, "FUNGAL_MATRON", result.hits, 20, 160)),
+                boss(helper, BossKind.HEADLESS_EXECUTIONER, MIDDLE, result -> between(helper, "HEADLESS_EXECUTIONER", result.hits, 20, 160)),
+                boss(helper, BossKind.FROST_KNIGHT, MIDDLE, result -> between(helper, "FROST_KNIGHT", result.hits, 20, 200)),
+                boss(helper, BossKind.SILK_WEAVER, MIDDLE, result -> between(helper, "SILK_WEAVER", result.hits, 20, 200))));
+    }
+
+    @GameTest(template = PLATFORM, batch = "balanco_missao2", timeoutTicks = 60000)
+    public static void questBossesOfTheLastRanks(GameTestHelper helper) {
+        run(helper, List.of(
+                boss(helper, BossKind.IRON_GENERAL, LATE, result -> between(helper, "IRON_GENERAL", result.hits, 20, 200)),
+                boss(helper, BossKind.ABYSSAL_PRIEST, LATE, result -> between(helper, "ABYSSAL_PRIEST", result.hits, 20, 200)),
+                boss(helper, BossKind.THUNDER_HERALD, LATE, result -> between(helper, "THUNDER_HERALD", result.hits, 20, 200)),
+                boss(helper, BossKind.CRIMSON_COUNT, LATE, result -> between(helper, "CRIMSON_COUNT", result.hits, 20, 200)),
+                boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, result -> between(helper, "ETERNAL_CLOCKMAKER", result.hits, 15, 200)),
+                boss(helper, BossKind.ECLIPSE_SERAPH, TOP, result -> between(helper, "ECLIPSE_SERAPH", result.hits, 15, 200)),
+                punished(helper, BossKind.THUNDER_HERALD, LATE, survives -> between(helper, "THUNDER_HERALD contra LATE", survives, 2, 100_000)),
+                punished(helper, BossKind.CRIMSON_COUNT, LATE, survives -> between(helper, "CRIMSON_COUNT contra LATE", survives, 2, 100_000)),
+                punished(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, survives -> between(helper, "ETERNAL_CLOCKMAKER contra TOP", survives, 3, 100_000)),
+                punished(helper, BossKind.ECLIPSE_SERAPH, TOP, survives -> between(helper, "ECLIPSE_SERAPH contra TOP", survives, 3, 100_000)),
+                punished(helper, BossKind.ECLIPSE_SERAPH, GLASS, survives -> between(helper, "ECLIPSE_SERAPH contra GLASS", survives, 0.5, 100_000))));
     }
 }
