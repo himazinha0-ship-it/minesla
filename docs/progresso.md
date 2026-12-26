@@ -33,3 +33,4 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.12.0 (pedidos do Ever em 26/12/2026):** junta as dungeons base e das missões em andares, o quebra-selos e o XP das missões. Falta o Ever testar.
 - **Blocos decorativos, bebidas e baús das dungeons (pedidos do Ever em 26/12/2026):** 288 blocos em seis estilos, canecas e taças que vão para a mesa, barracas em
   peças, 18 baús com animação própria, e tudo isso nas cidades, com fregueses sentados. Não conferido: som, multiplayer de verdade, Windows e FPS no computador do Ever.
+- **Versão 0.13.0 (pedidos do Ever em 26/12/2026):** junta os blocos decorativos, as bebidas, as barracas e os baús das dungeons. Falta o Ever testar.
