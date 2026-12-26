@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 /** Cajado de uma escola. O nível decide quantas magias ele conhece e a força delas. */
 public final class StaffItem extends Item {
     public enum Tier {
-        APPRENTICE(2, 1.0F), ADEPT(4, 1.4F), MASTER(5, 1.9F), ARCHMAGE(6, 2.5F);
+        APPRENTICE(2, 1.0F), ADEPT(4, 1.45F), MASTER(5, 2.0F), ARCHMAGE(6, 2.6F);
 
         private final int spells;
         private final float power;
@@ -35,11 +35,18 @@ public final class StaffItem extends Item {
 
     private final School school;
     private final Tier tier;
+    private final float power;
 
     public StaffItem(School school, Tier tier, Properties properties) {
+        this(school, tier, tier.power, properties);
+    }
+
+    /** @param power quanto multiplica as magias, no lugar do normal do nível */
+    public StaffItem(School school, Tier tier, float power, Properties properties) {
         super(properties.stacksTo(1).attributes(WeaponItem.attributes(2 + tier.ordinal(), 1.4F, 0)));
         this.school = school;
         this.tier = tier;
+        this.power = power;
     }
 
     public School school() {
@@ -47,7 +54,7 @@ public final class StaffItem extends Item {
     }
 
     public float power() {
-        return tier.power;
+        return power;
     }
 
     /** Magias que este cajado conhece, na ordem da roda. */
@@ -72,7 +79,7 @@ public final class StaffItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.minesla.staff.power", String.format(Locale.ROOT, "%.0f", tier.power * 100))
+        tooltip.add(Component.translatable("tooltip.minesla.staff.power", String.format(Locale.ROOT, "%.0f", power * 100))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         Spell selected = selected(stack);
         for (Spell spell : spells()) {

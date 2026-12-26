@@ -1,21 +1,19 @@
 package dev.minesla.rpg.gear;
 
 import com.google.common.base.Suppliers;
+import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.client.gear.ArmorSetRenderer;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -35,8 +33,8 @@ public abstract class SetArmorItem extends ArmorItem implements GeoItem {
             ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
             super.getDefaultAttributeModifiers().modifiers()
                     .forEach(entry -> builder.add(entry.attribute(), entry.modifier(), entry.slot()));
-            pieceBonus(type.getSlot().getName(), bonus ->
-                    builder.add(bonus.attribute(), bonus.modifier(), EquipmentSlotGroup.bySlot(type.getSlot())));
+            EquipmentSlot slot = type.getSlot();
+            piece(slot).forEach(bonus -> builder.add(bonus.attribute(), bonus.modifier(Minesla.id("armor/" + slot.getName())), EquipmentSlotGroup.bySlot(slot)));
             return builder.build();
         });
     }
@@ -44,22 +42,15 @@ public abstract class SetArmorItem extends ArmorItem implements GeoItem {
     /** Nome do conjunto nos arquivos {@code geo/armor} e {@code textures/armor}. Peças com o mesmo nome formam um conjunto. */
     public abstract String model();
 
-    public abstract List<ArmorSet.Bonus> setBonus();
+    /** Os bônus de duas e de quatro peças. */
+    public abstract ArmorSet.Tiers tiers();
 
     /** O que a peça dá sozinha, além da proteção. */
-    abstract void pieceBonus(String slot, Consumer<ArmorSet.Bonus> output);
+    abstract List<ArmorSet.Bonus> piece(EquipmentSlot slot);
 
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers() {
         return modifiers.get();
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.minesla.set").withStyle(ChatFormatting.GOLD));
-        for (ArmorSet.Bonus bonus : setBonus()) {
-            tooltip.add(Component.literal(" ").append(bonus.attribute().value().toComponent(bonus.modifier(), flag)));
-        }
     }
 
     @Override

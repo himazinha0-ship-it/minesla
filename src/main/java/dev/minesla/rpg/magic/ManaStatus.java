@@ -1,5 +1,6 @@
 package dev.minesla.rpg.magic;
 
+import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
 import io.netty.buffer.ByteBuf;
@@ -51,6 +52,16 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
                 player.getData(ModAttachments.MANA).readyAt));
     }
 
+    /** O que a magia gasta de verdade, com o buff da armadura. */
+    public static float cost(Player player, Spell spell) {
+        return spell.cost() * (1 - SetPower.strength(player, SetPower.Kind.THRIFT));
+    }
+
+    /** A recarga completa da magia, com o buff da armadura. */
+    public static int fullCooldown(Player player, Spell spell) {
+        return Math.round(spell.cooldown() * (1 - SetPower.strength(player, SetPower.Kind.HASTE)));
+    }
+
     static void spend(Player player, Spell spell) {
         long now = player.level().getGameTime();
         Map<Spell, Long> ready = new EnumMap<>(Spell.class);
@@ -59,7 +70,7 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
                 ready.put(other, tick);
             }
         });
-        ready.put(spell, now + spell.cooldown());
-        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - spell.cost()), now, ready));
+        ready.put(spell, now + fullCooldown(player, spell));
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - cost(player, spell)), now, ready));
     }
 }

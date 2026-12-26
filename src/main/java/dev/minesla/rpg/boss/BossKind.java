@@ -12,14 +12,14 @@ import org.jetbrains.annotations.Nullable;
  * que pode ganhar.
  */
 public enum BossKind {
-    TOMB_KING(1.8F, 4.6F, 320, 8, 0.24, 0x4CF0A0, BossBarColor.GREEN, "kings_ruin", null),
-    CORRUPTED_ARCHMAGE(1.3F, 3.6F, 280, 7, 0.25, 0xA070FF, BossBarColor.PURPLE, "archmage_eye", "arcane_blade"),
-    MAGMA_COLOSSUS(3.2F, 4.6F, 560, 13, 0.2, 0xFF7A18, BossBarColor.YELLOW, "forge_heart", null),
-    ASH_PRIESTESS(1.2F, 3.5F, 460, 11, 0.3, 0xFF9448, BossBarColor.RED, "ash_reaper", "ritual_dagger"),
-    VOID_GUARDIAN(1.9F, 4.6F, 760, 16, 0.28, 0xC04CFF, BossBarColor.PURPLE, "horizon_spear", "void_fragment"),
-    ASTRAL_SERPENT(2.4F, 2.0F, 680, 14, 0.3, 0x9CC8FF, BossBarColor.BLUE, null, null),
+    TOMB_KING(1.8F, 4.6F, 960, 8, 0.24, 0x4CF0A0, BossBarColor.GREEN, "kings_ruin", null),
+    CORRUPTED_ARCHMAGE(1.3F, 3.6F, 840, 7, 0.25, 0xA070FF, BossBarColor.PURPLE, "archmage_eye", "arcane_blade"),
+    MAGMA_COLOSSUS(3.2F, 4.6F, 1680, 13, 0.2, 0xFF7A18, BossBarColor.YELLOW, "forge_heart", null),
+    ASH_PRIESTESS(1.2F, 3.5F, 1380, 11, 0.3, 0xFF9448, BossBarColor.RED, "ash_reaper", "ritual_dagger"),
+    VOID_GUARDIAN(1.9F, 4.6F, 2280, 16, 0.28, 0xC04CFF, BossBarColor.PURPLE, "horizon_spear", "void_fragment"),
+    ASTRAL_SERPENT(2.4F, 2.0F, 2040, 14, 0.3, 0x9CC8FF, BossBarColor.BLUE, null, null),
 
-    // Missões, do rank E ao S. O jogo não deixa a vida passar de 1024, então o que passa de 1000 vira divisão do dano recebido.
+    // Missões, do rank E ao S.
     RUSTED_FOREMAN(1.7F, 3.5F, 800, 8, 0.24, 0xFFB45A, BossBarColor.YELLOW, "foremans_pick", null, true),
     GOBLIN_KING(2.0F, 3.1F, 850, 8, 0.27, 0x9CD04A, BossBarColor.GREEN, "royal_club", null, true),
     FUNGAL_MATRON(1.6F, 4.4F, 1300, 12, 0.24, 0xB8E05A, BossBarColor.GREEN, "spore_sickle", null, true),
@@ -43,8 +43,6 @@ public enum BossKind {
     final BossBarColor bar;
     private final @Nullable String mainHand;
     private final @Nullable String offHand;
-    /** Por quanto o dano recebido é dividido, além do nível dos jogadores. */
-    final float toughness;
     private final boolean quest;
 
     BossKind(float width, float height, double health, double damage, double speed, int color, BossBarColor bar,
@@ -56,14 +54,13 @@ public enum BossKind {
             @Nullable String mainHand, @Nullable String offHand, boolean quest) {
         this.width = width;
         this.height = height;
-        this.health = Math.min(health, 1000);
+        this.health = health;
         this.damage = damage;
         this.speed = speed;
         this.color = color;
         this.bar = bar;
         this.mainHand = mainHand;
         this.offHand = offHand;
-        this.toughness = (float) Math.max(1, health / 1000);
         this.quest = quest;
     }
 
@@ -74,7 +71,7 @@ public enum BossKind {
 
     /** Quanto dano ele aguenta de um jogador no nível 1. */
     public double endurance() {
-        return health * toughness;
+        return health;
     }
 
     /** Anda sem mexer as pernas. */

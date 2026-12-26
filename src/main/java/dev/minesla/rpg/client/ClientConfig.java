@@ -8,6 +8,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue FIRST_PERSON_SWINGS;
     public static final ModConfigSpec.BooleanValue SINGLE_HEART_ROW;
     static final ModConfigSpec.BooleanValue HEALTH_NUMBERS;
+    static final ModConfigSpec.BooleanValue DAMAGE_NUMBERS;
     static final ModConfigSpec SPEC;
 
     static {
@@ -24,6 +25,9 @@ public final class ClientConfig {
         HEALTH_NUMBERS = builder
                 .comment("Mostra a vida dos mobs e bosses em numeros.")
                 .define("vidaDosMobs", true);
+        DAMAGE_NUMBERS = builder
+                .comment("Mostra o dano de cada golpe saindo do alvo e a soma da sequencia no canto direito de cima.")
+                .define("numerosDeDano", true);
         SPEC = builder.build();
     }
 

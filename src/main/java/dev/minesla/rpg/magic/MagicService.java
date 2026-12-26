@@ -3,6 +3,7 @@ package dev.minesla.rpg.magic;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatService;
 import dev.minesla.rpg.kingdom.guild.Challenge;
+import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.SpellCastPayload;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModComponents;
@@ -27,12 +28,19 @@ public final class MagicService {
     /** Os dois lados usam este teste: o cliente, para avisar que falta mana. */
     public static boolean canCast(Player player, Spell spell) {
         return CombatService.canAct(player) && ManaStatus.cooldown(player, spell) == 0
-                && (player.getAbilities().instabuild || ManaStatus.current(player) >= spell.cost());
+                && (player.getAbilities().instabuild || ManaStatus.current(player) >= ManaStatus.cost(player, spell));
     }
 
     public static void cast(ServerPlayer player, Spell spell, float staffPower) {
-        if (!canCast(player, spell) || !CombatService.begin(player, spell.duration(),
-                new SpellCast(spell, staffPower * (float) player.getAttributeValue(ModAttributes.SPELL_POWER)))) {
+        if (!canCast(player, spell)) {
+            return;
+        }
+        float power = staffPower * (float) player.getAttributeValue(ModAttributes.SPELL_POWER);
+        float combo = SetPower.strength(player, SetPower.Kind.SPELL_COMBO);
+        if (combo > 0 && CombatService.state(player).countSpell()) {
+            power *= 1 + combo;
+        }
+        if (!CombatService.begin(player, spell.duration(), new SpellCast(spell, power))) {
             return;
         }
         if (!player.getAbilities().instabuild) {

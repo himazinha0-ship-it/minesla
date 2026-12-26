@@ -38,6 +38,7 @@ public enum Title implements StringRepresentable {
     /** Quanto multiplica o valor final de cada um de {@link #stats}, em %. */
     public final int percent;
     public final int hearts;
+    /** Nunca a Defesa (pedido do Ever): ela já se multiplica com o rank e com o corte da armadura. */
     public final Set<Stat> stats;
 
     Title(Country country, Standing standing, int percent) {

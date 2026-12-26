@@ -1,12 +1,15 @@
 package dev.minesla.rpg.client;
 
 import dev.minesla.rpg.Minesla;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.EventHooks;
 
@@ -83,6 +86,22 @@ public final class HeartRow {
                 heart(graphics, type.getSprite(hardcore, gold == 1, false), left, top);
             }
         }
+        numbers(graphics, player, health, max, x, y);
+    }
+
+    /** Com mais de uma camada, as cores já não dizem quanto falta: o número fica ao lado, ou por cima se a mana ocupa aquele canto. */
+    private static void numbers(GuiGraphics graphics, Player player, int health, int max, int x, int y) {
+        if (max <= LAYER || !ClientConfig.HEALTH_NUMBERS.get()) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        String text = health + "/" + max;
+        int left = player.getMainArm() == HumanoidArm.RIGHT ? x - 4 - font.width(text) : x + (SLOTS * 8 + 1 - font.width(text)) / 2;
+        for (int side = -1; side <= 1; side += 2) {
+            graphics.drawString(font, text, left + side, y + 1, 0xFF000000, false);
+            graphics.drawString(font, text, left, y + 1 + side, 0xFF000000, false);
+        }
+        graphics.drawString(font, text, left, y + 1, 0xFFFFFFFF, false);
     }
 
     /** Veneno, decomposição e frio trocam a cor da camada do topo; a de baixo continua com a dela. */
