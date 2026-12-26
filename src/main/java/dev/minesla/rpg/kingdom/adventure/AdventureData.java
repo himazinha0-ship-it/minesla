@@ -49,6 +49,11 @@ public final class AdventureData extends SavedData {
         return patrons.entrySet().stream().filter(entry -> entry.getValue().equals(player)).map(Map.Entry::getKey).findFirst().orElse(null);
     }
 
+    /** Uma bolsa nova, para os testes: o mundo deles fica salvo entre uma rodada e outra. */
+    public void renewPack(Hero hero) {
+        packs.remove(hero);
+    }
+
     /** O que ele leva. Na primeira vez, o que alguém daquele nível já teria. */
     public Pack pack(Hero hero) {
         return packs.computeIfAbsent(hero, any -> Pack.of(hero, RandomSource.create(hero.ordinal() * 7919L + 17)));

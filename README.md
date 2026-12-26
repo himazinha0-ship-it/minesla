@@ -23,7 +23,7 @@ O mod está em teste.
 - 9 minérios, 48 armas, 18 ferramentas e 18 conjuntos de armadura.
 - 16 cajados e 24 magias de Fogo, Gelo, Raio e Vazio.
 - Quatro países com 32 biomas, 24 cidades, moradores com rotina, lojas de preços vivos, banco e uma guilda com ranks.
-- Reputação e títulos em cada reino, audiências com reis e rainhas, 20 aventureiros que vivem no mundo e 22 contratos de caça.
+- Reputação e títulos em cada reino, audiências com reis e rainhas, 20 aventureiros que vivem no mundo, negociam e lutam com juízo e 22 contratos de caça.
 - 36 animais e monstros dos reinos, com comidas, armas e armaduras de cada país.
 - 6 dungeons com salas sorteadas, 6 ruínas menores e 6 bosses, que soltam 9 armas únicas.
 

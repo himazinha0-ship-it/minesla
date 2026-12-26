@@ -276,6 +276,7 @@ public final class AdventureTests {
     public static void hiringOneAtATime(GameTestHelper helper) {
         meet(helper, player -> {
             AdventureData data = AdventureData.of(helper.getLevel());
+            AdventureData.of(helper.getLevel()).renewPack(Hero.BRUNA);
             Adventurer hero = Adventures.call(player, Hero.BRUNA);
             Adventurer other = Adventures.call(player, Hero.KASIM);
             HeroTalk.act(player, hero, "hire", "");
@@ -318,6 +319,7 @@ public final class AdventureTests {
     public static void adventurersFight(GameTestHelper helper) {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
             BossTests.floor(helper, 6);
+            AdventureData.of(helper.getLevel()).renewPack(Hero.OTTO);
             Adventurer hero = Adventures.call(player, Hero.OTTO);
             hero.moveTo(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
             var zombie = ModEntities.BANDIT.get().create(helper.getLevel());
@@ -392,6 +394,7 @@ public final class AdventureTests {
     public static void heroesTrade(GameTestHelper helper) {
         meet(helper, player -> {
             AdventureData data = AdventureData.of(helper.getLevel());
+            AdventureData.of(helper.getLevel()).renewPack(Hero.BRUNA);
             Adventurer hero = Adventures.call(player, Hero.BRUNA);
             Journey.change(player, journey -> journey.withCoins(5000));
             int purse = data.pack(Hero.BRUNA).coins();
@@ -428,6 +431,7 @@ public final class AdventureTests {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
             BossTests.floor(helper, 6);
             player.setInvulnerable(true);
+            AdventureData.of(helper.getLevel()).renewPack(Hero.MAGNUS);
             Adventurer hero = Adventures.call(player, Hero.MAGNUS);
             var blow = helper.getLevel().damageSources().playerAttack(player);
             hero.hurt(blow, 5);
@@ -459,6 +463,7 @@ public final class AdventureTests {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
             BossTests.floor(helper, 6);
             player.setInvulnerable(true);
+            AdventureData.of(helper.getLevel()).renewPack(Hero.OTTO);
             Adventurer hero = Adventures.call(player, Hero.OTTO);
             var blow = helper.getLevel().damageSources().playerAttack(player);
             hero.hurt(blow, 1);

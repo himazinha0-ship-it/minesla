@@ -49,7 +49,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
 | `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
 | `kingdom.fame`, `kingdom.court` | Reputação, títulos, audiências, histórias, cenas, emissário e casa de Lorde | `Reputation`, `Title`, `Court`, `RoyalScenes` |
-| `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `HeroTalk`, `Contracts` |
+| `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `Wits`, `Pack`, `Outfit`, `HeroTrade`, `HeroTalk`, `Contracts` |
 | `kingdom.trade` | Lojas, preços vivos, banco e moedas | `Shop`, `Market`, `Bank`, `CrownItem` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
@@ -125,6 +125,8 @@ O que é igual em todos os países e o que é de Nevária fica em `SHOPS` e `QUE
 1. Crie uma linha em `Hero` ou `Outlaw`, com nome, nível, estilo, país e arma.
 2. Escreva as falas em `tools/aventureiros.py` e a roupa em `HEROES` ou `OUTLAWS`, em `gerar_moradores.py`.
 3. Rode `gerar_moradores.py`, `gerar_dados.py` e `gerar_reinos.py`. Os testes dizem se faltar um texto ou um contrato.
+
+O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `Outfit`. A loja sempre cobra mais do que um aventureiro paga, e um teste confere isso.
 
 ### Criar uma habilidade de arma
 

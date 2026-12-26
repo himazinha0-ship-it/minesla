@@ -124,11 +124,15 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   mesmo item nunca dá lucro, nem entre países. **Banco:** a conta fica em `Journey`; os juros são contados quando alguém abre o balcão.
 - **Condições de luta** (`Challenge`): valem desde que o boss aparece, contado pela idade dele.
 - **Coroas e guilda:** `Journey` é imutável, como `PlayerStats`, e só o servidor muda. O cliente manda `KingdomActionPayload` e `Talk.act` confere
-  distância e profissão. As ofertas dependem do dia, do balcão e do rank, então reabrir a tela não sorteia de novo. O bônus de rank entra no teto de +500%.
+  distância e profissão. As ofertas dependem do dia, do balcão e do rank, então reabrir a tela não sorteia de novo. Rank e título: ver "Honra".
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
-- **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso, dentro do teto de +500%.
+- **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
+- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e o título em uso se somam em `StatService.honor` e multiplicam o que os
+  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status e somem com quem é procurado; Inimigo Público nunca.
+- **Bolsa e juízo dos aventureiros (pedido do Ever em 26/12/2026):** `Pack` é só dado e enche em `Life`, sem criatura; `Outfit` é a escada de armaduras, `Goods` os achados e
+  `HeroTrade` o negócio. Na luta, `Wits` decide avançar, estudar, recuar e desviar, e `Adventurer.judge`, fugir ou se render. `-Proteiro=reino:briga` mostra uma briga inteira; `reino:conversas`, as falas.
 - **Cenas do trono** (`RoyalScenes`): o prêmio é entregue no fim da cena, e também se o jogador pular, sair ou cair a conexão.
 - **Aventureiros e procurados são números (pedido do Ever em 25/12/2026):** `Life` é uma conta pura sobre `Realm`, feita a cada 200 ticks sem carregar chunks:
   onde está, em chão seco, e a tarefa (objetivo, obstáculo, fazendo, concluído, volta à guilda, passeio). `Adventures` cria a criatura a 60 blocos de alguém, no mesmo

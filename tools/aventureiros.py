@@ -216,7 +216,7 @@ TEXT = {
     "name.minesla.level": ("%1$s, nível %2$s", "%1$s, level %2$s"), "name.minesla.bounty_hunter": ("Caçador de recompensas, nível %s", "Bounty hunter, level %s"),
     "entity.minesla.villain": ("Procurado", "Outlaw"), "hero.minesla.role": ("%1$s, %2$s", "%1$s, %2$s"),
     "hero.minesla.ask.doing": ("O que está fazendo por aqui?", "What are you doing here?"), "hero.minesla.ask.trade": ("Vamos negociar?", "Shall we trade?"),
-    "hero.minesla.swap": ("Troca do dia: %1$s× %2$s por %3$s× %4$s seus", "Swap of the day: %1$s× %2$s for your %3$s× %4$s"),
+    "hero.minesla.swap": ("Troco %1$s× %2$s por %3$s× %4$s", "I swap %1$s× %2$s for %3$s× %4$s"),
     "hero.minesla.sorry": ("Desculpe pela briga (%s Coroas)", "Sorry about the fight (%s Crowns)"), "hero.minesla.spare": ("Pode ir. Acabou.", "You may go. It's over."),
     "hero.minesla.rob": ("Entregue: %1$s× %2$s", "Hand over: %1$s× %2$s"), "hero.minesla.rob_coins": ("Entregue as suas %s Coroas", "Hand over your %s Crowns"),
     "gui.minesla.hero_bag": ("Bolsa de %s", "%s's bag"), "gui.minesla.hero_purse": ("Leva %1$s Coroas e %2$s poções de cura", "Carries %1$s Crowns and %2$s healing potions"),

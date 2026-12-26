@@ -1795,7 +1795,7 @@
   "quest.minesla.contract_astral_serpent.desc": "A Serpente Astral anda comendo estrelas no End. Faça-a parar.",
   "title.minesla.effect_every": "+%s%% em todos os status",
   "hero.minesla.ask.trade": "Vamos negociar?",
-  "hero.minesla.swap": "Troca do dia: %1$s× %2$s por %3$s× %4$s seus",
+  "hero.minesla.swap": "Troco %1$s× %2$s por %3$s× %4$s",
   "hero.minesla.sorry": "Desculpe pela briga (%s Coroas)",
   "hero.minesla.spare": "Pode ir. Acabou.",
   "hero.minesla.rob": "Entregue: %1$s× %2$s",

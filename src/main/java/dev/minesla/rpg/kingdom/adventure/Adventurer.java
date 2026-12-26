@@ -500,7 +500,7 @@ public final class Adventurer extends Fighter {
     private void judge(ServerPlayer player) {
         boolean outclassed = isOutclassedBy(player);
         float left = getHealth() / getMaxHealth();
-        if (!desperate && left < (outclassed ? 0.6F : hero.manner == Hero.Manner.SHY ? 0.4F : 0.27F) && (outclassed || potions() == 0)) {
+        if (!desperate && left < (outclassed ? 0.6F : hero.manner == Hero.Manner.SHY ? 0.4F : 0.27F) && (outclassed || !canDrink() || left < 0.15F)) {
             switch (hero.manner) {
                 case SHY, JOKER -> startFleeing(player);
                 case WISE, BOASTFUL -> surrender(player);
@@ -520,6 +520,7 @@ public final class Adventurer extends Fighter {
         grudge = 0;
         desperate = false;
         setTarget(null);
+        standDown();
     }
 
     private void startFleeing(ServerPlayer player) {

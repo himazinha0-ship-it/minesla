@@ -1,6 +1,6 @@
 # Guia de Minesla: Swords, Legends & Arcana
 
-Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para quatro reinos. Este guia vale para a versão 0.8.0 do mod.
+Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para quatro reinos. Este guia vale para a versão 0.9.3 do mod.
 
 ## Instalação
 
@@ -688,16 +688,16 @@ A condição do boss muda em cada país: em Nevária, não beber poção; em Tro
 
 Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
 
-| Rank | Pontos | Bônus nos status | Corações | Coroas por missão |
-| --- | --- | --- | --- | --- |
-| E | 100 | +3% | 0 | +5% |
-| D | 300 | +6% | +1 | +10% |
-| C | 700 | +10% | +1 | +15% |
-| B | 1.500 | +15% | +2 | +20% |
-| A | 3.000 | +20% | +2 | +25% |
-| S | 6.000 | +30% | +4 | +30% |
+| Rank | Pontos | Bônus em todos os status | Coroas por missão |
+| --- | --- | --- | --- |
+| E | 100 | +10% | +5% |
+| D | 300 | +20% | +10% |
+| C | 700 | +35% | +15% |
+| B | 1.500 | +50% | +20% |
+| A | 3.000 | +75% | +25% |
+| S | 6.000 | +100% | +30% |
 
-O bônus respeita o máximo de +500% de cada status.
+O bônus do rank e o do título em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 65 corações e chega ao rank S fica com 130. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
 
 ### Carruagem
 
@@ -744,12 +744,12 @@ Você guarda todos os títulos que ganhar, mas só o que está em uso dá bônus
 
 | Título | Como ganhar | Bônus |
 | --- | --- | --- |
-| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% no atributo do reino |
+| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status |
 | Caçador de Recompensas | 20 contratos | +30% de Força |
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
 | Senhor das Dungeons | Vencer os 6 bosses | +15% em cinco atributos e +2 corações |
 
-Nevária dá Defesa; Trovália, Destreza; Solária, Força; Umbrália, Magia. Quem fica procurado em um reino perde os títulos dele.
+Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
 
 ### Aventureiros
 
@@ -766,13 +766,33 @@ Cada um tem o corpo do tamanho do seu e acessórios próprios em 3D, como capa, 
 
 Converse para:
 
-- **Comprar achados.** Três por dia. Quanto mais forte o aventureiro, melhor a bolsa.
+- **Negociar.** Veja abaixo.
 - **Descobrir uma dungeon.** Uma por dia; ela vai para o Atlas.
 - **Pegar uma missão.** Uma por dia, paga em qualquer guilda do país dele.
 - **Duelar.** Ninguém morre: acaba quando um dos dois fica com pouca vida. Vencer rende Coroas e 5 de reputação.
 - **Contratar por um dia.** Um de cada vez, por 30 Coroas mais 2 por nível. Peça para seguir, esperar ou atacar. Ninguém aceita se vocês disputam o mesmo alvo ou se você é procurado em 3 reinos.
 
 Um aventureiro vencido passa três dias em uma taverna. Ferir um sem duelo custa reputação no reino dele.
+
+#### A bolsa e a armadura
+
+Cada um tem a própria bolsa, com Coroas, poções e o que achou nas aventuras. Ela enche quando ele termina um trabalho, mesmo longe de você. Em **Vamos negociar?** você compra o que ele tem e vende o que ele procura, até acabarem as Coroas dele. Uma vez por dia ele também propõe uma troca direta de um item por outro.
+
+As armaduras são de verdade: aparecem no corpo e seguram dano. Com dinheiro no bolso, ele compra uma melhor na cidade. Você também pode vender a ele uma peça melhor que a que está usando, e ele a veste na hora.
+
+![Uma armadura para cada aventureiro](imagens/aventureiros-armaduras.jpg)
+
+#### Se você atacar
+
+1. O primeiro golpe pode ter sido sem querer: ele se afasta e avisa. No segundo, luta.
+2. Ele não vem só para cima. Cansa, recua e anda em volta para estudar você, ergue o escudo ou desvia, sai da frente de flechas e magias e aproveita quando você come ou está atordoado. Quanto maior o nível, melhor ele faz isso.
+3. Ferido, corre para beber uma poção. Um golpe firme nessa hora derruba o frasco.
+4. Perdendo, os tímidos e os brincalhões fogem; os sábios e os orgulhosos se rendem; os corajosos e os ranzinzas só se rendem a alguém muito mais forte.
+5. Quem se rende espera a sua decisão. **Poupar** devolve 5 de reputação. **Tomar** as Coroas ou um item da bolsa custa 15. Atacar quem se rendeu faz ele lutar até o fim.
+
+Depois da briga ele não negocia nem ajuda você até ouvir um pedido de desculpas, que custa algumas Coroas.
+
+![Magnus lutando de martelo e escudo](imagens/aventureiros-briga.jpg)
 
 ### Contratos de caça
 

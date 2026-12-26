@@ -1795,7 +1795,7 @@
   "quest.minesla.contract_astral_serpent.desc": "The Astral Serpent has been eating stars in the End. Make it stop.",
   "title.minesla.effect_every": "+%s%% to all stats",
   "hero.minesla.ask.trade": "Shall we trade?",
-  "hero.minesla.swap": "Swap of the day: %1$s× %2$s for your %3$s× %4$s",
+  "hero.minesla.swap": "I swap %1$s× %2$s for %3$s× %4$s",
   "hero.minesla.sorry": "Sorry about the fight (%s Crowns)",
   "hero.minesla.spare": "You may go. It's over.",
   "hero.minesla.rob": "Hand over: %1$s× %2$s",

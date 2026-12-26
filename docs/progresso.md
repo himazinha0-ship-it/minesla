@@ -11,4 +11,7 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   em 6 sementes. Quase não havia código morto, e o jar já estava perto do mínimo. As animações de combate têm sequência por arma, seguem a mira e deixam as
   pernas andando. Não conferido: como elas parecem em movimento a 60 quadros por segundo, só em imagens tick a tick.
 - **Acessórios 3D (0.9.2, pedido do Ever em 26/12/2026):** 20 aventureiros, 12 procurados e 3 caçadores com peças próprias, no corpo do jogador.
+- **Aventureiros vivos e títulos (0.9.3, pedido do Ever em 26/12/2026):** bolsa, trocas, armaduras, luta com cabeça, rendição; rank e títulos multiplicam
+  por cima dos +500%; vida dos mobs em números e corações em uma fileira. Não conferido: som, multiplayer de verdade, Windows e o equilíbrio dos bosses
+  contra quem tem rank S. As dungeons de missão por rank estão sendo feitas no branch `claude/project-thread-us466g`.
 - As fases 10 a 12 não foram aprovadas.

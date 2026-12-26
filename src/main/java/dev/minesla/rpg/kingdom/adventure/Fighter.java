@@ -427,6 +427,13 @@ public abstract class Fighter extends Person implements Foes.Striker {
         sound(SoundEvents.SHIELD_BLOCK, 0.8F, 0.8F);
     }
 
+    /** Larga o golpe e a guarda. */
+    void standDown() {
+        guardTicks = 0;
+        stopMove();
+        setGesture(Gesture.NONE);
+    }
+
     void particles(ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
         ((ServerLevel) level()).sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
