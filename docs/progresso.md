@@ -16,5 +16,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   contra quem tem rank S. As dungeons de missão por rank estão sendo feitas no branch `claude/project-thread-us466g`.
 - **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. Sai na próxima versão,
   junto com o rebalanceamento (`claude/rebalanceamento`), as dungeons de missão (`claude/project-thread-us466g`) e os artefatos (`claude/artefatos-e-critico`).
-  Depois de juntar os três: `quest_dungeon_loot()` de `gerar_dados.py` passa a soltar artefatos (nos ranks das dungeons, E é o ordinal 1; na função do saque, é 0).
+  Os artefatos vêm só dos baús das dungeons de missão, então só dão para ligar com os dois branches juntos (em `QuestDungeons.roll`); os bosses não os soltam.
 - **Fase 10 (Nether e End):** aprovada; começa quando essa versão sair. As fases 11 e 12 não foram aprovadas.
