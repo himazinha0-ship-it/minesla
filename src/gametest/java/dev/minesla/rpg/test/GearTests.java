@@ -1,5 +1,6 @@
 package dev.minesla.rpg.test;
 
+import static dev.minesla.rpg.test.CombatTests.withFighter;
 import static dev.minesla.rpg.test.StatTests.finish;
 import static dev.minesla.rpg.test.StatTests.near;
 import static dev.minesla.rpg.test.StatTests.player;
@@ -9,15 +10,17 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
 import dev.minesla.rpg.gear.ArmorPieceItem;
-import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.KingdomArmorItem;
 import dev.minesla.rpg.gear.KingdomWeaponItem;
 import dev.minesla.rpg.gear.OreMaterial;
+import dev.minesla.rpg.gear.SetPower;
+import dev.minesla.rpg.gear.SetPowerEvents;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.registry.ModAttributes;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +34,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -126,20 +132,76 @@ public final class GearTests {
         helper.succeed();
     }
 
-    @GameTest(template = PLATFORM)
-    public static void fullSetGivesABonus(GameTestHelper helper) {
-        ServerPlayer player = player(helper);
-        String[] pieces = {"boots", "leggings", "chestplate", "helmet"};
-        double mana = player.getAttributeValue(ModAttributes.MAX_MANA);
+    private static void wear(ServerPlayer player, String helmet, String chestplate, String leggings, String boots) {
+        String[] names = {boots + "_boots", leggings + "_leggings", chestplate + "_chestplate", helmet + "_helmet"};
+        EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
         for (int i = 0; i < 4; i++) {
-            player.getInventory().armor.set(i, new ItemStack(item("mana_crystal_arcane_" + pieces[i])));
-            ArmorSet.update(player);
-            near(helper, player.getAttributeValue(ModAttributes.MAX_MANA), mana + (i == 3 ? 150 : 0), "mana com " + (i + 1) + " pecas");
+            player.setItemSlot(slots[i], names[i].startsWith("_") ? ItemStack.EMPTY : new ItemStack(item(names[i])));
         }
-        player.getInventory().armor.set(0, new ItemStack(item("mana_crystal_war_boots")));
-        ArmorSet.update(player);
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA), mana, "mana com focos misturados");
+        player.doTick();
+    }
+
+    /** Cada peça vale sozinha, duas do mesmo conjunto dão um bônus e quatro dão outro, com um poder. */
+    @GameTest(template = PLATFORM)
+    public static void setsGrowWithTwoAndFourPieces(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        wear(player, "voidite_war", "", "", "");
+        double piece = player.getAttributeValue(Attributes.ATTACK_DAMAGE) / damage - 1;
+        helper.assertTrue(piece > 0.1, "o elmo sozinho nao da forca");
+        wear(player, "voidite_war", "voidite_war", "", "");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / damage, 1 + piece + 0.3, "duas pecas");
+        near(helper, SetPower.strength(player, SetPower.Kind.COMBO), 0, "o poder pede quatro pecas");
+        wear(player, "voidite_war", "voidite_war", "sangrite_war", "sangrite_war");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / damage, 1 + piece + 0.3 + 0.25, "dois pares somam");
+        wear(player, "voidite_war", "voidite_war", "voidite_war", "voidite_war");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / damage, 1 + piece + 0.3, "o conjunto completo");
+        near(helper, SetPower.strength(player, SetPower.Kind.COMBO), 0.5, "poder do conjunto");
+        wear(player, "voidite_war", "voidite_arcane", "sangrite_war", "mithril_war");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / damage, 1 + piece, "focos e minerios misturados");
+        wear(player, "", "", "", "");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), damage, "sem nada");
         finish(helper, player);
+    }
+
+    /** O peitoral corta o que sobrou depois de tudo, e nenhuma combinação passa da metade. */
+    @GameTest(template = PLATFORM)
+    public static void armorNeverCutsMoreThanHalf(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        wear(player, "", "voidite_war", "", "");
+        float cut = (float) player.getAttributeValue(ModAttributes.DAMAGE_CUT);
+        helper.assertTrue(cut > 0.15 && cut < 0.3, "corte do peitoral: " + cut);
+        near(helper, 10 * SetPowerEvents.damageLeft(player), 10 * (1 - cut), "dano que sobra");
+        String[] ores = Arrays.stream(OreMaterial.values()).map(ore -> ore.id() + "_war").toArray(String[]::new);
+        for (String one : ores) {
+            for (String two : ores) {
+                wear(player, one, two, one, two);
+                player.setHealth(1);
+                helper.assertTrue(SetPowerEvents.damageLeft(player) >= 0.5F, one + " com " + two + " corta demais");
+            }
+        }
+        finish(helper, player);
+    }
+
+    /** Todo terceiro golpe do conjunto de Voidita é um crítico. */
+    @GameTest(template = PLATFORM)
+    public static void everyThirdHitIsCritical(GameTestHelper helper) {
+        withFighter(helper, Items.AIR, Items.AIR, player -> {
+            wear(player, "voidite_war", "voidite_war", "voidite_war", "voidite_war");
+            Zombie zombie = CombatTests.zombie(helper, 3);
+            float[] dealt = new float[6];
+            for (int i = 0; i < dealt.length; i++) {
+                zombie.setHealth(200);
+                zombie.invulnerableTime = 0;
+                player.attackStrengthTicker = 100;
+                player.attack(zombie);
+                dealt[i] = 200 - zombie.getHealth();
+            }
+            near(helper, dealt[1], dealt[0], "segundo golpe");
+            near(helper, dealt[2] / dealt[0], 1.5, "terceiro golpe");
+            near(helper, dealt[5] / dealt[0], 1.5, "sexto golpe");
+            finish(helper, player);
+        });
     }
 
     @GameTest(template = PLATFORM)

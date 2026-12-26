@@ -78,8 +78,9 @@ public final class UmbraliaTests {
                 near(helper, snail.getHealth(), snail.getMaxHealth() - 6, "a casca nao protegeu");
                 tree.teleportTo(player.getX(), player.getY(), player.getZ() + 5);
             });
-            later(helper, 80, () -> helper.assertTrue(!((Wild) tree).isHidden() && tree.getTarget() == player, "a arvore nao acordou"));
-            later(helper, 85, tree::discard);
+            // O jogo procura alvos por sorteio: com pouco tempo, às vezes a árvore nem chega a procurar.
+            later(helper, 140, () -> helper.assertTrue(!((Wild) tree).isHidden() && tree.getTarget() == player, "a arvore nao acordou"));
+            later(helper, 145, tree::discard);
             later(helper, 150, () -> {
                 helper.assertFalse(((Wild) snail).isHidden(), "o caracol nao saiu da casca");
                 snail.discard();
@@ -187,11 +188,12 @@ public final class UmbraliaTests {
         }
         player.doTick();
         near(helper, player.getAttributeValue(Attributes.ARMOR), 18, "armadura");
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 4 * 38 + 80, "mana");
-        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 4 * 0.08 + 0.15, "poder magico");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 80 + 48 * 2 + 100, "mana");
+        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 0.09 + 0.14, "poder magico");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         player.doTick();
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 3 * 38, "sem o conjunto");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 80 + 48 * 2 + 100, "duas pecas ainda valem");
+        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 0, "sem o elmo e o conjunto");
         finish(helper, player);
     }
 }

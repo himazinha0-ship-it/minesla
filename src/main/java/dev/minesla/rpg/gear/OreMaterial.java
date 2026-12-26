@@ -19,9 +19,9 @@ import net.neoforged.neoforge.common.SimpleTier;
  * <p>{@code rank} vai de 0 a 5 e define a força do material.
  */
 public enum OreMaterial {
-    MITHRIL(true, 0, 1400, 3.5F), ORICHALCUM(true, 1, 1900, 4.5F), SANGRITE(true, 2, 2300, 5.5F),
-    INFERNITE(true, 3, 2800, 7.0F), ASTRALITE(true, 4, 3300, 8.5F), VOIDITE(true, 5, 4000, 10.0F),
-    MANA_CRYSTAL(false, 1, 1900, 4.5F), EMBER_CRYSTAL(false, 3, 2800, 7.0F), STAR_CRYSTAL(false, 5, 4000, 10.0F);
+    MITHRIL(true, 0, 1400, 4), ORICHALCUM(true, 1, 1900, 5), SANGRITE(true, 2, 2300, 6.5F),
+    INFERNITE(true, 3, 2800, 8), ASTRALITE(true, 4, 3300, 10), VOIDITE(true, 5, 4000, 12),
+    MANA_CRYSTAL(false, 1, 1900, 5), EMBER_CRYSTAL(false, 3, 2800, 8), STAR_CRYSTAL(false, 5, 4000, 12);
 
     private static final int[][] WAR_DEFENSE = {
             {3, 6, 8, 3}, {4, 6, 8, 3}, {4, 7, 8, 4}, {4, 7, 9, 4}, {5, 7, 9, 4}, {5, 8, 10, 4}};

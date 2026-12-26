@@ -171,12 +171,12 @@ public final class SolariaTests {
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(item("solaria_guard_chestplate")));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(item("solaria_guard_leggings")));
         player.doTick();
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, Math.pow(1.05, 3), "bonus antes da hora");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1 + 0.14 + 0.15, "elmo e bonus de duas pecas");
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(item("solaria_guard_boots")));
         player.doTick();
         near(helper, player.getAttributeValue(Attributes.ARMOR), 21, "armadura");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, Math.pow(1.05, 4) * 1.15, "bonus do conjunto");
-        near(helper, burn(player) / bare, 0.6, "fogo com o conjunto");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1 + 0.14 + 0.15 + 0.05, "bonus do conjunto");
+        near(helper, burn(player) / bare, 0.6 * (1 - 0.128), "fogo com o conjunto, somado ao corte do peitoral");
         finish(helper, player);
     }
 

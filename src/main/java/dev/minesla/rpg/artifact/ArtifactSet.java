@@ -11,12 +11,12 @@ import net.minecraft.network.chat.Component;
  * cada bônus fica em {@code tools/artefatos.py}.
  */
 public enum ArtifactSet {
-    DUSK(false, Map.of(DAMAGE_PERCENT, 0.18), Map.of(CRIT_CHANCE, 0.12, CRIT_DAMAGE, 0.3)),
+    DUSK(false, Map.of(DAMAGE_PERCENT, 0.15), Map.of(CRIT_CHANCE, 0.1, CRIT_DAMAGE, 0.2)),
     STORM(false, Map.of(ATTACK_SPEED, 0.12), Map.of(DAMAGE_PERCENT, 0.15)),
     MOUNTAIN(false, Map.of(HEALTH_PERCENT, 0.2), Map.of(HEALTH_PERCENT, 0.2)),
     BLOOD_PACT(false, Map.of(CRIT_DAMAGE, 0.18), Map.of(DAMAGE_PERCENT, 0.15)),
     HUNTER(false, Map.of(CRIT_CHANCE, 0.08), Map.of()),
-    ORACLE(true, Map.of(SPELL_PERCENT, 0.18), Map.of(SPELL_PERCENT, 0.15)),
+    ORACLE(true, Map.of(SPELL_PERCENT, 0.15), Map.of(SPELL_PERCENT, 0.15)),
     TIDE(true, Map.of(MANA_PERCENT, 0.25), Map.of()),
     EMBER(true, Map.of(CRIT_DAMAGE, 0.18), Map.of()),
     SACRED_GROVE(true, Map.of(MANA_REGEN, 0.3), Map.of(HEALTH_PERCENT, 0.15)),

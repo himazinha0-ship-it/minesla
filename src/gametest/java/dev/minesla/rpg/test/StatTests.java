@@ -126,12 +126,12 @@ public final class StatTests {
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), damage * 6, "dano");
         near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED), speed * 6, "velocidade de ataque");
         near(helper, player.getAttributeValue(ModAttributes.RESISTANCE), 5, "resistencia");
-        near(helper, player.getMaxHealth(), 130, "vida");
+        near(helper, player.getMaxHealth(), 250, "vida");
         near(helper, player.getAttributeValue(ModAttributes.MAX_MANA), 600, "mana");
         near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER), 6, "poder magico");
         near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY), 600, "energia");
 
-        player.setHealth(130);
+        player.setHealth(250);
         StatService.set(player, all.withoutAllocation());
         near(helper, player.getMaxHealth(), 10, "vida sem pontos");
         near(helper, player.getHealth(), 10, "vida atual sem pontos");
@@ -203,8 +203,8 @@ public final class StatTests {
         ServerPlayer reborn = helper.getLevel().getServer().getPlayerList()
                 .respawn(player, false, Entity.RemovalReason.KILLED);
         helper.assertValueEqual(StatService.get(reborn), stats, "progresso apos a morte");
-        near(helper, reborn.getMaxHealth(), 130, "vida maxima apos a morte");
-        near(helper, reborn.getHealth(), 130, "vida atual apos a morte");
+        near(helper, reborn.getMaxHealth(), 250, "vida maxima apos a morte");
+        near(helper, reborn.getHealth(), 250, "vida atual apos a morte");
         finish(helper, reborn);
     }
 

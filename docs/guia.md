@@ -49,7 +49,7 @@ Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilid
 
 ### Vida
 
-- **A sua:** é sempre uma fileira de 10 corações. A cada 10 corações a mais, a mesma fileira é coberta por outra cor: vermelho, laranja, verde, azul, roxo, rosa, turquesa e branco. Ao perder vida, a cor de cima vai embora e aparece a de baixo. Acima de 80 corações, as cores recomeçam no laranja.
+- **A sua:** é sempre uma fileira de 10 corações. A cada 10 corações a mais, a mesma fileira é coberta por outra cor: vermelho, laranja, verde, azul, roxo, rosa, turquesa e branco. Ao perder vida, a cor de cima vai embora e aparece a de baixo. Acima de 80 corações, as cores recomeçam no laranja. Com mais de 10 corações, o número, como 187/250, fica ao lado.
 - **Corações extras**, como os da maçã dourada, aparecem em dourado na mesma fileira, depois da sua vida.
 - **Veneno, decomposição e congelamento** mudam só a cor de cima.
 - **Mobs, bandidos e outros personagens:** uma barra com números, como 45/120, aparece em cima de quem está ferido ou na sua mira, até 24 blocos. Quem está escondido não aparece, e moradores só mostram a barra se estiverem feridos.
@@ -57,7 +57,11 @@ Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilid
 
 ![A fileira de corações e a vida dos mobs em números](imagens/vida.jpg)
 
-As duas mudanças podem ser desligadas em [Configuração](#configuração).
+Quando você acerta alguém, o dano de verdade, já depois das defesas do alvo, sai do corpo dele: branco no golpe comum, dourado no crítico e roxo na magia. No canto direito, em cima, o total vai somando enquanto você continua acertando e some depois de 3 s sem acertar. É só para ver: não muda nada na luta.
+
+![O dano saindo do alvo e o total no canto](imagens/dano.jpg)
+
+Tudo isso pode ser desligado em [Configuração](#configuração).
 
 ## Níveis e atributos
 
@@ -70,7 +74,7 @@ O nível máximo é 300 e cada nível dá 2 pontos. São 598 pontos para 900 vag
 | Força | Dano corpo a corpo e das habilidades | +3,3% | +500% |
 | Defesa | Divide o dano recebido, antes da armadura | +3,3% de resistência | -83% de dano recebido |
 | Destreza | Velocidade de ataque e de andar e correr | +3,3% de ataque e +2% de passo | +500% de ataque e 4x a velocidade de andar |
-| Vida | Corações | +0,4 | +60 (65 no total) |
+| Vida | Corações | +0,8 | +120 (125 no total) |
 | Magia | Mana e poder das magias | +3,3 de mana e +3,3% | +500 de mana e +500% de poder |
 | Vigor | Energia máxima | +3,3 | +500 |
 
@@ -94,7 +98,7 @@ Cada ponto de Destreza aumenta em 2% a velocidade de andar e correr. Com 150 pon
 O XP do mod é separado do XP verde do jogo, que continua servindo para encantar.
 
 - **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
-- **Bosses:** a mesma conta, multiplicada por 5. Os valores estão na seção de bosses.
+- **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
 | Minério | XP | Minério | XP |
@@ -213,14 +217,14 @@ A tabela mostra o dano sem atributos nem encantamentos. Para comparar, a espada 
 
 | Arma | Mithril | Oricalco | Sangrita | Infernita | Astralita | Vazionita |
 | --- | --- | --- | --- | --- | --- | --- |
-| Espada | 7,5 | 8,5 | 9,5 | 11 | 12,5 | 14 |
-| Adaga | 4,95 | 5,65 | 6,35 | 7,4 | 8,45 | 9,5 |
-| Katana | 7 | 8 | 9 | 10,5 | 12 | 13,5 |
-| Machado de Guerra | 10,35 | 11,45 | 12,55 | 14,2 | 15,85 | 17,5 |
-| Martelo | 14,25 | 15,75 | 17,25 | 19,5 | 21,75 | 24 |
-| Espada Gigante | 12,4 | 13,8 | 15,2 | 17,3 | 19,4 | 21,5 |
-| Lança | 7,5 | 8,5 | 9,5 | 11 | 12,5 | 14 |
-| Foice | 9,7 | 10,9 | 12,1 | 13,9 | 15,7 | 17,5 |
+| Espada | 8 | 9 | 10,5 | 12 | 14 | 16 |
+| Adaga | 5,3 | 6 | 7,05 | 8,1 | 9,5 | 10,9 |
+| Katana | 7,5 | 8,5 | 10 | 11,5 | 13,5 | 15,5 |
+| Machado de Guerra | 10,9 | 12 | 13,65 | 15,3 | 17,5 | 19,7 |
+| Martelo | 15 | 16,5 | 18,75 | 21 | 24 | 27 |
+| Espada Gigante | 13,1 | 14,5 | 16,6 | 18,7 | 21,5 | 24,3 |
+| Lança | 8 | 9 | 10,5 | 12 | 14 | 16 |
+| Foice | 10,3 | 11,5 | 13,3 | 15,1 | 17,5 | 19,9 |
 
 | Arma | Mãos | Golpes por segundo | Alcance extra | Destaque |
 | --- | --- | --- | --- | --- |
@@ -271,34 +275,57 @@ M N M      M M M       M N M       M . M
 
 ### Proteção e bônus
 
-Os bônus são de cada peça. Com quatro peças, eles se somam.
+Cada peça tem um bônus próprio, que vale mesmo sozinha:
 
-| Minério | Proteção: Guerra / Arcana (4 peças) | Cada peça de Guerra | Cada peça Arcana |
-| --- | --- | --- | --- |
-| Mithril | 20 / 13 | +3% de dano, +10 de energia | +20 de mana, +5% de poder, +8% de regeneração |
-| Oricalco, Cristal de Mana | 21 / 15 | +4% de dano, +15 de energia | +32 de mana, +7% de poder, +10% de regeneração |
-| Sangrita | 23 / 16 | +5% de dano, +20 de energia | +44 de mana, +9% de poder, +12% de regeneração |
-| Infernita, Cristal de Brasa | 24 / 17 | +6% de dano, +25 de energia | +56 de mana, +11% de poder, +14% de regeneração |
-| Astralita | 25 / 19 | +7% de dano, +30 de energia | +68 de mana, +13% de poder, +16% de regeneração |
-| Vazionita, Cristal Estelar | 27 / 20 | +8% de dano, +35 de energia | +80 de mana, +15% de poder, +18% de regeneração |
+- **Elmo:** dano de ataque, ou poder mágico nas Arcanas.
+- **Peitoral:** corte de dano. É tirado do que sobra **depois** da Defesa e da armadura: um golpe de 10 com 20% de corte vira 8.
+- **Calças:** velocidade de ataque e energia, ou mana.
+- **Botas:** velocidade de andar, ou regeneração de mana.
+
+| Minério | Proteção: Guerra / Arcana (4 peças) | Elmo | Peitoral | Calças | Botas |
+| --- | --- | --- | --- | --- | --- |
+| Mithril | 20 / 13 | +8% de dano / +5% de poder | 8% / 6% de corte | +5% de ataque e +40 de energia / +80 de mana | +4% de passo / +32% de regeneração |
+| Oricalco, Cristal de Mana | 21 / 15 | +11% de dano / +7% de poder | 10,4% / 8% de corte | +7% de ataque e +60 de energia / +128 de mana | +6% de passo / +40% de regeneração |
+| Sangrita | 23 / 16 | +14% de dano / +9% de poder | 12,8% / 10% de corte | +9% de ataque e +80 de energia / +176 de mana | +8% de passo / +48% de regeneração |
+| Infernita, Cristal de Brasa | 24 / 17 | +17% de dano / +11% de poder | 15,2% / 12% de corte | +11% de ataque e +100 de energia / +224 de mana | +10% de passo / +56% de regeneração |
+| Astralita | 25 / 19 | +20% de dano / +13% de poder | 17,6% / 14% de corte | +13% de ataque e +120 de energia / +272 de mana | +12% de passo / +64% de regeneração |
+| Vazionita, Cristal Estelar | 27 / 20 | +23% de dano / +15% de poder | 20% / 16% de corte | +15% de ataque e +140 de energia / +320 de mana | +14% de passo / +72% de regeneração |
 
 Para comparar, a armadura completa de diamante ou netherita dá 20 de proteção.
 
-### Bônus de conjunto completo
+**O corte de dano somado nunca passa de 50%**, qualquer que seja a mistura de peças.
 
-Vista as quatro peças do mesmo minério e do mesmo foco.
+### Bônus de conjunto
 
-| Minério | Conjunto de Guerra | Conjunto Arcano |
-| --- | --- | --- |
-| Mithril | +12% de velocidade | +40% de regeneração de mana |
-| Oricalco | +25% de resistência | +20% de poder mágico |
-| Cristal de Mana | +60 de energia | +150 de mana |
-| Sangrita | +20% de dano | +5 corações |
-| Infernita | O fogo apaga na hora e +4 de Resistência da Armadura | O fogo apaga na hora e +25% de poder mágico |
-| Cristal de Brasa | +15% de velocidade de ataque | +40% de poder mágico |
-| Astralita | +6 corações | +80% de regeneração de mana |
-| Vazionita | +30% de dano | +50% de poder mágico |
-| Cristal Estelar | +50% de resistência | +300 de mana |
+Duas peças do mesmo minério e do mesmo foco dão o primeiro bônus. Com quatro, você ganha também o segundo e um poder. Dá para misturar: dois pares de conjuntos diferentes somam os dois primeiros bônus, mas ficam sem poder nenhum. O texto da armadura mostra em verde o que está valendo.
+
+![O texto do elmo de Vazionita com o conjunto completo](imagens/conjunto.jpg)
+
+| Guerra | 2 peças | 4 peças, também | Poder das 4 peças |
+| --- | --- | --- | --- |
+| Mithril | +10% de velocidade de andar | +10% de dano, 5% de corte | Roll, parry e habilidades gastam 25% menos energia |
+| Oricalco | 8% de corte | +10% de dano, 6% de corte | Devolve 30% do golpe a quem bater de perto |
+| Cristal de Mana | +80 de energia | +12% de dano, +80 de energia | Habilidades de arma causam +30% de dano |
+| Sangrita | +25% de dano | +15 corações, 5% de corte | Cura 5% do dano que você causa |
+| Infernita | O fogo apaga na hora, +10% de dano | +20% de dano, 6% de corte | Incendeia, e causa +25% em quem está em chamas |
+| Cristal de Brasa | +15% de velocidade de ataque | +10% de velocidade de ataque, +12% de dano | +30% de dano em quem tem menos da metade da vida |
+| Astralita | +15 corações | +15 corações, 10% de corte | Com menos de 40% da vida, recebe 40% menos dano |
+| Vazionita | +30% de dano | 6% de corte | Todo 3º golpe é um crítico garantido |
+| Cristal Estelar | 12% de corte | +15% de dano, 8% de corte | Um parry perfeito cura 10% da vida |
+
+| Arcana | 2 peças | 4 peças, também | Poder das 4 peças |
+| --- | --- | --- | --- |
+| Mithril | +40% de regeneração | +10% de poder, +80 de mana | Magias gastam 20% menos mana |
+| Oricalco | +10% de poder | +60 de mana, 8% de corte | Com menos de 40% da vida, recebe 30% menos dano |
+| Cristal de Mana | +150 de mana | +8% de poder, +40% de regeneração | 25% do dano recebido sai da mana |
+| Sangrita | +10 corações | +12% de poder, +10 corações | Cura 6% do dano que você causa |
+| Infernita | O fogo apaga na hora, +8% de poder | +10% de poder, 5% de corte | Incendeia, e causa +25% em quem está em chamas |
+| Cristal de Brasa | +16% de poder | +50% de regeneração, 4% de corte | Magias recarregam 25% mais rápido |
+| Astralita | +80% de regeneração | +12% de poder, +150 de mana | Magias gastam 35% menos mana |
+| Vazionita | +20% de poder | +150 de mana, 6% de corte | Toda 3ª magia sai com +50% de poder |
+| Cristal Estelar | +300 de mana | +12% de poder, 6% de corte | 40% do dano recebido sai da mana |
+
+A cura de cada golpe para em 3% da sua vida. O corte dos poderes também entra no limite de 50%. As quatro armaduras de guarda dos reinos seguem as mesmas regras.
 
 ## Cajados e magias
 
@@ -307,9 +334,9 @@ Cada escola (Fogo, Gelo, Raio e Vazio) tem quatro cajados. Um cajado melhor conh
 | Cajado | Magias | Poder | Cristal da receita |
 | --- | --- | --- | --- |
 | Aprendiz | 2 | 100% | Fragmento de ametista |
-| Adepto | 4 | 140% | Cristal de Mana |
-| Mestre | 5 | 190% | Cristal de Brasa |
-| Arquimago | 6 | 250% | Cristal Estelar |
+| Adepto | 4 | 145% | Cristal de Mana |
+| Mestre | 5 | 200% | Cristal de Brasa |
+| Arquimago | 6 | 260% | Cristal Estelar |
 
 ### Receitas dos cajados
 
@@ -390,12 +417,12 @@ São 50 peças: 10 conjuntos de 5. Abra pelo botão **Artefatos** da tela de sta
 | Peça | Status principal |
 |---|---|
 | Broche | Sempre corações, até +12 |
-| Anel | Sempre dano (até +5) nos conjuntos de guerra, ou mana (até +200) nos de magia |
+| Anel | Sempre dano (até +3) nos conjuntos de guerra, ou mana (até +200) nos de magia |
 | Amuleto | Sorteado: dano, dano mágico, vida, mana ou energia em %, ou mana fixa |
-| Bracelete | Sorteado: dano, dano mágico, vida, velocidade de ataque ou regeneração de mana em %, ou energia fixa |
-| Relíquia | Sorteado: chance de crítico, dano crítico, dano, dano mágico ou vida em %, ou corações |
+| Bracelete | Sorteado: vida, mana, velocidade de ataque ou regeneração de mana em %, ou energia fixa |
+| Relíquia | Sorteado: chance de crítico, dano crítico ou vida em %, ou corações |
 
-O máximo de um status principal é 65%, com três exceções: 35% na chance de crítico, 40% na velocidade de ataque e os valores fixos. Nenhuma porcentagem de um artefato passa de 65%. As porcentagens de artefatos diferentes somam entre si; os seus pontos, o rank e o título multiplicam o resultado.
+O máximo de um status principal é 65%, com três exceções: 25% na chance de crítico, 40% na velocidade de ataque e os valores fixos. Nenhuma porcentagem de um artefato passa de 65%. As porcentagens de artefatos diferentes somam entre si; os seus pontos, o rank e o título multiplicam o resultado.
 
 ### Raridades
 
@@ -436,12 +463,12 @@ Os bônus de 2 e de 4 peças somam. Dá para usar 4 de um e 1 solto, ou 2 e 2. N
 
 | Conjunto | 2 peças | 4 peças |
 |---|---|---|
-| Crepúsculo | +18% de dano. | +12% de chance de crítico e +30% de dano crítico. |
+| Crepúsculo | +15% de dano. | +10% de chance de crítico e +20% de dano crítico. |
 | Tempestade | +12% de velocidade de ataque. | +15% de dano. Um crítico dá +25% de velocidade de ataque por 5 s. |
 | Montanha | +20% de vida máxima. | +20% de vida máxima. Com menos da metade da vida, você causa +35% de dano. |
 | Pacto de Sangue | +18% de dano crítico. | +15% de dano. Uma vez por segundo, um acerto cura 5% do dano causado, até 2 corações. |
 | Caçador | +8% de chance de crítico. | +40% de dano contra quem está com mais de 70% da vida. |
-| Oráculo | +18% de dano mágico. | +15% de dano mágico. Um crítico com magia devolve 12 de mana, até 2 vezes por segundo. |
+| Oráculo | +15% de dano mágico. | +15% de dano mágico. Um crítico com magia devolve 12 de mana, até 2 vezes por segundo. |
 | Maré | +25% de mana máxima. | +1% de dano mágico para cada 20 de mana máxima, até +35%. |
 | Brasa | +18% de dano crítico. | Um crítico põe fogo no alvo por 4 s, e quem está em chamas leva +30% do seu dano. |
 | Bosque Sagrado | +30% de regeneração de mana. | +15% de vida máxima, e você recupera 2% dela a cada 2 s. |
@@ -592,16 +619,18 @@ A D A
 - Para lutar de novo depois de vencer, use um Núcleo Arcano no altar apagado.
 - Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem e as salas não trancam.
 
-Os bosses acompanham o seu nível. No nível 300, eles causam 4 vezes o dano base e recebem um sexto do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Nenhum golpe tira mais que 8% da vida, então a luta tem pelo menos 13 acertos.
+Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. No nível 300 eles também recebem um oitavo do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
+
+Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 70. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
 
 | Boss | Vida | Dano base | XP | Armas que solta |
 | --- | --- | --- | --- | --- |
-| Rei Sepulcral | 320 | 8 | 840 | Ruína do Rei |
-| Arquimago Corrompido | 280 | 7 | 735 | Olho do Arquimago, Lâmina Arcana |
-| Colosso de Magma | 560 | 13 | 1.465 | Coração da Forja |
-| Sacerdotisa das Cinzas | 460 | 11 | 1.205 | Ceifadora de Cinzas, Adaga do Ritual |
-| Guardião do Vazio | 760 | 16 | 1.980 | Lança do Horizonte, Fragmento do Vazio |
-| Serpente Astral | 680 | 14 | 1.770 | Duas Presas Astrais |
+| Rei Sepulcral | 960 | 8 | 976 | Ruína do Rei |
+| Arquimago Corrompido | 840 | 7 | 854 | Olho do Arquimago, Lâmina Arcana |
+| Colosso de Magma | 1.680 | 13 | 1.706 | Coração da Forja |
+| Sacerdotisa das Cinzas | 1.380 | 11 | 1.402 | Ceifadora de Cinzas, Adaga do Ritual |
+| Guardião do Vazio | 2.280 | 16 | 2.312 | Lança do Horizonte, Fragmento do Vazio |
+| Serpente Astral | 2.040 | 14 | 2.068 | Duas Presas Astrais |
 
 Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 Núcleos Arcanos e 1 a 3 maçãs douradas. Há 50% de chance de vir um Orbe do Esquecimento. Quem tem duas armas solta uma delas ou, em cerca de um terço das vezes, as duas.
 
@@ -659,15 +688,15 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 
 | Arma | Mãos | Dano | Golpes por segundo | Alcance extra | Conserta com |
 | --- | --- | --- | --- | --- | --- |
-| Ruína do Rei | Duas | 16 | 0,8 | +1,5 | Oricalco |
+| Ruína do Rei | Duas | 24 | 0,8 | +1,5 | Oricalco |
 | Olho do Arquimago | Cajado | 6 | 1,4 | 0 | Não gasta |
-| Lâmina Arcana | Uma | 10,5 | 1,7 | +0,5 | Mithril |
-| Coração da Forja | Duas | 21 | 0,7 | +0,75 | Infernita |
-| Ceifadora de Cinzas | Duas | 16 | 1,1 | +1,25 | Infernita |
-| Adaga do Ritual | Uma | 9,5 | 2,6 | -0,25 | Sangrita |
-| Lança do Horizonte | Duas | 16,5 | 1,35 | +2 | Vazionita |
-| Fragmento do Vazio | Uma | 18,5 | 1,4 | +0,5 | Vazionita |
-| Presa Astral | Uma | 12 | 2,6 | -0,25 | Astralita |
+| Lâmina Arcana | Uma | 15,5 | 1,7 | +0,5 | Mithril |
+| Coração da Forja | Duas | 31 | 0,7 | +0,75 | Infernita |
+| Ceifadora de Cinzas | Duas | 23 | 1,1 | +1,25 | Infernita |
+| Adaga do Ritual | Uma | 12,5 | 2,6 | -0,25 | Sangrita |
+| Lança do Horizonte | Duas | 20,5 | 1,35 | +2 | Vazionita |
+| Fragmento do Vazio | Uma | 20,5 | 1,4 | +0,5 | Vazionita |
+| Presa Astral | Uma | 14 | 2,6 | -0,25 | Astralita |
 
 | Arma | Habilidade | Energia | Recarga | Efeito |
 | --- | --- | --- | --- | --- |
@@ -681,7 +710,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Fragmento do Vazio | Rasgo no Ar | 50 | 11 s | 120% e uma fenda que suga por 3 s |
 | Presa Astral | Bote Estelar | 40 | 6 s | Seis golpes de 45% e veneno de luz por 5 s |
 
-O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
+O Olho do Arquimago também é um cajado do Vazio com as 6 magias e 300% de poder, mais que qualquer cajado feito. As Presas Astrais vêm em par: use uma em cada mão.
 
 ## Os reinos
 
@@ -765,7 +794,7 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | A | 3.000 | +75% | +25% |
 | S | 6.000 | +100% | +30% |
 
-O bônus do rank e o do título em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 65 corações e chega ao rank S fica com 130. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
+O bônus do rank e os dos títulos em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 125 corações e chega ao rank S fica com 250. Título nunca aumenta a Defesa. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
 
 ### Carruagem
 
@@ -808,14 +837,14 @@ As entregas e a cerimônia são cenas. Segure Espaço para pular.
 
 ### Títulos
 
-Você guarda todos os títulos que ganhar, mas só o que está em uso dá bônus e aparece embaixo do seu nome.
+Você guarda todos os títulos que ganhar e usa **até 2 ao mesmo tempo**. Os bônus deles se somam, e os dois aparecem acima do seu nome. Se pôr um terceiro, sai o mais antigo. Nenhum título dá Defesa.
 
 | Título | Como ganhar | Bônus |
 | --- | --- | --- |
-| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status |
+| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% em todos os status, menos Defesa |
 | Caçador de Recompensas | 20 contratos | +30% de Força |
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
-| Senhor das Dungeons | Vencer os 6 bosses | +15% em cinco atributos e +2 corações |
+| Senhor das Dungeons | Vencer os 6 bosses | +45% em todos os status, menos Defesa, e +2 corações |
 
 Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
 
@@ -829,6 +858,8 @@ Vinte aventureiros vivem no mundo, do nível 12 ao 300. Eles pegam trabalhos, en
 | Experientes | Bruna (52), Kasim (60), Helga (68), Lena (78), Dario (88), Yrsa (98) |
 | Veteranos | Magnus (115), Sibila (135), Rufo (155), Safira (178), Edgar (205) |
 | Lendários | Freya (230), Otto (255), Zaira (278), Vesper (300) |
+
+Eles seguem a mesma escala de vida que você: de 64 no nível 12 a 640 no 300, sem contar a armadura. **Entre jogadores e contra aventureiros e procurados, todo dano cai pela metade.**
 
 Cada um tem o corpo do tamanho do seu e acessórios próprios em 3D, como capa, capuz, chapéu, ombreiras ou aljava. Dá para reconhecer de longe: Zaira tem um halo dourado e Yrsa, orelhas de lobo no capuz. Os procurados também têm os deles.
 
@@ -923,10 +954,10 @@ Não têm receita: são vendidas nas lojas de armas e de armaduras de Nevária. 
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
-| Presa de Gelo | 8,75 | 1,6 | Redemoinho | Deixa o alvo lento por 2 s |
-| Alabarda da Geleira | 12,5 | 1,05, com +1,5 bloco de alcance | Fissura | Deixa o alvo lento por 2 s |
+| Presa de Gelo | 10 | 1,6 | Redemoinho | Deixa o alvo lento por 2 s |
+| Alabarda da Geleira | 14,5 | 1,05, com +1,5 bloco de alcance | Fissura | Deixa o alvo lento por 2 s |
 
-A **Armadura da Guarda de Nevária** dá 22 de proteção. Cada peça soma +4,5% de dano e +18 de energia. O conjunto completo dá +20% de resistência e +30 de energia, e qualquer peça protege do congelamento. As armas são consertadas com gelo azul e a armadura, com barras de Mithril.
+A **Armadura da Guarda de Nevária** dá 22 de proteção. As peças valem entre as de Oricalco e as de Sangrita de Guerra. Com 2 peças, 8% de corte de dano. Com 4, também +10% de dano, +60 de energia, 4% de corte, e devolve 20% dos golpes de perto. Qualquer peça protege do congelamento. As armas são consertadas com gelo azul e a armadura, com barras de Mithril.
 
 ## Trovália: animais, monstros e itens
 
@@ -967,10 +998,10 @@ Não têm receita: são vendidas nas lojas de armas e de armaduras de Trovália.
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
-| Agulha da Tempestade | 7,25 | 2,0, com +0,25 bloco de alcance | Corte Relâmpago | 25% de chance de uma faísca saltar para outro inimigo a até 5 blocos, com 40% do dano da arma |
-| Lança do Raio | 10,25 | 1,35, com +1,75 bloco de alcance | Empalar | A mesma faísca |
+| Agulha da Tempestade | 8,25 | 2,0, com +0,25 bloco de alcance | Corte Relâmpago | 25% de chance de uma faísca saltar para outro inimigo a até 5 blocos, com 40% do dano da arma |
+| Lança do Raio | 12 | 1,35, com +1,75 bloco de alcance | Empalar | A mesma faísca |
 
-A **Armadura da Guarda de Trovália** dá 19 de proteção. Cada peça soma +3% de dano e +22 de energia. O conjunto completo dá +15% de velocidade de ataque e +60 de energia. As armas são consertadas com bloco de cobre e a armadura, com barras de Mithril.
+A **Armadura da Guarda de Trovália** dá 19 de proteção. As peças valem como as de Oricalco de Guerra. Com 2 peças, +12% de velocidade de ataque. Com 4, também +8% de dano, +80 de energia, e habilidades de arma causam +20% de dano. As armas são consertadas com bloco de cobre e a armadura, com barras de Mithril.
 
 ## Solária: animais, monstros e itens
 
@@ -1009,10 +1040,10 @@ Não têm receita. Também ficam entre as de Mithril e as de Sangrita.
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
-| Cimitarra Solar | 8 | 1,8 | Corte Relâmpago | Queima por 2 s |
-| Glaive de Brasa | 12 | 1,1, com +2 blocos de alcance | Colheita | Queima por 2 s |
+| Cimitarra Solar | 9,25 | 1,8 | Corte Relâmpago | Queima por 2 s |
+| Glaive de Brasa | 14 | 1,1, com +2 blocos de alcance | Colheita | Queima por 2 s |
 
-A **Armadura da Guarda de Solária** dá 21 de proteção. Cada peça soma +5% de dano e +15 de energia, e segura 10% do dano de fogo. O conjunto completo dá mais +15% de dano corpo a corpo. As armas são consertadas com pó de blaze e a armadura, com barras de Mithril.
+A **Armadura da Guarda de Solária** dá 21 de proteção. As peças valem como as de Sangrita de Guerra, e cada uma segura 10% do dano de fogo. Com 2 peças, +15% de dano. Com 4, também +5% de dano, +5% de velocidade de andar, incendeia e causa +20% em quem está em chamas. As armas são consertadas com pó de blaze e a armadura, com barras de Mithril.
 
 ## Umbrália: animais, monstros e itens
 
@@ -1053,10 +1084,10 @@ Não têm receita: são vendidas nas lojas de Umbrália. São mais fortes que as
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
-| Foice Umbral (duas mãos) | 11 | 1,15, com +1 bloco de alcance | Colheita | Puxa um pouco o alvo |
-| Presa da Noite (uma mão) | 5,75 | 2,6, com 0,25 bloco a menos de alcance | Golpe das Sombras | 50% a mais de dano pelas costas |
+| Foice Umbral (duas mãos) | 13 | 1,15, com +1 bloco de alcance | Colheita | Puxa um pouco o alvo |
+| Presa da Noite (uma mão) | 6,5 | 2,6, com 0,25 bloco a menos de alcance | Golpe das Sombras | 50% a mais de dano pelas costas |
 
-A **Armadura da Guarda de Umbrália** dá 18 de proteção. Cada peça soma +38 de mana e +8% de poder mágico. O conjunto completo dá mais 80 de mana e 15% de poder mágico. As armas são consertadas com blocos de ametista e a armadura, com barras de Mithril.
+A **Armadura da Guarda de Umbrália** dá 18 de proteção. As peças valem como as de Sangrita Arcana. Com 2 peças, +100 de mana. Com 4, também +14% de poder, +30% de regeneração, e magias recarregam 20% mais rápido. As armas são consertadas com blocos de ametista e a armadura, com barras de Mithril.
 
 ## Configuração
 
@@ -1065,8 +1096,10 @@ A **Armadura da Guarda de Umbrália** dá 18 de proteção. Cada peça soma +38 
 | Tremor da câmera | `config/minesla-client.toml`, em `tremorDaCamera` | 0 desliga, 1 é o normal, até 2 |
 | Braços nos golpes em primeira pessoa | `config/minesla-client.toml`, em `golpesEmPrimeiraPessoa` | `true` ou `false` |
 | Corações em uma fileira só | `config/minesla-client.toml`, em `coracoesEmUmaFileira` | `true` ou `false` |
-| Vida dos mobs e bosses em números | `config/minesla-client.toml`, em `vidaDosMobs` | `true` ou `false` |
+| Vida em números, a sua e a dos mobs e bosses | `config/minesla-client.toml`, em `vidaDosMobs` | `true` ou `false` |
+| Números de dano e o total no canto | `config/minesla-client.toml`, em `numerosDeDano` | `true` ou `false` |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
+| Dano entre jogadores e contra aventureiros | `config/minesla-server.toml`, em `danoEmDuelos` | 0,5 é o normal (metade); 1 é o dano inteiro, até 5 |
 | Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
 | Moradores ativos perto de você | `config/minesla-server.toml`, em `moradoresPorPerto` | O normal é 28; menos alivia o computador |
 | Proteção das cidades | `config/minesla-server.toml`, em `protegerCidades` | `true` ou `false` |

@@ -20,18 +20,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  */
 public enum ArtifactStat implements StringRepresentable {
     HEARTS(() -> Attributes.MAX_HEALTH, Operation.ADD_VALUE, 24, 1, 3),
-    DAMAGE(() -> Attributes.ATTACK_DAMAGE, Operation.ADD_VALUE, 5, 0.3, 0.8),
+    DAMAGE(() -> Attributes.ATTACK_DAMAGE, Operation.ADD_VALUE, 3, 0.2, 0.5),
     MANA(() -> ModAttributes.MAX_MANA, Operation.ADD_VALUE, 200, 8, 20),
     ENERGY(() -> ModAttributes.MAX_ENERGY, Operation.ADD_VALUE, 120, 5, 12),
     HEALTH_PERCENT(() -> Attributes.MAX_HEALTH, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.025, 0.05),
-    DAMAGE_PERCENT(() -> Attributes.ATTACK_DAMAGE, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.025, 0.05),
-    SPELL_PERCENT(() -> ModAttributes.SPELL_POWER, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.025, 0.05),
+    DAMAGE_PERCENT(() -> Attributes.ATTACK_DAMAGE, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.015, 0.035),
+    SPELL_PERCENT(() -> ModAttributes.SPELL_POWER, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.015, 0.035),
     MANA_PERCENT(() -> ModAttributes.MAX_MANA, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.03, 0.06),
     ENERGY_PERCENT(() -> ModAttributes.MAX_ENERGY, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.03, 0.06),
     MANA_REGEN(() -> ModAttributes.MANA_REGEN, Operation.ADD_MULTIPLIED_BASE, 0.65, 0.03, 0.06),
     ATTACK_SPEED(() -> Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, 0.4, 0.015, 0.03),
-    CRIT_CHANCE(() -> ModAttributes.CRIT_CHANCE, Operation.ADD_VALUE, 0.35, 0.015, 0.035),
-    CRIT_DAMAGE(() -> ModAttributes.CRIT_DAMAGE, Operation.ADD_VALUE, 0.65, 0.03, 0.07);
+    CRIT_CHANCE(() -> ModAttributes.CRIT_CHANCE, Operation.ADD_VALUE, 0.25, 0.012, 0.028),
+    CRIT_DAMAGE(() -> ModAttributes.CRIT_DAMAGE, Operation.ADD_VALUE, 0.65, 0.025, 0.05);
 
     /** Nenhuma porcentagem de um artefato passa disto, seja principal ou substatus (pedido do Ever). */
     public static final double MAX_PERCENT = 0.65;
@@ -60,6 +60,11 @@ public enum ArtifactStat implements StringRepresentable {
 
     public boolean isPercent() {
         return ordinal() >= HEALTH_PERCENT.ordinal();
+    }
+
+    /** O meio da faixa em que um substatus de lendário começa. */
+    public double middle() {
+        return (low + high) / 2;
     }
 
     double cap(double value) {

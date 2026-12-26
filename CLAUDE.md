@@ -16,7 +16,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
   `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália.
-  `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
+  `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses; `dano`, os números de dano e o texto dos conjuntos. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
   Para imagens em português, `runs/smoke/options.txt` precisa de `lang:pt_br`.
@@ -51,7 +51,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Progresso:** `PlayerStats` é imutável e fica em um data attachment salvo, mantido na morte e sincronizado
   só com o dono. Os pontos livres são calculados (nível, bônus e gastos), nunca guardados.
 - **Números (pedido do Ever em 25/12/2026):** nível máximo 300, 2 pontos por nível, 150 por atributo. O máximo
-  de tudo é +500% (6x o original); Vida dá +60 corações (6 barras), chegando a 65. São 598 pontos para 900 vagas:
+  de tudo é +500% (6x o original); Vida dá +120 corações (dobrada em 26/12), chegando a 125. São 598 pontos para 900 vagas:
   não dá para maximizar tudo, de propósito. XP para o próximo nível: `25 + 5n`.
 - **Destreza** também encurta a invulnerabilidade do alvo após um golpe do jogador. Sem isso, o jogo aceitaria só
   2 golpes por segundo e o atributo pararia de fazer efeito cedo.
@@ -87,6 +87,13 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `enchantable/*`, que apontam para `minesla:weapons`.
 - **Armaduras:** um `ArmorMaterial` por minério e foco (`GearFocus`). O modelo é do GeckoLib e o caminho sai do id. O bônus de
   conjunto (`ArmorSet`) é permanente pelo mesmo motivo dos 5 corações.
+- **Bônus de armadura (pedido do Ever em 26/12/2026):** cada peça tem o seu (`ArmorSet.piece`), 2 do mesmo conjunto dão um médio e 4 dão outro mais um
+  `SetPower`; 2+2 somam. Porcentagens usam `ADD_MULTIPLIED_BASE`. `minesla:damage_cut` age depois da Defesa e da armadura e, com tudo, nunca passa de
+  50%. Título nunca dá Defesa. Chance e dano crítico não entram em arma nem armadura, só o crítico garantido da Vazionita.
+- **Equilíbrio (pedido do Ever em 26/12/2026):** bosses com o triplo da vida e sem limite por golpe (`ModAttributes.liftHealthLimit` sobe o teto de 1.024
+  do jogo); 10 a 15 golpes no Arquimago com tudo no máximo e luta longa em nível normal; armas de boss acima das feitas. `BalanceTests` luta de verdade e
+  escreve as linhas `[balanco]`. `DuelRules` corta pela metade o dano entre jogadores, aventureiros e procurados (`danoEmDuelos`).
+- **Números de dano:** `DamageReport` soma o dano real de cada jogador por alvo e manda um pacote por tick; `DamageNumbers` desenha. Só aparência.
 - **Troca de foco:** `smithing_transform` com molde vazio (`[]`). O jogo aceita, e a peça mantém encantamentos.
 - **Mana** segue o modelo da energia (`ManaStatus`): só o último gasto é guardado. Enche em 30 s, após 0,5 s de pausa.
 - **Animações do jogador:** as poses de `gerar_animacoes.py` viram uma curva única por osso; não escreva `easing`. `BodyFlow` emenda uma animação na outra,
@@ -95,8 +102,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
-- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 6 e
-  o causado sobe até 4x conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência, e um golpe tira no máximo 8%.
+- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 19 (8, mais um tanto que só pesa perto do nível 300, por causa dos artefatos) e
+  o causado sobe até 26x (`damageScale`) conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência.
   Um parry cancela o golpe no meio do tick dele: depois de ferir alguém, confira se `move` ainda é o mesmo.
   O boss segura o próprio item que solta. `Foes` decide quem um disparo ou perigo fere, tanto de boss quanto de jogador.
 - **Serpente Astral:** cabeça mais 16 `PartEntity` que seguem o caminho da cabeça. Quem busca alvos usa `SkillCast.body`.
@@ -129,8 +136,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
-- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e o título em uso se somam em `StatService.honor` e multiplicam o que os
-  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status e somem com quem é procurado; Inimigo Público nunca.
+- **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
+  pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.
 - **Bolsa e juízo dos aventureiros (pedido do Ever em 26/12/2026):** `Pack` é só dado e enche em `Life`, sem criatura; `Outfit` é a escada de armaduras, `Goods` os achados e
   `HeroTrade` o negócio. Na luta, `Wits` decide avançar, estudar, recuar e desviar, e `Adventurer.judge`, fugir ou se render. `-Proteiro=reino:briga` mostra uma briga inteira; `reino:conversas`, as falas.
 - **Cenas do trono** (`RoyalScenes`): o prêmio é entregue no fim da cena, e também se o jogador pular, sair ou cair a conexão.

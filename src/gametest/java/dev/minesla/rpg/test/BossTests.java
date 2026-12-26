@@ -314,8 +314,9 @@ public final class BossTests {
                 float weak = damage(boss, player, 10);
                 StatService.set(player, StatService.get(player).withLevel(300));
                 float strong = damage(boss, player, 10);
-                helper.assertTrue(weak > strong * 5 && weak < strong * 7.5F, "o nivel nao ajustou o dano: " + weak + " e " + strong);
-                near(helper, damage(boss, player, 100000) / boss.getMaxHealth(), 0.08, "limite por golpe");
+                helper.assertTrue(weak > strong * 16 && weak < strong * 25, "o nivel nao ajustou o dano: " + weak + " e " + strong);
+                float huge = damage(boss, player, boss.getMaxHealth() * 7) / boss.getMaxHealth();
+                helper.assertTrue(huge > 0.3 && huge <= 0.375F, "um golpe enorme devia tirar pouco mais de um terço da vida: " + huge);
                 boss.setHealth(boss.getMaxHealth() * 0.4F);
                 later(helper, 2, () -> {
                     near(helper, boss.phase(), 2, "estagio com menos da metade da vida");
@@ -324,6 +325,15 @@ public final class BossTests {
                 });
             });
         }));
+    }
+
+    /** O jogo cortaria a vida máxima em 1.024. */
+    @GameTest(template = PLATFORM)
+    public static void bossesKeepAllTheirHealth(GameTestHelper helper) {
+        BossEntity boss = ModEntities.BOSSES.get(BossKind.VOID_GUARDIAN).get().create(helper.getLevel());
+        near(helper, boss.getMaxHealth(), 2280, "vida do Guardiao");
+        near(helper, boss.getHealth(), 2280, "vida ao nascer");
+        helper.succeed();
     }
 
     private static float damage(BossEntity boss, ServerPlayer player, float amount) {

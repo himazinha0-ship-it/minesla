@@ -17,8 +17,8 @@ OUTLINE = (20, 14, 28, 255)
 # id: (nome com artigo, inglês, metal escuro, metal, metal claro, cor da gema, luz da gema, 2 peças, 4 peças, inglês 2, inglês 4)
 SETS = {
     "dusk": ("do Crepúsculo", "Dusk", "#3a2038", "#8a4a62", "#e8a0a0", "#ff7a3c", "#ffe0a0",
-             "+18% de dano.", "+12% de chance de crítico e +30% de dano crítico.",
-             "+18% damage.", "+12% critical chance and +30% critical damage."),
+             "+15% de dano.", "+10% de chance de crítico e +20% de dano crítico.",
+             "+15% damage.", "+10% critical chance and +20% critical damage."),
     "storm": ("da Tempestade", "Storm", "#20304a", "#5a7898", "#c4dcf0", "#f8d038", "#ffffc8",
               "+12% de velocidade de ataque.", "+15% de dano. Um crítico dá +25% de velocidade de ataque por 5 s.",
               "+12% attack speed.", "+15% damage. A critical hit gives +25% attack speed for 5 s."),
@@ -32,8 +32,8 @@ SETS = {
                "+8% de chance de crítico.", "+40% de dano contra quem está com mais de 70% da vida.",
                "+8% critical chance.", "+40% damage against targets above 70% health."),
     "oracle": ("do Oráculo", "Oracle", "#4a3a14", "#c09838", "#fff0a8", "#5890f8", "#d8ecff",
-               "+18% de dano mágico.", "+15% de dano mágico. Um crítico com magia devolve 12 de mana, até 2 vezes por segundo.",
-               "+18% spell damage.", "+15% spell damage. A critical spell gives back 12 mana, up to twice per second."),
+               "+15% de dano mágico.", "+15% de dano mágico. Um crítico com magia devolve 12 de mana, até 2 vezes por segundo.",
+               "+15% spell damage.", "+15% spell damage. A critical spell gives back 12 mana, up to twice per second."),
     "tide": ("da Maré", "Tide", "#0e2c3c", "#2c7890", "#a0e8e8", "#2858d8", "#a8d0ff",
              "+25% de mana máxima.", "+1% de dano mágico para cada 20 de mana máxima, até +35%.",
              "+25% max mana.", "+1% spell damage for every 20 max mana, up to +35%."),

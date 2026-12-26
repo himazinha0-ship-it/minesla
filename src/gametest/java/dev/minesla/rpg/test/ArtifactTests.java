@@ -113,12 +113,12 @@ public final class ArtifactTests {
                 plain(ArtifactSet.MOUNTAIN, ArtifactSlot.BRACELET, ArtifactStat.MANA_REGEN, 1),
                 plain(ArtifactSet.EMBER, ArtifactSlot.RELIC, ArtifactStat.CRIT_DAMAGE, 15)));
         near(helper, player.getMaxHealth(), 40.8, "vida: 10 + 24, mais 20% de 2 pecas da Montanha");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), (damage + 5) * 1.83, "dano: 65% e 18% de 2 pecas do Crepusculo");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), (damage + 3) * 1.8, "dano: 65% e 15% de 2 pecas do Crepusculo");
         near(helper, player.getAttributeValue(ModAttributes.MANA_REGEN), 1.13, "regeneracao no nivel 1");
         near(helper, player.getAttributeValue(ModAttributes.CRIT_DAMAGE), 1.15, "dano critico");
         Artifacts.wear(player, four(ArtifactSet.DUSK));
-        near(helper, player.getAttributeValue(ModAttributes.CRIT_CHANCE), 0.12, "chance com 4 pecas");
-        near(helper, player.getAttributeValue(ModAttributes.CRIT_DAMAGE), 0.8, "dano critico com 4 pecas");
+        near(helper, player.getAttributeValue(ModAttributes.CRIT_CHANCE), 0.1, "chance com 4 pecas");
+        near(helper, player.getAttributeValue(ModAttributes.CRIT_DAMAGE), 0.7, "dano critico com 4 pecas");
         Artifacts.wear(player, Artifacts.NONE);
         near(helper, player.getMaxHealth(), 10, "vida sem artefatos");
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), damage, "dano sem artefatos");

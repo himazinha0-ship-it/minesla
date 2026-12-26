@@ -26,7 +26,7 @@ public final class StatEvents {
     private static final int VANILLA_BLOCKED_TICKS = 10;
 
     /** Um boss vale várias vezes o que a vida dele sugere. */
-    private static final int BOSS_XP = 5;
+    private static final int BOSS_XP = 2;
 
     private StatEvents() {}
 

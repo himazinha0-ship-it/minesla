@@ -31,7 +31,6 @@ import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -96,33 +95,41 @@ public final class FameTests {
         helper.assertTrue(forgiven.wantedIn() == 0 && forgiven.titles().equals(java.util.Set.of(Title.PUBLIC_ENEMY)), "quem foi Inimigo Publico e lembrado para sempre");
         near(helper, Reputation.of(player).on(1).on(4).in(NEVARIA), Fame.LOWEST + 3 * Fame.DAILY_PARDON, "o tempo perdoa um pouco");
         near(helper, Fame.NONE.with(NEVARIA, -5).on(1).on(90).in(NEVARIA), 0, "mas nunca passa de zero");
-        Fame fame = Reputation.of(player).using(Optional.of(Title.PUBLIC_ENEMY)).withFeat("x", 3);
+        Fame fame = Reputation.of(player).wearing(Title.PUBLIC_ENEMY).withFeat("x", 3);
         helper.assertTrue(Fame.CODEC.parse(JsonOps.INSTANCE, Fame.CODEC.encodeStart(JsonOps.INSTANCE, fame).getOrThrow()).getOrThrow().equals(fame),
                 "salvar e carregar muda a fama");
+        var old = Fame.CODEC.encodeStart(JsonOps.INSTANCE, fame).getOrThrow().getAsJsonObject();
+        old.addProperty("title", "public_enemy");
+        helper.assertTrue(Fame.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().equals(fame), "um mundo da 0.9.3 perde o titulo em uso");
         finish(helper, player);
     }
 
-    /** Só o título em uso dá bônus, e ninguém usa um que não ganhou. */
+    /** Só os títulos em uso dão bônus, no máximo dois, e ninguém usa um que não ganhou. Nenhum dá Defesa. */
     @GameTest(template = PLATFORM)
-    public static void onlyTheTitleInUseCounts(GameTestHelper helper) {
+    public static void onlyTitlesInUseCount(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         double before = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double health = player.getMaxHealth();
-        Reputation.use(player, "bounty_hunter");
-        helper.assertTrue(Reputation.of(player).title().isEmpty(), "usou um titulo que nao tem");
+        Reputation.wear(player, "bounty_hunter", true);
+        helper.assertTrue(Reputation.of(player).worn().isEmpty(), "usou um titulo que nao tem");
         Reputation.earn(player, Title.BOUNTY_HUNTER);
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), before, "ganhar nao basta");
-        Reputation.use(player, "bounty_hunter");
+        Reputation.wear(player, "bounty_hunter", true);
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.3, "+30% de Forca");
         Reputation.earn(player, Title.DUNGEON_LORD);
-        Reputation.use(player, "dungeon_lord");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.15, "+15% de Forca");
-        near(helper, player.getMaxHealth() - health, 4, "dois coracoes");
+        Reputation.wear(player, "dungeon_lord", true);
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.75, "os dois titulos se somam");
+        near(helper, player.getMaxHealth(), (health + 4) * 1.45, "dois coracoes e +45%");
         Reputation.add(player, NEVARIA, 320);
-        Reputation.use(player, "nevaria_knight");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.2, "o titulo de um reino vale para tudo");
-        near(helper, player.getMaxHealth() / health, 1.2, "vida tambem");
-        Reputation.use(player, "");
+        Reputation.wear(player, "nevaria_knight", true);
+        helper.assertTrue(Reputation.of(player).worn().equals(List.of(Title.DUNGEON_LORD, Title.NEVARIA_KNIGHT)), "o terceiro tira o mais antigo");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.65, "45 e 20");
+        for (Title title : Title.values()) {
+            helper.assertTrue(!title.stats.contains(dev.minesla.rpg.stats.Stat.DEFENSE), title + " da Defesa");
+        }
+        Reputation.wear(player, "dungeon_lord", false);
+        near(helper, player.getMaxHealth() / health, 1.2, "so o de Cavaleiro");
+        Reputation.wear(player, "nevaria_knight", false);
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), before, "sem titulo");
         near(helper, player.getMaxHealth(), health, "vida sem titulo");
         finish(helper, player);
@@ -281,7 +288,7 @@ public final class FameTests {
         Reputation.add(player, NEVARIA, 1);
         Court.act(player, ruler, "knight", "");
         int gift = Journey.get(player).coins();
-        helper.assertTrue(gift > 0 && Reputation.of(player).title().orElse(null) == Title.NEVARIA_KNIGHT, "cerimonia de cavaleiro");
+        helper.assertTrue(gift > 0 && Reputation.of(player).worn().contains(Title.NEVARIA_KNIGHT), "cerimonia de cavaleiro");
         RoyalScenes.skip(player);
         Court.act(player, ruler, "knight", "");
         near(helper, Journey.get(player).coins(), gift, "so uma cerimonia");

@@ -1,11 +1,11 @@
 package dev.minesla.rpg.gear;
 
 import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -28,8 +28,8 @@ public final class KingdomArmorItem extends SetArmorItem {
     }
 
     @Override
-    public List<ArmorSet.Bonus> setBonus() {
-        return set.bonus();
+    public ArmorSet.Tiers tiers() {
+        return set.tiers();
     }
 
     @Override
@@ -52,7 +52,7 @@ public final class KingdomArmorItem extends SetArmorItem {
     }
 
     @Override
-    void pieceBonus(String slot, Consumer<ArmorSet.Bonus> output) {
-        set.pieceBonus(slot, output);
+    List<ArmorSet.Bonus> piece(EquipmentSlot slot) {
+        return set.piece(slot);
     }
 }

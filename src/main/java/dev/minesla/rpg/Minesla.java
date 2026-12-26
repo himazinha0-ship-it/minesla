@@ -3,10 +3,13 @@ package dev.minesla.rpg;
 import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.CombatEvents;
 import dev.minesla.rpg.combat.Criticals;
+import dev.minesla.rpg.combat.DamageReport;
+import dev.minesla.rpg.combat.DuelRules;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
+import dev.minesla.rpg.gear.SetPowerEvents;
 import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
@@ -41,6 +44,7 @@ public final class Minesla {
     public static final String MOD_ID = "minesla";
 
     public Minesla(IEventBus modBus, ModContainer container) {
+        ModAttributes.liftHealthLimit();
         ModAttributes.register(modBus);
         ModAttachments.register(modBus);
         ModComponents.register(modBus);
@@ -61,6 +65,9 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Criticals.class);
         NeoForge.EVENT_BUS.register(SetPowers.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
+        NeoForge.EVENT_BUS.register(SetPowerEvents.class);
+        NeoForge.EVENT_BUS.register(DuelRules.class);
+        NeoForge.EVENT_BUS.register(DamageReport.class);
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
         NeoForge.EVENT_BUS.register(KingdomEvents.class);

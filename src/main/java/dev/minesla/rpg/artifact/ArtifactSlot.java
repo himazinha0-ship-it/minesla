@@ -12,8 +12,8 @@ public enum ArtifactSlot {
     /** Dano nos conjuntos de guerra e mana nos de magia. */
     RING(List.of(DAMAGE, MANA)),
     AMULET(List.of(DAMAGE_PERCENT, SPELL_PERCENT, HEALTH_PERCENT, MANA_PERCENT, ENERGY_PERCENT, MANA)),
-    BRACELET(List.of(DAMAGE_PERCENT, SPELL_PERCENT, HEALTH_PERCENT, ATTACK_SPEED, MANA_REGEN, ENERGY)),
-    RELIC(List.of(CRIT_CHANCE, CRIT_DAMAGE, DAMAGE_PERCENT, SPELL_PERCENT, HEALTH_PERCENT, HEARTS));
+    BRACELET(List.of(HEALTH_PERCENT, MANA_PERCENT, ATTACK_SPEED, MANA_REGEN, ENERGY)),
+    RELIC(List.of(CRIT_CHANCE, CRIT_DAMAGE, HEALTH_PERCENT, HEARTS));
 
     private final String id = name().toLowerCase(Locale.ROOT);
     private final List<ArtifactStat> mains;

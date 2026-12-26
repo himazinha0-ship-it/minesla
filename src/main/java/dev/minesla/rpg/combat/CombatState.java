@@ -22,6 +22,19 @@ public final class CombatState {
     boolean critical;
     @Nullable SkillCast cast;
 
+    private int hits;
+    private int spells;
+
+    /** @return se este é o terceiro golpe seguido */
+    public boolean countHit() {
+        return ++hits % 3 == 0;
+    }
+
+    /** @return se esta é a terceira magia seguida */
+    public boolean countSpell() {
+        return ++spells % 3 == 0;
+    }
+
     boolean busy(Player player) {
         return player.tickCount < busyUntil;
     }

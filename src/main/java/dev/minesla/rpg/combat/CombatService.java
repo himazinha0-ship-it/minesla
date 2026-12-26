@@ -2,6 +2,7 @@ package dev.minesla.rpg.combat;
 
 import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.skill.SkillCast;
+import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.CombatActionPayload;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModEffects;
@@ -36,7 +37,7 @@ public final class CombatService {
 
     private CombatService() {}
 
-    static CombatState state(Player player) {
+    public static CombatState state(Player player) {
         return player.getData(ModAttachments.COMBAT_STATE);
     }
 
@@ -46,7 +47,12 @@ public final class CombatService {
     }
 
     public static boolean hasEnergy(Player player, float cost) {
-        return player.getAbilities().instabuild || CombatStatus.energy(player) >= cost;
+        return player.getAbilities().instabuild || CombatStatus.energy(player) >= costFor(player, cost);
+    }
+
+    /** O que uma ação gasta de verdade, com o buff da armadura. */
+    private static float costFor(Player player, float cost) {
+        return cost * (1 - SetPower.strength(player, SetPower.Kind.ENDURANCE));
     }
 
     public static boolean canRoll(Player player) {
@@ -132,7 +138,8 @@ public final class CombatService {
         }
         state.parryRewarded = true;
         state.busyUntil = player.tickCount;
-        CombatStatus.refund(player, PARRY_COST);
+        CombatStatus.refund(player, costFor(player, PARRY_COST));
+        player.heal(player.getMaxHealth() * SetPower.strength(player, SetPower.Kind.PARRY_HEAL));
         broadcast(player, CombatAction.PARRY_SUCCESS, player.getYRot());
         sound(player, SoundEvents.SHIELD_BLOCK, 1.0F, 1.5F);
         sound(player, SoundEvents.ANVIL_LAND, 0.35F, 1.9F);
@@ -148,7 +155,7 @@ public final class CombatService {
         if (!hasEnergy(player, cost)) {
             return false;
         }
-        CombatStatus.spend(player, cost);
+        CombatStatus.spend(player, costFor(player, cost));
         return true;
     }
 
