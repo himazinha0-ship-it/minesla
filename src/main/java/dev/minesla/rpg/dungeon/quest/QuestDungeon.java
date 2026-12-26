@@ -50,7 +50,7 @@ public final class QuestDungeon {
     /** Há quantos ticks a sala treme. Não é salvo: depois de reabrir o mundo, treme de novo. */
     int shaking;
 
-    QuestDungeon(UUID owner, String quest, DungeonTheme theme, BlockPos start, int ground, long seed) {
+    public QuestDungeon(UUID owner, String quest, DungeonTheme theme, BlockPos start, int ground, long seed) {
         this.owner = owner;
         this.quest = quest;
         this.theme = theme;
@@ -133,7 +133,7 @@ public final class QuestDungeon {
     }
 
     /** Dentro da entrada, diante da porta. */
-    Vec3 door() {
+    public Vec3 door() {
         return new Vec3(start.getX() - 3.5, ground, start.getZ() + 0.5);
     }
 

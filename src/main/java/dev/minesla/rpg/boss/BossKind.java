@@ -19,19 +19,19 @@ public enum BossKind {
     VOID_GUARDIAN(1.9F, 4.6F, 760, 16, 0.28, 0xC04CFF, BossBarColor.PURPLE, "horizon_spear", "void_fragment"),
     ASTRAL_SERPENT(2.4F, 2.0F, 680, 14, 0.3, 0x9CC8FF, BossBarColor.BLUE, null, null),
 
-    // Missões, do rank E ao S. O jogo não deixa a vida passar de 1024, então os últimos também dividem o dano que recebem.
-    RUSTED_FOREMAN(1.7F, 3.5F, 330, 8, 0.24, 0xFFB45A, BossBarColor.YELLOW, "foremans_pick", null, 1),
-    GOBLIN_KING(2.0F, 3.1F, 350, 8, 0.27, 0x9CD04A, BossBarColor.GREEN, "royal_club", null, 1),
-    FUNGAL_MATRON(1.6F, 4.4F, 480, 12, 0.24, 0xB8E05A, BossBarColor.GREEN, "spore_sickle", null, 1),
-    HEADLESS_EXECUTIONER(1.8F, 3.9F, 520, 13, 0.25, 0x7FE8E0, BossBarColor.WHITE, "last_sentence", null, 1),
-    FROST_KNIGHT(1.6F, 4.4F, 800, 16, 0.27, 0x7FD8FF, BossBarColor.BLUE, "everfrost", null, 1),
-    SILK_WEAVER(2.0F, 3.7F, 760, 15, 0.32, 0xFF5A78, BossBarColor.RED, "widow_fang", "widow_fang", 1),
-    IRON_GENERAL(1.8F, 4.8F, 1000, 22, 0.28, 0xFFA060, BossBarColor.RED, "warbanner", null, 1.25F),
-    ABYSSAL_PRIEST(1.7F, 4.6F, 1000, 21, 0.26, 0x4CE0E8, BossBarColor.BLUE, "tide_trident", null, 1.2F),
-    THUNDER_HERALD(1.8F, 4.3F, 1000, 30, 0.32, 0xFFE860, BossBarColor.YELLOW, "skybreaker", null, 1.65F),
-    CRIMSON_COUNT(1.4F, 3.9F, 1000, 29, 0.33, 0xFF3048, BossBarColor.RED, "crimson_rapier", null, 1.6F),
-    ETERNAL_CLOCKMAKER(1.7F, 4.9F, 1000, 38, 0.29, 0xFFD070, BossBarColor.YELLOW, "minute_hand", null, 2.2F),
-    ECLIPSE_SERAPH(1.8F, 4.8F, 1000, 40, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, 2.4F);
+    // Missões, do rank E ao S. O jogo não deixa a vida passar de 1024, então o que passa de 1000 vira divisão do dano recebido.
+    RUSTED_FOREMAN(1.7F, 3.5F, 800, 8, 0.24, 0xFFB45A, BossBarColor.YELLOW, "foremans_pick", null, true),
+    GOBLIN_KING(2.0F, 3.1F, 850, 8, 0.27, 0x9CD04A, BossBarColor.GREEN, "royal_club", null, true),
+    FUNGAL_MATRON(1.6F, 4.4F, 1300, 12, 0.24, 0xB8E05A, BossBarColor.GREEN, "spore_sickle", null, true),
+    HEADLESS_EXECUTIONER(1.8F, 3.9F, 1400, 13, 0.25, 0x7FE8E0, BossBarColor.WHITE, "last_sentence", null, true),
+    FROST_KNIGHT(1.6F, 4.4F, 1900, 16, 0.27, 0x7FD8FF, BossBarColor.BLUE, "everfrost", null, true),
+    SILK_WEAVER(2.0F, 3.7F, 1800, 15, 0.32, 0xFF5A78, BossBarColor.RED, "widow_fang", "widow_fang", true),
+    IRON_GENERAL(1.8F, 4.8F, 2550, 22, 0.28, 0xFFA060, BossBarColor.RED, "warbanner", null, true),
+    ABYSSAL_PRIEST(1.7F, 4.6F, 2450, 21, 0.26, 0x4CE0E8, BossBarColor.BLUE, "tide_trident", null, true),
+    THUNDER_HERALD(1.8F, 4.3F, 3000, 30, 0.32, 0xFFE860, BossBarColor.YELLOW, "skybreaker", null, true),
+    CRIMSON_COUNT(1.4F, 3.9F, 2900, 29, 0.33, 0xFF3048, BossBarColor.RED, "crimson_rapier", null, true),
+    ETERNAL_CLOCKMAKER(1.7F, 4.9F, 3400, 38, 0.29, 0xFFD070, BossBarColor.YELLOW, "minute_hand", null, true),
+    ECLIPSE_SERAPH(1.8F, 4.8F, 3500, 40, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, true);
 
     private final String id = name().toLowerCase(Locale.ROOT);
     final float width;
@@ -49,32 +49,32 @@ public enum BossKind {
 
     BossKind(float width, float height, double health, double damage, double speed, int color, BossBarColor bar,
             @Nullable String mainHand, @Nullable String offHand) {
-        this(width, height, health, damage, speed, color, bar, mainHand, offHand, 1, false);
+        this(width, height, health, damage, speed, color, bar, mainHand, offHand, false);
     }
 
     BossKind(float width, float height, double health, double damage, double speed, int color, BossBarColor bar,
-            @Nullable String mainHand, @Nullable String offHand, float toughness) {
-        this(width, height, health, damage, speed, color, bar, mainHand, offHand, toughness, true);
-    }
-
-    BossKind(float width, float height, double health, double damage, double speed, int color, BossBarColor bar,
-            @Nullable String mainHand, @Nullable String offHand, float toughness, boolean quest) {
+            @Nullable String mainHand, @Nullable String offHand, boolean quest) {
         this.width = width;
         this.height = height;
-        this.health = health;
+        this.health = Math.min(health, 1000);
         this.damage = damage;
         this.speed = speed;
         this.color = color;
         this.bar = bar;
         this.mainHand = mainHand;
         this.offHand = offHand;
-        this.toughness = toughness;
+        this.toughness = (float) Math.max(1, health / 1000);
         this.quest = quest;
     }
 
     /** Só aparece nas dungeons das missões da guilda. */
     public boolean isQuest() {
         return quest;
+    }
+
+    /** Quanto dano ele aguenta de um jogador no nível 1. */
+    public double endurance() {
+        return health * toughness;
     }
 
     /** Anda sem mexer as pernas. */

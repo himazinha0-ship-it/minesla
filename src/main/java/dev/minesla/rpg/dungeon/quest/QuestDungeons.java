@@ -164,13 +164,18 @@ public final class QuestDungeons extends SavedData {
         int ground = groundAt(level, spot);
         BlockPos start = new BlockPos(spot.getX(), Math.max(ground - DEPTH, level.getMinBuildHeight() + 12), spot.getZ());
         DungeonTheme theme = DungeonTheme.valueOf(def.target().toUpperCase(Locale.ROOT));
-        QuestDungeon dungeon = null;
         for (int i = 0; i < 12; i++) {
-            dungeon = new QuestDungeon(player.getUUID(), quest.id(), theme, start, ground, level.random.nextLong());
-            if (isClear(level, dungeon.bounds())) {
-                break;
+            QuestDungeon dungeon = new QuestDungeon(player.getUUID(), quest.id(), theme, start, ground, level.random.nextLong());
+            // Se nenhuma planta couber, fica a última: a missão precisa ter para onde ir.
+            if (i == 11 || isClear(level, dungeon.bounds())) {
+                place(dungeon);
+                return;
             }
         }
+    }
+
+    /** Começa a construir a dungeon. Público para os testes, que escolhem o lugar. */
+    public void place(QuestDungeon dungeon) {
         all.add(dungeon);
         setDirty();
     }
