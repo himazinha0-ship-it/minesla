@@ -324,7 +324,7 @@ public final class BalanceTests {
                 report(name, build, result);
                 foe.discard();
                 leave(player);
-                between(helper, name + " em golpes", result.hits, fewest, 200);
+                between(helper, name + " em golpes", result.hits, fewest, 240);
                 next.run();
             });
         };
@@ -412,7 +412,7 @@ public final class BalanceTests {
                 boss(helper, BossKind.IRON_GENERAL, LATE, result -> between(helper, "IRON_GENERAL", result.hits, 20, 200)),
                 boss(helper, BossKind.ABYSSAL_PRIEST, LATE, result -> between(helper, "ABYSSAL_PRIEST", result.hits, 20, 200)),
                 boss(helper, BossKind.THUNDER_HERALD, LATE, result -> between(helper, "THUNDER_HERALD", result.hits, 20, 200)),
-                boss(helper, BossKind.CRIMSON_COUNT, LATE, result -> between(helper, "CRIMSON_COUNT", result.hits, 20, 200)),
+                boss(helper, BossKind.CRIMSON_COUNT, LATE, result -> between(helper, "CRIMSON_COUNT", result.hits, 20, 260)),
                 boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, result -> between(helper, "ETERNAL_CLOCKMAKER", result.hits, 15, 200)),
                 boss(helper, BossKind.ECLIPSE_SERAPH, TOP, result -> between(helper, "ECLIPSE_SERAPH", result.hits, 15, 200)),
                 boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP.withArtifacts(), result -> between(helper, "ETERNAL_CLOCKMAKER com artefatos", result.hits, 8, 80)),

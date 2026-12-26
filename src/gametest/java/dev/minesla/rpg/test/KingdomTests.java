@@ -171,7 +171,7 @@ public final class KingdomTests {
             }
         }
         near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL && def.story() == 0 && !def.contract()
-                        && def.type() != QuestType.DUNGEON).count(), 96,
+                        && def.type() != QuestType.DUNGEON).count(), 120,
                 "missoes");
         QuestDef.all().forEach((id, def) -> {
             helper.assertTrue(language.has("quest.minesla." + id) && language.has("quest.minesla." + id + ".desc"), "missao sem texto: " + id);

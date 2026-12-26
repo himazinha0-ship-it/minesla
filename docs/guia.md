@@ -772,6 +772,8 @@ O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. Cada direçã
 | Solária | Sul | Nunca chove | Sol Dourado | Rei Azir |
 | Umbrália | Oeste | Névoa e pouca luz | Véu da Noite | Rainha Morgana |
 
+Há mais dois reinos fora do mundo normal, cada um com uma capital só: [Cindária](#cindária-o-reino-do-nether), no Nether, e [Estelária](#estelária-o-reino-do-end), no End.
+
 Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, banco, muralha e castelo. Em volta há cinco cidades menores, cada uma com 8 lojas, uma guilda e um lugar só dela.
 
 | País | Cidades menores | Biomas |
@@ -780,6 +782,36 @@ Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 b
 | Trovália | Cobrália, Torre dos Raios, Ventomoinho, Roda d'Água, Campo dos Cascos | Campos do Trovão, Planalto Prateado, Colinas do Vento, Mata de Cobre, Vale das Chuvas, Penhascos da Tempestade, Pradaria Alta, Bosque dos Raios |
 | Solária | Pouso das Caravanas, Pirâmide do Rei, Vidraria, Porto das Pérolas, Areia Alta | Savana de Brasa, Dunas Vermelhas, Oásis, Cânion Dourado, Campos de Trigo, Mata Rubra, Deserto de Vidro, Costa das Palmeiras |
 | Umbrália | Chapéu Rubro, Olho da Lua, Feira das Lanternas, Três Caldeirões, Raiz Antiga | Mata Violeta, Pântano da Névoa, Bosque de Cogumelos, Floresta Sussurrante, Vale das Lanternas, Charco Negro, Colinas dos Salgueiros, Jardim Noturno |
+
+### Cindária, o reino do Nether
+
+A capital **Bigorna Rubra** fica em 0, 0 no Nether, em uma caverna aberta com um lago de lava em volta. Quem reina é a **Rainha Rubra**. Chega-se por pontes e túneis nos quatro lados ou pelos portais da praça. Os portais da praça levam de volta ao portal por onde você entrou no Nether. Não há dungeons por perto, e a taverna tem uma âncora de renascimento.
+
+Nas lojas de armas, de armaduras e de ferramentas, segure uma peça e converse com o ferreiro:
+
+| Serviço | Preço em Coroas | O que faz |
+| --- | --- | --- |
+| Conserto | De 5 a 180, conforme o desgaste | Deixa a peça como nova |
+| Reforço | 260 por nível que o encantamento passa a ter | Sobe um nível no encantamento mais alto da peça, até um acima do máximo. Só uma vez por peça |
+
+### Estelária, o reino do End
+
+Não há mais dragão no End: Estelária o venceu e fez a capital **Pouso das Estrelas** em volta do esqueleto dele. Quem reina é o **Rei Orin**, que gosta de charadas. Você chega por uma ilha de entrada, onde o portal de volta está sempre aberto e fica o emissário. Uma ponte leva ao portão.
+
+**Para passar do portão**, você precisa do título de Cavaleiro Honorário em pelo menos 2 dos outros 5 reinos. Não é preciso estar usando os títulos.
+
+- Sem eles, a guarda avisa na ponte. Quem insiste, ou tenta entrar por cima da muralha, é atacado até sair do End ou morrer.
+- Quem perde os títulos lá dentro tem 2 minutos para ir embora.
+- Na primeira entrada, uma cena mostra a guarda abrindo o portão.
+
+O que só existe lá:
+
+- **Praça dos Portais:** quatro portais para as ilhas de fora, a partir de 100 de reputação. Há um portal de volta em cada pouso, aberto para todos.
+- **Encantamento:** na loja de magia, por 450 Coroas, a peça na sua mão é encantada como em uma mesa de nível 30, sem gastar XP.
+- **Bafo de dragão:** nas lojas de poções, 3 por dia.
+- **Ovo do dragão:** presente do Rei Orin a quem chega a Lorde, com 12.000 pontos de experiência do jogo. Um por jogador.
+
+**Mundos antigos:** se o Nether ou o End já foi visitado antes da versão 0.10.0, ele continua como estava, sem o reino. Um administrador pode recriá-lo com `/minesla recriar`.
 
 ### Moradores
 
@@ -798,6 +830,10 @@ A moeda se chama **Coroa** e vale em todos os reinos. O saldo aparece acima do i
 | Trovália | Agulha da Tempestade (410), Lança do Raio (500) | 210 a 380 | Torta de Carne, Suco de Frutas, Queijo Prateado | Raio |
 | Solária | Cimitarra Solar (420), Glaive de Brasa (540) | 220 a 390 | Espetinho, Arroz Temperado, Doce de Tâmara | Fogo |
 | Umbrália | Presa da Noite (400), Foice Umbral (520) | 220 a 390 | Sopa de Cogumelos, Vinho de Amoras, Geleia Roxa | Vazio |
+| Cindária | Lâmina de Cinza (430), Malho da Forja (560) | 230 a 410 | Carne na Brasa, Pimenta Recheada, Pão de Carvão | Fogo |
+| Estelária | Florete Astral (450), Foice do Eclipse (580) | 240 a 420 | Fruta Estelar, Néctar, Bolo Lunar | Vazio |
+
+Cindária também vende molde de netherita (700), âncora de renascimento (220) e creme de magma. Estelária vende élitros (3.200), foguetes, cargas de vento, baú do Ender e casco de shulker.
 
 Em todos: Atlas do Viajante (60), mochila de couro (120), Cristal de Mana (20), Núcleo Arcano (350), ferramentas, poções, blocos e produtos da fazenda e da caça. A loja de joias troca ouro, esmeraldas e diamantes.
 
@@ -818,7 +854,7 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
 
 | Rank | Missões | Pontos por missão | Coroas | XP |
 | --- | --- | --- | --- | --- |
@@ -832,7 +868,7 @@ Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 
 
 O XP é o do mod e vem na entrega. Dungeons e contratos pagam o mesmo XP do rank deles; as missões do trono e os testes de rank não dão XP.
 
-A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
+A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 
 Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
 
@@ -853,7 +889,7 @@ Fale com o cocheiro da estação ou de um dos portões. Dentro da capital a viag
 
 ### Reputação
 
-Cada reino tem a própria opinião sobre você, de -300 a 1.000. A tela de títulos, no menu de atributos (`K`), mostra os quatro números.
+Cada reino tem a própria opinião sobre você, de -300 a 1.000. A tela de títulos, no menu de atributos (`K`), mostra os seis números.
 
 | Reputação | Posição | O que muda |
 | --- | --- | --- |
@@ -883,6 +919,8 @@ Vá até o trono, no castelo da capital. Você pode conversar, responder à perg
 | Trovália | Martelo do Bastião |
 | Solária | Sabre do Meio-Dia |
 | Umbrália | Último Segredo |
+| Cindária | Obra-Prima da Rainha |
+| Estelária | Resposta sem Pergunta |
 
 As entregas e a cerimônia são cenas. Segure Espaço para pular.
 
@@ -952,7 +990,7 @@ Aparecem no balcão da guilda com a marca **CONTRATO**. A sede, no centro da cap
 | --- | --- | --- | --- |
 | D | Beto Dedoleve (30), Ragna Cortavento (45) | 60 | 350 |
 | C | Nadir Escorpião (62), Mordan (75), Greta Curto-Circuito (90) | 100 | 600 |
-| B | Ulf Avalanche (115), Yasmin Miragem (135), Balthus Marionete (155) e quatro criaturas raras | 160 | 1.000 |
+| B | Ulf Avalanche (115), Yasmin Miragem (135), Balthus Marionete (155) e seis criaturas raras | 160 | 1.000 |
 | A | Kragg Meio-Martelo (185), Khalil Incêndio (215) e os seis bosses | 240 | 1.600 |
 | S | Selene, a Viúva Branca (260), Ninguém (295) | 360 | 2.600 |
 
@@ -1176,6 +1214,7 @@ Não têm receita. As armas ficam perto das de Astralita.
 | Foice do Eclipse (duas mãos) | 17 | 1,15, com +1 bloco de alcance | Colheita | Enfraquece o alvo por 3 s |
 
 A **Armadura da Guarda de Estelária** dá 24 de proteção, e as peças valem como as de Infernita de Guerra. Com 2 peças, +12% de velocidade de andar. Com 4, também +8% de velocidade, +80 de energia, 10 blocos a mais de queda sem dano, e roll, parry e habilidades gastam 30% menos energia. O limite de 4x de velocidade continua valendo. As armas são consertadas com fragmentos de ametista.
+
 ## Cindária: animais, monstros e itens
 
 ### Animais e monstros de Cindária
@@ -1205,7 +1244,7 @@ Todas dão Pele de Cinza, que segura parte do dano de fogo e de lava, até 45%. 
 
 ### Armas e armadura da guarda de Cindária
 
-Não têm receita: serão vendidas nas lojas de Cindária. São mais fortes que as de Sangrita e um pouco mais fracas que as de Infernita, e não queimam se caírem na lava.
+Não têm receita: são vendidas nas lojas de Cindária. São mais fortes que as de Sangrita e um pouco mais fracas que as de Infernita, e não queimam se caírem na lava.
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
@@ -1244,7 +1283,8 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla guilda <jogadores> <valor>` | Dá pontos de guilda |
 | `/minesla rank <jogadores> <0 a 6>` | Dá um rank, de F (0) a S (6) |
 | `/minesla artefatos <jogadores> <0 a 6>` | Dá os artefatos do baú de uma dungeon de missão, de F (0) a S (6) |
-| `/minesla cidade <0 a 5>` | Leva você à estação de uma cidade de Nevária; 0 é a capital |
+| `/minesla cidade <0 a 25>` | Leva você à estação de uma cidade: 0 a 5 em Nevária, 6 a 11 em Trovália, 12 a 17 em Solária, 18 a 23 em Umbrália, 24 em Cindária e 25 em Estelária |
+| `/minesla recriar <cindaria ou estelaria> confirmar` | Na próxima vez que o mundo abrir, guarda uma cópia do Nether ou do End inteiro e o cria de novo, com o reino. Tudo o que você construiu lá fica só na cópia |
 | `/minesla reputacao <reino> <jogadores> <valor>` | Soma ou tira reputação |
 | `/minesla aventureiro <nome>` | Traz um aventureiro para perto, por exemplo `otto` |
 | `/minesla procurado <nome>` | Traz um procurado para perto, por exemplo `incendio` |
