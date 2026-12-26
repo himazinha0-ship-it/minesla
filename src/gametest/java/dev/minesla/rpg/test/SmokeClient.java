@@ -6,6 +6,7 @@ import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.boss.BossMoves;
 import dev.minesla.rpg.boss.Move;
 import dev.minesla.rpg.client.MineslaClient;
+import dev.minesla.rpg.client.SpeedKey;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
@@ -16,6 +17,10 @@ import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.mob.MobAttack;
 import dev.minesla.rpg.mob.MobAttacks;
 import dev.minesla.rpg.mob.MobKind;
+import dev.minesla.rpg.network.SpeedInputPayload;
+import dev.minesla.rpg.network.SpendPointsPayload;
+import dev.minesla.rpg.stats.SpeedService;
+import dev.minesla.rpg.stats.Stat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
@@ -23,11 +28,13 @@ import java.util.Deque;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -41,6 +48,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ChunkPos;
@@ -48,6 +56,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -55,9 +64,11 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Roteiro automático: cria um mundo, passa pelas telas do mod, salva imagens e fecha o jogo. */
 final class SmokeClient {
@@ -82,6 +93,8 @@ final class SmokeClient {
             dungeonScript();
         } else if (script.startsWith("mobs")) {
             mobScript();
+        } else if (script.startsWith("velocidade")) {
+            speedScript();
         } else if (script.equals("salas")) {
             roomScript();
         } else if (script.equals("mochilas")) {
@@ -497,6 +510,96 @@ final class SmokeClient {
         }
     }
 
+    /** Corre em linha reta e escreve blocos por segundo; {@code velocidade:mundo} corre em terreno que ainda não existe. */
+    private static void speedScript() {
+        prepareStudio();
+        command(1, "difficulty peaceful");
+        command(1, "minesla nivel @s 300");
+        if (naturalWorld()) {
+            // Mar aberto coberto de gelo por onde passa: terreno novo, sem morros nem árvores no caminho.
+            command(1, "item replace entity @s armor.feet with diamond_boots[enchantments={levels:{\"minecraft:frost_walker\":2}}]");
+            step(5, () -> locateBiome("deep_ocean"));
+            step(200, () -> { });
+        }
+        run("sem-destreza", 60);
+        step(1, () -> PacketDistributor.sendToServer(new SpendPointsPayload(Map.of(Stat.DEXTERITY, 150))));
+        step(5, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
+        // Com o mouse parado no meio, a descrição cobriria a linha da Destreza.
+        step(3, () -> {
+            try {
+                Field x = MouseHandler.class.getDeclaredField("xpos");
+                x.setAccessible(true);
+                x.set(Minecraft.getInstance().mouseHandler, 5.0);
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
+        shot(10, "velocidade-status");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        run("4x", naturalWorld() ? 600 : 160);
+        if (naturalWorld()) {
+            return;
+        }
+        step(1, () -> click(SpeedKey.KEY));
+        shot(10, "velocidade-desligada");
+        run("desligada", 80);
+        step(1, () -> click(SpeedKey.KEY));
+        // Segurar e girar a roda ajusta, e soltar depois disso não pode desligar.
+        step(5, () -> {
+            SpeedKey.KEY.setDown(true);
+            click(SpeedKey.KEY);
+        });
+        for (int i = 0; i < 6; i++) {
+            step(2, () -> NeoForge.EVENT_BUS.post(new InputEvent.MouseScrollingEvent(0, -1, false, false, false, 0, 0)));
+        }
+        step(2, () -> SpeedKey.KEY.setDown(false));
+        shot(5, "velocidade-ajustada");
+        run("limite 2,5x", 80);
+        step(1, () -> PacketDistributor.sendToServer(new SpeedInputPayload(6)));
+        command(1, "difficulty normal");
+        command(1, "effect give @s resistance infinite 4 true");
+        command(1, "execute at @s run summon minesla:tomb_king ~ ~ ~20");
+        run("com boss", 60);
+    }
+
+    private static void run(String name, int ticks) {
+        double[] last = new double[2];
+        step(20, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.player.setYRot(-90);
+            minecraft.player.setXRot(5);
+            minecraft.options.keyUp.setDown(true);
+            minecraft.options.keySprint.setDown(true);
+            last[0] = minecraft.player.getX();
+        });
+        for (int tick = 20; tick <= ticks; tick += 20) {
+            int now = tick;
+            step(20, () -> {
+                var player = Minecraft.getInstance().player;
+                System.out.printf(Locale.ROOT, "[velocidade] %s %ds: %.1f blocos/s, extra %.2f, visao %.2f%n", name, now / 20,
+                        player.getX() - last[0], SpeedService.extra(player), player.getFieldOfViewModifier());
+                last[0] = player.getX();
+            });
+        }
+        shot(1, "velocidade-" + name.replace(' ', '-').replace(',', '-'));
+        step(1, () -> {
+            Minecraft.getInstance().options.keyUp.setDown(false);
+            Minecraft.getInstance().options.keySprint.setDown(false);
+        });
+    }
+
+    private static void locateBiome(String name) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.serverLevel();
+            var found = level.findClosestBiome3d(biome -> biome.is(ResourceLocation.withDefaultNamespace(name)), player.blockPosition(), 6400, 64, 64);
+            BlockPos at = found.getFirst();
+            level.setBlockAndUpdate(new BlockPos(at.getX(), 62, at.getZ()), Blocks.PACKED_ICE.defaultBlockState());
+            player.teleportTo(at.getX() + 0.5, 63, at.getZ() + 0.5);
+        });
+    }
+
     private static void enterRoom() {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> {
@@ -688,7 +791,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas");
+        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo");
     }
 
     private static void tick() {

@@ -5,6 +5,8 @@ import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
+import dev.minesla.rpg.stats.SpeedSetting;
+import dev.minesla.rpg.stats.SpeedState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -34,6 +36,17 @@ public final class ModAttachments {
             ATTACHMENTS.register("mana", () -> AttachmentType.builder(() -> ManaStatus.FULL)
                     .sync((holder, viewer) -> holder == viewer, ManaStatus.STREAM_CODEC)
                     .build());
+
+    /** Escolha da tecla de velocidade, salva com o jogador. Só o servidor usa. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<SpeedSetting>> SPEED_SETTING =
+            ATTACHMENTS.register("speed_setting", () -> AttachmentType.builder(() -> SpeedSetting.DEFAULT)
+                    .serialize(SpeedSetting.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Uso interno do servidor. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<SpeedState>> SPEED_STATE =
+            ATTACHMENTS.register("speed_state", () -> AttachmentType.builder(SpeedState::new).build());
 
     /** Uso interno do servidor. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatState>> COMBAT_STATE =

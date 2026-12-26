@@ -12,7 +12,7 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
   `-Proteiro=mobs` (ou `mobs:arcane_tower`) mostra os golpes dos mobs; `-Proteiro=salas`, uma sala trancada de cada dungeon em um mundo
-  normal; `-Proteiro=mochilas`, as mochilas e as abas do criativo.
+  normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -47,6 +47,9 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   não dá para maximizar tudo, de propósito. XP para o próximo nível: `25 + 5n`.
 - **Destreza** também encurta a invulnerabilidade do alvo após um golpe do jogador. Sem isso, o jogo aceitaria só
   2 golpes por segundo e o atributo pararia de fazer efeito cedo.
+- **Velocidade (pedido do Ever em 25/12/2026):** a Destreza também dá até +300% de `MOVEMENT_SPEED`. `SpeedService` segura o total com um
+  modificador negativo, recalculado a cada tick: 4x para tudo somado, 2x a 48 blocos de algo na tag `c:bosses`, e menos se faltar terreno
+  à frente. A tecla `J` e o terreno só seguram a parte da Destreza. Bônus novos de velocidade entram no mesmo limite sem mudar nada aqui.
 - **5 corações:** modificador de -10 na vida máxima. Os modificadores são permanentes porque o jogo carrega a
   vida salva antes do evento de login; com modificadores temporários ela seria cortada.
 - **Defesa** é resistência: o dano é dividido por 1 + resistência, então +500% deixa passar um sexto (-83%).
