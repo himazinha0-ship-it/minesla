@@ -34,7 +34,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`, `:corte`, `:gente`, `:estrada`, `:cacadores`)
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
-  tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas.
+  tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:guilda`, a sede da guilda e o caminho até ela.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 

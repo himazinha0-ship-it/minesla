@@ -125,6 +125,7 @@ final class KingdomSmoke {
                 }
             }
             case "moveis" -> furniture();
+            case "guilda" -> guildhall();
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -926,6 +927,35 @@ final class KingdomSmoke {
         });
     }
 
+    /** A sede da guilda na praça central: de onde {@code /minesla cidade 0} deixa o jogador, a fachada, o alto e o balcão. */
+    private static void guildhall() {
+        command(1, "time set 8000");
+        command(1, "gamemode spectator");
+        command(1, "minesla cidade 0");
+        settle();
+        step(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+            BlockPos door = lot.at(plan, lot.width() / 2, 1, 0);
+            var player = Minecraft.getInstance().player;
+            System.out.printf("[guilda] chegada %s olhando %s; porta %s, virada para %s%n", player.blockPosition().toShortString(), player.getDirection(),
+                    door.toShortString(), lot.facing());
+        });
+        shot(60, "guilda-0-chegada");
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+            SmokeClient.view(Minecraft.getInstance().player.getEyePosition(), lot.at(plan, lot.width() / 2, 10, 0));
+        });
+        shot(40, "guilda-1-chegada-virado");
+        inside("guilda-2-fachada", Landmark.GUILD_HQ, null, 19, 5, -26, 19, 9, 4);
+        inside("guilda-3-lado", Landmark.GUILD_HQ, null, -8, 9, -26, 19, 8, 4);
+        inside("guilda-4-alto", Landmark.GUILD_HQ, null, 19, 48, -58, 19, 4, 4);
+        inside("guilda-5-dentro", Landmark.GUILD_HQ, null, 19, 3.2, 10, 19, 2, 30);
+        inside("guilda-6-mestre", Landmark.GUILD_HQ, null, 19, 2.8, 23, 19, 2, 30);
+        inside("guilda-7-quadro", Landmark.GUILD_HQ, null, 21, 2.8, 9, 24, 2, 3);
+    }
+
     /** Os móveis e enfeites dentro dos prédios da capital, na hora em que as tavernas enchem. */
     private static void furniture() {
         command(1, "time set 10500");
@@ -962,7 +992,7 @@ final class KingdomSmoke {
             SmokeClient.view(corner.add(right.scale(a)).add(deep.scale(b)).add(0, y, 0), lot.at(plan, toA, toY, toB));
         });
         settle();
-        shot(60, "moveis-" + name);
+        shot(60, name.startsWith("guilda-") && Character.isDigit(name.charAt(7)) ? name : "moveis-" + name);
     }
 
     private static void weigh(String name, Runnable go) {
