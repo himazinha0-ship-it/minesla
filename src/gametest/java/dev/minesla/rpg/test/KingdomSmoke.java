@@ -126,6 +126,20 @@ final class KingdomSmoke {
             }
             case "moveis" -> furniture();
             case "guilda" -> guildhall();
+            case "castelo" -> {
+                command(1, "time set 8000");
+                command(1, "gamemode spectator");
+                inside("castelo-1-entrada", Landmark.CASTLE, null, 66, 9, -34, 66, 14, 10);
+                inside("castelo-2-patio", Landmark.CASTLE, null, 57, 8, 12, 66, 12, 44);
+                inside("castelo-3-trono", Landmark.CASTLE, null, 66, 5, 78, 66, 4, 97);
+                look(1, () -> {
+                    BlockPos ruler = dev.minesla.rpg.kingdom.people.Residents.of(sites.getFirst()).stream().filter(person -> person.job() == Job.RULER)
+                            .findFirst().orElseThrow().work();
+                    Lot lot = CityPlan.of(sites.getFirst()).lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+                    BlockPos door = lot.at(CityPlan.of(sites.getFirst()), lot.width() / 2, 1, 0);
+                    System.out.println("[castelo] da guilda ao trono: " + ruler.subtract(door).toShortString());
+                });
+            }
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -992,7 +1006,7 @@ final class KingdomSmoke {
             SmokeClient.view(corner.add(right.scale(a)).add(deep.scale(b)).add(0, y, 0), lot.at(plan, toA, toY, toB));
         });
         settle();
-        shot(60, name.startsWith("guilda-") && Character.isDigit(name.charAt(7)) ? name : "moveis-" + name);
+        shot(60, name.matches("(guilda|castelo)-\\d.*") ? name : "moveis-" + name);
     }
 
     private static void weigh(String name, Runnable go) {
