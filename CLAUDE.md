@@ -29,7 +29,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_mobs.py`: modelos, animações e ovos dos mobs das dungeons.
 - `python3 tools/gerar_bichos.py`: modelos, animações e ovos dos animais e monstros dos reinos.
 - `python3 tools/gerar_reinos.py`: biomas, lojas, missões e textos dos reinos (`textos_reinos.py`). Rode depois de `gerar_dados.py`.
-- `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`)
+- `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`, `:corte`, `:gente`, `:estrada`, `:cacadores`)
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
@@ -110,7 +110,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Reinos saem da semente:** `KingdomMap` fica preso ao gerador de biomas do mundo normal por um mixin; `CityPlan` nasce de um `Site` e `CityBuilder`
   constrói chunk por chunk no fim da decoração. Nada disso é salvo, então mudar a conta muda cidades em mundos que já existem.
 - **Moradores são dados (pedido do Ever em 25/12/2026):** longe do jogador só existe `Resident.where(hora)`, uma conta. `CityLife` cria a criatura perto
-  de alguém, no lugar e no afazer que a conta der, e a desfaz depois; ela nunca é salva. Aventureiros e caravanas devem seguir a mesma regra.
+  de alguém, no lugar e no afazer que a conta der, e a desfaz depois; ela nunca é salva. Aventureiros e caravanas seguem a mesma regra.
   Cada um só decide o próximo destino no começo da própria volta, senão a posição saltaria. Quem tem lugar fixo (loja, balcão, cocheiro) não se fere.
 - **Um país, um arquivo:** `tools/pais_<nome>.py` tem lojas, preços locais, missões e falas. Os prédios são desenhados uma vez com os blocos de
   Nevária e `Palette` troca cada bloco; só telhado e árvore mudam de forma. O clima é uma conta do dia (`Weather`), sem nada salvo.
@@ -122,6 +122,14 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
+- **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso, dentro do teto de +500%.
+- **Cenas do trono** (`RoyalScenes`): o prêmio é entregue no fim da cena, e também se o jogador pular, sair ou cair a conexão.
+- **Aventureiros e procurados são números (pedido do Ever em 25/12/2026):** `Life` é uma conta pura sobre `Realm`, feita a cada 200 ticks sem carregar chunks:
+  onde está, em chão seco, e a tarefa (objetivo, obstáculo, fazendo, concluído, volta à guilda, passeio). `Adventures` cria a criatura a 60 blocos de alguém, no mesmo
+  ponto e tarefa, e a desfaz a 96. Ela nunca é salva; só `AdventureData` é. Uma noite dormida conta. Caravanas (fase 11) devem usar o mesmo `Realm`.
+- **Duelos** cancelam a morte dos dois lados em `Adventures.onDeath`. Quem sobrescreve `die` precisa conferir `dead`, porque o evento pode ter sido cancelado.
+- **Contratos** são missões com `contract: true` e id `contract_<alvo>`. `Contracts.where` diz ao rival onde está o alvo; quem vence primeiro tira a missão do outro.
+- **Textos e missões** dos reis ficam em `tools/corte.py`; dos aventureiros e contratos, em `tools/aventureiros.py`.
 - **Bichos dos reinos:** cada um é uma linha em `WildKind`, golpes em `WildAttacks`, modelo em `gerar_bichos.py`, saque e textos em `WILD` de
   `gerar_dados.py` e biomas em `gerar_reinos.py`. `WildAnimal` se reproduz; `WildMonster` é hostil e escala com o nível. Os alvos são só quem ele
   persegue e jogadores. Os objetivos da IA são criados no construtor, porque `registerGoals` roda antes de `kind` existir.
@@ -142,6 +150,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo
   só. GeckoLib 4.9.6 (MIT), também
   embutida, para armaduras e bosses.
+- O jogo cerca cada teste com barreiras: quem precisa enxergar ou atirar chama `BossTests.floor` antes.
 - Nos testes, use `BossTests.whenTicking` e `later` quando algo sai da plataforma: chunks vizinhos podem não estar rodando, e agendar
   com `runAfterDelay` de dentro de outro agendamento quebra o servidor de testes.
 - Licença ainda não escolhida pelo Ever; por enquanto "All Rights Reserved" no `neoforge.mods.toml`.

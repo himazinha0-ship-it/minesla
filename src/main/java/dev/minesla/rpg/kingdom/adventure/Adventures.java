@@ -6,6 +6,7 @@ import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.entity.ModEntities;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
@@ -79,6 +80,11 @@ public final class Adventures {
         Life life = life(level);
         if (data.clock < 0) {
             life.settle();
+            // O mundo já estava vivo antes de o jogador chegar.
+            for (int day = 0; day < 2; day++) {
+                Arrays.stream(Hero.values()).forEach(hero -> life.pass(hero, Life.DAY));
+                Arrays.stream(Outlaw.values()).forEach(outlaw -> life.pass(outlaw, Life.DAY));
+            }
             data.clock = level.getDayTime();
         }
         if (level.getGameTime() % STEP < 20) {

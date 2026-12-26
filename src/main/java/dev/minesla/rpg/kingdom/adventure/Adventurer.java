@@ -391,6 +391,10 @@ public final class Adventurer extends Fighter {
     @Override
     public void die(DamageSource source) {
         super.die(source);
+        if (!dead) {
+            // O duelo acabou antes do golpe final.
+            return;
+        }
         if (level() instanceof ServerLevel level && hero != null) {
             state.x = getX();
             state.z = getZ();

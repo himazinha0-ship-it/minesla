@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 /** O que o quadro da praça conta: o que aconteceu, quem está solto, como está o tempo e quanto mudaram os preços. */
 public final class NewsBoard {
     private static final int EVENTS = 14;
-    private static final int PRICES = 6;
+    private static final int PRICES = 5;
 
     private NewsBoard() {}
 

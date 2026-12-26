@@ -117,7 +117,9 @@ public final class Villain extends Fighter implements Enemy {
         if (running > 0) {
             run();
         } else if (getTarget() == null && tickCount % 80 == 0) {
-            if (state.task.isMoving()) {
+            if (state.task.isMoving() && state.distance() < 6) {
+                Adventures.life((ServerLevel) level()).hide(outlaw);
+            } else if (state.task.isMoving()) {
                 double[] step = state.heading(Adventures.life((ServerLevel) level()).realm(), 14);
                 BlockPos next = Adventures.ground((ServerLevel) level(), getX() + step[0], getZ() + step[1]);
                 getNavigation().moveTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, 0.8);
@@ -177,6 +179,7 @@ public final class Villain extends Fighter implements Enemy {
             if (bags > 0) {
                 spawnAtLocation(new ItemStack(ModItems.CROWN_BAG.get(), bags));
             }
+            spawnAtLocation(HeroTalk.find(fighterLevel(), random));
         }
     }
 

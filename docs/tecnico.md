@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -48,6 +48,8 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.city` | A planta de cada cidade e a construção, chunk por chunk | `CityPlan`, `CityBuilder`, `Landmarks` |
 | `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
 | `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
+| `kingdom.fame`, `kingdom.court` | Reputação, títulos, audiências, histórias, cenas, emissário e casa de Lorde | `Reputation`, `Title`, `Court`, `RoyalScenes` |
+| `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `HeroTalk`, `Contracts` |
 | `kingdom.trade` | Lojas, preços vivos, banco e moedas | `Shop`, `Market`, `Bank`, `CrownItem` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
@@ -89,7 +91,8 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `bichos_<país>.py`, `itens_<país>.py`, `nascimentos_<país>.py`, `pais_<país>.py` | Nada sozinhos: são as tabelas de cada país, lidas pelos outros |
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
-| `gerar_moradores.py` | Aparências dos moradores e a carruagem |
+| `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
+| `gerar_moradores.py` | Aparências dos moradores, aventureiros e procurados, e a carruagem |
 | `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |
 
 ## Mudanças comuns
@@ -115,6 +118,12 @@ Depois de mudar um número, atualize também a tabela dele no guia.
 ### Mudar preços e missões
 
 O que é igual em todos os países e o que é de Nevária fica em `SHOPS` e `QUESTS`, em `tools/gerar_reinos.py`, com os textos em `textos_reinos.py`. Trovália, Solária e Umbrália têm um arquivo cada, `tools/pais_<nome>.py`, com lojas, preços locais, missões e falas. O resultado são arquivos simples em `data/minesla/shops`, `data/minesla/market` e `data/minesla/guild_quests`, que um datapack pode trocar ou completar. `/reload` aplica na hora. Um teste impede que algo seja comprado e revendido com lucro, mesmo com os preços vivos nos extremos: por unidade, a loja precisa pagar menos de uns 53% do que cobra.
+
+### Criar um aventureiro ou um procurado
+
+1. Crie uma linha em `Hero` ou `Outlaw`, com nome, nível, estilo, país e arma.
+2. Escreva as falas em `tools/aventureiros.py` e a roupa em `HEROES` ou `OUTLAWS`, em `gerar_moradores.py`.
+3. Rode `gerar_moradores.py`, `gerar_dados.py` e `gerar_reinos.py`. Os testes dizem se faltar um texto ou um contrato.
 
 ### Criar uma habilidade de arma
 

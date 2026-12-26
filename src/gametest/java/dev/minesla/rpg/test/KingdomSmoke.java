@@ -83,6 +83,9 @@ final class KingdomSmoke {
             }
             case "vida" -> life();
             case "corte" -> court();
+            case "gente" -> people();
+            case "estrada" -> road(false);
+            case "cacadores" -> road(true);
             case "missoes" -> {
                 command(1, "difficulty normal");
                 command(1, "time set 4000");
@@ -246,6 +249,200 @@ final class KingdomSmoke {
     }
 
     /** O trono, a conversa, as duas cenas, os títulos, o emissário e o que os guardas fazem com um procurado. */
+    /** Aventureiros, procurados, a conversa, um duelo, o quadro de notícias, os caçadores e o Atlas. */
+    private static void people() {
+        command(1, "gamemode creative");
+        command(1, "minesla nivel @s 60");
+        command(1, "minesla coroas @s 5000");
+        command(1, "time set 4000");
+        look(1, () -> SmokeClient.view(Vec3.atCenterOf(board()).add(2, 2.2, 7), board().above(2)));
+        settle();
+        shot(60, "gente-1-quadro");
+        step(1, () -> {
+            var minecraft = Minecraft.getInstance();
+            BlockPos board = board();
+            minecraft.player.connection.sendCommand("tp @s " + (board.getX() + 0.5) + " " + (board.getY() + 1) + " " + (board.getZ() + 3.5) + " 180 -10");
+        });
+        step(20, () -> Minecraft.getInstance().gameMode.useItemOn(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(board().above(2)), net.minecraft.core.Direction.SOUTH, board().above(2), false)));
+        shot(20, "gente-2-noticias");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        String[] ids = java.util.stream.Stream.concat(java.util.Arrays.stream(dev.minesla.rpg.kingdom.adventure.Hero.values()).map(each -> "aventureiro " + each.id()),
+                java.util.Arrays.stream(dev.minesla.rpg.kingdom.adventure.Outlaw.values()).map(each -> "procurado " + each.id())).toArray(String[]::new);
+        command(1, "difficulty normal");
+        for (int from = 0; from < ids.length; from += 8) {
+            int first = from;
+            step(5, () -> parade(ids, first, board().offset(0, 1, 22)));
+            shot(15, "gente-3-" + (char) ('a' + from / 8));
+        }
+        command(5, "minesla aventureiro pipa");
+        step(20, () -> hero("", ""));
+        shot(20, "gente-4-conversa");
+        step(1, () -> hero("finds", ""));
+        shot(15, "gente-5-achados");
+        step(1, () -> hero("dungeon", ""));
+        shot(15, "gente-6-dungeon");
+        step(1, () -> hero("favor", ""));
+        shot(15, "gente-7-favor");
+        step(1, () -> hero("hire", ""));
+        shot(15, "gente-8-contrato");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        command(1, "difficulty normal");
+        command(1, "minesla aventureiro otto");
+        command(5, "gamemode survival");
+        command(1, "effect give @s resistance infinite 4 true");
+        look(1, () -> SmokeClient.show(true));
+        step(10, () -> hero("duel", ""));
+        for (int i = 0; i < 12; i++) {
+            step(1, () -> face());
+            shot(12, "duelo-" + (char) ('a' + i));
+        }
+        command(1, "gamemode creative");
+        command(1, "minesla procurado incendio");
+        command(5, "gamemode survival");
+        for (int i = 0; i < 14; i++) {
+            step(1, () -> face());
+            shot(12, "procurado-" + (char) ('a' + i));
+        }
+    }
+
+    /** Um aventureiro no meio do caminho, visto de perto; os caçadores de recompensa; e todos no Atlas. */
+    private static void road(boolean onlyHunters) {
+        command(1, "gamemode creative");
+        command(1, "time set 1000");
+        command(1, "difficulty normal");
+        step(260, () -> travelers(true));
+        if (!onlyHunters) {
+        step(30, () -> near(0));
+        settle();
+        step(1, () -> near(0));
+        settle();
+        step(1, () -> near(0));
+        step(40, () -> { });
+        for (int i = 0; i < 8; i++) {
+            step(1, () -> {
+                face();
+                travelers(false);
+            });
+            shot(50, "estrada-1-" + (char) ('a' + i));
+        }
+        }
+        command(1, "minesla nivel @s 60");
+        command(1, "minesla reputacao nevaria @s -250");
+        command(1, "gamemode survival");
+        command(1, "effect give @s resistance infinite 4 true");
+        command(1, "minesla cacadores");
+        look(1, () -> SmokeClient.show(true));
+        for (int i = 0; i < 12; i++) {
+            step(1, () -> face());
+            shot(i == 0 ? 285 : 22, "estrada-2-" + (char) ('a' + i));
+        }
+        step(1, () -> {
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            server.submit(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                for (var hero : dev.minesla.rpg.kingdom.adventure.Hero.values()) {
+                    dev.minesla.rpg.kingdom.fame.Reputation.feat(player, "met:" + hero.id(), 1);
+                }
+            }).join();
+        });
+        step(60, () -> System.out.println("[reino] marcas: " + dev.minesla.rpg.client.atlas.AtlasMarkers.in(net.minecraft.world.level.Level.OVERWORLD).size()));
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.atlas.AtlasScreen()));
+        shot(30, "estrada-3-atlas");
+        step(1, () -> {
+            for (int i = 0; i < 4; i++) {
+                Minecraft.getInstance().screen.mouseScrolled(640, 360, 0, -1);
+            }
+        });
+        shot(40, "estrada-4-atlas");
+    }
+
+    private static void travelers(boolean all) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.submit(() -> {
+            var data = dev.minesla.rpg.kingdom.adventure.AdventureData.of(server.overworld());
+            for (var hero : dev.minesla.rpg.kingdom.adventure.Hero.values()) {
+                var state = data.hero(hero);
+                if (all || dev.minesla.rpg.kingdom.adventure.Adventures.active(hero) != null) {
+                    System.out.printf(Locale.ROOT, "[reino] %s: %s em %.0f, %.0f, a %.0f do objetivo%s%n", hero, state.task(), state.x(), state.z(), state.distance(),
+                            dev.minesla.rpg.kingdom.adventure.Adventures.active(hero) != null ? " (criatura)" : "");
+                }
+            }
+            data.news().forEach(news -> {
+                if (all) {
+                    System.out.println("[reino] noticia: " + news.text().getString());
+                }
+            });
+        }).join();
+    }
+
+    /** Vai para perto de quem está andando fora das cidades. */
+    private static void near(int skip) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        var state = server.submit(() -> {
+            var data = dev.minesla.rpg.kingdom.adventure.AdventureData.of(server.overworld());
+            return java.util.Arrays.stream(dev.minesla.rpg.kingdom.adventure.Hero.values()).map(data::hero)
+                    .filter(each -> each.task() == dev.minesla.rpg.kingdom.adventure.Journeyer.Task.HEADING && each.distance() > 300
+                            && KingdomMap.sites(server.overworld()).stream().allMatch(site -> site.distance((int) each.x(), (int) each.z()) > 60)).skip(skip).findFirst();
+        }).join();
+        if (state.isEmpty()) {
+            System.out.println("[reino] ninguem na estrada");
+            return;
+        }
+        Minecraft.getInstance().player.connection.sendCommand(String.format(Locale.ROOT, "spreadplayers %.0f %.0f 0 12 false @s", state.get().x(), state.get().z()));
+    }
+
+    private static BlockPos board() {
+        return CityPlan.of(sites.getFirst()).newsBoard();
+    }
+
+    /** Oito pessoas em fila, paradas. */
+    private static void parade(String[] ids, int from, BlockPos stage) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.submit(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            for (var old : player.serverLevel().getEntitiesOfClass(dev.minesla.rpg.kingdom.adventure.Fighter.class, player.getBoundingBox().inflate(60))) {
+                old.discard();
+            }
+            for (int i = from; i < Math.min(ids.length, from + 8); i++) {
+                String id = ids[i].split(" ")[1];
+                var person = ids[i].startsWith("a") ? dev.minesla.rpg.kingdom.adventure.Adventures.call(player, dev.minesla.rpg.kingdom.adventure.Hero.byId(id))
+                        : dev.minesla.rpg.kingdom.adventure.Adventures.call(player, dev.minesla.rpg.kingdom.adventure.Outlaw.byId(id));
+                person.setNoAi(true);
+                person.moveTo(stage.getX() + (i - from) * 1.5 - 5.2, stage.getY(), stage.getZ(), 180, 0);
+                person.setYHeadRot(180);
+                person.setYBodyRot(180);
+            }
+        }).join();
+        SmokeClient.view(new Vec3(stage.getX(), stage.getY() + 1.8, stage.getZ() - 6.5), stage.above());
+    }
+
+    private static dev.minesla.rpg.kingdom.adventure.Fighter nearest() {
+        var minecraft = Minecraft.getInstance();
+        return minecraft.level.getEntitiesOfClass(dev.minesla.rpg.kingdom.adventure.Fighter.class, minecraft.player.getBoundingBox().inflate(30)).stream()
+                .filter(person -> !person.isNoAi()).min(java.util.Comparator.comparingDouble(minecraft.player::distanceToSqr)).orElse(null);
+    }
+
+    private static void face() {
+        var person = nearest();
+        if (person != null) {
+            Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, person.getEyePosition());
+        }
+    }
+
+    private static void hero(String action, String detail) {
+        var minecraft = Minecraft.getInstance();
+        var person = nearest();
+        if (person == null) {
+            System.out.println("[reino] nenhum aventureiro por perto");
+        } else if (action.isEmpty()) {
+            face();
+            minecraft.gameMode.interact(minecraft.player, person, net.minecraft.world.InteractionHand.MAIN_HAND);
+        } else {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(person.getId(), action, detail, 1));
+        }
+    }
+
     private static void court() {
         String id = country.id();
         command(1, "gamemode survival");

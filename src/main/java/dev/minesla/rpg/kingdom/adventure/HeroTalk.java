@@ -97,7 +97,7 @@ public final class HeroTalk {
     }
 
     private static Component role(Hero hero) {
-        return Component.translatable("hero.minesla.role", hero.style.displayName(), hero.level, hero.rank().displayName());
+        return Component.translatable("hero.minesla.role", hero.style.displayName(), hero.rank().displayName());
     }
 
     private static void hall(ServerPlayer player, Adventurer adventurer, Component text) {
@@ -193,15 +193,26 @@ public final class HeroTalk {
 
     // Achados
 
-    /** Os achados de hoje. Os de aventureiros fortes são melhores. */
-    static List<Integer> today(ServerPlayer player, Hero hero) {
+    private static List<Integer> fitting(int owner) {
         List<Integer> options = new ArrayList<>();
         for (int i = 0; i < FINDS.size(); i++) {
             int level = FINDS.get(i).level;
-            if (level <= hero.level && level >= hero.level * 0.35 - 20) {
+            if (level <= owner && level >= owner * 0.35 - 20) {
                 options.add(i);
             }
         }
+        return options;
+    }
+
+    /** O que alguém daquele nível levava na bolsa. */
+    static ItemStack find(int level, RandomSource random) {
+        List<Integer> options = fitting(level);
+        return FINDS.get(options.get(random.nextInt(options.size()))).stack();
+    }
+
+    /** Os achados de hoje. Os de aventureiros fortes são melhores. */
+    static List<Integer> today(ServerPlayer player, Hero hero) {
+        List<Integer> options = fitting(hero.level);
         Collections.shuffle(options, new Random(Journey.today(player) * 131 + hero.ordinal()));
         return options.subList(0, Math.min(FOR_SALE, options.size()));
     }

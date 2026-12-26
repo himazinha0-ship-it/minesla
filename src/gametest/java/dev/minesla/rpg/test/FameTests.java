@@ -327,6 +327,8 @@ public final class FameTests {
     @GameTest(template = PLATFORM, timeoutTicks = 200)
     public static void guardsArrestTheWanted(GameTestHelper helper) {
         whenTicking(helper, () -> CombatTests.withFighter(helper, Items.AIR, Items.AIR, player -> {
+            // As barreiras em volta do teste tapam a vista.
+            BossTests.floor(helper, 6);
             player.setInvulnerable(true);
             BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
             Site here = new Site(NEVARIA, 2, at.getX(), at.getY() - 1, at.getZ(), 12);

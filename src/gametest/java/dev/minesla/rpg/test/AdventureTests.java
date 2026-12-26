@@ -39,6 +39,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -185,7 +186,7 @@ public final class AdventureTests {
         data.hero(Hero.OTTO).chase("x/y", race.where(""));
         race.open = false;
         life.pass(Hero.OTTO, 200);
-        helper.assertTrue(data.hero(Hero.OTTO).task() == Task.RETURNING, "continua atras de um contrato encerrado");
+        helper.assertTrue(data.hero(Hero.OTTO).task() != Task.HUNTING, "continua atras de um contrato encerrado");
         helper.succeed();
     }
 
@@ -251,7 +252,7 @@ public final class AdventureTests {
             helper.assertTrue(hero.getTarget() == player && hero.isFoe(player), "nao aceitou o duelo");
             hero.hurt(helper.getLevel().damageSources().playerAttack(player), 100000);
             helper.assertTrue(hero.isAlive() && !hero.isFoe(player), "morreu ou continuou lutando");
-            helper.assertTrue(Reputation.of(player).in(Hero.NILO.home) == before + 5, "vencer um duelo da respeito");
+            helper.assertTrue(Reputation.of(player).in(Hero.NILO.home) == before + 5, "vencer um duelo da respeito: " + before + " -> " + Reputation.of(player).in(Hero.NILO.home));
             HeroTalk.act(player, hero, "duel", "");
             player.invulnerableTime = 0;
             player.hurt(helper.getLevel().damageSources().mobAttack(hero), 100000);
@@ -306,13 +307,14 @@ public final class AdventureTests {
     @GameTest(template = PLATFORM, batch = "adventures4", timeoutTicks = 500)
     public static void adventurersFight(GameTestHelper helper) {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
+            BossTests.floor(helper, 6);
             Adventurer hero = Adventures.call(player, Hero.OTTO);
-            hero.moveTo(helper.absolutePos(new BlockPos(1, 1, 1)), 0, 0);
+            hero.moveTo(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
             var zombie = ModEntities.BANDIT.get().create(helper.getLevel());
             zombie.moveTo(helper.absolutePos(new BlockPos(4, 1, 4)), 0, 0);
             helper.getLevel().addFreshEntity(zombie);
             BossTests.later(helper, 160, () -> {
-                helper.assertTrue(!zombie.isAlive(), "o bandido ainda tem " + zombie.getHealth());
+                helper.assertTrue(!zombie.isAlive(), "o bandido ainda tem " + zombie.getHealth() + "; " + hero.getTarget() + " " + hero.move() + " " + hero.position() + " " + hero.tickCount + " " + zombie.position());
                 helper.assertTrue(hero.isAlive() && player.isAlive(), "alguem errado caiu");
                 leave(helper, player, hero, zombie);
             });

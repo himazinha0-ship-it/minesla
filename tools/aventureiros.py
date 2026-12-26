@@ -183,7 +183,7 @@ TASKS = {
 
 TEXT = {
     "name.minesla.level": ("%1$s, nível %2$s", "%1$s, level %2$s"), "name.minesla.bounty_hunter": ("Caçador de recompensas, nível %s", "Bounty hunter, level %s"),
-    "entity.minesla.villain": ("Procurado", "Outlaw"), "hero.minesla.role": ("%1$s, nível %2$s, rank %3$s", "%1$s, level %2$s, rank %3$s"),
+    "entity.minesla.villain": ("Procurado", "Outlaw"), "hero.minesla.role": ("%1$s, %2$s", "%1$s, %2$s"),
     "hero.minesla.ask.doing": ("O que está fazendo por aqui?", "What are you doing here?"), "hero.minesla.ask.finds": ("Tem algo à venda?", "Anything for sale?"),
     "hero.minesla.ask.dungeon": ("Conhece alguma dungeon?", "Know of any dungeon?"), "hero.minesla.ask.favor": ("Precisa de ajuda com algo?", "Need help with something?"),
     "hero.minesla.ask.duel": ("Aceita um duelo?", "Care for a duel?"), "hero.minesla.ask.hire": ("Venha comigo por um dia (%s Coroas)", "Come with me for a day (%s Crowns)"),
@@ -200,8 +200,8 @@ TEXT = {
     "gui.minesla.news": ("Quadro de notícias", "News board"), "gui.minesla.news.title": ("Notícias de %s", "News of %s"), "gui.minesla.news.when": ("%1$s: %2$s", "%1$s: %2$s"),
     "gui.minesla.news.today": ("Hoje", "Today"), "gui.minesla.news.yesterday": ("Ontem", "Yesterday"), "gui.minesla.news.days_ago": ("Há %s dias", "%s days ago"),
     "gui.minesla.news.none": ("Nada de novo por enquanto.", "Nothing new for now."), "gui.minesla.news.wanted_title": ("PROCURADOS", "WANTED"),
-    "gui.minesla.news.wanted": ("%1$s, nível %2$s (rank %3$s). %4$s", "%1$s, level %2$s (rank %3$s). %4$s"), "gui.minesla.news.jailed": ("Na prisão.", "In jail."),
-    "gui.minesla.news.seen": ("Visto na região de %s.", "Seen around %s."), "gui.minesla.news.prices": ("Preços fora do normal", "Unusual prices"),
+    "gui.minesla.news.wanted": ("%1$s (nível %2$s, %3$s): %4$s", "%1$s (level %2$s, %3$s): %4$s"), "gui.minesla.news.jailed": ("na prisão", "in jail"),
+    "gui.minesla.news.seen": ("perto de %s", "near %s"), "gui.minesla.news.prices": ("Preços fora do normal", "Unusual prices"),
     "gui.minesla.news.price": ("%1$s: %2$s", "%1$s: %2$s"), "gui.minesla.news.steady": ("Tudo no preço de sempre.", "Everything at the usual price."),
     "gui.minesla.news.weather.nevaria.clouds": ("Tempo: neva. Leve um casaco.", "Weather: snow. Bring a coat."), "gui.minesla.news.weather.nevaria.clear": ("Tempo: céu limpo e frio.", "Weather: clear and cold."),
     "gui.minesla.news.weather.trovalia.storm": ("Tempo: raios! Evite lugares altos.", "Weather: lightning! Avoid high ground."), "gui.minesla.news.weather.trovalia.clouds": ("Tempo: chuva, sem raios.", "Weather: rain, no lightning."),

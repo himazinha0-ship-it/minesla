@@ -118,14 +118,15 @@ final class BountyHunters {
         int count = Math.clamp(-worst(player) / 100, 1, 3);
         int strength = Math.max(10, StatService.get(player).level());
         double from = player.getRandom().nextDouble() * Mth.TWO_PI;
-        for (int i = 0; i < count; i++) {
-            BlockPos at = Adventures.ground(level, player.getX() + Math.cos(from + i * 0.2) * 26, player.getZ() + Math.sin(from + i * 0.2) * 26);
-            if (!level.isPositionEntityTicking(at) || !level.getFluidState(at.below()).isEmpty()) {
+        // Procura em volta até achar chão firme para todos.
+        for (int step = 0; step < 30 && party.hunters.size() < count; step++) {
+            BlockPos at = Adventures.ground(level, player.getX() + Math.cos(from + step * 0.2) * 26, player.getZ() + Math.sin(from + step * 0.2) * 26);
+            if (Math.abs(at.getY() - player.getY()) > 16 || !level.isPositionEntityTicking(at) || !level.getFluidState(at.below()).isEmpty()) {
                 continue;
             }
             Villain hunter = ModEntities.VILLAIN.get().create(level);
             hunter.moveTo(at.getBottomCenter());
-            hunter.hunt(player, strength, i);
+            hunter.hunt(player, strength, party.hunters.size());
             level.addFreshEntity(hunter);
             party.hunters.add(hunter);
         }

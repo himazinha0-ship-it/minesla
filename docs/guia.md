@@ -658,7 +658,7 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 21 que o país tem. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
 
 | Rank | Missões | Pontos por missão | Coroas |
 | --- | --- | --- | --- |
@@ -667,6 +667,8 @@ Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 21 
 | D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 |
 | C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 |
 | B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 |
+| A | Dois bosses com condição e uma expedição a outro país | 160 | 500 |
+| S | Uma caçada lendária em três etapas, uma vez por semana do jogo | 300 | 1.000 |
 
 A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 
@@ -678,12 +680,107 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | D | 300 | +6% | +1 | +10% |
 | C | 700 | +10% | +1 | +15% |
 | B | 1.500 | +15% | +2 | +20% |
+| A | 3.000 | +20% | +2 | +25% |
+| S | 6.000 | +30% | +4 | +30% |
 
-Os ranks A e S já aparecem na tabela da guilda, mas os testes deles chegam na próxima versão. O bônus respeita o máximo de +500% de cada status.
+O bônus respeita o máximo de +500% de cada status.
 
 ### Carruagem
 
 Fale com o cocheiro da estação ou de um dos portões. Dentro da capital a viagem custa 5 Coroas; até outra cidade que você já visitou, 10 mais 1 a cada 40 blocos. A cena dura uns 10 segundos. Não dá para viajar em combate.
+
+### Reputação
+
+Cada reino tem a própria opinião sobre você, de -300 a 1.000. A tela de títulos, no menu de atributos (`K`), mostra os quatro números.
+
+| Reputação | Posição | O que muda |
+| --- | --- | --- |
+| Abaixo de 0 | Procurado | Os guardas atacam e as lojas, a guilda e o castelo não atendem |
+| 0 | Forasteiro | Tudo normal |
+| 100 | Amigo | 10% de desconto nas lojas e as missões do trono |
+| 300 | Cavaleiro Honorário | Cerimônia no castelo e um presente de 200 Coroas |
+| 700 | Lorde | Uma casa na capital, onde só você constrói |
+
+| Sobe | Desce |
+| --- | --- |
+| Missões da guilda: de 4 (rank F) a 70 (rank S) | Ferir alguém: 5 |
+| Missões do trono: 30 a 60 | Tentar ferir o rei ou a rainha: 30 |
+| Vencer bandidos: 1 cada, até 10 por dia | Vencer um morador: 40 |
+| Boa resposta à pergunta do dia no castelo: 5 | |
+| Vencer um aventureiro em duelo: 5, uma vez por dia com cada um | |
+
+Se for procurado, fale com o **emissário**, do lado de fora do portão da capital. Ele aceita uma multa de 2 Coroas por ponto ou até 3 entregas por dia, que valem 50 pontos cada. O tempo também perdoa 10 pontos por dia, até zero.
+
+### Reis e rainhas
+
+Vá até o trono, no castelo da capital. Você pode conversar, responder à pergunta do dia e, a partir de 100 de reputação, receber as **missões do trono**: cinco por reino, que contam uma história. A última dá uma arma que não existe em outro lugar.
+
+| Reino | Arma da história |
+| --- | --- |
+| Nevária | Juramento do Inverno |
+| Trovália | Martelo do Bastião |
+| Solária | Sabre do Meio-Dia |
+| Umbrália | Último Segredo |
+
+As entregas e a cerimônia são cenas. Segure Espaço para pular.
+
+### Títulos
+
+Você guarda todos os títulos que ganhar, mas só o que está em uso dá bônus e aparece embaixo do seu nome.
+
+| Título | Como ganhar | Bônus |
+| --- | --- | --- |
+| Amigo, Cavaleiro Honorário e Lorde de cada reino | 100, 300 e 700 de reputação | +10%, +20% e +50% no atributo do reino |
+| Caçador de Recompensas | 20 contratos | +30% de Força |
+| Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
+| Senhor das Dungeons | Vencer os 6 bosses | +15% em cinco atributos e +2 corações |
+
+Nevária dá Defesa; Trovália, Destreza; Solária, Força; Umbrália, Magia. Quem fica procurado em um reino perde os títulos dele.
+
+### Aventureiros
+
+Vinte aventureiros vivem no mundo, do nível 12 ao 300. Eles pegam trabalhos, enfrentam dungeons, voltam à guilda mais próxima e às vezes só passeiam, mesmo longe de você e enquanto você dorme. Depois da primeira conversa, cada um aparece no Atlas com o que está fazendo.
+
+| Nível | Quem |
+| --- | --- |
+| Iniciantes | Nilo (12), Pipa (18), Tomas (24), Jade (32), Orlo (40) |
+| Experientes | Bruna (52), Kasim (60), Helga (68), Lena (78), Dario (88), Yrsa (98) |
+| Veteranos | Magnus (115), Sibila (135), Rufo (155), Safira (178), Edgar (205) |
+| Lendários | Freya (230), Otto (255), Zaira (278), Vesper (300) |
+
+Converse para:
+
+- **Comprar achados.** Três por dia. Quanto mais forte o aventureiro, melhor a bolsa.
+- **Descobrir uma dungeon.** Uma por dia; ela vai para o Atlas.
+- **Pegar uma missão.** Uma por dia, paga em qualquer guilda do país dele.
+- **Duelar.** Ninguém morre: acaba quando um dos dois fica com pouca vida. Vencer rende Coroas e 5 de reputação.
+- **Contratar por um dia.** Um de cada vez, por 30 Coroas mais 2 por nível. Peça para seguir, esperar ou atacar. Ninguém aceita se vocês disputam o mesmo alvo ou se você é procurado em 3 reinos.
+
+Um aventureiro vencido passa três dias em uma taverna. Ferir um sem duelo custa reputação no reino dele.
+
+### Contratos de caça
+
+Aparecem no balcão da guilda com a marca **CONTRATO**. A sede, no centro da capital, oferece três e fica com os mais difíceis; as outras, um de até rank B.
+
+| Rank | Alvos | Pontos | Coroas |
+| --- | --- | --- | --- |
+| D | Beto Dedoleve (30), Ragna Cortavento (45) | 60 | 350 |
+| C | Nadir Escorpião (62), Mordan (75), Greta Curto-Circuito (90) | 100 | 600 |
+| B | Ulf Avalanche (115), Yasmin Miragem (135), Balthus Marionete (155) e quatro criaturas raras | 160 | 1.000 |
+| A | Kragg Meio-Martelo (185), Khalil Incêndio (215) e os seis bosses | 240 | 1.600 |
+| S | Selene, a Viúva Branca (260), Ninguém (295) | 360 | 2.600 |
+
+O número é o nível. Os procurados mudam de esconderijo, e o Atlas mostra onde estão enquanto você tem o contrato. Cada um tem um golpe só dele e tenta fugir uma vez quando está perdendo. Depois de vencido, fica cinco dias preso.
+
+Outro aventureiro pode aceitar o mesmo contrato. O Atlas mostra a distância dele até o alvo, e quem vencer primeiro fica com o prêmio. Se o seu contratado vencer, o prêmio é seu.
+
+### Caçadores de recompensa
+
+Com -100 de reputação ou menos em algum reino, até três caçadores podem vir atrás de você, no máximo uma vez por dia. Uma trompa avisa antes. Eles não entram em cidades, dungeons nem lutas de boss, e soltam Coroas e um item quando caem.
+
+### Quadro de notícias
+
+Fica na praça central de toda cidade, ao lado da guilda. Mostra o que aconteceu no mundo, os procurados do país e por onde andam, o tempo e os preços que mais mudaram.
 
 ## Nevária: animais, monstros e itens
 
@@ -882,6 +979,10 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla guilda <jogadores> <valor>` | Dá pontos de guilda |
 | `/minesla rank <jogadores> <0 a 6>` | Dá um rank, de F (0) a S (6) |
 | `/minesla cidade <0 a 5>` | Leva você à estação de uma cidade de Nevária; 0 é a capital |
+| `/minesla reputacao <reino> <jogadores> <valor>` | Soma ou tira reputação |
+| `/minesla aventureiro <nome>` | Traz um aventureiro para perto, por exemplo `otto` |
+| `/minesla procurado <nome>` | Traz um procurado para perto, por exemplo `incendio` |
+| `/minesla cacadores` | Manda caçadores de recompensa atrás de você |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em seis abas: materiais, armas, armaduras, cajados, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
@@ -901,6 +1002,8 @@ Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo 
 | A câmera treme demais | Diminua `tremorDaCamera` na configuração |
 | O lugar da missão está vazio | No modo Pacífico ninguém aparece. Mude a dificuldade |
 | A loja está sem ninguém | Ela abre só de dia |
+| Ninguém me atende e os guardas atacam | Você é procurado. Fale com o emissário, do lado de fora do portão da capital |
+| O aventureiro do Atlas não está lá | Ele continua andando. O Atlas se atualiza sozinho; siga a marca |
 | A sala da dungeon não abre | Vença todos os inimigos das duas ondas. Depois de 15 s sem ferir ninguém, os que faltam brilham |
 | A sala do boss não abre | Vença o boss. Se todos morrerem, ela reabre em 3 s |
 | O jogo fecha ao aparar um golpe de boss | Era um erro da versão 0.4.0. Troque o mod pela versão 0.4.1 ou mais nova |
