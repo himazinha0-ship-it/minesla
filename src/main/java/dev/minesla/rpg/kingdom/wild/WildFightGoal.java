@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 /** Persegue o alvo e usa os golpes de {@link WildFight}. */
 final class WildFightGoal extends Goal {
     /** Distância em que ele para de andar e só golpeia. */
-    private static final double CLOSE = 1.1;
+    static final double CLOSE = 1.1;
 
     private final Mob mob;
     private final WildFight fight;

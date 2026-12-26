@@ -107,6 +107,8 @@ public final class NevariaTests {
         player.setTicksFrozen(0);
         double distance = Math.min(attack.min() + 1, attack.max()) + kind.width() / 2;
         Mob mob = spawn(helper, kind, 1.5 + distance);
+        // Se visse o jogador antes do golpe, a árvore ainda estaria acordando quando ele começasse.
+        mob.setNoAi(((Wild) mob).isHidden());
         Vec3 spot = mob.position();
         float[] hurt = {0};
         boolean[] seen = {false, false, false, false};
@@ -116,7 +118,8 @@ public final class NevariaTests {
             boolean over = tick > attack.length() + 4;
             later(helper, tick, () -> {
                 if (first) {
-                    mob.teleportTo(spot.x, spot.y, spot.z);
+                    mob.setNoAi(false);
+                    mob.moveTo(spot.x, spot.y, spot.z, 180, 0);
                     mob.setTarget(player);
                     ((Wild) mob).fight().begin(attack);
                 }

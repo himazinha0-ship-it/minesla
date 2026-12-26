@@ -55,7 +55,16 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         this.fight = new WildFight(this, kind);
         xpReward = kind == WildKind.SNOW_TROLL || kind == WildKind.AWAKENED_TREE ? 30 : kind == WildKind.CAVE_BEAR ? 10 : 6;
         if (kind.climbs()) {
-            navigation = new WallClimberNavigation(this, level);
+            // Mesmo parada, esta navegação insiste no último destino, e a aranha morderia de costas para o alvo.
+            navigation = new WallClimberNavigation(this, level) {
+                @Override
+                public void tick() {
+                    LivingEntity target = getTarget();
+                    if (!fight.isAttacking() && (target == null || fight.distanceTo(target) > WildFightGoal.CLOSE)) {
+                        super.tick();
+                    }
+                }
+            };
         }
         if (sleeps()) {
             setHidden(true);
