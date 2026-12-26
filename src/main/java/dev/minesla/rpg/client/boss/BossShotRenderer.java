@@ -17,10 +17,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import org.joml.Vector3f;
 
 public final class BossShotRenderer extends EntityRenderer<BossShot> {
+    private static final ItemStack ARROW = new ItemStack(Items.ARROW);
+
     private final ItemStack blade = BossKind.CORRUPTED_ARCHMAGE.weapon(false);
     private final ItemStack spear = BossKind.VOID_GUARDIAN.weapon(true);
 
@@ -54,6 +57,16 @@ public final class BossShotRenderer extends EntityRenderer<BossShot> {
                 item(spear, 1.8F, shot, pose, buffers);
                 new Glow(buffers.getBuffer(RenderType.lightning()), pose)
                         .tube(-4, 0, 1.4F, 0.35F, 8, age * 0.4F, kind.color(), 0, kind.light(), 0.5F);
+            }
+            case SPARK_ARROW -> {
+                pose.pushPose();
+                // O desenho da flecha aponta para o canto; o giro a deixa na direção do voo.
+                pose.mulPose(Axis.ZP.rotationDegrees(45));
+                item(ARROW, 0.9F, shot, pose, buffers);
+                pose.popPose();
+                Glow glow = new Glow(buffers.getBuffer(RenderType.lightning()), pose);
+                glow.sphere(0.12F + 0.04F * Mth.sin(age * 1.7F), kind.light(), 0.9F);
+                glow.tube(-1.8F, 0, 0, 0.14F, 6, age * 0.5F, kind.color(), 0, kind.color(), 0.6F);
             }
             default -> {
                 pose.mulPose(Axis.YP.rotationDegrees(age * 24));

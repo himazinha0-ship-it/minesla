@@ -13,6 +13,7 @@ import dev.minesla.rpg.kingdom.wild.WildAnimal;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.wild.WildMonster;
 import dev.minesla.rpg.kingdom.wild.WildSpawns;
+import dev.minesla.rpg.kingdom.wild.WindHorse;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.mob.MobKind;
 import java.util.EnumMap;
@@ -91,6 +92,9 @@ public final class ModEntities {
 
     static {
         for (WildKind kind : WildKind.animals()) {
+            if (kind == WildKind.WIND_HORSE) {
+                continue;
+            }
             WILD_ANIMALS.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.<WildAnimal>of((type, level) ->
                     new WildAnimal(type, level, kind), MobCategory.CREATURE).sized(kind.width(), kind.height()).clientTrackingRange(10).build(kind.id())));
         }
@@ -100,7 +104,15 @@ public final class ModEntities {
         }
     }
 
+    /** As mesmas medidas do cavalo do jogo, para o cavaleiro sentar no lugar certo. */
+    public static final DeferredHolder<EntityType<?>, EntityType<WindHorse>> WIND_HORSE = TYPES.register(WildKind.WIND_HORSE.id(),
+            () -> EntityType.Builder.<WindHorse>of(WindHorse::new, MobCategory.CREATURE).sized(WildKind.WIND_HORSE.width(), WildKind.WIND_HORSE.height())
+                    .eyeHeight(1.52F).passengerAttachments(1.44375F).clientTrackingRange(10).build(WildKind.WIND_HORSE.id()));
+
     public static EntityType<? extends Mob> wild(WildKind kind) {
+        if (kind == WildKind.WIND_HORSE) {
+            return WIND_HORSE.get();
+        }
         return kind.temper().isAnimal() ? WILD_ANIMALS.get(kind).get() : WILD_MONSTERS.get(kind).get();
     }
 
@@ -116,6 +128,7 @@ public final class ModEntities {
             event.put(BANDIT.get(), Bandit.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
             WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
+            event.put(WIND_HORSE.get(), WindHorse.attributes().build());
             WILD_MONSTERS.forEach((kind, type) -> event.put(type.get(), WildMonster.attributes(kind).build()));
         });
     }

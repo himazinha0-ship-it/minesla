@@ -19,18 +19,30 @@ public interface Wild extends GeoEntity {
             if (self.isDeadOrDying()) {
                 return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
             }
-            float speed = self.walkAnimation.speed();
-            WildKind.Body body = self.kind().body();
-            String name = "idle";
-            if (body == WildKind.Body.PENGUIN && self.isInWater()) {
-                name = "swim";
-            } else if (speed > 0.08F) {
-                name = body == WildKind.Body.BEAST && speed > 0.75F ? "run" : "walk";
-            }
-            return state.setAndContinue(RawAnimation.begin().thenLoop(name));
+            return state.setAndContinue(RawAnimation.begin().thenLoop(movement(self)));
         });
         WildAttacks.of(mob.kind()).stream().map(WildAttack::animation).distinct()
                 .forEach(name -> controller.triggerableAnim(name, RawAnimation.begin().thenPlay(name)));
         controllers.add(controller);
+    }
+
+    private static <T extends Mob & Wild> String movement(T mob) {
+        float speed = mob.walkAnimation.speed();
+        WildKind.Body body = mob.kind().body();
+        boolean inTheAir = !mob.onGround() && !mob.isInWater();
+        if (body == WildKind.Body.PENGUIN && mob.isInWater()) {
+            return "swim";
+        }
+        if (body == WildKind.Body.HERON && inTheAir) {
+            return "glide";
+        }
+        if (mob instanceof WindHorse horse && horse.isStanding()) {
+            return "rear";
+        }
+        if (body == WildKind.Body.HORSE && inTheAir) {
+            return "jump";
+        }
+        boolean runs = body == WildKind.Body.BEAST || body == WildKind.Body.HORSE || body == WildKind.Body.BOAR;
+        return speed <= 0.08F ? "idle" : runs && speed > 0.75F ? "run" : "walk";
     }
 }

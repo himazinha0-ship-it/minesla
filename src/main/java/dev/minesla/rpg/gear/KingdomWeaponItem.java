@@ -18,20 +18,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
+import org.jetbrains.annotations.Nullable;
 
-/** Arma típica de um reino, vendida nas lojas dele. Não tem receita e deixa um efeito curto em quem acerta. */
-public final class KingdomWeaponItem extends Item {
+/** Arma típica de um reino, vendida nas lojas dele. Não tem receita e pode deixar um efeito curto em quem acerta. */
+public class KingdomWeaponItem extends Item {
     private static final int DURABILITY = 2100;
 
     private final ItemLike repair;
     private final boolean sweeps;
-    private final Supplier<MobEffectInstance> mark;
+    private final @Nullable Supplier<MobEffectInstance> mark;
 
     /**
      * @param speed golpes por segundo
-     * @param mark  efeito novo para cada golpe
+     * @param mark  efeito novo para cada golpe, ou {@code null} se a arma faz outra coisa ao acertar
      */
-    public KingdomWeaponItem(ItemLike repair, float damage, float speed, float reach, boolean sweeps, Supplier<MobEffectInstance> mark,
+    public KingdomWeaponItem(ItemLike repair, float damage, float speed, float reach, boolean sweeps, @Nullable Supplier<MobEffectInstance> mark,
             Properties properties) {
         super(properties.durability(DURABILITY).rarity(Rarity.RARE).attributes(WeaponItem.attributes(damage, speed, reach)));
         this.repair = repair;
@@ -61,7 +62,9 @@ public final class KingdomWeaponItem extends Item {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.addEffect(mark.get(), attacker);
+        if (mark != null) {
+            target.addEffect(mark.get(), attacker);
+        }
         return true;
     }
 

@@ -9,6 +9,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 final class WildFightGoal extends Goal {
     /** Distância em que ele para de andar e só golpeia. */
     private static final double CLOSE = 1.1;
+    /** O arqueiro para a esta distância e recua se o alvo chegar à segunda. */
+    private static final double SHOOTING = 11;
+    private static final double TOO_CLOSE = 5;
 
     private final Mob mob;
     private final WildFight fight;
@@ -52,7 +55,16 @@ final class WildFightGoal extends Goal {
         }
         if (!fight.isAttacking()) {
             mob.getLookControl().setLookAt(target, 30, 30);
-            if (fight.distanceTo(target) <= CLOSE) {
+            WildKind kind = ((Wild) mob).kind();
+            if (kind.flies()) {
+                fight.circle(target);
+            } else if (kind.keepsAway() && fight.distanceTo(target) <= SHOOTING && mob.hasLineOfSight(target)) {
+                mob.getNavigation().stop();
+                fight.turnTo(target.position());
+                if (fight.distanceTo(target) < TOO_CLOSE) {
+                    mob.getMoveControl().strafe(-0.7F, 0);
+                }
+            } else if (fight.distanceTo(target) <= CLOSE) {
                 mob.getNavigation().stop();
                 fight.turnTo(target.position());
             } else if (mob.tickCount % 5 == 0 || mob.getNavigation().isDone()) {

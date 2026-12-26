@@ -14,13 +14,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -47,9 +50,17 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         super(type, level);
         this.kind = kind;
         this.fight = new WildFight(this, kind);
-        xpReward = kind == WildKind.SNOW_TROLL ? 30 : kind == WildKind.CAVE_BEAR ? 10 : 6;
+        xpReward = switch (kind) {
+            case SNOW_TROLL, BROKEN_COPPER_GOLEM -> 30;
+            case CAVE_BEAR -> 10;
+            default -> 6;
+        };
         if (kind.climbs()) {
             navigation = new WallClimberNavigation(this, level);
+        } else if (kind.flies()) {
+            navigation = new FlyingPathNavigation(this, level);
+            moveControl = new FlyingMoveControl(this, 20, true);
+            setNoGravity(true);
         }
         if (!level.isClientSide) {
             addGoals();
@@ -63,7 +74,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         if (territorial) {
             goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.8));
         }
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(3, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         HurtByTargetGoal revenge = new HurtByTargetGoal(this);
@@ -75,7 +86,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
 
     public static AttributeSupplier.Builder attributes(WildKind kind) {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage)
-                .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, SIGHT).add(Attributes.STEP_HEIGHT, 1.1)
+                .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, SIGHT).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.FLYING_SPEED, 0.8)
                 .add(Attributes.KNOCKBACK_RESISTANCE, kind.health >= 100 ? 0.9 : kind.health >= 40 ? 0.6 : 0.1);
     }
 
@@ -101,6 +112,10 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         if (!level().isClientSide && kind.climbs()) {
             entityData.set(CLIMBING, horizontalCollision);
         }
+        if (!level().isClientSide && kind.flies()) {
+            // Atordoado ou morto, despenca.
+            setNoGravity(isAlive() && !hasEffect(ModEffects.STUNNED));
+        }
     }
 
     @Override
@@ -124,6 +139,11 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
     }
 
     @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !kind.flies() && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override
     public int getMaxSpawnClusterSize() {
         return kind == WildKind.ICE_WOLF ? 5 : super.getMaxSpawnClusterSize();
     }
@@ -135,6 +155,9 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (kind.isCharged() && source.is(DamageTypeTags.IS_LIGHTNING)) {
+            return false;
+        }
         boolean absolute = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         return super.hurt(source, absolute ? amount : WildFight.soften(source, amount));
     }
@@ -157,7 +180,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return kind.voice.ambient;
     }
 

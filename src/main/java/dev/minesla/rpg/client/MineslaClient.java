@@ -20,6 +20,7 @@ import dev.minesla.rpg.client.magic.SpellZoneRenderer;
 import dev.minesla.rpg.client.mob.DungeonMobRenderer;
 import dev.minesla.rpg.client.mob.WildRenderer;
 import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.network.OpenBackpackPayload;
 import dev.minesla.rpg.registry.ModMenus;
 import net.minecraft.client.KeyMapping;
@@ -81,6 +82,7 @@ public final class MineslaClient {
                     event.registerEntityRenderer(type.get(), context -> new DungeonMobRenderer(context, kind)));
             ModEntities.WILD_ANIMALS.forEach((kind, type) ->
                     event.registerEntityRenderer(type.get(), context -> new WildRenderer<>(context, kind)));
+            event.registerEntityRenderer(ModEntities.WIND_HORSE.get(), context -> new WildRenderer<>(context, WildKind.WIND_HORSE));
             ModEntities.WILD_MONSTERS.forEach((kind, type) ->
                     event.registerEntityRenderer(type.get(), context -> new WildRenderer<>(context, kind)));
         });
