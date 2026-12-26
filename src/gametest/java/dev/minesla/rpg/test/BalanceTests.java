@@ -17,7 +17,9 @@ import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
+import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.kingdom.adventure.Hero;
+import dev.minesla.rpg.kingdom.adventure.Outlaw;
 import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Title;
@@ -35,6 +37,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -304,16 +307,25 @@ public final class BalanceTests {
         };
     }
 
-    private static Consumer<Runnable> adventurer(GameTestHelper helper, Hero hero, Build build) {
+    private static Consumer<Runnable> adventurer(GameTestHelper helper, Hero hero, Build build, int fewest) {
+        return person(helper, "AVENTUREIRO " + hero + " nivel " + hero.level, player -> Adventures.call(player, hero), build, fewest);
+    }
+
+    private static Consumer<Runnable> outlaw(GameTestHelper helper, Outlaw outlaw, Build build, int fewest) {
+        return person(helper, "PROCURADO " + outlaw + " nivel " + outlaw.level, player -> Adventures.call(player, outlaw), build, fewest);
+    }
+
+    private static Consumer<Runnable> person(GameTestHelper helper, String name, Function<ServerPlayer, Fighter> call, Build build, int fewest) {
         return next -> {
             ServerPlayer player = build.ready(helper);
             player.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 2.5)));
-            Adventurer foe = Adventures.call(player, hero);
+            Fighter foe = call.apply(player);
             foe.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 5.5)));
             fight(helper, player, foe, result -> {
-                report("AVENTUREIRO " + hero + " nivel " + hero.level, build, result);
+                report(name, build, result);
                 foe.discard();
                 leave(player);
+                between(helper, name + " em golpes", result.hits, fewest, 200);
                 next.run();
             });
         };
@@ -399,7 +411,9 @@ public final class BalanceTests {
                 duel(helper, TOP.withArtifacts(), TOP.withArtifacts(), result -> between(helper, "duelo no maximo com artefatos", result.hits, 5, 2000)),
                 duel(helper, TOP, TOP, result -> between(helper, "duelo no maximo", result.hits, 10, 2000)),
                 duel(helper, TOP, GLASS, result -> between(helper, "duelo sem Defesa", result.hits, 4, 200)),
-                adventurer(helper, Hero.ORLO, EARLY), adventurer(helper, Hero.VESPER, TOP), adventurer(helper, Hero.VESPER, TOP.withArtifacts()),
-                adventurer(helper, Hero.OTTO, TOP), adventurer(helper, Hero.OTTO, TOP.withArtifacts())));
+                adventurer(helper, Hero.ORLO, EARLY, 10), adventurer(helper, Hero.VESPER, TOP, 20), adventurer(helper, Hero.VESPER, TOP.withArtifacts(), 10),
+                adventurer(helper, Hero.OTTO, TOP, 20), adventurer(helper, Hero.OTTO, TOP.withArtifacts(), 8),
+                outlaw(helper, Outlaw.VIUVA, TOP, 12), outlaw(helper, Outlaw.VIUVA, TOP.withArtifacts(), 6),
+                outlaw(helper, Outlaw.NINGUEM, TOP, 20), outlaw(helper, Outlaw.NINGUEM, TOP.withArtifacts(), 8)));
     }
 }
