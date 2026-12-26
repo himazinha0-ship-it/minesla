@@ -12,6 +12,7 @@ import dev.minesla.rpg.client.Ui;
 import dev.minesla.rpg.client.UiButton;
 import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.atlas.Discoveries;
+import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.registry.ModAttachments;
@@ -41,6 +42,8 @@ public final class AtlasScreen extends Screen {
     private static final int DUNGEON_COLOR = 0xFF7A6A;
     private static final int CITY_COLOR = 0xF1ECE0;
     private static final int CAPITAL_COLOR = 0xFFD257;
+    private static final int GUILD_COLOR = 0x8FE388;
+    private static final int CASTLE_COLOR = 0xFFB057;
     private static final int PLAYER_COLOR = 0x7FF0FF;
     private static final double FIRST_SCALE = 4;
     private static final double ZOOM_STEP = 1.25;
@@ -49,6 +52,8 @@ public final class AtlasScreen extends Screen {
     private static final int ROW = 12;
     /** A partir de quantas unidades de tela por bairro os nomes deles aparecem. */
     private static final double QUARTER_LABELS = 60;
+    /** A partir de quantas unidades de tela por cidade aparecem os lugares de dentro dela. */
+    private static final int INSIDE_MARKS = 70;
     private static final List<ResourceKey<Level>> DIMENSIONS = List.of(Level.OVERWORLD, Level.NETHER, Level.END);
 
     /** @param rank quem tem o menor fica com o lugar quando dois não cabem */
@@ -84,7 +89,8 @@ public final class AtlasScreen extends Screen {
     @Override
     protected void init() {
         legend = List.of(Component.translatable("gui.minesla.atlas.capital"), Component.translatable("gui.minesla.atlas.city"),
-                Component.translatable("gui.minesla.atlas.quarter"), Component.translatable("gui.minesla.atlas.dungeon"));
+                Component.translatable("gui.minesla.atlas.quarter"), Component.translatable("gui.minesla.atlas.guild"),
+                Component.translatable("gui.minesla.atlas.castle"), Component.translatable("gui.minesla.atlas.dungeon"));
         legendWidth = legend.stream().mapToInt(text -> font.width(text) + AtlasIcon.SIZE + 10).sum() - 7;
         twoRows = legendWidth + 210 > width - 2 * MARGIN;
         int footer = (twoRows ? 2 : 1) * ROW + 5;
@@ -270,10 +276,21 @@ public final class AtlasScreen extends Screen {
         Discoveries known = minecraft.player.getData(ModAttachments.DISCOVERIES);
         for (Site site : sites()) {
             Discoveries.City city = Discoveries.City.of(site);
+            boolean inside = site.size() / view.scale() >= INSIDE_MARKS;
+            if (inside && (site.isCapital() || known.cities().contains(city))) {
+                Vec2 guild = CityPlan.guildDoor(site);
+                marks.add(new Mark(Component.translatable("gui.minesla.atlas.guild"), guild.x, guild.y, GUILD_COLOR, AtlasIcon.GUILD, 1, true));
+            }
+            // A guilda fica no meio da cidade: quando ela aparece, a marca da cidade sobe para o portão do norte.
+            double z = inside ? site.minZ() : site.z();
             if (site.isCapital()) {
-                marks.add(new Mark(site.displayName(), site.x(), site.z(), CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
+                marks.add(new Mark(site.displayName(), site.x(), z, CAPITAL_COLOR, AtlasIcon.CAPITAL, 0, true));
+                if (inside) {
+                    Vec2 castle = CityPlan.castleGate(site);
+                    marks.add(new Mark(Component.translatable("gui.minesla.atlas.castle"), castle.x, castle.y, CASTLE_COLOR, AtlasIcon.CASTLE, 1, true));
+                }
                 boolean close = site.size() / 4.0 / view.scale() >= QUARTER_LABELS;
-                if (site.size() / view.scale() >= 70) {
+                if (inside) {
                     for (Discoveries.Quarter quarter : known.quarters()) {
                         Vec2 center = quarter.country() == city.country() ? quarter.district().center(site) : null;
                         if (center != null) {
@@ -282,7 +299,7 @@ public final class AtlasScreen extends Screen {
                     }
                 }
             } else if (known.cities().contains(city)) {
-                marks.add(new Mark(site.displayName(), site.x(), site.z(), CITY_COLOR, AtlasIcon.CITY, 2, true));
+                marks.add(new Mark(site.displayName(), site.x(), z, CITY_COLOR, AtlasIcon.CITY, 2, true));
             }
         }
         for (Discoveries.Dungeon dungeon : known.dungeons()) {
@@ -419,8 +436,8 @@ public final class AtlasScreen extends Screen {
                     view.left + 10 + font.width(where), y, country == null ? Ui.TEXT_DIM : 0xFF000000 | country.color);
         }
         int at = twoRows ? view.left + 2 : view.left + view.width - legendWidth;
-        AtlasIcon[] icons = {AtlasIcon.CAPITAL, AtlasIcon.CITY, AtlasIcon.QUARTER, AtlasIcon.DUNGEON};
-        int[] colors = {CAPITAL_COLOR, CITY_COLOR, QUARTER_COLOR, DUNGEON_COLOR};
+        AtlasIcon[] icons = {AtlasIcon.CAPITAL, AtlasIcon.CITY, AtlasIcon.QUARTER, AtlasIcon.GUILD, AtlasIcon.CASTLE, AtlasIcon.DUNGEON};
+        int[] colors = {CAPITAL_COLOR, CITY_COLOR, QUARTER_COLOR, GUILD_COLOR, CASTLE_COLOR, DUNGEON_COLOR};
         for (int i = 0; i < icons.length; i++) {
             int row = y + (twoRows ? ROW : 0);
             icon(graphics, icons[i], at + AtlasIcon.SIZE / 2, row + 4, colors[i]);

@@ -1,5 +1,6 @@
 package dev.minesla.rpg.test;
 
+import dev.minesla.rpg.client.atlas.AtlasScreen;
 import static dev.minesla.rpg.test.SmokeClient.command;
 import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
@@ -15,6 +16,7 @@ import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Job;
 import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.city.Signposts;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -152,6 +155,23 @@ final class KingdomSmoke {
                 shot(20, "posto-feira");
                 look(1, () -> post(0, -11, 3, -13, -19, 1, -4));
                 shot(20, "posto-quartel");
+            }
+            case "casas" -> homes();
+            case "placas" -> signs();
+            case "guilda" -> guildhall();
+            case "castelo" -> {
+                command(1, "time set 8000");
+                command(1, "gamemode spectator");
+                inside("castelo-1-entrada", Landmark.CASTLE, null, 66, 9, -34, 66, 14, 10);
+                inside("castelo-2-patio", Landmark.CASTLE, null, 57, 8, 12, 66, 12, 44);
+                inside("castelo-3-trono", Landmark.CASTLE, null, 66, 5, 78, 66, 4, 97);
+                look(1, () -> {
+                    BlockPos ruler = dev.minesla.rpg.kingdom.people.Residents.of(sites.getFirst()).stream().filter(person -> person.job() == Job.RULER)
+                            .findFirst().orElseThrow().work();
+                    Lot lot = CityPlan.of(sites.getFirst()).lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+                    BlockPos door = lot.at(CityPlan.of(sites.getFirst()), lot.width() / 2, 1, 0);
+                    System.out.println("[castelo] da guilda ao trono: " + ruler.subtract(door).toShortString());
+                });
             }
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
@@ -962,6 +982,127 @@ final class KingdomSmoke {
         });
     }
 
+    /** A sede da guilda na praça central: de onde {@code /minesla cidade 0} deixa o jogador, a fachada, o alto e o balcão. */
+    private static void guildhall() {
+        command(1, "time set 8000");
+        command(1, "gamemode spectator");
+        command(1, "minesla cidade 0");
+        settle();
+        step(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+            BlockPos door = lot.at(plan, lot.width() / 2, 1, 0);
+            var player = Minecraft.getInstance().player;
+            System.out.printf("[guilda] chegada %s olhando %s; porta %s, virada para %s%n", player.blockPosition().toShortString(), player.getDirection(),
+                    door.toShortString(), lot.facing());
+        });
+        shot(60, "guilda-0-chegada");
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == Landmark.GUILD_HQ).findFirst().orElseThrow();
+            SmokeClient.view(Minecraft.getInstance().player.getEyePosition(), lot.at(plan, lot.width() / 2, 10, 0));
+        });
+        shot(40, "guilda-1-chegada-virado");
+        inside("guilda-2-fachada", Landmark.GUILD_HQ, null, 19, 5, -26, 19, 9, 4);
+        inside("guilda-3-lado", Landmark.GUILD_HQ, null, -8, 9, -26, 19, 8, 4);
+        inside("guilda-4-alto", Landmark.GUILD_HQ, null, 19, 48, -58, 19, 4, 4);
+        inside("guilda-5-dentro", Landmark.GUILD_HQ, null, 19, 3.2, 10, 19, 2, 30);
+        inside("guilda-6-mestre", Landmark.GUILD_HQ, null, 19, 2.8, 23, 19, 2, 30);
+        inside("guilda-7-quadro", Landmark.GUILD_HQ, null, 21, 2.8, 9, 24, 2, 3);
+    }
+
+    /** Placas da praça, de um portão, de uma esquina e do caminho do castelo; as de uma cidade menor; e o Atlas de perto. */
+    private static void signs() {
+        command(1, "time set 4000");
+        step(1, () -> {
+            for (Site site : sites) {
+                Signposts.of(CityPlan.of(site)).posts().forEach(post -> System.out.printf("[placa] %s em %d %d: %s%n", site.key(),
+                        site.minX() + post.u(), site.minZ() + post.v(), post.ways().entrySet().stream().map(way -> way.getKey().key() + " " + way.getValue()).toList()));
+            }
+        });
+        sign(0, "praca", 0);
+        sign(0, "praca-longe", 2);
+        sign(0, "esquina", 5);
+        sign(0, "fim-1", -1);
+        sign(0, "fim-2", -2);
+        sign(0, "fim-3", -3);
+        if (country.isLand()) {
+            sign(2, "cidade", 0);
+            sign(2, "cidade-portao", -1);
+        }
+        for (double scale : new double[] {4, 1.2}) {
+            step(1, () -> {
+                AtlasScreen atlas = new AtlasScreen();
+                Minecraft.getInstance().setScreen(atlas);
+                atlas.show(country.dimension, sites.getFirst().x() + 30, sites.getFirst().z() - (scale < 2 ? 130 : 0), scale);
+            });
+            shot(30, "placa-" + country.id() + "-atlas-" + (scale < 2 ? "perto" : "cidade"));
+        }
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+    }
+
+    /** @param index a posição do poste na lista; negativa conta do fim */
+    private static void sign(int city, String name, int index) {
+        look(1, () -> {
+            Site site = sites.get(city);
+            CityPlan plan = CityPlan.of(site);
+            var posts = Signposts.of(plan).posts();
+            Signposts.Post post = posts.get(Math.floorMod(index, posts.size()));
+            Direction side = Direction.Plane.HORIZONTAL.stream().filter(face -> {
+                CityPlan.Ground kind = plan.ground(post.u() + face.getStepX() * 5, post.v() + face.getStepZ() * 5);
+                return kind == CityPlan.Ground.STREET || kind == CityPlan.Ground.AVENUE || kind == CityPlan.Ground.PLAZA;
+            }).findFirst().orElse(Direction.SOUTH);
+            BlockPos foot = new BlockPos(site.minX() + post.u(), site.y() + (int) Math.floor(plan.height(post.u(), post.v())), site.minZ() + post.v());
+            double away = name.endsWith("longe") ? 9 : 3.2;
+            SmokeClient.view(Vec3.atBottomCenterOf(foot).add(side.getStepX() * away + side.getStepZ() * 0.9, 3.1, side.getStepZ() * away + side.getStepX() * 0.9),
+                    foot.above(2));
+        });
+        settle();
+        shot(20, "placa-" + country.id() + "-" + name);
+    }
+
+    /** Uma casa de cada bairro: a frente, os fundos, a sala e o andar de cima. */
+    private static void homes() {
+        command(1, "time set 4000");
+        String[] districts = {"NOBLES", "TAVERNS", "COMMON", "POOR"};
+        // Uma rua de casas, para ver as fachadas juntas.
+        look(1, () -> street(sites.getFirst()));
+        settle();
+        shot(20, "casa-" + country.id() + "-0-rua");
+        for (int i = 0; i < districts.length; i++) {
+            String district = districts[i];
+            boolean tall = i < 2;
+            home(district, "a-frente", -3, 6, -8, 0.6, 3, 2);
+            home(district, "b-sala", -2, 2.7, 4.3, 0.75, 1, 10);
+            home(district, "c-porta", 1, 2.7, 9, 0.2, 1, 3);
+            if (tall) {
+                home(district, "d-quarto", 0, 6.7, 5.5, 0.85, 5, 2);
+                home(district, "e-fundo", 0, 6.7, 4, 0.2, 5, 9);
+            }
+            if (i < 3) {
+                home(district, "f-quintal", 7, 7, 25, 0.4, 1, 14);
+            }
+        }
+    }
+
+    private static void home(String district, String name, double a, double y, double b, double toA, int toY, int toB) {
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == null && each.shop() == null && each.district().name().equals(district))
+                    .sorted(java.util.Comparator.comparingInt(each -> Math.abs(each.width() - 13))).skip(3).findFirst().orElseThrow();
+            Vec3 corner = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 0));
+            Vec3 right = Vec3.atBottomCenterOf(lot.at(plan, 1, 0, 0)).subtract(corner);
+            Vec3 deep = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 1)).subtract(corner);
+            SmokeClient.view(corner.add(right.scale(a + (lot.width() - 1) / 2)).add(deep.scale(b)).add(0, y, 0),
+                    lot.at(plan, (int) (toA * lot.width()), toY, toB));
+        });
+        // Só a primeira foto de cada casa espera o mundo carregar; as outras são a poucos passos dela.
+        if (name.startsWith("a-")) {
+            settle();
+        }
+        shot(30, "casa-" + country.id() + "-" + district.toLowerCase(Locale.ROOT) + "-" + name);
+    }
+
     /** Os móveis e enfeites dentro dos prédios da capital, na hora em que as tavernas enchem. */
     private static void furniture() {
         command(1, "time set 10500");
@@ -998,7 +1139,7 @@ final class KingdomSmoke {
             SmokeClient.view(corner.add(right.scale(a)).add(deep.scale(b)).add(0, y, 0), lot.at(plan, toA, toY, toB));
         });
         settle();
-        shot(60, "moveis-" + name);
+        shot(60, name.matches("(guilda|castelo)-\\d.*") ? name : "moveis-" + name);
     }
 
     private static void weigh(String name, Runnable go) {
@@ -1006,6 +1147,8 @@ final class KingdomSmoke {
         look(1, go);
         step(40, () -> { });
         settle();
+        // O terreno em volta ainda estaria sendo montado, e isso entraria na conta.
+        step(400, () -> { });
         step(60, () -> {
             start[0] = System.nanoTime();
             start[1] = frames;
@@ -1014,17 +1157,47 @@ final class KingdomSmoke {
             var minecraft = Minecraft.getInstance();
             var server = minecraft.getSingleplayerServer();
             int blocks = 0;
+            java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+            java.util.Map<String, Integer> faces = new java.util.HashMap<>();
             var here = minecraft.player.chunkPosition();
             for (int x = -8; x <= 8; x++) {
                 for (int z = -8; z <= 8; z++) {
-                    blocks += minecraft.level.getChunk(here.x + x, here.z + z).getBlockEntities().size();
+                    var found = minecraft.level.getChunk(here.x + x, here.z + z).getBlockEntities().values();
+                    blocks += found.size();
+                    count(minecraft.level.getChunk(here.x + x, here.z + z), faces);
+                    found.forEach(each -> kinds.merge(each.getBlockState().getBlock().getDescriptionId(), 1, Integer::sum));
                 }
             }
+            System.out.println("[peso] " + minecraft.levelRenderer.getEntityStatistics() + ", particulas " + minecraft.particleEngine.countParticles() + ", " + kinds);
+            System.out.println("[peso] faces dos blocos que nao sao cubos: " + faces.values().stream().mapToInt(Integer::intValue).sum() + " " + faces.entrySet().stream()
+                    .sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed()).limit(30).toList());
             System.out.printf(Locale.ROOT, "[peso] %s: %.1f ms por quadro, tick %.1f ms, %d blocos especiais, %d MB, %s%n", name,
                     (System.nanoTime() - start[0]) / 1e6 / (frames - start[1]), server.getAverageTickTimeNanos() / 1e6, blocks,
                     (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20, minecraft.levelRenderer.getSectionStatistics());
         });
         shot(1, "peso-" + name);
+    }
+
+    /** Soma as faces desenhadas de cada tipo de bloco que não é um cubo inteiro: são as que o jogo quase nunca esconde. */
+    private static void count(net.minecraft.world.level.chunk.LevelChunk chunk, java.util.Map<String, Integer> faces) {
+        var shaper = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper();
+        var random = net.minecraft.util.RandomSource.create(1);
+        for (var section : chunk.getSections()) {
+            if (section.hasOnlyAir()) {
+                continue;
+            }
+            section.getStates().count((state, many) -> {
+                if (state.isAir() || state.canOcclude() && state.isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                        || state.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
+                    return;
+                }
+                int quads = shaper.getBlockModel(state).getQuads(state, null, random).size();
+                for (Direction side : Direction.values()) {
+                    quads += shaper.getBlockModel(state).getQuads(state, side, random).size();
+                }
+                faces.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), quads * many, Integer::sum);
+            });
+        }
     }
 
     private static long frames;

@@ -131,7 +131,7 @@ class Design:
 
     def elements(self, cell=None, offset=(0, 0, 0), scale=1.0):
         """As caixas de um bloco do móvel, ou de todos juntos. Devolve (elementos, texturas)."""
-        textures, elements = {}, []
+        textures, elements, solid = {}, [], []
         for part in self.parts:
             pieces = self._slices(part) if cell is not None else [(None, part.start, part.end, set())]
             for at, low, high, hidden in pieces:
@@ -167,7 +167,31 @@ class Design:
                     element["shade"] = False
                     element["neoforge_data"] = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
                 elements.append(element)
-        return elements, {key: value for value, key in textures.items()}
+                if not part.turn and not part.only and not any(flat):
+                    solid.append(element)
+        if not self.render:
+            self._drop_covered(elements, solid)
+        used = {face["texture"][1:] for element in elements for face in element["faces"].values()}
+        return elements, {key: value for value, key in textures.items() if key in used}
+
+    @staticmethod
+    def _drop_covered(elements, solid):
+        """Tira as faces que outra caixa do mesmo bloco tapa por inteiro: ninguém as vê, e em uma cidade são centenas de milhares."""
+        for element in elements:
+            if "rotation" in element:
+                continue
+            for face in list(element["faces"]):
+                axis = 1 if face in ("up", "down") else 2 if face in ("north", "south") else 0
+                positive = face in ("up", "south", "east")
+                plane = element["to" if positive else "from"][axis]
+                others = [i for i in range(3) if i != axis]
+                for cover in solid:
+                    if cover is element or not all(cover["from"][i] <= element["from"][i] and cover["to"][i] >= element["to"][i] for i in others):
+                        continue
+                    if cover["from"][axis] <= plane < cover["to"][axis] if positive else cover["from"][axis] < plane <= cover["to"][axis]:
+                        del element["faces"][face]
+                        break
+        elements[:] = [each for each in elements if each["faces"]]
 
     @staticmethod
     def _touches(face, a, b):

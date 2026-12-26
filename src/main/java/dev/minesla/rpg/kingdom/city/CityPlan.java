@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -176,8 +177,28 @@ public final class CityPlan {
         }
     }
 
-    private int avenue() {
+    int avenue() {
         return site.isCapital() ? 12 : 8;
+    }
+
+    /** O meio da avenida de número {@code index}, contado a partir de 1. */
+    int line(int index) {
+        return INSIDE + index * cellSize();
+    }
+
+    /**
+     * A porta da guilda da praça central, em x e z. É uma conta fixa porque o Atlas não recebe a semente da cidade e não pode
+     * montar a planta dela.
+     */
+    public static Vec2 guildDoor(Site site) {
+        return new Vec2(site.x(), site.isCapital() ? site.z() - 46 + 4 + Landmark.GUILD_HQ.depth : site.z() - 26 + 4 + Landmark.GUILD.depth);
+    }
+
+    /** O portão do castelo de uma capital, em x e z. Também é uma conta fixa, pelo mesmo motivo. */
+    public static Vec2 castleGate(Site capital) {
+        Vec2 center = District.CASTLE.center(capital);
+        // O bairro começa na rua da muralha, mas perde meia avenida ao sul, então o meio dele fica um pouco ao norte.
+        return new Vec2(center.x, center.y - 3 + Landmark.CASTLE.depth / 2F);
     }
 
     private int cellSize() {
@@ -189,7 +210,7 @@ public final class CityPlan {
         int half = avenue() / 2;
         // As avenidas ocupam os vãos entre os bairros.
         for (int i = 1; i < cells; i++) {
-            int line = INSIDE + i * cell;
+            int line = line(i);
             fill(new Rect(line - half, WALL_INNER, half * 2, size - 2 * WALL_INNER), Ground.AVENUE);
             fill(new Rect(WALL_INNER, line - half, size - 2 * WALL_INNER, half * 2), Ground.AVENUE);
         }

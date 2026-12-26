@@ -3,8 +3,12 @@ package dev.minesla.rpg.kingdom.city;
 import dev.minesla.rpg.decor.DecorBlock;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.kingdom.world.Brush;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -58,15 +62,31 @@ final class Canvas {
         return RandomSource.create(lot.seed() + 99);
     }
 
-    /** Uma peça de decoração, com a célula 0 em (a, y, b). Peças com uma versão por reino usam a do país. */
-    void decor(String piece, int a, int y, int b, Direction facing) {
+    /** O bloco de uma peça: a versão do país, a comum ou, com {@code minecraft:} na frente, um bloco do próprio jogo. */
+    Block piece(String piece) {
+        if (piece.indexOf(':') >= 0) {
+            return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(piece));
+        }
         String own = palette.country.id() + "_" + piece;
-        Block chosen = DecorBlocks.get(DecorBlocks.has(own) ? own : piece);
-        if (!(chosen instanceof DecorBlock block)) {
-            raw(a, y, b, chosen.defaultBlockState());
-        } else {
+        return DecorBlocks.get(DecorBlocks.has(own) ? own : piece);
+    }
+
+    /** As células que a peça ocupa, contadas a partir da primeira. */
+    static List<BlockPos> cells(Block piece, Direction facing) {
+        return piece instanceof DecorBlock block
+                ? IntStream.range(0, block.spec().cells()).mapToObj(cell -> block.spec().offset(cell, facing)).toList() : List.of(BlockPos.ZERO);
+    }
+
+    /** Uma peça de decoração, com a célula 0 em (a, y, b), virada para {@code facing}. */
+    void decor(String piece, int a, int y, int b, Direction facing) {
+        Block chosen = piece(piece);
+        if (chosen instanceof DecorBlock block) {
             BlockPos main = new BlockPos(a, y, b);
             block.build(main, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing), (pos, state) -> raw(pos.getX(), pos.getY(), pos.getZ(), state));
+        } else if (piece.indexOf(':') >= 0) {
+            facing(a, y, b, chosen, facing);
+        } else {
+            raw(a, y, b, chosen.defaultBlockState());
         }
     }
 
@@ -80,6 +100,14 @@ final class Canvas {
         int z = plan.site().minZ() + lot.toV(a, b);
         if (x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
             put(chunk, cursor.set(x, plan.site().y() + lot.level() + y, z), rotation == Rotation.NONE ? state : state.rotate(rotation));
+        }
+    }
+
+    /** O fogo de dentro de uma casa. Sem a entidade da fogueira ele não solta fumaça, que somava milhares de partículas na capital. */
+    void hearth(int a, int y, int b) {
+        BlockPos pos = new BlockPos(plan.site().minX() + lot.toU(a, b), plan.site().y() + lot.level() + y, plan.site().minZ() + lot.toV(a, b));
+        if (pos.getX() >> 4 == chunk.getPos().x && pos.getZ() >> 4 == chunk.getPos().z) {
+            chunk.setBlockState(pos, palette.apply(Blocks.CAMPFIRE.defaultBlockState()), false);
         }
     }
 

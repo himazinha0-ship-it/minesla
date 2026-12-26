@@ -36,3 +36,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.13.0 (pedidos do Ever em 26/12/2026):** junta os blocos decorativos, as bebidas, as barracas e os baús das dungeons. Falta o Ever testar.
 - **Fase 11, caravanas e guerras (0.14.0):** quatro postos de fronteira, oito caravanas, guerras entre vizinhos e 8 missões de guerra. 283 testes passam. Os postos e as
   estradas novas só aparecem em terreno ainda não visitado. Não conferido: som, multiplayer de verdade, Windows, FPS no computador do Ever e o equilíbrio jogando.
+- **Casas decoradas, placas e Atlas (pedidos do Ever em 26/12/2026):** todas as casas mobiliadas e enfeitadas nos seis reinos, placas de direção nas ruas, guilda e castelo
+  no Atlas. Na nuvem, a capital de Nevária ficou entre 9% mais leve e 4% mais pesada que na 0.13.0. Corrige o erro de `armor_display` nos registros. Só aparece em cidades que
+  ainda não foram geradas; as marcas do Atlas valem em todas. Não conferido: FPS no computador do Ever, com Sodium, e multiplayer de verdade.

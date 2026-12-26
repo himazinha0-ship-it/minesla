@@ -46,6 +46,7 @@ public final class DecorClient {
             event.registerEntityRenderer(ModEntities.TRAINING_DUMMY.get(), DummyRenderer::new);
             event.registerBlockEntityRenderer(DecorBlocks.SHOWN.get(), context -> new ShownRenderer());
         });
+        FarRooms.register(modBus);
         NeoForge.EVENT_BUS.addListener(DecorClient::sway);
     }
 

@@ -561,6 +561,7 @@ Quanto mais difícil a dungeon ou a missão, maior a chance e melhor o nível do
 O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e um Cristal de Mana na bancada, em qualquer posição, e abra com o botão direito.
 
 - **O desenho:** tudo o que carrega em volta de você entra no mapa, mesmo sem o Atlas no inventário. O que você nunca viu fica cinza.
+- **Dentro da cidade:** aproxime o mapa de uma cidade e aparecem um escudo verde na **guilda** e uma torre laranja no portão do **castelo**. Na capital aparecem sempre; nas outras cidades, depois da primeira visita. Passe o mouse para ver as coordenadas.
 - **Mover:** arraste com o mouse. A roda do mouse, ou `+` e `-`, aproxima e afasta. **Eu** volta para onde você está.
 - **Dimensões:** o mundo normal, o Nether e o End têm mapas separados, nos botões do alto.
 - **Países e capitais:** as fronteiras dos quatro países e as capitais já construídas aparecem desde o começo.
@@ -924,6 +925,10 @@ O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. Cada direçã
 Há mais dois reinos fora do mundo normal, cada um com uma capital só: [Cindária](#cindária-o-reino-do-nether), no Nether, e [Estelária](#estelária-o-reino-do-end), no End.
 
 Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, banco, muralha e castelo. Em volta há cinco cidades menores, cada uma com 8 lojas, uma guilda e um lugar só dela.
+
+**Para não se perder:** há placas nas praças, nas esquinas das avenidas, perto dos portões e nas curvas do caminho. A de cima diz em que bairro você está. A de baixo tem uma seta para o castelo, a guilda, o mercado e a estação; nas cidades menores, para a guilda, a estação e o lugar especial dali. A seta vale para quem está de frente para a placa: ↑ é seguir em frente e ↓ é voltar.
+
+**As casas** são todas mobiliadas, com cozinha, sala e quarto. Os móveis mudam com o bairro, o país e o ofício da família: cozinheiros, estudiosos, caçadores, jardineiros, cervejeiros, artesãos e curandeiros.
 
 | País | Cidades menores | Biomas |
 | --- | --- | --- |
