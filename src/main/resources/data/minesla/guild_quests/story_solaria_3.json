@@ -1,0 +1,18 @@
+{
+  "country": "solaria",
+  "rank": "D",
+  "coins": 250,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:bandit",
+      "count": 7
+    },
+    {
+      "entity": "minesla:bandit",
+      "count": 1,
+      "boost": 3
+    }
+  ],
+  "story": 3
+}

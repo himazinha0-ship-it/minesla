@@ -200,7 +200,7 @@ public final class KingdomTests {
         near(helper, market.trend(Country.NEVARIA, line.item()), 0, "preco comeca normal");
         long day = helper.getLevel().getDayTime() / 24000;
         for (int today = 0; today < 3; today++) {
-            Journey.change(player, before -> new Journey(before.coins(), 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE));
+            Journey.change(player, before -> new Journey(before.coins(), 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, before.fame()));
             player.getInventory().clearContent();
             for (int i = 0; i < 6; i++) {
                 player.getInventory().add(new ItemStack(Items.BONE, 64));

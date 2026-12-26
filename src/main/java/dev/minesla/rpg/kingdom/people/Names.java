@@ -24,7 +24,13 @@ public final class Names {
             {"Luanova", "Corvonegro", "Sombralta", "Brumal", "Espinheiro", "Velafria", "Noitefunda", "Cinzaprata", "Roxanoite", "Olhodelua",
                     "Teiafina", "Cripta", "Murmúrio", "Névoa", "Crepúsculo", "Salgueiro", "Morcegal", "Lamúria", "Vinhanegra", "Penumbra"}};
 
+    private static final String[] RULERS = {"Rainha Isolda", "Rei Bastião", "Rei Azir", "Rainha Morgana"};
+
     private Names() {}
+
+    static String ruler(Country country) {
+        return RULERS[country.ordinal()];
+    }
 
     public static String pick(Country country, int look, RandomSource random) {
         String[] first = FIRST[country.ordinal()];

@@ -2,10 +2,14 @@ package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.boss.Foes;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.network.SpeechPayload;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -39,7 +43,14 @@ public final class Citizen extends Person {
     /** Quanto tempo a guarda persegue quem feriu alguém. */
     private static final int GRUDGE_TICKS = 600;
 
+    private static final int CRIME_TICKS = 40;
+    /** Até onde a guarda reconhece um procurado. */
+    private static final int WATCH = 18;
+
     private Resident resident;
+    private Vec3 post = Vec3.ZERO;
+    /** Quando o último golpe em alguém daqui custou reputação. */
+    private long crime = -CRIME_TICKS;
     private int grudge;
     private int stuck;
 
@@ -74,12 +85,19 @@ public final class Citizen extends Person {
 
     public void become(Resident resident) {
         this.resident = resident;
-        setSkin(resident.site().country().id() + "_" + resident.job().id() + "_" + resident.look());
-        setCustomName(net.minecraft.network.chat.Component.literal(resident.name()));
+        post = resident.work().getBottomCenter();
+        String job = resident.job() == Job.SENTINEL ? Job.GUARD.id() : resident.job().id();
+        setSkin(resident.site().country().id() + "_" + job + "_" + resident.look());
+        setCustomName(Component.literal(resident.name()));
         setPersistenceRequired();
         if (isGuard()) {
             setItemSlot(EquipmentSlot.MAINHAND, Arms.weapon(resident).getDefaultInstance());
         }
+    }
+
+    /** Quem fica fora da cidade fica na altura do chão que houver lá. */
+    void standAt(Vec3 spot) {
+        post = spot;
     }
 
     public Resident resident() {
@@ -87,7 +105,7 @@ public final class Citizen extends Person {
     }
 
     private boolean isGuard() {
-        return resident != null && resident.job() == Job.GUARD;
+        return resident != null && resident.job().isArmed();
     }
 
     private long clock() {
@@ -110,9 +128,8 @@ public final class Citizen extends Person {
             return;
         }
         if (resident.job().isFixed()) {
-            Vec3 spot = resident.work().getBottomCenter();
-            if (position().distanceToSqr(spot) > 0.5) {
-                moveTo(spot.x, spot.y, spot.z, resident.facing().toYRot(), 0);
+            if (position().distanceToSqr(post) > 0.5) {
+                moveTo(post.x, post.y, post.z, resident.facing().toYRot(), 0);
             }
             if (resident.goal(clock()) == null) {
                 discard();
@@ -134,13 +151,44 @@ public final class Citizen extends Person {
             if (over || !target.isAlive() || distanceToSqr(target) > 48 * 48) {
                 setTarget(null);
             }
-        } else if (tickCount % 40 == 0) {
+        } else if (tickCount % 40 == 0 && !arrest()) {
             List<Mob> foes = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(14, 6, 14), mob -> mob instanceof Enemy && mob.isAlive()
                     && hasLineOfSight(mob));
             if (!foes.isEmpty()) {
                 setTarget(foes.getFirst());
             }
         }
+    }
+
+    /** Um procurado à vista, dentro da cidade. */
+    private boolean arrest() {
+        Country country = resident.site().country();
+        Player wanted = level().getNearestPlayer(getX(), getY(), getZ(), WATCH, entity -> entity instanceof Player player && !player.isCreative()
+                && !player.isSpectator() && Reputation.isWanted(player, country) && resident.site().distance(player.getBlockX(), player.getBlockZ()) == 0
+                && hasLineOfSight(player));
+        if (wanted == null) {
+            return false;
+        }
+        SpeechPayload.say(this, Component.translatable("talk.minesla.guard.halt." + random.nextInt(3)));
+        resent(wanted);
+        return true;
+    }
+
+    public void defend(LivingEntity attacker) {
+        if (isGuard() && getTarget() == null) {
+            resent(attacker);
+        }
+    }
+
+    private void accuse(ServerPlayer player, int reputation) {
+        if (!player.isCreative() && level().getGameTime() - crime >= CRIME_TICKS) {
+            crime = level().getGameTime();
+            Reputation.add(player, resident.site().country(), reputation);
+        }
+    }
+
+    private void callGuards(Player offender) {
+        level().getEntitiesOfClass(Citizen.class, getBoundingBox().inflate(28), Citizen::isGuard).forEach(guard -> guard.resent(offender));
     }
 
     void resent(LivingEntity offender) {
@@ -157,12 +205,19 @@ public final class Citizen extends Person {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (resident != null && resident.job() == Job.RULER && source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+            // Ninguém fere um rei, mas tentar custa caro.
+            accuse(player, Reputation.HIT_A_RULER);
+            callGuards(player);
+            return false;
+        }
         if (source.getEntity() instanceof Player player && isGuard()) {
             amount /= 1 + TOUGHNESS_AT_MAX_LEVEL * Foes.levelOf(player);
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
-            level().getEntitiesOfClass(Citizen.class, getBoundingBox().inflate(28), Citizen::isGuard).forEach(guard -> guard.resent(player));
+            callGuards(player);
+            accuse(player, Reputation.HURT_SOMEONE);
         }
         return hurt;
     }
@@ -182,6 +237,9 @@ public final class Citizen extends Person {
         super.die(source);
         if (resident != null && level() instanceof ServerLevel level) {
             CityLife.fallen(level, resident);
+            if (source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+                Reputation.add(player, resident.site().country(), Reputation.KILLED_SOMEONE);
+            }
         }
     }
 

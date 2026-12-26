@@ -1,0 +1,17 @@
+{
+  "country": "trovalia",
+  "rank": "D",
+  "coins": 200,
+  "type": "rescue",
+  "foes": [
+    {
+      "entity": "minesla:lightning_skeleton",
+      "count": 2
+    },
+    {
+      "entity": "minesla:storm_creeper",
+      "count": 1
+    }
+  ],
+  "story": 2
+}

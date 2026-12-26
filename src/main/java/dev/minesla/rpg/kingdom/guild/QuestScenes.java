@@ -1,8 +1,10 @@
 package dev.minesla.rpg.kingdom.guild;
 
+import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.people.Lost;
+import dev.minesla.rpg.kingdom.world.KingdomMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -13,6 +15,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -20,18 +23,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.RandomizableContainer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -82,7 +89,7 @@ public final class QuestScenes {
         return player.getUUID() + "/" + quest;
     }
 
-    static void cancel(ServerPlayer player, Quest quest) {
+    public static void cancel(ServerPlayer player, Quest quest) {
         Scene scene = SCENES.remove(key(player, quest.id()));
         if (scene != null) {
             end(scene);
@@ -134,7 +141,7 @@ public final class QuestScenes {
         Scene scene = SCENES.get(key(player, quest.id()));
         if (scene != null) {
             // Quem sumiu sem ser vencido volta quando o jogador voltar.
-            if (quest.type() == QuestType.CAMP || quest.type() == QuestType.TRIAL) {
+            if (quest.type() == QuestType.CAMP || quest.type() == QuestType.TRIAL || quest.type() == QuestType.LEGEND) {
                 if (scene.foes() == 0) {
                     SCENES.remove(key(player, quest.id()));
                     end(scene);
@@ -171,8 +178,11 @@ public final class QuestScenes {
             lost.setSkin(quest.giver().split(":")[0] + "_farmer_" + random.nextInt(4));
             cast(level, opened, lost);
         }
-        int left = quest.type() == QuestType.RESCUE ? Integer.MAX_VALUE : quest.needed() - quest.progress();
+        int left = quest.type() == QuestType.RESCUE || quest.type() == QuestType.LEGEND ? Integer.MAX_VALUE : quest.needed() - quest.progress();
         for (QuestDef.Foe foe : def.foes()) {
+            if (quest.type() == QuestType.LEGEND && foe.stage() != quest.progress() + 1) {
+                continue;
+            }
             for (int i = 0; i < foe.count() && left > 0; i++, left--) {
                 EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(foe.entity()).orElse(EntityType.ZOMBIE);
                 double angle = random.nextDouble() * Math.PI * 2;
@@ -182,6 +192,9 @@ public final class QuestScenes {
                     mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360, 0);
                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
                     mob.setPersistenceRequired();
+                    if (foe.boost() > 1) {
+                        strengthen(mob, foe.boost(), Component.translatable("quest.minesla." + quest.id() + ".foe"));
+                    }
                     cast(level, opened, mob);
                 }
             }
@@ -189,6 +202,23 @@ public final class QuestScenes {
         if (quest.type() == QuestType.TRIAL) {
             Journey.change(player, before -> before.replace(quest, quest.withLimit(level.getGameTime() + def.minutes() * 1200L)));
             player.sendSystemMessage(Component.translatable("message.minesla.trial_start", def.minutes()).withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    /** Um inimigo com nome: mais vida, golpes mais fortes e um pouco maior. */
+    private static void strengthen(Mob mob, float boost, Component name) {
+        raise(mob, Attributes.MAX_HEALTH, boost - 1);
+        raise(mob, Attributes.ATTACK_DAMAGE, Math.min(0.6, (boost - 1) * 0.25));
+        raise(mob, Attributes.SCALE, Math.min(0.35, (boost - 1) * 0.15));
+        mob.setHealth(mob.getMaxHealth());
+        mob.setCustomName(name.copy().withStyle(ChatFormatting.GOLD));
+        mob.setCustomNameVisible(true);
+    }
+
+    private static void raise(Mob mob, Holder<Attribute> attribute, double amount) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance != null) {
+            instance.addPermanentModifier(new AttributeModifier(Minesla.id("legend"), amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 
@@ -285,6 +315,18 @@ public final class QuestScenes {
         return Component.translatable("talk.minesla.lost.saved");
     }
 
+    /** O rastro leva a outro lugar, sempre mais longe da cidade. */
+    private static void nextStage(ServerPlayer player, Quest quest) {
+        cancel(player, quest);
+        Guild.advance(player, quest, 1);
+        ServerLevel level = player.server.overworld();
+        Guild.find(player, quest.id()).filter(moved -> !moved.isDone()).ifPresent(moved -> KingdomMap.sites(level).stream()
+                .filter(site -> moved.place().equals(site.key())).findFirst().ifPresent(site -> {
+                    BlockPos next = KingdomMap.of(level).wild(level, site, site.size() / 2 + 300 + 220 * moved.progress(), player.getRandom());
+                    Journey.change(player, before -> before.replace(moved, moved.at(next.getX(), next.getZ())));
+                }));
+    }
+
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
@@ -293,8 +335,11 @@ public final class QuestScenes {
         }
         Scene scene = CAST.remove(victim.getUUID());
         if (scene != null) {
+            scene.cast.remove(victim);
             Guild.find(scene.owner, scene.quest).filter(quest -> quest.type() == QuestType.CAMP || quest.type() == QuestType.TRIAL)
                     .ifPresent(quest -> Guild.advance(scene.owner, quest, 1));
+            Guild.find(scene.owner, scene.quest).filter(quest -> quest.type() == QuestType.LEGEND && scene.foes() == 0)
+                    .ifPresent(quest -> nextStage(scene.owner, quest));
         }
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
             for (Quest quest : Journey.get(player).quests()) {

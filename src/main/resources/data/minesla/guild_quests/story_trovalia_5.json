@@ -1,0 +1,18 @@
+{
+  "country": "trovalia",
+  "rank": "B",
+  "coins": 700,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:broken_copper_golem",
+      "count": 1,
+      "boost": 2.5
+    },
+    {
+      "entity": "minesla:lightning_skeleton",
+      "count": 3
+    }
+  ],
+  "story": 5
+}

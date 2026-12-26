@@ -9,6 +9,7 @@ import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.network.BankPayload;
 import dev.minesla.rpg.network.DestinationsPayload;
+import dev.minesla.rpg.network.DialoguePayload;
 import dev.minesla.rpg.network.GuildPayload;
 import dev.minesla.rpg.network.KingdomActionPayload;
 import dev.minesla.rpg.network.ShopPayload;
@@ -51,7 +52,8 @@ public final class KingdomClient {
         NeoForge.EVENT_BUS.addListener(KingdomClient::tick);
         NeoForge.EVENT_BUS.addListener(KingdomClient::drawPurse);
         NeoForge.EVENT_BUS.addListener(Climate::fog);
-        NeoForge.EVENT_BUS.register(RideScene.class);
+        NeoForge.EVENT_BUS.register(Cinema.class);
+        NeoForge.EVENT_BUS.addListener(TitleTag::draw);
     }
 
     @SuppressWarnings("unchecked")
@@ -151,6 +153,10 @@ public final class KingdomClient {
         if (!(minecraft.screen instanceof BankScreen)) {
             minecraft.setScreen(new BankScreen(payload));
         }
+    }
+
+    public static void onDialogue(DialoguePayload payload) {
+        Minecraft.getInstance().setScreen(new DialogueScreen(payload));
     }
 
     public static void onDestinations(DestinationsPayload payload) {

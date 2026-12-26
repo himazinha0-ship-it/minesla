@@ -91,7 +91,28 @@ public final class Residents {
                     : streets.get((int) ((i + 0.5) * streets.size() / guards));
             add(people, site, random, Job.GUARD, post, post, homes.get(random.nextInt(homes.size())), -1);
         }
+        court(people, plan, random);
         return List.copyOf(people);
+    }
+
+    /** Sempre por último, para os números de quem já existia não mudarem. */
+    private static void court(List<Resident> people, CityPlan plan, RandomSource random) {
+        Site site = plan.site();
+        Direction out = Direction.SOUTH;
+        BlockPos outside = new BlockPos(site.x() + 9, site.y() + 1, site.minZ() + site.size() + 14);
+        int look = random.nextInt(LOOKS);
+        people.add(new Resident(site, people.size(), Job.EMISSARY, look, Names.pick(site.country(), look, random), outside, outside, out, null, -1));
+        for (Lot lot : plan.lots()) {
+            if (lot.landmark() == Landmark.CASTLE) {
+                int middle = lot.width() / 2;
+                BlockPos throne = lot.at(plan, middle, 2, Landmarks.throne(lot.depth()) - 2);
+                people.add(new Resident(site, people.size(), Job.RULER, 0, Names.ruler(site.country()), throne, throne, lot.facing(), null, -1));
+                for (int[] post : new int[][] {{-8, -3}, {8, -3}, {-5, -18}, {5, -18}}) {
+                    BlockPos at = lot.at(plan, middle + post[0], 1, Landmarks.throne(lot.depth()) + post[1]);
+                    add(people, site, random, Job.SENTINEL, at, at, lot, -1);
+                }
+            }
+        }
     }
 
     /** Onde a cidade se junta: a praça central (que conta por quatro), as guildas e as paradas de carruagem. */

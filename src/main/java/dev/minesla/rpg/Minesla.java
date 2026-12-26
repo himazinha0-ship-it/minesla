@@ -6,6 +6,8 @@ import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.court.RoyalScenes;
+import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.travel.Travel;
@@ -59,6 +61,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(KingdomEvents.class);
         NeoForge.EVENT_BUS.register(QuestScenes.class);
         NeoForge.EVENT_BUS.register(Challenge.class);
+        NeoForge.EVENT_BUS.register(Reputation.class);
+        NeoForge.EVENT_BUS.register(RoyalScenes.class);
         NeoForge.EVENT_BUS.register(Travel.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);

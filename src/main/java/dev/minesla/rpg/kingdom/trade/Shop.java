@@ -1,13 +1,19 @@
 package dev.minesla.rpg.kingdom.trade;
 
+import dev.minesla.rpg.gear.KingdomArmorItem;
+import dev.minesla.rpg.gear.KingdomWeaponItem;
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.fame.Standing;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.network.ShopPayload;
+import dev.minesla.rpg.network.SpeechPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,10 +24,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Compra e venda com Coroas. O servidor confere preço, limite do dia, dinheiro e itens. */
 public final class Shop {
+    /** Desconto de quem é Amigo do reino, em %. */
+    public static final int DISCOUNT = 10;
+
     private Shop() {}
 
     public static void open(ServerPlayer player, Citizen keeper) {
         Resident person = keeper.resident();
+        if (Reputation.isWanted(player, person.site().country())) {
+            SpeechPayload.say(keeper, Component.translatable("talk.minesla.closed"));
+            return;
+        }
         ShopStock stock = ShopStock.of(person.shop());
         PacketDistributor.sendToPlayer(player, new ShopPayload(keeper.getId(), person.name(), person.shop(),
                 rows(player, person, stock.sells(), "b"), rows(player, person, stock.buys(), "s")));
@@ -34,11 +47,28 @@ public final class Shop {
         for (int i = 0; i < lines.size(); i++) {
             ShopStock.Line line = lines.get(i);
             if (line.fits(country)) {
-                rows.add(new ShopPayload.Row(i, new ItemStack(item(line), line.count()), market.price(country, line),
-                        market.trend(country, line.item()), left(player, country, line, side)));
+                rows.add(new ShopPayload.Row(i, new ItemStack(item(line), line.count()),
+                        side.equals("b") ? discounted(player, country, market.price(country, line)) : market.price(country, line),
+                        market.trend(country, line.item()),
+                        side.equals("b") && isReserved(player, country, line) ? ShopPayload.RESERVED : left(player, country, line, side)));
             }
         }
         return rows;
+    }
+
+    /** As armas e a armadura da guarda são só para Cavaleiros Honorários daquele reino. */
+    private static boolean isReserved(ServerPlayer player, Country country, ShopStock.Line line) {
+        return (item(line) instanceof KingdomWeaponItem || item(line) instanceof KingdomArmorItem)
+                && !Reputation.standing(player, country).atLeast(Standing.KNIGHT);
+    }
+
+    /** Amigos do reino pagam menos. Arredonda para cima, para nada sair de graça. */
+    public static int discounted(int price) {
+        return (int) Math.ceil(price * (100 - DISCOUNT) / 100.0);
+    }
+
+    private static int discounted(ServerPlayer player, Country country, int price) {
+        return Reputation.standing(player, country).atLeast(Standing.FRIEND) ? discounted(price) : price;
     }
 
     private static Item item(ShopStock.Line line) {
@@ -70,6 +100,10 @@ public final class Shop {
             return;
         }
         ShopStock.Line line = lines.get(index);
+        if (Reputation.isWanted(player, country) || buying && isReserved(player, country, line)) {
+            open(player, keeper);
+            return;
+        }
         String side = buying ? "b" : "s";
         int times = Math.clamp(amount, 1, 64);
         times = Math.min(times, left(player, country, line, side));
@@ -81,7 +115,12 @@ public final class Shop {
         int purse = Journey.get(player).coins();
         long sum = 0;
         int done = 0;
-        for (int price = market.price(country, line); done < times && (!buying || sum + price <= purse); price = market.price(country, line)) {
+        while (done < times) {
+            int price = market.price(country, line);
+            price = buying ? discounted(player, country, price) : price;
+            if (buying && sum + price > purse) {
+                break;
+            }
             sum += price;
             done++;
             market.traded(country, line, !buying);

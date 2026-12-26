@@ -31,12 +31,22 @@ import org.slf4j.LoggerFactory;
  * @param foes    quem espera no lugar, nas missões que têm um
  * @param minutes tempo dos testes e da condição {@link Challenge#FAST}
  * @param rule    condição para a vitória contar, nas caçadas
+ * @param story   de 1 a 5, nas missões que só o rei ou a rainha dá; 0 nas da guilda
+ * @param contract se é um contrato de caça, que conta para o título de Caçador de Recompensas
  */
 public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country, String target, String place, List<Foe> foes, int count,
-        int minutes, Optional<Integer> points, Optional<Integer> coins, Optional<Challenge> rule) {
-    public record Foe(ResourceLocation entity, int count) {
+        int minutes, Optional<Integer> points, Optional<Integer> coins, Optional<Challenge> rule, int story, boolean contract) {
+    /** Etapas de uma caçada lendária. */
+    static final int STAGES = 3;
+
+    /**
+     * @param boost quantas vezes mais vida que o normal; quem é fortalecido também bate mais forte, é maior e tem nome
+     * @param stage em que etapa aparece, nas caçadas lendárias
+     */
+    public record Foe(ResourceLocation entity, int count, float boost, int stage) {
         static final Codec<Foe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("entity").forGetter(Foe::entity), Codec.INT.fieldOf("count").forGetter(Foe::count)
+                ResourceLocation.CODEC.fieldOf("entity").forGetter(Foe::entity), Codec.INT.fieldOf("count").forGetter(Foe::count),
+                Codec.FLOAT.optionalFieldOf("boost", 1F).forGetter(Foe::boost), Codec.INT.optionalFieldOf("stage", 0).forGetter(Foe::stage)
         ).apply(instance, Foe::new));
     }
 
@@ -50,7 +60,8 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
             Codec.STRING.optionalFieldOf("target", "").forGetter(QuestDef::target), Codec.STRING.optionalFieldOf("place", "").forGetter(QuestDef::place),
             Foe.CODEC.listOf().optionalFieldOf("foes", List.of()).forGetter(QuestDef::foes), Codec.INT.optionalFieldOf("count", 1).forGetter(QuestDef::count),
             Codec.INT.optionalFieldOf("minutes", 0).forGetter(QuestDef::minutes), Codec.INT.optionalFieldOf("points").forGetter(QuestDef::points),
-            Codec.INT.optionalFieldOf("coins").forGetter(QuestDef::coins), Challenge.CODEC.optionalFieldOf("rule").forGetter(QuestDef::rule)
+            Codec.INT.optionalFieldOf("coins").forGetter(QuestDef::coins), Challenge.CODEC.optionalFieldOf("rule").forGetter(QuestDef::rule),
+            Codec.INT.optionalFieldOf("story", 0).forGetter(QuestDef::story), Codec.BOOL.optionalFieldOf("contract", false).forGetter(QuestDef::contract)
     ).apply(instance, QuestDef::new));
 
     private static Map<String, QuestDef> all = Map.of();
@@ -63,10 +74,16 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
         return all.get(id);
     }
 
+    /** Se aparece no mural comum da guilda. */
+    boolean isPosted() {
+        return type != QuestType.TRIAL && story == 0 && !contract;
+    }
+
     int needed() {
         return switch (type) {
             case CAMP, TRIAL -> foes.stream().mapToInt(Foe::count).sum();
-            case RESCUE, PARCEL, TREASURE -> 1;
+            case RESCUE, PARCEL, TREASURE, BOUNTY -> 1;
+            case LEGEND -> STAGES;
             default -> count;
         };
     }

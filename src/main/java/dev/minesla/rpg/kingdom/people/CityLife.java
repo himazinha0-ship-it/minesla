@@ -17,6 +17,10 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -142,6 +146,19 @@ public final class CityLife {
         }
     }
 
+    /** O posto do emissário: um estandarte e uma luz, só onde houver espaço. */
+    private static void camp(ServerLevel level, BlockPos at) {
+        place(level, at.offset(-2, 0, 0), Blocks.WHITE_BANNER.defaultBlockState());
+        if (place(level, at.offset(2, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState())) {
+            place(level, at.offset(2, 1, 0), Blocks.LANTERN.defaultBlockState());
+        }
+    }
+
+    private static boolean place(ServerLevel level, BlockPos pos, BlockState state) {
+        boolean free = level.getBlockState(pos).canBeReplaced() && level.getFluidState(pos).isEmpty() && state.canSurvive(level, pos);
+        return free && level.setBlock(pos, state, Block.UPDATE_ALL);
+    }
+
     /** Ninguém brota do nada bem na frente do jogador. */
     private static boolean inPlainSight(ServerPlayer player, BlockPos at) {
         Vec3 way = at.getCenter().subtract(player.getEyePosition());
@@ -153,9 +170,13 @@ public final class CityLife {
         if (!level.isPositionEntityTicking(at)) {
             return false;
         }
+        if (candidate.resident().job() == Job.EMISSARY) {
+            at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        }
         Citizen citizen = ModEntities.CITIZEN.get().create(level);
         citizen.become(candidate.resident());
         Vec3 spot = at.getBottomCenter();
+        citizen.standAt(spot);
         citizen.moveTo(spot.x, spot.y, spot.z, candidate.resident().facing().toYRot(), 0);
         citizen.setYHeadRot(citizen.getYRot());
         if (!candidate.resident().job().isFixed() && !level.noCollision(citizen)) {
@@ -165,6 +186,9 @@ public final class CityLife {
             }
         }
         level.addFreshEntity(citizen);
+        if (candidate.resident().job() == Job.EMISSARY) {
+            camp(level, at);
+        }
         ACTIVE.put(candidate.resident().key(), citizen);
         return true;
     }

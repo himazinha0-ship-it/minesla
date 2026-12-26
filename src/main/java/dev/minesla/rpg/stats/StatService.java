@@ -2,6 +2,7 @@ package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
@@ -55,6 +56,7 @@ public final class StatService {
     public static void applyModifiers(ServerPlayer player) {
         PlayerStats stats = get(player);
         GuildRank rank = Journey.get(player).guildRank();
+        Fame fame = Journey.get(player).fame();
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.addOrReplacePermanentModifier(
@@ -67,7 +69,7 @@ public final class StatService {
                 if (instance == null) {
                     continue;
                 }
-                double amount = Math.min(bonus.atMax(), bonus.amount(points) + rankBonus(rank, stat, bonus));
+                double amount = Math.min(bonus.atMax(), bonus.amount(points) + extra(rank, fame, stat, bonus));
                 if (amount == 0) {
                     instance.removeModifier(stat.modifierId());
                 } else {
@@ -80,12 +82,13 @@ public final class StatService {
         }
     }
 
-    /** O rank da guilda soma com os pontos, dentro do mesmo teto. */
-    private static double rankBonus(GuildRank rank, Stat stat, Stat.Bonus bonus) {
+    /** O rank da guilda e o título em uso somam com os pontos, dentro do mesmo teto. */
+    private static double extra(GuildRank rank, Fame fame, Stat stat, Stat.Bonus bonus) {
         if (stat == Stat.VITALITY) {
-            return rank.hearts * 2;
+            return (rank.hearts + fame.hearts()) * 2;
         }
-        return bonus.atMax() >= 100 ? rank.bonus : rank.bonus / 100.0;
+        int percent = rank.bonus + fame.percent(stat);
+        return bonus.atMax() >= 100 ? percent : percent / 100.0;
     }
 
     private static void celebrate(ServerPlayer player, PlayerStats stats) {

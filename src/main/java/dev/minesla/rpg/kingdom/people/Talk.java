@@ -1,6 +1,9 @@
 package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.court.Court;
+import dev.minesla.rpg.kingdom.court.Emissary;
+import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.Guild;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
@@ -32,11 +35,17 @@ public final class Talk {
                 return;
             }
         }
+        if (Reputation.isWanted(player, person.site().country()) && person.job() != Job.EMISSARY && person.job() != Job.SHOPKEEPER) {
+            SpeechPayload.say(citizen, Component.translatable("talk.minesla.closed"));
+            return;
+        }
         switch (person.job()) {
             case SHOPKEEPER -> Shop.open(player, citizen);
             case CLERK -> openGuild(player, citizen);
             case COACHMAN -> Travel.open(player, citizen);
             case BANKER -> Bank.open(player, citizen);
+            case RULER -> Court.open(player, citizen);
+            case EMISSARY -> Emissary.open(player, citizen);
             default -> SpeechPayload.say(citizen, line(player, person));
         }
     }
@@ -50,7 +59,7 @@ public final class Talk {
         if (roll <= 2) {
             return Component.translatable("talk.minesla." + country + ".any." + player.getRandom().nextInt(8));
         }
-        return Component.translatable("talk.minesla." + country + "." + person.job().id() + "." + player.getRandom().nextInt(LINES));
+        return Component.translatable("talk.minesla." + country + "." + (person.job() == Job.SENTINEL ? Job.GUARD : person.job()).id() + "." + player.getRandom().nextInt(LINES));
     }
 
     private static void openGuild(ServerPlayer player, Citizen clerk) {
@@ -66,6 +75,10 @@ public final class Talk {
     public static void act(ServerPlayer player, int entityId, String action, String detail, int amount) {
         if (action.equals("abandon")) {
             Guild.abandon(player, detail);
+            return;
+        }
+        if (action.equals("title")) {
+            Reputation.use(player, detail);
             return;
         }
         Entity entity = player.level().getEntity(entityId);
@@ -84,6 +97,8 @@ public final class Talk {
                 openGuild(player, citizen);
             }
             case BANKER -> Bank.act(player, citizen, action, amount);
+            case RULER -> Court.act(player, citizen, action, detail);
+            case EMISSARY -> Emissary.act(player, citizen, action, detail);
             case SHOPKEEPER -> Shop.trade(player, citizen, action, detail, amount);
             case COACHMAN -> {
                 if (action.equals("ride")) {

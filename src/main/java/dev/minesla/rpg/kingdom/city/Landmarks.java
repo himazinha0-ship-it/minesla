@@ -153,6 +153,11 @@ public final class Landmarks {
     }
 
     /** Muralha interna, quatro torres, pátio, alas laterais e a sala do trono no fundo. */
+    /** Distância da frente do castelo até o trono. */
+    public static int throne(int depth) {
+        return depth - 20;
+    }
+
     private static void castle(Canvas c) {
         int a1 = c.w - 1;
         int b1 = c.d - 1;
@@ -217,7 +222,7 @@ public final class Landmarks {
                 c.set(a, 1, b, Math.abs(a - middle) == 2 ? Blocks.YELLOW_CARPET : Blocks.BLUE_CARPET);
             }
         }
-        int throne = b1 - 19;
+        int throne = throne(c.d);
         c.box(middle - 6, 1, throne - 2, middle + 6, 1, throne + 3, Blocks.SMOOTH_QUARTZ);
         c.box(middle - 4, 2, throne, middle + 4, 2, throne + 3, Blocks.POLISHED_DIORITE);
         for (int a = middle - 4; a <= middle + 4; a++) {

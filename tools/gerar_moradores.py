@@ -225,6 +225,77 @@ def person(country, job, look):
     return skin
 
 
+def crown(skin, metal, gem, tall=False):
+    """Uma coroa em volta da cabeça, com pontas e uma joia na frente."""
+    for side in ("front", "back", "right", "left"):
+        skin.fill("head", metal, (1, 2), over=True, sides=(side,), rough=4)
+        for x in range(0, 8, 2):
+            skin.dot("head", side, x, 0, tint(rgb(metal), 14), True)
+        if tall:
+            skin.dot("head", side, 3, 0, tint(rgb(metal), 22), True, 2, 1)
+    skin.dot("head", "front", 3, 1, gem, True, 2, 1)
+
+
+def cape(skin, main, trim):
+    """Manto nas costas e nos ombros, com barra."""
+    skin.fill("body", main, (0, 12), over=True, sides=("back",))
+    skin.dot("body", "back", 0, 11, trim, True, 8, 1)
+    skin.both("arm", main, (0, 3), over=True)
+    skin.both("arm", trim, (3, 4), over=True, sides=("front", "back", "left", "right"))
+    skin.both("leg", main, (0, 10), over=True, sides=("back",))
+    skin.dot("right_leg", "back", 0, 9, trim, True, 4, 1)
+    skin.dot("left_leg", "back", 0, 9, trim, True, 4, 1)
+
+
+def ruler(country):
+    """Isolda, Bastião, Azir e Morgana: um rosto só para cada um."""
+    skin = Skin(f"{country}/ruler")
+    if country == "nevaria":
+        outfit(skin, "#E4ECF4", "#4C84D4", "#3C5C8C", "#FFFFFF", robe=True, collar=True, sleeves="#C4D4E8")
+        face(skin, "#F6DCC6", "#EDE3C4", 3, "#3A6EA8", 0)
+        cape(skin, "#2C5CAC", "#F3F6FA")
+        skin.fill("body", "#F4F6F8", (0, 2), over=True, rough=12)
+        crown(skin, "#D8E6F2", "#58B8F0", True)
+    elif country == "trovalia":
+        outfit(skin, "#1F5E66", "#FFDC3C", "#5A2616", "#8A6A48", apron="#7A4226", gloves=True, sleeves="#C09C58", trousers="#4A3A30")
+        face(skin, "#D9A47C", "#C8662C", 0, "#4A7A3E", 2)
+        cape(skin, "#134048", "#C86E44")
+        crown(skin, "#C86E44", "#FFDC3C")
+        # Óculos de trabalho empurrados para a testa.
+        skin.dot("head", "front", 1, 2, "#3C2A14", True, 6, 1)
+        skin.dot("head", "front", 1, 2, "#8CE0E8", True, 2, 1)
+        skin.dot("head", "front", 5, 2, "#8CE0E8", True, 2, 1)
+    elif country == "solaria":
+        outfit(skin, "#F4EACC", "#FFC850", "#AC2822", "#FFFCF0", robe=True, sleeves="#F4EACC")
+        face(skin, "#9C6846", "#1E1612", 0, "#6A4A2A", 1)
+        cape(skin, "#AC2822", "#F4CC74")
+        # Turbante com a coroa por cima.
+        skin.fill("head", "#FFFCF0", (0, 3), over=True, sides=("up", "front", "back", "right", "left"), rough=9)
+        crown(skin, "#F4CC74", "#D04A34")
+        skin.dot("body", "front", 2, 1, "#F4CC74", True, 4, 1)
+        skin.dot("body", "front", 3, 2, "#D04A34", True, 2, 1)
+    else:
+        outfit(skin, "#281C34", "#AC50F8", "#140C1C", "#3E2E4E", robe=True, sleeves="#342344")
+        face(skin, "#E8DCDC", "#17141C", 3, "#A070D8", 0)
+        cape(skin, "#42206A", "#9A68D0")
+        crown(skin, "#6A3AA0", "#DCA0FF", True)
+        skin.dot("head", "front", 3, 6, "#7A2440", w=2)
+    return skin
+
+
+def emissary(country, look):
+    """Roupa de viagem com as cores do país e uma faixa branca, de quem vem em paz."""
+    skin = Skin(f"{country}/emissary/{look}")
+    mains, accent, leather, fur = CLOTHES[country]
+    outfit(skin, mains[look % 4], accent, leather, fur, collar=country == "nevaria", trousers="#3A342E", gloves=True)
+    face(skin, skin.random.choice(SKIN_TONES), skin.random.choice(HAIR[country]), (1, 3, 0, 2)[look], "#4A7A3E", 0 if look % 2 else 1)
+    for y in range(10):
+        skin.dot("body", "front", min(6, 7 - y * 7 // 9), y, "#F4F2EA", True, 2, 1)
+        skin.dot("body", "back", min(6, y * 7 // 9), y, "#F4F2EA", True, 2, 1)
+    cap(skin, leather, "#F4F2EA", 3)
+    return skin
+
+
 def bandit(look):
     skin = Skin(f"bandit/{look}")
     main = ["#4A3A30", "#3A3E3A", "#5A3230", "#3E3646"][look]
@@ -319,6 +390,9 @@ if __name__ == "__main__":
         for job in JOBS:
             for look in range(4):
                 person(country, job, look).save(f"{country}_{job}_{look}")
+        ruler(country).save(f"{country}_ruler_0")
+        for look in range(4):
+            emissary(country, look).save(f"{country}_emissary_{look}")
     for look in range(4):
         bandit(look).save(f"bandit_{look}")
     carriage()

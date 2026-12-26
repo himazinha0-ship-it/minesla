@@ -1,6 +1,7 @@
 package dev.minesla.rpg.network;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.people.Talk;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,6 +22,7 @@ public record KingdomActionPayload(int entity, String action, String detail, int
         if (context.player() instanceof ServerPlayer player) {
             if (action.equals("skip")) {
                 Travel.skip(player);
+                RoyalScenes.skip(player);
             } else {
                 Talk.act(player, entity, action, detail, amount);
             }

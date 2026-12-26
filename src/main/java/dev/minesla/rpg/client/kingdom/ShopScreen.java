@@ -82,7 +82,8 @@ final class ShopScreen extends Screen {
                 graphics.renderItemDecorations(font, row.stack(), x + 3, y + 2);
                 String name = font.plainSubstrByWidth(row.stack().getHoverName().getString(), 84);
                 graphics.drawString(font, name, x + 23, y + 2, can ? Ui.TEXT : Ui.TEXT_DIM);
-                graphics.drawString(font, Component.translatable("gui.minesla.left_today", row.left()), x + 23, y + 11, row.left() > 0 ? Ui.TEXT_DIM : 0xFFE07070);
+                graphics.drawString(font, row.left() == ShopPayload.RESERVED ? Component.translatable("gui.minesla.knights_only")
+                        : Component.translatable("gui.minesla.left_today", row.left()), x + 23, y + 11, row.left() > 0 ? Ui.TEXT_DIM : 0xFFE07070);
                 KingdomClient.price(graphics, row.price(), x + columnWidth() - 4, y + (row.trend() == 0 ? 6 : 2), can ? Ui.GOLD : Ui.TEXT_DIM);
                 if (row.trend() != 0) {
                     // Verde é bom para o jogador: barato na compra, caro na venda.

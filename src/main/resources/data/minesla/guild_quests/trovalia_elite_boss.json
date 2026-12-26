@@ -1,0 +1,11 @@
+{
+  "country": "trovalia",
+  "rank": "A",
+  "type": "hunt",
+  "target": "#c:bosses",
+  "count": 2,
+  "rule": "fast",
+  "minutes": 4,
+  "points": 160,
+  "coins": 500
+}

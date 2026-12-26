@@ -148,6 +148,18 @@ public final class ModItems {
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
         ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
+        // Presentes dos reis, no fim da história de cada um.
+        ITEMS.registerItem("winter_oath", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 13, 1.15F, 0.75F, true, (target, attacker) -> {
+            target.addEffect(frost(), attacker);
+            attacker.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, false, false, true));
+        }, properties), epic());
+        ITEMS.registerItem("bastion_hammer", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 14, 0.95F, 0.5F, properties), epic());
+        ITEMS.registerItem("noon_saber", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 9.25F, 1.8F, 0.25F, true, (target, attacker) -> {
+            target.igniteForSeconds(4);
+            attacker.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 0, false, false, true));
+        }, properties), epic());
+        ITEMS.registerItem("last_secret", properties ->
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 7, 2.6F, 0, false, properties), epic());
         // Trovália
         ITEMS.registerItem("stormneedle", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 6.25F, 2, 0.25F, properties));
         ITEMS.registerItem("lightning_spear", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 9.25F, 1.35F, 1.75F, properties));
@@ -174,6 +186,10 @@ public final class ModItems {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
         }
+    }
+
+    private static Item.Properties epic() {
+        return new Item.Properties().fireResistant();
     }
 
     private static MobEffectInstance frost() {

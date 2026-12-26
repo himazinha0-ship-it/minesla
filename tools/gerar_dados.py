@@ -7,6 +7,7 @@ import json
 import shutil
 from pathlib import Path
 
+import itens_realeza as realeza
 import dados_solaria as solaria
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
@@ -434,6 +435,7 @@ BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcan
 KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
 KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # Trovália
 KINGDOM_SKILLS |= solaria.SKILLS
+KINGDOM_SKILLS |= realeza.SKILLS
 KINGDOM_SKILLS |= {"umbral_scythe": "reap", "nightfang": "backstab"}
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
@@ -485,7 +487,7 @@ def tags():
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED)],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED)],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -566,6 +568,7 @@ KINGDOM_TEXT |= {
     "nightfang": ("Presa da Noite", "Fere mais quem não a vê chegar.", "Nightfang", "It bites deeper when unseen."),
 }
 KINGDOM_TEXT |= solaria.WEAPON_TEXT
+KINGDOM_TEXT |= realeza.TEXTS
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
     "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),

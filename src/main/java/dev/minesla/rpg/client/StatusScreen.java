@@ -4,6 +4,7 @@ import dev.minesla.rpg.network.SpendPointsPayload;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.Stat;
 import dev.minesla.rpg.stats.StatService;
+import dev.minesla.rpg.client.kingdom.TitleScreen;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,6 +45,8 @@ public final class StatusScreen extends Screen {
                 Component.translatable("gui.minesla.confirm"), this::confirm, () -> pendingTotal() > 0));
         addRenderableWidget(new UiButton(left + WIDTH - 104, top + HEIGHT - 25, 96, 18,
                 Component.translatable("gui.minesla.undo"), pending::clear, () -> pendingTotal() > 0));
+        addRenderableWidget(new UiButton(left + 8, top + HEIGHT - 19, LEFT_COLUMN - 10, 14, Component.translatable("gui.minesla.titles"),
+                () -> minecraft.setScreen(new TitleScreen(this)), () -> true));
     }
 
     private int rowY(Stat stat) {
@@ -116,8 +119,8 @@ public final class StatusScreen extends Screen {
                 : Component.literal(stats.xp() + " / " + PlayerStats.xpToNext(stats.level()) + " XP");
         graphics.drawCenteredString(font, xp, center, top + 151, Ui.TEXT_DIM);
         int free = remaining();
-        graphics.drawCenteredString(font, Component.translatable("gui.minesla.points"), center, top + 169, Ui.TEXT_DIM);
-        graphics.drawCenteredString(font, String.valueOf(free), center, top + 181, free > 0 ? Ui.GREEN : Ui.TEXT);
+        graphics.drawCenteredString(font, Component.translatable("gui.minesla.points"), center, top + 164, Ui.TEXT_DIM);
+        graphics.drawCenteredString(font, String.valueOf(free), center, top + 175, free > 0 ? Ui.GREEN : Ui.TEXT);
     }
 
     private void renderRow(GuiGraphics graphics, PlayerStats stats, Stat stat, int mouseX, int mouseY) {

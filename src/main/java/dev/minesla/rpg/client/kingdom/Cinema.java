@@ -1,0 +1,169 @@
+package dev.minesla.rpg.client.kingdom;
+
+import dev.minesla.rpg.mixin.CameraAccess;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** O que toda cena tem em comum: câmera de fora, faixas pretas, controles travados e pular segurando uma tecla. */
+public final class Cinema {
+    /** Uma cena. Conduz o próprio jogador e diz de onde a câmera olha. */
+    interface Shot {
+        void tick(LocalPlayer player);
+
+        View view(float partialTick);
+
+        /** Se a tela deve estar escura agora. */
+        default boolean isDark() {
+            return false;
+        }
+    }
+
+    record View(Vec3 eye, Vec3 target) {}
+
+    private static final int SKIP_TICKS = 25;
+    /** Ticks para a tela escurecer ou clarear. */
+    static final int FADE = 8;
+
+    private static Shot shot;
+    private static int held;
+    private static float shade;
+    private static float shadeBefore;
+    private static CameraType before = CameraType.FIRST_PERSON;
+
+    private Cinema() {}
+
+    public static boolean isActive() {
+        return shot != null;
+    }
+
+    static void play(Shot next) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (shot == null) {
+            before = minecraft.options.getCameraType();
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            minecraft.setScreen(null);
+            held = 0;
+        }
+        shot = next;
+    }
+
+    static void stop() {
+        if (shot != null) {
+            shot = null;
+            Minecraft.getInstance().options.setCameraType(before);
+        }
+    }
+
+    /** Segura o jogador em um ponto da cena. */
+    static void hold(LocalPlayer player, Vec3 at, float yaw) {
+        player.setPos(at);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        player.setYRot(Mth.approachDegrees(player.getYRot(), yaw, 25));
+        player.setXRot(0);
+        player.yBodyRot = player.getYRot();
+    }
+
+    /** Antes do tick do jogador, para o jogo ver o deslocamento e animar as pernas sozinho. */
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof LocalPlayer player) {
+            shadeBefore = shade;
+            shade = Math.clamp(shade + (shot != null && shot.isDark() ? 1F / FADE : -1F / FADE), 0, 1);
+            if (shot != null) {
+                shot.tick(player);
+                held = Minecraft.getInstance().options.keyJump.isDown() ? held + 1 : 0;
+                if (held == SKIP_TICKS) {
+                    KingdomClient.act(0, "skip", "", 1);
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onInput(MovementInputUpdateEvent event) {
+        if (shot != null) {
+            var input = event.getInput();
+            input.forwardImpulse = input.leftImpulse = 0;
+            input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        if (shot != null) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
+    /** O menu de pausa continua abrindo; inventário e conversas, não. */
+    @SubscribeEvent
+    public static void onScreen(ScreenEvent.Opening event) {
+        if (shot != null && event.getNewScreen() instanceof AbstractContainerScreen<?>) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHand(RenderHandEvent event) {
+        if (shot != null) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        if (shot != null) {
+            View view = shot.view((float) event.getPartialTick());
+            Vec3 look = view.target.subtract(view.eye);
+            ((CameraAccess) event.getCamera()).minesla$setPosition(view.eye);
+            event.setYaw((float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90);
+            event.setPitch((float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGui(RenderGuiEvent.Pre event) {
+        if (shot == null && shade <= 0 && shadeBefore <= 0) {
+            return;
+        }
+        GuiGraphics graphics = event.getGuiGraphics();
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        float dark = Mth.lerp(event.getPartialTick().getGameTimeDeltaPartialTick(false), shadeBefore, shade);
+        if (dark > 0) {
+            graphics.fill(0, 0, width, height, (int) (dark * 255) << 24);
+        }
+        if (shot != null) {
+            int bar = height / 9;
+            graphics.fill(0, 0, width, bar, 0xFF000000);
+            graphics.fill(0, height - bar, width, height, 0xFF000000);
+            graphics.drawCenteredString(Minecraft.getInstance().font, Component.translatable("gui.minesla.skip_scene",
+                    Component.keybind("key.jump")), width / 2, height - bar / 2 - 4, 0xFFB0B0B0);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        stop();
+        shade = shadeBefore = 0;
+    }
+}

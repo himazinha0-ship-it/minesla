@@ -4,6 +4,10 @@ import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.court.RoyalScenes;
+import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.fame.Standing;
+import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Residents;
 import dev.minesla.rpg.kingdom.trade.Market;
@@ -14,7 +18,10 @@ import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.kingdom.world.Storms;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -49,6 +56,7 @@ public final class KingdomEvents {
         CityLife.clear();
         QuestScenes.clear();
         Travel.clear();
+        RoyalScenes.clear();
         Residents.clear();
         CityPlan.clear();
     }
@@ -66,6 +74,7 @@ public final class KingdomEvents {
             CityLife.tick(level);
             QuestScenes.tick(level);
             Travel.tick(level);
+            RoyalScenes.tick(level);
             level.players().forEach(Storms::tick);
         }
     }
@@ -81,6 +90,19 @@ public final class KingdomEvents {
             }
         }
         return false;
+    }
+
+    /** Um Cavaleiro Honorário não luta sozinho dentro da cidade. */
+    @SubscribeEvent
+    public static void onHurt(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity attacker
+                && !(attacker instanceof Citizen) && attacker != player && player.level().dimension() == Level.OVERWORLD) {
+            for (Site site : KingdomMap.sites(player.serverLevel())) {
+                if (site.distance(player.getBlockX(), player.getBlockZ()) == 0 && Reputation.standing(player, site.country()).atLeast(Standing.KNIGHT)) {
+                    player.level().getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(24)).forEach(guard -> guard.defend(attacker));
+                }
+            }
+        }
     }
 
     @SubscribeEvent

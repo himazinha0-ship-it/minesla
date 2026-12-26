@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera os biomas, as árvores, as lojas, as missões e as tags dos reinos. Uso: python3 tools/gerar_reinos.py"""
 from gerar_dados import ASSETS, DATA, MOD, write
+import corte
 import pais_solaria
 import pais_trovalia
 import pais_umbralia
@@ -308,11 +309,16 @@ def shops():
           "minesla/market/prices.json")
 
 
+def foe(entity, count, boost=1, stage=0):
+    return {"entity": entity, "count": count, **({"boost": boost} if boost > 1 else {}), **({"stage": stage} if stage else {})}
+
+
 def quests():
     every = {name: (NEVARIA, quest) for name, quest in QUESTS.items()}
     every.update({f"{country}_{name}": (country, row[0]) for country, land in ABROAD.items() for name, row in land.QUESTS.items()})
+    every.update({name: (country, quest) for country, name, quest in corte.quests()})
     for name, (country, quest) in every.items():
-        foes = {"foes": [{"entity": entity, "count": count} for entity, count in quest["foes"]]} if "foes" in quest else {}
+        foes = {"foes": [foe(*row) for row in quest["foes"]]} if "foes" in quest else {}
         write({"country": country, **quest, **foes}, f"minesla/guild_quests/{name}.json")
     write({"values": [MC + "spider", MC + "cave_spider", SPIDER, MOD + "dune_spider", MOD + "shadow_spider"]}, "minesla/tags/entity_type/spiders.json")
     write({"values": [MC + "creeper", MOD + "storm_creeper"]}, "minesla/tags/entity_type/creepers.json")

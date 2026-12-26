@@ -455,8 +455,27 @@ SKILLS |= {
     }),
 }
 
+# Diante do trono, a 20 ticks por segundo como as outras.
+DOWN = {"body": (6, 0, 0), "body.pos": (0, -6.5, 0), "right_leg": (62, 0, 4), "left_leg": (-66, 0, -4), "head": (26, 0, 0)}
+SCENES = {
+    # Estende o que tem na mão e recolhe.
+    "give": animation({
+        0: {"right_arm": REST, "body": REST, "head": REST, "rightItem": REST},
+        6: {"right_arm": (-74, -10, 0), "body": (7, 0, 0), "head": (6, 0, 0)},
+        18: {"right_arm": (-78, -10, 0), "body": (9, 0, 0), "head": (6, 0, 0)},
+        28: {"right_arm": REST, "body": REST, "head": REST},
+    }),
+    # Um joelho no chão, cabeça baixa, mão no peito; levanta no fim.
+    "kneel": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "right_leg": REST, "left_leg": REST, "head": REST},
+        16: {"right_arm": (-46, -44, 0), "left_arm": (-18, 0, -10), **DOWN},
+        124: {"right_arm": (-46, -44, 0), "left_arm": (-18, 0, -10), **DOWN},
+        142: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "right_leg": REST, "left_leg": REST, "head": REST},
+    }),
+}
+
 if __name__ == "__main__":
-    animations = dict(SKILLS)
+    animations = {**SKILLS, **SCENES}
     for name, anim in {**ONE_HAND, **HEAVY}.items():
         animations[f"{name}_right"] = anim
         animations[f"{name}_left"] = mirror(anim)

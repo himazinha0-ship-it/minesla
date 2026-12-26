@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.trade.Bank;
@@ -24,10 +25,11 @@ import net.minecraft.world.entity.player.Player;
  * @param day   dia a que {@code today} se refere
  * @param today contagens que zeram a cada dia: missões pegas, prêmios, compras e vendas
  */
-public record Journey(int coins, int points, int rank, List<Quest> quests, long day, Map<String, Integer> today, Bank.Account bank) {
+public record Journey(int coins, int points, int rank, List<Quest> quests, long day, Map<String, Integer> today, Bank.Account bank,
+        Fame fame) {
     public static final int MAX_QUESTS = 5;
     public static final int MAX_COINS = 99_999_999;
-    public static final Journey NEW = new Journey(0, 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE);
+    public static final Journey NEW = new Journey(0, 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, Fame.NONE);
 
     public static final Codec<Journey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, MAX_COINS).optionalFieldOf("coins", 0).forGetter(Journey::coins),
@@ -36,7 +38,8 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
             Quest.CODEC.listOf().optionalFieldOf("quests", List.of()).forGetter(Journey::quests),
             Codec.LONG.optionalFieldOf("day", 0L).forGetter(Journey::day),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("today", Map.of()).forGetter(Journey::today),
-            Bank.Account.CODEC.optionalFieldOf("bank", Bank.Account.NONE).forGetter(Journey::bank)
+            Bank.Account.CODEC.optionalFieldOf("bank", Bank.Account.NONE).forGetter(Journey::bank),
+            Fame.CODEC.optionalFieldOf("fame", Fame.NONE).forGetter(Journey::fame)
     ).apply(instance, Journey::new));
     public static final StreamCodec<ByteBuf, Journey> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
@@ -70,23 +73,27 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
     }
 
     public Journey withCoins(long amount) {
-        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, day, today, bank);
+        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, day, today, bank, fame);
     }
 
     public Journey withBank(Bank.Account account) {
-        return new Journey(coins, points, rank, quests, day, today, account);
+        return new Journey(coins, points, rank, quests, day, today, account, fame);
+    }
+
+    public Journey withFame(Fame changed) {
+        return new Journey(coins, points, rank, quests, day, today, bank, changed);
     }
 
     public Journey withPoints(int amount) {
-        return new Journey(coins, points + amount, rank, quests, day, today, bank);
+        return new Journey(coins, points + amount, rank, quests, day, today, bank, fame);
     }
 
     public Journey withRank(GuildRank reached) {
-        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, day, today, bank);
+        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, day, today, bank, fame);
     }
 
     public Journey withQuests(List<Quest> list) {
-        return new Journey(coins, points, rank, list, day, today, bank);
+        return new Journey(coins, points, rank, list, day, today, bank, fame);
     }
 
     public Journey with(Quest quest) {
@@ -117,6 +124,6 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
     public Journey counted(String what, int amount, long now) {
         Map<String, Integer> counts = day == now ? new HashMap<>(today) : new HashMap<>();
         counts.merge(what, amount, Integer::sum);
-        return new Journey(coins, points, rank, quests, now, counts, bank);
+        return new Journey(coins, points, rank, quests, now, counts, bank, fame);
     }
 }

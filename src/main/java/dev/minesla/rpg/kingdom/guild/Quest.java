@@ -40,6 +40,10 @@ public record Quest(String id, QuestType type, int rank, String giver, boolean l
         return new Quest(id, type, rank, giver, located, x, z, place, Math.min(needed, amount), needed, points, coins, limit);
     }
 
+    Quest at(int newX, int newZ) {
+        return new Quest(id, type, rank, giver, true, newX, newZ, place, progress, needed, points, coins, limit);
+    }
+
     public Quest withLimit(long end) {
         return new Quest(id, type, rank, giver, located, x, z, place, progress, needed, points, coins, end);
     }
@@ -53,6 +57,11 @@ public record Quest(String id, QuestType type, int rank, String giver, boolean l
         return type == QuestType.TRIAL;
     }
 
+    /** Dada por um rei ou uma rainha: não ocupa vaga entre as da guilda e só é entregue no castelo. */
+    public boolean isStory() {
+        return id.startsWith("story_");
+    }
+
     public GuildRank guildRank() {
         return GuildRank.values()[rank];
     }
@@ -62,7 +71,8 @@ public record Quest(String id, QuestType type, int rank, String giver, boolean l
     }
 
     public Component description() {
-        return Component.translatable("quest.minesla." + id + ".desc", needed, placeName());
+        String text = "quest.minesla." + id + ".desc" + (type == QuestType.LEGEND ? "." + Math.min(needed, progress + 1) : "");
+        return Component.translatable(text, needed, placeName());
     }
 
     public Component placeName() {

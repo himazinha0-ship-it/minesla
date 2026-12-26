@@ -1,5 +1,6 @@
 {
   "values": [
-    "#minesla:weapon/hammer"
+    "#minesla:weapon/hammer",
+    "minesla:bastion_hammer"
   ]
 }

@@ -109,7 +109,7 @@ final class GuildScreen extends Screen {
                     left + WIDTH / 2, top + 100, Ui.TEXT_DIM);
         }
         graphics.drawCenteredString(font, Component.translatable("gui.minesla.guild_limits", guild.rewardsLeft(),
-                journey().quests().stream().filter(quest -> !quest.isTrial()).count(), Journey.MAX_QUESTS), left + WIDTH / 2, top + HEIGHT - 16, Ui.TEXT_DIM);
+                journey().quests().stream().filter(quest -> !quest.isTrial() && !quest.isStory()).count(), Journey.MAX_QUESTS), left + WIDTH / 2, top + HEIGHT - 16, Ui.TEXT_DIM);
     }
 
     private void ranks(GuiGraphics graphics, GuildRank rank) {

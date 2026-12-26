@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 /** Gente, com o corpo dos jogadores. Falas aparecem em um balão sobre a cabeça. */
-public final class PersonRenderer extends HumanoidMobRenderer<Person, PlayerModel<Person>> {
+public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonModel> {
     private static final int BUBBLE_WIDTH = 150;
     private static final int SPEECH_TICKS = 90;
 
@@ -30,7 +29,7 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PlayerMode
     private static final Map<String, ResourceLocation> SKINS = new HashMap<>();
 
     public PersonRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        super(context, new PersonModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
     }
 
     static void say(int entity, Component text) {
@@ -70,6 +69,6 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PlayerMode
     /** O nome só de perto, para uma praça cheia não virar uma parede de letras. */
     @Override
     protected boolean shouldShowName(Person person) {
-        return person.hasCustomName() && entityRenderDispatcher.distanceToSqr(person) < 7 * 7 && !RideScene.isActive();
+        return person.hasCustomName() && entityRenderDispatcher.distanceToSqr(person) < 7 * 7 && !Cinema.isActive();
     }
 }

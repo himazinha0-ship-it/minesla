@@ -1,0 +1,21 @@
+{
+  "country": "solaria",
+  "rank": "A",
+  "type": "trial",
+  "minutes": 9,
+  "foes": [
+    {
+      "entity": "minesla:fire_lion",
+      "count": 2,
+      "boost": 1.3
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 4
+    },
+    {
+      "entity": "minesla:ember_scorpion",
+      "count": 2
+    }
+  ]
+}

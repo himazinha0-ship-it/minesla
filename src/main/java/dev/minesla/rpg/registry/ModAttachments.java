@@ -9,6 +9,8 @@ import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
 import dev.minesla.rpg.stats.SpeedState;
+import com.mojang.serialization.Codec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -34,6 +36,11 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .sync((holder, viewer) -> holder == viewer, Journey.STREAM_CODEC)
                     .build());
+
+    /** O título em uso, que todos veem acima do nome. Refeito a cada entrada a partir da jornada. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> SHOWN_TITLE =
+            ATTACHMENTS.register("shown_title", () -> AttachmentType.builder(() -> "").copyOnDeath().serialize(Codec.STRING)
+                    .sync(ByteBufCodecs.STRING_UTF8).build());
 
     /** Energia e recargas. Não é salvo: ao entrar ou renascer, a energia volta cheia. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CombatStatus>> COMBAT_STATUS =

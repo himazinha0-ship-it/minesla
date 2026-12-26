@@ -2,6 +2,8 @@ package dev.minesla.rpg.kingdom.guild;
 
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.city.ShopKind;
+import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.fame.Title;
 import dev.minesla.rpg.kingdom.people.Job;
 import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.people.Residents;
@@ -29,6 +31,11 @@ public final class Guild {
     public static final int OFFERS = 3;
     public static final int REWARDS_PER_DAY = 6;
 
+    /** Contratos de caça cumpridos na vida toda. */
+    public static final String CONTRACTS = "contracts";
+    /** A semana em que o jogador pegou a última caçada lendária. */
+    private static final String LEGEND_WEEK = "legend_week";
+
     private Guild() {}
 
     /** As missões de hoje daquele balcão. Dependem só do dia, da guilda e do rank, então reabrir a tela não muda nada. */
@@ -39,7 +46,8 @@ public final class Guild {
         List<String> pool = new ArrayList<>();
         for (Map.Entry<String, QuestDef> entry : QuestDef.all().entrySet()) {
             QuestDef def = entry.getValue();
-            if (def.type() != QuestType.TRIAL && def.rank().ordinal() <= journey.rank() && def.country().orElse(country) == country) {
+            if (def.isPosted() && def.rank().ordinal() <= journey.rank() && def.country().orElse(country) == country
+                    && (def.type() != QuestType.LEGEND || journey.fame().feat(LEGEND_WEEK) != week(day))) {
                 pool.add(entry.getKey());
             }
         }
@@ -61,6 +69,11 @@ public final class Guild {
         return offers;
     }
 
+    /** Semana do jogo, contada a partir de 1. */
+    private static int week(long day) {
+        return (int) (day / 7) + 1;
+    }
+
     private static String taken(Resident clerk, String id) {
         return "q:" + clerk.key() + ":" + id;
     }
@@ -76,7 +89,8 @@ public final class Guild {
                 .min(java.util.Comparator.comparing((String id) -> QuestDef.get(id).country().orElse(null) != country)).orElse(null);
     }
 
-    private static Quest prepare(ServerPlayer player, Resident clerk, String id, RandomSource random) {
+    /** Uma missão pronta para ser aceita: escolhe o lugar e quem recebe. {@code null} se não houver nenhum. */
+    public static Quest prepare(ServerPlayer player, Resident clerk, String id, RandomSource random) {
         QuestDef def = QuestDef.get(id);
         Site site = clerk.site();
         BlockPos where = null;
@@ -90,6 +104,11 @@ public final class Guild {
             place = receiver.key();
         } else if (def.type().isStaged()) {
             int reach = site.size() / 2 + (def.type() == QuestType.TRIAL ? 110 : 160 + random.nextInt(140) + 90 * def.rank().ordinal());
+            if (def.place().equals("abroad")) {
+                List<Site> abroad = KingdomMap.sites(player.server.overworld()).stream().filter(other -> other.country() != clerk.site().country()).toList();
+                site = abroad.isEmpty() ? site : abroad.get(random.nextInt(abroad.size()));
+                reach = site.size() / 2 + 260;
+            }
             where = KingdomMap.of(player.server.overworld()).wild(player.server.overworld(), site, reach, random);
             place = site.key();
         }
@@ -127,12 +146,15 @@ public final class Guild {
             }
             return;
         }
-        if (journey.quests().stream().filter(quest -> !quest.isTrial()).count() >= Journey.MAX_QUESTS) {
+        if (journey.quests().stream().filter(quest -> !quest.isTrial() && !quest.isStory()).count() >= Journey.MAX_QUESTS) {
             note(player, Component.translatable("message.minesla.too_many_quests", Journey.MAX_QUESTS));
             return;
         }
         offers(player, clerk).stream().filter(quest -> quest.id().equals(id)).findFirst().ifPresent(quest -> {
             Journey.change(player, before -> before.with(quest).counted(taken(clerk, id), 1, Journey.today(player)));
+            if (quest.type() == QuestType.LEGEND) {
+                Reputation.feat(player, LEGEND_WEEK, week(Journey.today(player)));
+            }
             player.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
         });
     }
@@ -162,7 +184,7 @@ public final class Guild {
     public static void claim(ServerPlayer player, Resident clerk, String id) {
         Quest quest = find(player, id).orElse(null);
         QuestDef def = QuestDef.get(id);
-        if (quest == null || def == null || !quest.giver().startsWith(clerk.site().country().id() + ":")) {
+        if (quest == null || def == null || def.story() > 0 || !quest.giver().startsWith(clerk.site().country().id() + ":")) {
             return;
         }
         long day = Journey.today(player);
@@ -184,12 +206,27 @@ public final class Guild {
             promote(player, quest);
             return;
         }
+        Journey.change(player, before -> before.counted(rewards, 1, day));
+        pay(player, quest, clerk.site().country());
+    }
+
+    /** Tira a missão da lista e paga Coroas, pontos de guilda e reputação. */
+    public static void pay(ServerPlayer player, Quest quest, Country country) {
         GuildRank rank = Journey.get(player).guildRank();
         int coins = quest.coins() * (100 + rank.extraCoins) / 100;
-        Journey.change(player, before -> before.without(quest).withCoins(coins).withPoints(quest.points()).counted(rewards, 1, day));
+        Journey.change(player, before -> before.without(quest).withCoins(coins).withPoints(quest.points()));
+        Reputation.add(player, country, Reputation.forQuest(quest.rank()));
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.5F);
         player.sendSystemMessage(Component.translatable("message.minesla.quest_paid", quest.title(), coins, quest.points())
                 .withStyle(ChatFormatting.GOLD));
+        QuestDef def = QuestDef.get(quest.id());
+        if (def != null && def.contract()) {
+            int done = Reputation.of(player).feat(CONTRACTS) + 1;
+            Reputation.feat(player, CONTRACTS, done);
+            if (done >= Title.CONTRACTS) {
+                Reputation.earn(player, Title.BOUNTY_HUNTER);
+            }
+        }
         GuildRank next = rank.next();
         if (next != null && Journey.get(player).points() >= next.points && Journey.get(player).points() - quest.points() < next.points) {
             player.sendSystemMessage(Component.translatable("message.minesla.trial_ready", next.displayName()).withStyle(ChatFormatting.AQUA));
@@ -218,7 +255,7 @@ public final class Guild {
         return total;
     }
 
-    private static void take(ServerPlayer player, QuestDef def) {
+    public static void take(ServerPlayer player, QuestDef def) {
         int left = def.count();
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {

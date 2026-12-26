@@ -4,12 +4,13 @@ import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.kingdom.RideScene;
+import dev.minesla.rpg.client.kingdom.RoyalScene;
 import dev.minesla.rpg.client.magic.ClientMagic;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
 
     private ModNetwork() {}
 
@@ -28,6 +29,8 @@ public final class ModNetwork {
                 .playToClient(ShopPayload.TYPE, ShopPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onShop(payload))
                 .playToClient(BankPayload.TYPE, BankPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onBank(payload))
                 .playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDestinations(payload))
+                .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDialogue(payload))
+                .playToClient(ScenePayload.TYPE, ScenePayload.STREAM_CODEC, (payload, context) -> RoyalScene.onScene(payload))
                 .playToClient(RidePayload.TYPE, RidePayload.STREAM_CODEC, (payload, context) -> RideScene.onStep(payload))
                 .playToClient(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,
                         (payload, context) -> ClientCombat.onAction(payload))

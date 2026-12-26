@@ -19,7 +19,11 @@ public enum QuestType implements StringRepresentable {
     /** Ir ao ponto do mapa e desenterrar. */
     TREASURE,
     /** Teste de rank: sozinho e com tempo. */
-    TRIAL;
+    TRIAL,
+    /** Caçada lendária: três etapas, cada uma em um lugar, com um inimigo fortalecido no fim. */
+    LEGEND,
+    /** Vencer um procurado com nome, que foge de um lugar para outro. */
+    BOUNTY;
 
     public static final Codec<QuestType> CODEC = StringRepresentable.fromEnum(QuestType::values);
 
@@ -30,6 +34,6 @@ public enum QuestType implements StringRepresentable {
 
     /** Se acontece em um ponto do mapa que o servidor prepara quando o jogador chega. */
     boolean isStaged() {
-        return this == RESCUE || this == CAMP || this == TREASURE || this == TRIAL;
+        return this == RESCUE || this == CAMP || this == TREASURE || this == TRIAL || this == LEGEND;
     }
 }

@@ -1,11 +1,13 @@
 package dev.minesla.rpg.dungeon;
 
 import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.court.LordHouses;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -73,15 +75,17 @@ public final class Arenas {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!event.getPlayer().isCreative() && event.getLevel() instanceof Level level && isProtected(level, event.getPos())) {
+        boolean allowed = event.getPlayer().isCreative() || event.getPlayer() instanceof ServerPlayer player && LordHouses.isOwner(player, event.getPos());
+        if (!allowed && event.getLevel() instanceof Level level && isProtected(level, event.getPos())) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        boolean creative = event.getEntity() instanceof Player player && player.isCreative();
-        if (!creative && event.getLevel() instanceof Level level && isProtected(level, event.getPos())) {
+        boolean allowed = event.getEntity() instanceof Player player && (player.isCreative()
+                || player instanceof ServerPlayer server && LordHouses.isOwner(server, event.getPos()));
+        if (!allowed && event.getLevel() instanceof Level level && isProtected(level, event.getPos())) {
             event.setCanceled(true);
         }
     }

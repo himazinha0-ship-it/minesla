@@ -1,0 +1,21 @@
+{
+  "country": "umbralia",
+  "rank": "S",
+  "type": "trial",
+  "minutes": 10,
+  "foes": [
+    {
+      "entity": "minesla:awakened_tree",
+      "count": 1,
+      "boost": 3
+    },
+    {
+      "entity": "minesla:awakened_tree",
+      "count": 1
+    },
+    {
+      "entity": "minesla:marsh_witch",
+      "count": 4
+    }
+  ]
+}
