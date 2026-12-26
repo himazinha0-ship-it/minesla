@@ -4,6 +4,7 @@ import static dev.minesla.rpg.test.StatTests.finish;
 import static dev.minesla.rpg.test.StatTests.near;
 import static dev.minesla.rpg.test.StatTests.player;
 
+import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifact;
 import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.artifact.ArtifactMenu;
@@ -29,6 +30,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
@@ -177,6 +179,9 @@ public final class ArtifactTests {
     @GameTest(template = PLATFORM)
     public static void fourPiecePowers(GameTestHelper helper) {
         ServerPlayer player = player(helper);
+        // O conjunto do Caçador dá chance de crítico; aqui só valem os garantidos.
+        player.getAttribute(ModAttributes.CRIT_CHANCE).addTransientModifier(
+                new AttributeModifier(Minesla.id("no_luck"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         LivingEntity target = dummy(helper);
         Artifacts.wear(player, four(ArtifactSet.HUNTER));
         near(helper, hit(player, target, 10, false), 14, "Cacador contra vida cheia");

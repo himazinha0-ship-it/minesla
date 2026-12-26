@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minesla:apprentice_fire_staff",
+    "minesla:adept_fire_staff",
+    "minesla:master_fire_staff",
+    "minesla:archmage_fire_staff",
+    "minesla:apprentice_ice_staff",
+    "minesla:adept_ice_staff",
+    "minesla:master_ice_staff",
+    "minesla:archmage_ice_staff",
+    "minesla:apprentice_lightning_staff",
+    "minesla:adept_lightning_staff",
+    "minesla:master_lightning_staff",
+    "minesla:archmage_lightning_staff",
+    "minesla:apprentice_void_staff",
+    "minesla:adept_void_staff",
+    "minesla:master_void_staff",
+    "minesla:archmage_void_staff",
+    "minesla:archmage_eye"
+  ]
+}

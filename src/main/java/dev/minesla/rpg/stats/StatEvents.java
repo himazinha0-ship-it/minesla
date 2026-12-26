@@ -1,9 +1,11 @@
 package dev.minesla.rpg.stats;
 
-import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
+import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModDataMaps;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -13,8 +15,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -80,6 +84,20 @@ public final class StatEvents {
         }
     }
 
+    /** Garimpeiro: chance de um minério do mod soltar o dobro. Não vale com toque suave, que soltaria outro bloco de minério. */
+    @SubscribeEvent
+    public static void onOreDrops(BlockDropsEvent event) {
+        Block block = event.getState().getBlock();
+        int level = Enchant.PROSPECTOR.level(event.getTool());
+        if (level == 0 || !(event.getBreaker() instanceof ServerPlayer player) || !event.getState().is(Tags.Blocks.ORES)
+                || !BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Minesla.MOD_ID)
+                || event.getDrops().stream().anyMatch(drop -> drop.getItem().is(block.asItem()))
+                || player.getRandom().nextFloat() >= Enchant.PROSPECTOR.share(level)) {
+            return;
+        }
+        event.getDrops().forEach(drop -> drop.getItem().setCount(Math.min(drop.getItem().getMaxStackSize(), drop.getItem().getCount() * 2)));
+    }
+
     /**
      * O alvo ignora golpes por 10 ticks, o que anularia a Destreza acima de 2 golpes por segundo.
      * Aqui a espera cai junto com o tempo de recarga do atacante, sem nunca passar da vanilla.
@@ -99,8 +117,10 @@ public final class StatEvents {
         return Math.max(1, Mth.floor(victim instanceof Enemy ? value : value / 5.0));
     }
 
+    /** O Aprendiz vale na arma, no cajado ou na ferramenta em qualquer uma das mãos. */
     private static void award(ServerPlayer player, int xp) {
-        int amount = StatService.scaled(xp);
+        int level = Math.max(Enchant.APPRENTICE.level(player.getMainHandItem()), Enchant.APPRENTICE.level(player.getOffhandItem()));
+        int amount = StatService.scaled(xp * (1 + Enchant.APPRENTICE.share(level)));
         if (amount > 0 && !(player instanceof FakePlayer)) {
             StatService.addXp(player, amount);
         }

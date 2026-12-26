@@ -21,6 +21,9 @@ public final class CombatState {
     /** Se o último acerto foi crítico. */
     boolean critical;
     @Nullable SkillCast cast;
+    /** A repetição de uma magia, do encantamento Eco. */
+    @Nullable SkillCast echo;
+    int echoAt;
 
     private int hits;
     private int spells;

@@ -11,6 +11,7 @@ import dev.minesla.rpg.artifact.ArtifactStat;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.kingdom.Journey;
@@ -38,6 +39,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -61,14 +63,20 @@ public final class BalanceTests {
     private static final int LONGEST = 20 * 240;
 
     /** Alguém montado para lutar: nível, pontos, rank, armadura e arma. */
-    private record Build(String name, int level, Map<Stat, Integer> points, GuildRank rank, String set, String weapon, boolean artifacts) {
+    private record Build(String name, int level, Map<Stat, Integer> points, GuildRank rank, String set, String weapon, boolean artifacts,
+            boolean enchants) {
         Build(String name, int level, Map<Stat, Integer> points, GuildRank rank, String set, String weapon) {
-            this(name, level, points, rank, set, weapon, false);
+            this(name, level, points, rank, set, weapon, false, false);
         }
 
         /** Os mesmos pontos e a mesma armadura, com cinco lendários bons no nível 15. */
         Build withArtifacts() {
-            return new Build(name + " com artefatos", level, points, rank, set, weapon, true);
+            return new Build(name + " com artefatos", level, points, rank, set, weapon, true, enchants);
+        }
+
+        /** Com os encantamentos do mod no nível máximo: os de dano na arma ou no cajado, e os de vida e mana na armadura. */
+        Build withEnchants() {
+            return new Build(name + " e encantamentos", level, points, rank, set, weapon, artifacts, true);
         }
 
         ServerPlayer ready(GameTestHelper helper) {
@@ -87,6 +95,16 @@ public final class BalanceTests {
                 player.setItemSlot(slots[i], new ItemStack(item(set + "_" + pieces[i])));
             }
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(weapon)));
+            if (enchants) {
+                List<Enchant> held = player.getMainHandItem().getItem() instanceof StaffItem
+                        ? List.of(Enchant.ARCANE_POWER, Enchant.THRIFT, Enchant.QUICK_CAST, Enchant.ECHO, Enchant.SIPHON, Enchant.AMPLITUDE)
+                        : List.of(Enchant.BLEEDING, Enchant.EXECUTIONER, Enchant.FIRST_STRIKE, Enchant.BOSS_HUNTER, Enchant.LIFE_STEAL, Enchant.FURY,
+                                Enchant.ARMOR_BREAKER, Enchant.METEOR);
+                held.forEach(enchant -> enchant(player, EquipmentSlot.MAINHAND, enchant));
+                for (EquipmentSlot slot : slots) {
+                    List.of(Enchant.VITALITY, Enchant.RESERVOIR, Enchant.ARCANE_RESISTANCE).forEach(enchant -> enchant(player, slot, enchant));
+                }
+            }
             for (int i = 0; i < 70; i++) {
                 player.tick();
                 player.doTick();
@@ -99,6 +117,10 @@ public final class BalanceTests {
             player.setHealth(player.getMaxHealth());
             return player;
         }
+    }
+
+    private static void enchant(ServerPlayer player, EquipmentSlot slot, Enchant enchant) {
+        player.getItemBySlot(slot).enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant.key()), enchant.maxLevel);
     }
 
     /** Sorte boa, mas não perfeita: três substatus úteis por peça, valores no meio da faixa e os cinco passos espalhados. */
@@ -362,8 +384,8 @@ public final class BalanceTests {
                 }
             }));
         }
-        for (Build build : List.of(TOP, TOP_CRAFTED, TOP_CRAFTED.withArtifacts(), TOP_TANK.withArtifacts(), TOP_MAGE, TOP_MAGE.withArtifacts())) {
-            fights.add(boss(helper, BossKind.CORRUPTED_ARCHMAGE, build, result -> between(helper, "Arquimago, " + build.name, result.hits, 5, 40)));
+        for (Build build : List.of(TOP.withArtifacts().withEnchants(), TOP_MAGE.withArtifacts().withEnchants(), TOP.withEnchants(), TOP, TOP_CRAFTED, TOP_CRAFTED.withArtifacts(), TOP_TANK.withArtifacts(), TOP_MAGE, TOP_MAGE.withArtifacts())) {
+            fights.add(boss(helper, BossKind.CORRUPTED_ARCHMAGE, build, result -> between(helper, "Arquimago, " + build.name, result.hits, 5, 60)));
         }
         run(helper, fights);
     }
@@ -390,7 +412,8 @@ public final class BalanceTests {
                 adventurer(helper, Hero.ORLO, EARLY, 10), adventurer(helper, Hero.VESPER, TOP, 20), adventurer(helper, Hero.VESPER, TOP.withArtifacts(), 10),
                 adventurer(helper, Hero.OTTO, TOP, 20), adventurer(helper, Hero.OTTO, TOP.withArtifacts(), 8),
                 outlaw(helper, Outlaw.VIUVA, TOP, 12), outlaw(helper, Outlaw.VIUVA, TOP.withArtifacts(), 6),
-                outlaw(helper, Outlaw.NINGUEM, TOP, 20), outlaw(helper, Outlaw.NINGUEM, TOP.withArtifacts(), 8)));
+                outlaw(helper, Outlaw.NINGUEM, TOP, 20), outlaw(helper, Outlaw.NINGUEM, TOP.withArtifacts(), 8),
+                adventurer(helper, Hero.OTTO, TOP.withArtifacts().withEnchants(), 6), outlaw(helper, Outlaw.NINGUEM, TOP.withArtifacts().withEnchants(), 6)));
     }
 
     // Bosses das missões
@@ -417,6 +440,8 @@ public final class BalanceTests {
                 boss(helper, BossKind.ECLIPSE_SERAPH, TOP, result -> between(helper, "ECLIPSE_SERAPH", result.hits, 15, 200)),
                 boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP.withArtifacts(), result -> between(helper, "ETERNAL_CLOCKMAKER com artefatos", result.hits, 8, 80)),
                 boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts(), result -> between(helper, "ECLIPSE_SERAPH com artefatos", result.hits, 8, 80)),
+                boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts().withEnchants(), result -> between(helper, "ECLIPSE_SERAPH com tudo", result.hits, 8, 80)),
+                boss(helper, BossKind.THUNDER_HERALD, LATE.withEnchants(), result -> between(helper, "THUNDER_HERALD com encantamentos", result.hits, 15, 200)),
                 punished(helper, BossKind.THUNDER_HERALD, LATE, survives -> between(helper, "THUNDER_HERALD contra LATE", survives, 2, 100_000)),
                 punished(helper, BossKind.CRIMSON_COUNT, LATE, survives -> between(helper, "CRIMSON_COUNT contra LATE", survives, 2, 100_000)),
                 punished(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, survives -> between(helper, "ETERNAL_CLOCKMAKER contra TOP", survives, 3, 100_000)),

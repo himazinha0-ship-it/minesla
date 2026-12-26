@@ -1,6 +1,7 @@
 package dev.minesla.rpg.combat;
 
 import dev.minesla.rpg.artifact.SetPowers;
+import dev.minesla.rpg.enchant.EnchantCombat;
 import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.registry.ModAttributes;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,7 +54,8 @@ public final class Criticals {
         }
         state.critical = state.forcedCritical || player.getRandom().nextDouble() < player.getAttributeValue(ModAttributes.CRIT_CHANCE);
         state.forcedCritical = false;
-        float amount = event.getAmount() * SetPowers.damage(player, event.getEntity(), event.getSource().is(MagicService.SPELL_DAMAGE));
+        float amount = event.getAmount() * SetPowers.damage(player, event.getEntity(), event.getSource().is(MagicService.SPELL_DAMAGE))
+                * EnchantCombat.damage(player, event.getEntity(), event.getSource());
         event.setAmount(state.critical ? amount * (float) (1 + player.getAttributeValue(ModAttributes.CRIT_DAMAGE)) : amount);
     }
 
@@ -72,5 +74,6 @@ public final class Criticals {
                     player.getSoundSource(), 0.8F, 1);
         }
         SetPowers.onHit(player, event.getEntity(), event.getNewDamage(), event.getSource().is(MagicService.SPELL_DAMAGE), critical);
+        EnchantCombat.onHit(player, event.getEntity(), event.getNewDamage(), event.getSource());
     }
 }

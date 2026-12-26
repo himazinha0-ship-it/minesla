@@ -14,6 +14,7 @@ import dev.minesla.rpg.client.combat.CombatAnimations;
 import dev.minesla.rpg.client.combat.CombatHud;
 import dev.minesla.rpg.client.combat.SkillTooltip;
 import dev.minesla.rpg.client.combat.SlashEffects;
+import dev.minesla.rpg.client.enchant.EnchantTooltip;
 import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.gear.TemperTooltip;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
@@ -120,6 +121,7 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ClientCombat::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
+        NeoForge.EVENT_BUS.addListener(EnchantTooltip::add);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
         NeoForge.EVENT_BUS.addListener(ArtifactTooltip::add);
         NeoForge.EVENT_BUS.addListener(SetTooltip::add);

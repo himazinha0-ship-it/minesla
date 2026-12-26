@@ -48,7 +48,7 @@ public final class StatService {
     }
 
     /** O XP depois do multiplicador da configuração. */
-    public static int scaled(int xp) {
+    public static int scaled(double xp) {
         return (int) Math.round(xp * MineslaConfig.XP_MULTIPLIER.get());
     }
 

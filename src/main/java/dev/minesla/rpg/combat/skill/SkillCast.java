@@ -18,7 +18,9 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -81,6 +83,23 @@ public abstract class SkillCast {
 
     static void impact(ServerPlayer player, Vec3 at, float shake, float radius, int color) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ImpactPayload(at, shake, radius, color));
+    }
+
+    /** Onde o jogador cabe perto do ponto, sem atravessar paredes e subindo um pouco se ele estiver dentro do chão. */
+    public static @Nullable Vec3 standingRoom(ServerPlayer player, Vec3 point) {
+        for (double up = 0; up <= 2; up += 0.5) {
+            Vec3 to = point.add(0, up, 0);
+            AABB body = player.getBoundingBox().move(to.subtract(player.position()));
+            if (player.level().noCollision(player, body) && isClear(player, player.getEyePosition(), body.getCenter())) {
+                return to;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isClear(ServerPlayer player, Vec3 from, Vec3 to) {
+        return player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
+                .getType() == HitResult.Type.MISS;
     }
 
     /** O ponto no chão a certa distância à frente do jogador. */
