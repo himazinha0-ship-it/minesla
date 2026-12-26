@@ -55,6 +55,9 @@ public final class QuestDungeonTests {
     private static final int FLOOR_Y = 60;
     private static final int GROUND_Y = 88;
 
+    /** O mundo dos testes continua de uma execução para a outra: cada uma usa um lugar novo, longe das ruínas da anterior. */
+    private static final int FRESH = 4000 + (int) (System.currentTimeMillis() / 1000 % 60_000) * 400;
+
     private QuestDungeonTests() {}
 
     @GameTest(template = PLATFORM, batch = "missao_everymove0", timeoutTicks = 6000)
@@ -241,7 +244,7 @@ public final class QuestDungeonTests {
         }
         ServerLevel level = helper.getLevel();
         DungeonTheme theme = themes().get(index / 2);
-        QuestDungeon dungeon = place(level, player, theme, 4000 + index * 400, 4000, index * 77L + 5);
+        QuestDungeon dungeon = place(level, player, theme, FRESH + index * 400, 4000, index * 77L + 5);
         waitFor(helper, dungeon, State.OPEN, () -> {
             helper.assertTrue(level.getBlockEntity(dungeon.altar()) instanceof AltarBlockEntity, theme + " sem altar");
             boolean chest = BlockPos.betweenClosedStream(dungeon.altar().offset(-14, 1, -14), dungeon.altar().offset(14, 1, 14))
@@ -303,7 +306,7 @@ public final class QuestDungeonTests {
     /** Do boss caído ao saque na tela: nada cai no chão, a missão fica pronta e o jogador sai. */
     @GameTest(template = PLATFORM, batch = "missao_vitoria", timeoutTicks = 1000000)
     public static void victoryEndsInTheLootScreen(GameTestHelper helper) {
-        win(helper, 9000, (player, dungeon) -> waitFor(helper, dungeon, State.COLLAPSING, () -> {
+        win(helper, 12_000, (player, dungeon) -> waitFor(helper, dungeon, State.COLLAPSING, () -> {
             helper.assertTrue(player.position().distanceTo(dungeon.exit()) < 2, "nao saiu: " + player.position());
             helper.assertTrue(player.containerMenu instanceof ChestMenu, "a tela do saque nao abriu");
             List<ItemStack> before = Spoils.of(player);
@@ -325,7 +328,7 @@ public final class QuestDungeonTests {
     /** Pular a cena, ou sair do jogo no meio dela, também deixa o jogador salvo e com o saque. */
     @GameTest(template = PLATFORM, batch = "missao_pular", timeoutTicks = 1000000)
     public static void skippingIsSafe(GameTestHelper helper) {
-        win(helper, 9600, (player, dungeon) -> later(helper, 90, () -> {
+        win(helper, 12_600, (player, dungeon) -> later(helper, 90, () -> {
             helper.assertTrue(Escape.isRunning(player), "a fuga nao comecou");
             player.hurt(player.damageSources().lava(), 5);
             helper.assertTrue(player.getHealth() == player.getMaxHealth(), "se feriu na cena");
@@ -343,7 +346,7 @@ public final class QuestDungeonTests {
     private static void win(GameTestHelper helper, int x, Won then) {
         ServerLevel level = helper.getLevel();
         withFighter(helper, Items.AIR, Items.AIR, player -> {
-            QuestDungeon dungeon = place(level, player, DungeonTheme.RUSTED_MINE, x, 4000, 11);
+            QuestDungeon dungeon = place(level, player, DungeonTheme.RUSTED_MINE, FRESH + x, 4000, 11);
             waitFor(helper, dungeon, State.OPEN, () -> {
                 Vec3 arena = dungeon.arena();
                 player.moveTo(arena.add(-6, 0, 0));
