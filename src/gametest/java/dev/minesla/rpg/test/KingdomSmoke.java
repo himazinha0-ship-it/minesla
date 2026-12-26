@@ -14,6 +14,8 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Passeio pelos reinos: cidade vista de cima, prédios por fora e por dentro. */
 final class KingdomSmoke {
@@ -23,6 +25,7 @@ final class KingdomSmoke {
 
     static void script(String name) {
         SmokeClient.prepareStudio();
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
         command(1, "effect give @s night_vision infinite 0 true");
@@ -41,35 +44,79 @@ final class KingdomSmoke {
                 for (int i = 1; i <= 5; i++) {
                     int index = i;
                     look(200, () -> above(sites.get(index), 0.5, -0.3, 95));
-                    shot(400, "cidade-" + i);
+                    SmokeClient.settle();
+                    shot(5, "cidade-" + i);
                     look(1, () -> landmark(sites.get(index), Landmark.TOWNS[index - 1]));
-                    shot(60, "cidade-" + i + "-especial");
+                    SmokeClient.settle();
+                    shot(5, "cidade-" + i + "-especial");
                     look(1, () -> street(sites.get(index)));
-                    shot(40, "cidade-" + i + "-rua");
+                    SmokeClient.settle();
+                    shot(5, "cidade-" + i + "-rua");
                 }
+            }
+            case "peso" -> {
+                // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
+                weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
+                weigh("rua", () -> street(sites.getFirst()));
+                weigh("centro", () -> landmark(sites.getFirst(), Landmark.GUILD_HQ));
+                weigh("alto", () -> above(sites.getFirst(), 0.5, 0.3, 60));
             }
             case "predios" -> {
                 for (Landmark landmark : Landmark.values()) {
                     if (landmark != Landmark.WALL_TOWER && !List.of(Landmark.TOWNS).contains(landmark)) {
                         look(1, () -> landmark(sites.getFirst(), landmark));
-                        shot(160, "predio-" + landmark.name().toLowerCase(Locale.ROOT));
+                        SmokeClient.settle();
+                        shot(5, "predio-" + landmark.name().toLowerCase(Locale.ROOT));
                     }
                 }
             }
             default -> {
                 look(1, () -> above(sites.getFirst(), 0.5, -0.12, 120));
-                shot(900, "capital-1-portao");
+                SmokeClient.settle();
+                shot(5, "capital-1-portao");
                 look(1, () -> above(sites.getFirst(), 0.5, 0.3, 90));
-                shot(600, "capital-2-centro");
+                SmokeClient.settle();
+                shot(5, "capital-2-centro");
                 look(1, () -> street(sites.getFirst()));
-                shot(200, "capital-3-rua");
+                SmokeClient.settle();
+                shot(5, "capital-3-rua");
                 look(1, () -> landmark(sites.getFirst(), Landmark.CASTLE));
-                shot(300, "capital-4-castelo");
+                SmokeClient.settle();
+                shot(5, "capital-4-castelo");
                 look(1, () -> landmark(sites.getFirst(), Landmark.GUILD_HQ));
-                shot(300, "capital-5-guilda");
+                SmokeClient.settle();
+                shot(5, "capital-5-guilda");
             }
         }
     }
+
+    private static void weigh(String name, Runnable go) {
+        long[] start = new long[2];
+        look(1, go);
+        step(40, () -> { });
+        SmokeClient.settle();
+        step(60, () -> {
+            start[0] = System.nanoTime();
+            start[1] = frames;
+        });
+        step(200, () -> {
+            var minecraft = Minecraft.getInstance();
+            var server = minecraft.getSingleplayerServer();
+            int blocks = 0;
+            var here = minecraft.player.chunkPosition();
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -8; z <= 8; z++) {
+                    blocks += minecraft.level.getChunk(here.x + x, here.z + z).getBlockEntities().size();
+                }
+            }
+            System.out.printf(Locale.ROOT, "[peso] %s: %.1f ms por quadro, tick %.1f ms, %d blocos especiais, %d MB, %s%n", name,
+                    (System.nanoTime() - start[0]) / 1e6 / (frames - start[1]), server.getAverageTickTimeNanos() / 1e6, blocks,
+                    (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20, minecraft.levelRenderer.getSectionStatistics());
+        });
+        shot(1, "peso-" + name);
+    }
+
+    private static long frames;
 
     private static void look(int wait, Runnable action) {
         step(wait, action);
@@ -90,8 +137,8 @@ final class KingdomSmoke {
         double x = site.minX() + lot.u() + lot.sizeU() / 2.0;
         double z = site.minZ() + lot.v() + lot.sizeV() / 2.0;
         int y = site.y() + lot.level();
-        double far = Math.max(lot.width(), lot.depth()) * 0.5 + 18;
-        SmokeClient.view(new Vec3(x + lot.facing().getStepX() * far + 14, y + 16 + far * 0.3, z + lot.facing().getStepZ() * far + 14),
+        double far = lot.depth() * 0.5 + 12 + lot.width() * 0.45;
+        SmokeClient.view(new Vec3(x + lot.facing().getStepX() * far + 9, y + 10 + far * 0.45, z + lot.facing().getStepZ() * far + 9),
                 BlockPos.containing(x, y + 8, z));
     }
 

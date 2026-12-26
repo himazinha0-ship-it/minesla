@@ -772,6 +772,25 @@ final class SmokeClient {
         STEPS.add(new Step(waitTicks, action));
     }
 
+    /** Espera o mundo em volta carregar e ser desenhado, até um minuto. */
+    static void settle() {
+        step(20, () -> settle(System.nanoTime(), 0));
+    }
+
+    private static void settle(long since, int tries) {
+        Minecraft minecraft = Minecraft.getInstance();
+        int reach = Math.min(minecraft.options.getEffectiveRenderDistance() - 1, 10);
+        ChunkPos here = minecraft.player.chunkPosition();
+        long missing = ChunkPos.rangeClosed(here, reach).filter(at -> !minecraft.level.getChunkSource().hasChunk(at.x, at.z)
+                && Math.hypot(at.x - here.x, at.z - here.z) < reach).count();
+        if (tries < 120 && (missing > 0 || !minecraft.levelRenderer.hasRenderedAllSections())) {
+            STEPS.addFirst(new Step(10, () -> settle(since, tries + 1)));
+        } else {
+            System.out.printf(Locale.ROOT, "[smoke] mundo pronto em %.1f s, %d pedacos%n", (System.nanoTime() - since) / 1e9,
+                    minecraft.level.getChunkSource().getLoadedChunksCount());
+        }
+    }
+
     static void command(int waitTicks, String command) {
         step(waitTicks, () -> Minecraft.getInstance().player.connection.sendCommand(command));
     }
