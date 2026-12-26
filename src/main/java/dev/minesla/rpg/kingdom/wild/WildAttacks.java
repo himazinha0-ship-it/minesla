@@ -31,6 +31,8 @@ public final class WildAttacks {
         put(WildKind.SNOW_TROLL, slash(3, 1, 40), overhead(4.5, 3, 1.4F), throwIce(1));
         put(WildKind.FROZEN_ZOMBIE, slash(1.8, 1, 20));
         put(WildKind.ICE_SPIDER, bite(1.6, 1), leap(1), spit(0.8F));
+
+        SolariaAttacks.fill(ATTACKS);
     }
 
     private WildAttacks() {}
@@ -44,7 +46,7 @@ public final class WildAttacks {
         return ATTACKS.getOrDefault(kind, List.of());
     }
 
-    private static WildAttack.Action at(int tick, BiConsumer<WildFight, LivingEntity> action) {
+    static WildAttack.Action at(int tick, BiConsumer<WildFight, LivingEntity> action) {
         return (fight, target, age) -> {
             if (age == tick) {
                 action.accept(fight, target);
@@ -52,7 +54,7 @@ public final class WildAttacks {
         };
     }
 
-    private static WildAttack strike(String animation, int length, int impact, int cooldown, double reach, double degrees, float strength,
+    static WildAttack strike(String animation, int length, int impact, int cooldown, double reach, double degrees, float strength,
             double push, SoundEvent sound) {
         return new WildAttack(animation, length, impact - 3, cooldown, 0, reach, at(impact, (fight, target) -> {
             fight.sound(sound, 0.8F, 0.9F);
@@ -60,7 +62,7 @@ public final class WildAttacks {
         }));
     }
 
-    private static WildAttack bite(double reach, float strength) {
+    static WildAttack bite(double reach, float strength) {
         return strike("bite", 16, BITE, 14, reach, 110, strength, 0.3, SoundEvents.FOX_BITE);
     }
 

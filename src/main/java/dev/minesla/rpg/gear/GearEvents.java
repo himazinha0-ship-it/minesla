@@ -23,6 +23,14 @@ public final class GearEvents {
         }
     }
 
+    /** Panos de Solária: cada peça diminui o dano de fogo. */
+    @SubscribeEvent
+    public static void onFireDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
+            event.setAmount(event.getAmount() * KingdomArmorItem.fireLeft(event.getEntity()));
+        }
+    }
+
     /** O Escudo Glacial segura parte do golpe e congela quem bateu de perto. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {

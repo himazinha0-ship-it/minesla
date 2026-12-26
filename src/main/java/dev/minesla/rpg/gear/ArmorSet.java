@@ -71,7 +71,7 @@ public final class ArmorSet {
         return new Bonus(attribute, new AttributeModifier(BONUS_ID, amount, Operation.ADD_VALUE));
     }
 
-    private static Bonus percent(Holder<Attribute> attribute, double amount) {
+    static Bonus percent(Holder<Attribute> attribute, double amount) {
         return new Bonus(attribute, new AttributeModifier(BONUS_ID, amount, Operation.ADD_MULTIPLIED_TOTAL));
     }
 

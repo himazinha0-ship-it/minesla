@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
@@ -142,6 +143,14 @@ public final class ModItems {
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
         ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
+
+        // Solária
+        ITEMS.registerItem("solar_scimitar", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 7, 1.8F, 0, true, ModItems::burn, properties));
+        ITEMS.registerItem("ember_glaive", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 11, 1.1F, 2, true, ModItems::burn, properties));
+        ITEMS.registerItem("spiced_skewer", KingdomFoodItem::spicedSkewer);
+        ITEMS.registerItem("golden_rice", KingdomFoodItem::goldenRice);
+        ITEMS.registerItem("date_sweet", KingdomFoodItem::dateSweet);
+
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
@@ -150,6 +159,10 @@ public final class ModItems {
 
     private static MobEffectInstance frost() {
         return new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true, true);
+    }
+
+    private static void burn(LivingEntity target, LivingEntity attacker) {
+        target.igniteForSeconds(2);
     }
 
     private static void boss(String name, OreMaterial repair, float damage, float speed, float reach, boolean sweeps) {

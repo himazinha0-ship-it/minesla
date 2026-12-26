@@ -2,10 +2,12 @@ package dev.minesla.rpg.kingdom.food;
 
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
@@ -42,9 +44,30 @@ public final class KingdomFoodItem extends Item {
                 .food(warm(2, 0.3F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
     }
 
+    /** Solária: comida temperada, que aumenta o dano corpo a corpo. */
+    public static KingdomFoodItem spicedSkewer(Properties properties) {
+        return new KingdomFoodItem(false, properties.food(spicy(8, 0.8F, 4, 1).usingConvertsTo(Items.STICK).build()));
+    }
+
+    public static KingdomFoodItem goldenRice(Properties properties) {
+        return new KingdomFoodItem(false, properties.stacksTo(16).food(spicy(9, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
+    }
+
+    public static KingdomFoodItem dateSweet(Properties properties) {
+        return new KingdomFoodItem(false, properties.food(spicy(4, 0.4F, 4, 0).fast().build()));
+    }
+
+    private static FoodProperties.Builder spicy(int nutrition, float saturation, int minutes, int amplifier) {
+        return effect(nutrition, saturation, ModEffects.ZEST, minutes, amplifier);
+    }
+
     private static FoodProperties.Builder warm(int nutrition, float saturation, int minutes, int amplifier) {
+        return effect(nutrition, saturation, ModEffects.WARMTH, minutes, amplifier);
+    }
+
+    private static FoodProperties.Builder effect(int nutrition, float saturation, Holder<MobEffect> effect, int minutes, int amplifier) {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                .effect(() -> new MobEffectInstance(ModEffects.WARMTH, minutes * MINUTE, amplifier), 1);
+                .effect(() -> new MobEffectInstance(effect, minutes * MINUTE, amplifier), 1);
     }
 
     @Override

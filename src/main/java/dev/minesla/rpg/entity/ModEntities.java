@@ -95,8 +95,11 @@ public final class ModEntities {
                     new WildAnimal(type, level, kind), MobCategory.CREATURE).sized(kind.width(), kind.height()).clientTrackingRange(10).build(kind.id())));
         }
         for (WildKind kind : WildKind.monsters()) {
-            WILD_MONSTERS.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.<WildMonster>of((type, level) ->
-                    new WildMonster(type, level, kind), MobCategory.MONSTER).sized(kind.width(), kind.height()).clientTrackingRange(8).build(kind.id())));
+            WILD_MONSTERS.put(kind, TYPES.register(kind.id(), () -> {
+                EntityType.Builder<WildMonster> builder = EntityType.Builder.<WildMonster>of((type, level) -> new WildMonster(type, level, kind),
+                        MobCategory.MONSTER).sized(kind.width(), kind.height()).clientTrackingRange(8);
+                return (kind.fireproof() ? builder.fireImmune() : builder).build(kind.id());
+            }));
         }
     }
 

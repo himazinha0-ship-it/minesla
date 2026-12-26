@@ -1,6 +1,7 @@
 package dev.minesla.rpg.gear;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -25,13 +26,19 @@ public final class KingdomWeaponItem extends Item {
 
     private final ItemLike repair;
     private final boolean sweeps;
-    private final Supplier<MobEffectInstance> mark;
+    private final BiConsumer<LivingEntity, LivingEntity> mark;
 
     /**
      * @param speed golpes por segundo
      * @param mark  efeito novo para cada golpe
      */
     public KingdomWeaponItem(ItemLike repair, float damage, float speed, float reach, boolean sweeps, Supplier<MobEffectInstance> mark,
+            Properties properties) {
+        this(repair, damage, speed, reach, sweeps, (target, attacker) -> target.addEffect(mark.get(), attacker), properties);
+    }
+
+    /** @param mark o que acontece com o alvo, que vem primeiro, a cada golpe de quem ataca */
+    public KingdomWeaponItem(ItemLike repair, float damage, float speed, float reach, boolean sweeps, BiConsumer<LivingEntity, LivingEntity> mark,
             Properties properties) {
         super(properties.durability(DURABILITY).rarity(Rarity.RARE).attributes(WeaponItem.attributes(damage, speed, reach)));
         this.repair = repair;
@@ -61,7 +68,7 @@ public final class KingdomWeaponItem extends Item {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.addEffect(mark.get(), attacker);
+        mark.accept(target, attacker);
         return true;
     }
 

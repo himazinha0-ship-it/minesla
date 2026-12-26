@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.wild;
 
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -19,18 +20,26 @@ public interface Wild extends GeoEntity {
             if (self.isDeadOrDying()) {
                 return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
             }
-            float speed = self.walkAnimation.speed();
-            WildKind.Body body = self.kind().body();
-            String name = "idle";
-            if (body == WildKind.Body.PENGUIN && self.isInWater()) {
-                name = "swim";
-            } else if (speed > 0.08F) {
-                name = body == WildKind.Body.BEAST && speed > 0.75F ? "run" : "walk";
-            }
-            return state.setAndContinue(RawAnimation.begin().thenLoop(name));
+            return state.setAndContinue(RawAnimation.begin().thenLoop(pose(self, self.kind().body())));
         });
         WildAttacks.of(mob.kind()).stream().map(WildAttack::animation).distinct()
                 .forEach(name -> controller.triggerableAnim(name, RawAnimation.begin().thenPlay(name)));
         controllers.add(controller);
+    }
+
+    private static String pose(Mob mob, WildKind.Body body) {
+        if (body == WildKind.Body.PENGUIN && mob.isInWater()) {
+            return "swim";
+        }
+        if (body == WildKind.Body.TOUCAN && !mob.onGround()) {
+            return "fly";
+        }
+        float speed = mob.walkAnimation.speed();
+        if (speed > 0.08F) {
+            return body.runs() && speed > 0.75F ? "run" : "walk";
+        }
+        // Sem alvo, a aranha espera enterrada; só as costas aparecem.
+        boolean hidden = body == WildKind.Body.DUNE_SPIDER && !mob.isAggressive() && mob.getBlockStateOn().is(BlockTags.SAND);
+        return hidden ? "buried" : "idle";
     }
 }
