@@ -3,6 +3,7 @@
 from gerar_dados import ASSETS, DATA, MOD, write
 import aventureiros
 import corte
+import dungeons_missao
 import pais_solaria
 import pais_trovalia
 import pais_umbralia
@@ -281,7 +282,7 @@ QUESTS = {
     "troll": dict(rank="C", type="hunt", target=TROLL, count=1),
     "stronghold": dict(rank="C", type="camp", foes=((BANDIT, 10),)),
     "trolls": dict(rank="B", type="hunt", target=TROLL, count=2),
-    "sober_boss": dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="no_potion", points=130, coins=550),
+    "sober_boss": dict(rank="B", type="hunt", target="#minesla:strong_bosses", count=1, rule="no_potion", points=130, coins=550),
     "nest": dict(rank="B", type="camp", foes=((TROLL, 1), (BEAR, 2), (WOLF, 5))),
     "trial_e": dict(rank="E", type="trial", minutes=5, foes=((UNDEAD, 6),)),
     "trial_d": dict(rank="D", type="trial", minutes=5, foes=((BANDIT, 6),)),
@@ -317,7 +318,7 @@ def foe(entity, count, boost=1, stage=0):
 def quests():
     every = {name: (NEVARIA, quest) for name, quest in QUESTS.items()}
     every.update({f"{country}_{name}": (country, row[0]) for country, land in ABROAD.items() for name, row in land.QUESTS.items()})
-    every.update({name: (country, quest) for country, name, quest in (*corte.quests(), *aventureiros.quests())})
+    every.update({name: (country, quest) for country, name, quest in (*corte.quests(), *aventureiros.quests(), *dungeons_missao.quests())})
     for name, (country, quest) in every.items():
         foes = {"foes": [foe(*row) for row in quest["foes"]]} if "foes" in quest else {}
         write({**({"country": country} if country else {}), **quest, **foes}, f"minesla/guild_quests/{name}.json")

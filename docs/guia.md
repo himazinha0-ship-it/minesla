@@ -489,6 +489,35 @@ Muitas salas têm um baú. Nas dungeons de salas, os becos sem saída guardam o 
 
 O cajado do tesouro é de Aprendiz no Overworld, Adepto no Nether e Mestre no End.
 
+### Dungeons das missões
+
+Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão na guilda. São duas por rank, do E ao S, e a entrada surge perto do lugar marcado quando você chega.
+
+| Rank | Dungeon | Boss | Vida | Dano base | O que esperar | Pontos e Coroas |
+| --- | --- | --- | --- | --- | --- | --- |
+| E | Mina Enferrujada | Capataz Enferrujado | 800 | 8 | Pedras que caem do teto e pedregulhos arremessados | 40 e 220 |
+| E | Covil dos Goblins | Rei Goblin | 850 | 8 | Bombas, um salto esmagador e três homúnculos | 40 e 220 |
+| D | Jardim Apodrecido | Matrona dos Fungos | 1.300 | 12 | Nuvens de esporos que ficam no chão e envenenam | 70 e 320 |
+| D | Prisão dos Condenados | Carrasco Sem Cabeça | 1.400 | 13 | Puxa você com um gancho e arremessa a própria cabeça | 70 e 320 |
+| C | Salão Congelado | Cavaleiro da Geada | 1.900 | 16 | Espinhos de gelo em linha e em anéis | 120 e 520 |
+| C | Ninho de Seda | Tecelã Rubra | 1.800 | 15 | Teias que prendem os pés, botes e aranhas | 120 e 520 |
+| B | Arsenal Abandonado | General de Ferro | 2.550 | 22 | Barragem de fogo e reforços na metade da vida | 200 e 850 |
+| B | Templo Afundado | Sumo Sacerdote Abissal | 2.450 | 21 | Gêiseres e um redemoinho que puxa | 200 e 850 |
+| A | Cidadela da Tempestade | Arauto do Trovão | 3.000 | 30 | Raios em linha e uma tempestade que segue você | 320 e 1.350 |
+| A | Mansão Carmesim | Conde Carmesim | 2.900 | 29 | Cortes rápidos que o curam e poças de sangue | 320 e 1.350 |
+| S | Relicário do Tempo | Relojoeiro Eterno | 3.400 | 38 | Ponteiros que varrem a sala e uma parada no tempo | 500 e 2.100 |
+| S | Santuário do Eclipse | Serafim do Eclipse | 3.500 | 40 | Ondas de sombra, orbes e um eclipse na sala inteira | 500 e 2.100 |
+
+- Cada guilda oferece uma dungeon por dia, do seu rank ou do anterior; a guilda central da capital oferece duas. Quem é rank F ainda não recebe nenhuma.
+- As salas trancam como nas outras dungeons, e quanto maior o rank, mais salas: de 3 no E a 7 no S. Os mobs têm a força do rank.
+- Do rank B em diante, os bosses são mais fortes que os seis bosses do mundo.
+- **Quando o boss cai, a dungeon desmorona.** Uma cena mostra a sua fuga até o lado de fora. Segure Espaço para pular.
+- O saque do boss e o do baú da sala dele aparecem em uma tela de baú. O que estava no chão e nos baús que você abriu vai junto. Os baús que ninguém abriu se perdem.
+- O saque fica guardado: se fechar a tela, morrer ou sair do jogo, use o aviso no chat ou o comando `/saque`.
+- Em grupo, cada um que lutou recebe o próprio saque. A missão vale para quem a pegou.
+- Se desistir da missão, a dungeon afunda depois que todos saírem. Depois da vitória, ela não volta e o altar não reacende.
+- No Pacífico, ela não aparece.
+
 ### Ruínas menores
 
 As ruínas não têm boss. Cada uma tem um baú comum e um gerador de mobs.
@@ -615,6 +644,25 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 
 O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
 
+As armas dos bosses das missões seguem as mesmas regras e usam habilidades que você já conhece:
+
+| Rank | Arma | Mãos | Dano | Golpes por segundo | Alcance extra | Habilidade | Conserta com |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E | Picareta do Capataz | Duas | 19 | 1 | +0,5 | Racha-Chão | Mithril |
+| E | Porrete Real | Duas | 25 | 0,75 | +0,5 | Terremoto | Mithril |
+| D | Foice de Esporos | Duas | 16,5 | 1,4 | +1 | Colheita | Oricalco |
+| D | Última Sentença | Duas | 28,5 | 0,8 | +0,75 | Racha-Chão | Oricalco |
+| C | Gelo Eterno | Duas | 19 | 1,4 | +1 | Onda Cortante | Sangrita |
+| C | Ferrão da Viúva | Uma | 12,5 | 2,6 | -0,25 | Golpe das Sombras | Sangrita |
+| B | Estandarte de Guerra | Duas | 26 | 1,15 | +2 | Redemoinho | Infernita |
+| B | Tridente das Marés | Duas | 23,5 | 1,3 | +1,75 | Empalar | Astralita |
+| A | Quebra-Céu | Duas | 23,5 | 1,45 | +0,5 | Investida da Tempestade | Astralita |
+| A | Florete Carmesim | Uma | 17 | 2,1 | +0,75 | Corte Relâmpago | Sangrita |
+| S | Ponteiro dos Minutos | Duas | 34 | 1,1 | +1,75 | Além do Horizonte | Astralita |
+| S | Lâmina do Eclipse | Duas | 27 | 1,5 | +1 | Rasgo no Ar | Vazionita |
+
+O Ferrão da Viúva vem em par: use um em cada mão.
+
 ## Os reinos
 
 O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. Cada direção é de um país, com biomas, clima, cidades, bichos, comidas e armas próprios. O Atlas mostra as fronteiras e as capitais desde o começo. No meio, até uns 1.000 blocos do centro, fica o mundo normal do jogo.
@@ -672,7 +720,7 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
 
 | Rank | Missões | Pontos por missão | Coroas |
 | --- | --- | --- | --- |
@@ -1022,6 +1070,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla aventureiro <nome>` | Traz um aventureiro para perto, por exemplo `otto` |
 | `/minesla procurado <nome>` | Traz um procurado para perto, por exemplo `incendio` |
 | `/minesla cacadores` | Manda caçadores de recompensa atrás de você |
+| `/minesla dungeon <nome>` | Dá a missão de uma dungeon e a faz surgir ao lado, por exemplo `rusted_mine` |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em seis abas: materiais, armas, armaduras, cajados, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).

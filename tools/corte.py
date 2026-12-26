@@ -209,7 +209,7 @@ def advanced(foes, condition, names):
     boss, abroad, hunt, legend_foe = names
     alone = ("Sozinho, vença os %1$s inimigos no ponto marcado, dentro do tempo.", "Alone, defeat all %1$s enemies at the marked spot before time runs out.")
     return {
-        "elite_boss": (dict(rank="A", type="hunt", target="#c:bosses", count=2, rule=rule, minutes=minutes, points=160, coins=500), boss[0], boss[1]),
+        "elite_boss": (dict(rank="A", type="hunt", target="#minesla:strong_bosses", count=2, rule=rule, minutes=minutes, points=160, coins=500), boss[0], boss[1]),
         "expedition": (dict(rank="A", type="camp", place="abroad", points=160, coins=500, foes=((BANDIT, 8), (BANDIT, 2, 2.5))), abroad[0], abroad[1]),
         "legend": (dict(rank="S", type="legend", points=300, coins=1000, foes=((hunter, 5, 1, 1), (hunter, 3, 1, 2), (rare, 1, 1, 2), (rare, 1, 4, 3), (helper, 3, 1, 3))), hunt[0], hunt[1:]),
         "trial_a": (dict(rank="A", type="trial", minutes=9, foes=((rare, 2, 1.3), (hunter, 4), (helper, 2))), ("Teste do rank A", "Rank A trial"), alone),

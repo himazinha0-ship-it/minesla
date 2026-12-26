@@ -76,13 +76,13 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
 
     /** Se aparece no mural comum da guilda. */
     boolean isPosted() {
-        return type != QuestType.TRIAL && story == 0 && !contract;
+        return type != QuestType.TRIAL && type != QuestType.DUNGEON && story == 0 && !contract;
     }
 
     int needed() {
         return switch (type) {
             case CAMP, TRIAL -> foes.stream().mapToInt(Foe::count).sum();
-            case RESCUE, PARCEL, TREASURE, BOUNTY -> 1;
+            case RESCUE, PARCEL, TREASURE, BOUNTY, DUNGEON -> 1;
             case LEGEND -> STAGES;
             default -> count;
         };

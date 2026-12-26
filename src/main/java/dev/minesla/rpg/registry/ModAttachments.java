@@ -10,7 +10,9 @@ import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
 import dev.minesla.rpg.stats.SpeedState;
 import com.mojang.serialization.Codec;
+import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -60,6 +62,13 @@ public final class ModAttachments {
                     .serialize(Discoveries.CODEC)
                     .copyOnDeath()
                     .sync((holder, viewer) -> holder == viewer, Discoveries.STREAM_CODEC)
+                    .build());
+
+    /** Saque das dungeons de missão que o jogador ainda não pegou. Salvo e mantido após a morte; só o servidor usa. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<ItemStack>>> SPOILS =
+            ATTACHMENTS.register("spoils", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
                     .build());
 
     /** Escolha da tecla de velocidade, salva com o jogador. Só o servidor usa. */

@@ -43,7 +43,19 @@ public final class BossShot extends Projectile {
         /** Leva o dono até onde cair. */
         HORIZON_SPEAR(0xC04CFF, 0xF4D8FF, 3.5, false),
         /** Flecha do Esqueleto Relampejante: ao cair, a faísca pega quem estiver perto. */
-        SPARK_ARROW(0xFFE23C, 0xFFFFD0, 2, false);
+        SPARK_ARROW(0xFFE23C, 0xFFFFD0, 2, false),
+        BOULDER(0xB08A60, 0xFFE8C8, 2.4, false),
+        BOMB(0xFF7A1E, 0xFFE09A, 3.0, false),
+        /** Cai e deixa uma nuvem de esporos. */
+        SPORE(0x9AC83C, 0xE8FF9A, 2.0, false),
+        SPORE_DART(0x9AC83C, 0xE8FF9A, 1.2, false),
+        WEB(0xE8DCE4, 0xFFFFFF, 1.4, false),
+        WATER(0x2FA8E0, 0xD0F8FF, 1.6, false),
+        GEAR(0xE8A83C, 0xFFF0C0, 1.4, false),
+        ECLIPSE(0x7A3CD0, 0xFFE0A0, 1.8, false),
+        FROST_WAVE(0x5FC8FF, 0xE6FAFF, 0, true),
+        BLOOD_WAVE(0xC01028, 0xFF8090, 0, true),
+        ECLIPSE_WAVE(0x7A3CD0, 0xFFE0A0, 0, true);
 
         private final int color;
         private final int light;
@@ -55,6 +67,11 @@ public final class BossShot extends Projectile {
             this.light = light;
             this.blast = blast;
             this.piercing = piercing;
+        }
+
+        /** Voa em arco e cai. */
+        boolean falls() {
+            return this == ROCK || this == BOULDER || this == BOMB || this == SPORE;
         }
 
         public int color() {
@@ -125,12 +142,18 @@ public final class BossShot extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        if (kind() == Kind.ROCK) {
+        if (kind().falls()) {
             setDeltaMovement(getDeltaMovement().subtract(0, LOB_GRAVITY, 0));
         }
         if (level().isClientSide) {
             level().addParticle(switch (kind()) {
                 case ROCK -> ParticleTypes.FLAME;
+                case BOULDER, WEB, GEAR -> ParticleTypes.WHITE_ASH;
+                case BOMB -> ParticleTypes.SMOKE;
+                case SPORE, SPORE_DART -> ParticleTypes.SPORE_BLOSSOM_AIR;
+                case WATER -> ParticleTypes.SPLASH;
+                case FROST_WAVE -> ParticleTypes.SNOWFLAKE;
+                case BLOOD_WAVE -> ParticleTypes.CRIMSON_SPORE;
                 case SPARK_ARROW -> ParticleTypes.ELECTRIC_SPARK;
                 default -> ParticleTypes.END_ROD;
             }, getX(), getY(0.5), getZ(), 0, 0, 0);
@@ -196,7 +219,9 @@ public final class BossShot extends Projectile {
     private void afflict(LivingEntity target) {
         switch (kind()) {
             case FIRE, ASH_WAVE, ROCK -> target.igniteForSeconds(3);
-            case ICE -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1, false, false, true));
+            case SPORE, SPORE_DART -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0, false, true, true));
+            case WEB -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
+            case ICE, FROST_WAVE -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1, false, false, true));
             default -> { }
         }
     }
@@ -211,6 +236,19 @@ public final class BossShot extends Projectile {
         }
         ServerLevel level = (ServerLevel) level();
         switch (kind()) {
+            case BOULDER, BOMB -> {
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.4, 0.2, 0.4, 0);
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.3, at.z, 10, 0.6, 0.2, 0.6, 0.02);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.0F);
+            }
+            case SPORE -> {
+                Hazard.spawn(owner, Hazard.Kind.SPORES, at, 6, damage * 0.35F);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.FUNGUS_BREAK, SoundSource.HOSTILE, 1.4F, 0.6F);
+            }
+            case WATER -> {
+                level.sendParticles(ParticleTypes.SPLASH, at.x, at.y, at.z, 40, 0.5, 0.3, 0.5, 0.2);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.0F, 1.2F);
+            }
             case ROCK -> {
                 level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 30, 0.6, 0.3, 0.6, 0);
                 level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.4, 0.2, 0.4, 0);

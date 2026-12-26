@@ -13,7 +13,9 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Acessórios 3D (0.9.2, pedido do Ever em 26/12/2026):** 20 aventureiros, 12 procurados e 3 caçadores com peças próprias, no corpo do jogador.
 - **Aventureiros vivos e títulos (0.9.3, pedido do Ever em 26/12/2026):** bolsa, trocas, armaduras, luta com cabeça, rendição; rank e títulos multiplicam
   por cima dos +500%; vida dos mobs em números e corações em uma fileira. Não conferido: som, multiplayer de verdade, Windows e o equilíbrio dos bosses
-  contra quem tem rank S. As dungeons de missão por rank estão sendo feitas no branch `claude/project-thread-us466g`.
+  contra quem tem rank S.
+- **Dungeons das missões (pedido do Ever em 26/12/2026):** 12 dungeons, 12 bosses e 12 armas, a fuga e o saque em tela de baú. Não conferido: som, multiplayer
+  de verdade, FPS em uma placa de vídeo, equilíbrio das lutas.
 - **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. Sai na próxima versão,
   junto com o rebalanceamento (`claude/rebalanceamento`), as dungeons de missão (`claude/project-thread-us466g`) e os artefatos (`claude/artefatos-e-critico`).
   Os artefatos vêm só dos baús das dungeons de missão, então só dão para ligar com os dois branches juntos (em `QuestDungeons.roll`); os bosses não os soltam.

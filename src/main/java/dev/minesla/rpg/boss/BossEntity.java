@@ -3,6 +3,7 @@ package dev.minesla.rpg.boss;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.TerrainBreaker;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.entity.BossShot;
 import dev.minesla.rpg.entity.Hazard;
 import dev.minesla.rpg.magic.MagicService;
@@ -150,7 +151,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     }
 
     /** Jogadores que estão participando da luta. */
-    List<ServerPlayer> fighters() {
+    public List<ServerPlayer> fighters() {
         return ((ServerLevel) level()).getPlayers(player -> player.isAlive() && player.canBeSeenAsEnemy()
                 && (arena == null ? player.distanceTo(this) < SIGHT : inArena(player.position())));
     }
@@ -285,7 +286,11 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     protected void approach(LivingEntity target) {
         turnTo(target.position(), 12);
         double distance = distanceTo(target) - getBbWidth() / 2;
-        double wanted = kind == BossKind.CORRUPTED_ARCHMAGE ? 9 : 2.6;
+        double wanted = switch (kind) {
+            case CORRUPTED_ARCHMAGE -> 9;
+            case ABYSSAL_PRIEST -> 6;
+            default -> 2.6;
+        };
         if (distance > wanted) {
             Vec3 before = new Vec3(xo, yo, zo);
             getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), phase() == 2 || rage > 0 ? 1.25 : 1);
@@ -454,7 +459,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         // Venenos não dizem de quem vieram: valem pelo jogador mais forte da luta.
         float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
                 : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level);
+        float toughness = kind.toughness * (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level);
         return super.hurt(source, Math.min(amount / toughness, getMaxHealth() * HIT_CAP));
     }
 
@@ -479,6 +484,14 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             if (altar != null && level.getBlockEntity(altar) instanceof AltarBlockEntity block) {
                 block.bossDefeated();
             }
+        }
+    }
+
+    /** Nas dungeons de missão nada cai no chão: o saque aparece na tela depois da fuga. */
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        if (altar == null || !kind.isQuest() || !QuestDungeons.victory(level, this, altar, source)) {
+            super.dropAllDeathLoot(level, source);
         }
     }
 
@@ -573,6 +586,16 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             case ASH_PRIESTESS -> SoundEvents.BLAZE_HURT;
             case VOID_GUARDIAN -> SoundEvents.WARDEN_HURT;
             case ASTRAL_SERPENT -> SoundEvents.ENDER_DRAGON_HURT;
+            case RUSTED_FOREMAN, IRON_GENERAL, ETERNAL_CLOCKMAKER -> SoundEvents.IRON_GOLEM_HURT;
+            case GOBLIN_KING -> SoundEvents.PIGLIN_BRUTE_HURT;
+            case FUNGAL_MATRON -> SoundEvents.WITCH_HURT;
+            case HEADLESS_EXECUTIONER -> SoundEvents.ZOMBIE_VILLAGER_HURT;
+            case FROST_KNIGHT -> SoundEvents.STRAY_HURT;
+            case SILK_WEAVER -> SoundEvents.SPIDER_HURT;
+            case ABYSSAL_PRIEST -> SoundEvents.ELDER_GUARDIAN_HURT_LAND;
+            case THUNDER_HERALD -> SoundEvents.BREEZE_HURT;
+            case CRIMSON_COUNT -> SoundEvents.EVOKER_HURT;
+            case ECLIPSE_SERAPH -> SoundEvents.WARDEN_HURT;
         };
     }
 
@@ -592,7 +615,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             if (boss.entityData.get(INTRO)) {
                 return state.setAndContinue(RawAnimation.begin().thenPlay("spawn"));
             }
-            String loop = boss.kind == BossKind.CORRUPTED_ARCHMAGE ? "float"
+            String loop = boss.kind.floats() ? "float"
                     : boss.walkAnimation.speed() > 0.08F ? "walk" : "idle";
             return state.setAndContinue(RawAnimation.begin().thenLoop(loop));
         });

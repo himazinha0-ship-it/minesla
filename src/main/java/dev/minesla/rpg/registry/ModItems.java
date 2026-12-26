@@ -120,6 +120,19 @@ public final class ModItems {
         boss("horizon_spear", OreMaterial.VOIDITE, 15.5F, 1.35F, 2, false);
         boss("void_fragment", OreMaterial.VOIDITE, 17.5F, 1.4F, 0.5F, true);
         boss("astral_fang", OreMaterial.ASTRALITE, 11, 2.6F, -0.25F, false);
+        // Dos bosses das missões, do rank E ao S.
+        boss("foremans_pick", OreMaterial.MITHRIL, 18, 1.0F, 0.5F, false);
+        boss("royal_club", OreMaterial.MITHRIL, 24, 0.75F, 0.5F, true);
+        boss("spore_sickle", OreMaterial.ORICHALCUM, 15.5F, 1.4F, 1, true);
+        boss("last_sentence", OreMaterial.ORICHALCUM, 27.5F, 0.8F, 0.75F, true);
+        boss("everfrost", OreMaterial.SANGRITE, 18, 1.4F, 1, true);
+        boss("widow_fang", OreMaterial.SANGRITE, 11.5F, 2.6F, -0.25F, false);
+        boss("warbanner", OreMaterial.INFERNITE, 25, 1.15F, 2, true);
+        boss("tide_trident", OreMaterial.ASTRALITE, 22.5F, 1.3F, 1.75F, false);
+        boss("skybreaker", OreMaterial.ASTRALITE, 22.5F, 1.45F, 0.5F, true);
+        boss("crimson_rapier", OreMaterial.SANGRITE, 16, 2.1F, 0.75F, false);
+        boss("minute_hand", OreMaterial.ASTRALITE, 33, 1.1F, 1.75F, true);
+        boss("eclipse_blade", OreMaterial.VOIDITE, 26, 1.5F, 1, true);
         // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
         ITEMS.registerItem("archmage_eye", properties -> new StaffItem(School.VOID, StaffItem.Tier.ARCHMAGE, properties),
                 new Item.Properties().rarity(Rarity.EPIC).fireResistant());

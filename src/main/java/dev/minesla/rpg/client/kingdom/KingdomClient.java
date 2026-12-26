@@ -57,6 +57,7 @@ public final class KingdomClient {
         NeoForge.EVENT_BUS.addListener(KingdomClient::drawPurse);
         NeoForge.EVENT_BUS.addListener(Climate::fog);
         NeoForge.EVENT_BUS.register(Cinema.class);
+        NeoForge.EVENT_BUS.register(EscapeScene.class);
         NeoForge.EVENT_BUS.addListener(TitleTag::draw);
     }
 

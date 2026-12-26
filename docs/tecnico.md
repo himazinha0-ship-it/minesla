@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -40,8 +40,9 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `gear` | Minérios, armas, armaduras e bônus de conjunto | `OreMaterial`, `WeaponType`, `ArmorSet` |
 | `magic` | Mana, escolas, magias e cajados | `Spell`, `SpellEffects`, `MagicService` |
 | `entity` | Projéteis, áreas de magia e perigos no chão | `SpellZone`, `Hazard`, `BossShot` |
-| `boss` | Os seis bosses e os golpes deles | `BossKind`, `BossMoves`, `BossEntity` |
+| `boss` | Os seis bosses do mundo, os doze das missões e os golpes deles | `BossKind`, `BossMoves`, `QuestBossMoves`, `BossEntity` |
 | `dungeon` | Geração das estruturas, salas trancadas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
+| `dungeon.quest` | Dungeons das missões: surgir, desmoronar, fuga e saque guardado | `QuestDungeons`, `QuestDungeon`, `Escape`, `Spoils`, `QuestCrew` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
 | `kingdom` | Progresso do jogador nos reinos, borda e proteção das cidades | `Journey`, `KingdomEvents` |
 | `kingdom.world` | Países, biomas, terreno, estradas e onde fica cada cidade | `KingdomMap`, `Country`, `Site` |
@@ -141,6 +142,13 @@ O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `
 2. Faça a animação em `gerar_chefes.py`, com o impacto no mesmo tick do código.
 3. Use `Hazard` para golpes no chão, porque ele já mostra o círculo de aviso.
 4. Veja o resultado com `-Proteiro=bosses:<id>`.
+
+### Criar uma dungeon de missão
+
+1. Em `tools/dungeons_missao.py`, adicione a linha com rank, boss, arma e habilidade, e a história. Saques e pagamento saem do rank.
+2. Faça o modelo do boss e da arma em `tools/chefes_missao.py` e os golpes em `QuestBossMoves`.
+3. Adicione o tema em `DungeonTheme`, os mobs em `QuestCrew` e a decoração em `QuestDecor`.
+4. Rode `gerar_chefes.py`, `gerar_dados.py` e `gerar_reinos.py`. Veja com `-Proteiro=missao:<tema>` e `-Proteiro=bosses:<boss>`.
 
 ### Criar um minério
 

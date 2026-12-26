@@ -2,6 +2,7 @@ package dev.minesla.rpg.dungeon;
 
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.mob.DungeonMob;
+import dev.minesla.rpg.dungeon.quest.QuestCrew;
 import dev.minesla.rpg.mob.MobKind;
 import dev.minesla.rpg.registry.ModBlocks;
 import java.util.ArrayList;
@@ -167,7 +168,7 @@ public final class SealBlockEntity extends BlockEntity {
         pause = 0;
         stalled = 0;
         RandomSource random = level.getRandom();
-        List<MobKind> kinds = new ArrayList<>(MobKind.of(theme));
+        List<MobKind> kinds = new ArrayList<>(QuestCrew.of(theme));
         Collections.shuffle(kinds, new Random(random.nextLong()));
         int count = MOBS_PER_WAVE + (shape == RoomShape.TOWER && wave == WAVES ? 1 : 0) + Math.min(MAX_EXTRA_MOBS, players.size() - 1);
         for (int i = 0; i < count; i++) {
@@ -179,6 +180,7 @@ public final class SealBlockEntity extends BlockEntity {
             mob.moveTo(spot.x, spot.y, spot.z, random.nextFloat() * 360, 0);
             mob.setPersistenceRequired();
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(worldPosition), MobSpawnType.STRUCTURE, null);
+            QuestCrew.fit(mob, theme);
             if (treasure && wave == WAVES && i == 0) {
                 mob.makeChampion();
             }

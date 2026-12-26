@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Gera os seis bosses (modelo, textura e animações) e as nove armas que eles usam e soltam.
+"""Gera os bosses (modelo, textura e animações) e as armas que eles usam e soltam. Os das missões vêm de ``chefes_missao.py``.
 
-Uso: python3 tools/gerar_chefes.py. Os cinco bosses de pé têm os mesmos ossos, então dividem as animações de
+Uso: python3 tools/gerar_chefes.py. Os bosses de pé têm os mesmos ossos, então dividem as animações de
 ``animations/boss.animation.json``. A Serpente é uma fileira de segmentos posicionados pelo jogo.
 Medidas em pixels (16 = 1 bloco), de frente para -z.
 """
 import math
 
+import chefes_missao
 from conteudo import BONE, BY_ID, DARK, GOLD, LEATHER, SCHOOLS, SILVER
+from corpo_chefe import C, PUPIL, Rig, skull
 from modelagem import Material, Model, held_display, ramp, save_json
 
 GRAVE = Material("grave", ramp("#1e2226", "#363c40", "#565e60", "#7c8682", "#a8b2a8"), "rock", veins="#4cf0a0")
@@ -28,9 +30,7 @@ STAR_SKIN = Material("star_skin", ramp("#0a1030", "#141e52", "#24347c", "#3c52a8
 STAR = Material("star", ramp("#5a90ff", "#a0ccff", "#e0f4ff", "#ffffff"), "glow", glow=True)
 IVORY = Material("ivory", ramp("#5c5878", "#918cb0", "#c4c0dc", "#e8e6f4", "#ffffff"), "bone")
 EYE = Material("eye", ramp("#8a7c8c", "#c8bcc8", "#ece4ec", "#ffffff"), "bone")
-PUPIL = Material("pupil", ramp("#000004", "#04020c", "#0a0618", "#140c28"), "glow", glow=True)
 RED = BY_ID["sangrite"].glow
-C = 8
 
 
 # Armas. Empunhadura perto de y = 2, ponta para cima.
@@ -199,53 +199,6 @@ WEAPONS = {f.__name__: f for f in (kings_ruin, archmage_eye, arcane_blade, forge
 
 
 # Bosses
-
-class Rig(Model):
-    """Corpo de pé. As medidas viram os ossos; ``both`` espelha a peça para o lado esquerdo."""
-
-    def __init__(self, leg, torso, shoulder, arm, hip):
-        super().__init__()
-        self.leg, self.torso, self.shoulder, self.arm, self.hip = leg, torso, shoulder, arm, hip
-        top = leg + torso
-        self.top = top
-        self.arm_top = top - 2
-        self.elbow = self.arm_top - arm * 0.5
-        self.hand = self.arm_top - arm
-        self.bones = {"root": (None, (0, 0, 0)), "body": ("root", (0, leg, 0)), "head": ("body", (0, top, 0)),
-                      "cape": ("body", (0, top - 1, 3))}
-        for side, x in (("right", -1), ("left", 1)):
-            self.bones[side + "Arm"] = ("body", (x * shoulder, self.arm_top, 0))
-            self.bones[side + "Fore"] = (side + "Arm", (x * shoulder, self.elbow, 0))
-            self.bones[side + "Hand"] = (side + "Fore", (x * shoulder, self.hand, 0))
-            self.bones[side + "Leg"] = ("root", (x * hip, leg, 0))
-            self.bones[side + "Shin"] = (side + "Leg", (x * hip, leg * 0.5, 0))
-
-    def both(self, start, end, material, part, rotation=None, origin=None):
-        self.mirror_x(start, end, material, rotation, origin, axis=0, bones=("right" + part, "left" + part))
-
-    def pair(self, start, end, material, bone, rotation=None, origin=None):
-        self.mirror_x(start, end, material, rotation, origin, axis=0, bones=(bone, bone))
-
-    def limb(self, x, low, high, width, material, part, depth=None):
-        depth = depth or width
-        self.both((-x - width / 2, low, -depth / 2), (-x + width / 2, high, depth / 2), material, part)
-
-    def on(self, bone, x, y, z, w, h, d, material, rotation=None, origin=None):
-        return self.center(x, y, z, w, h, d, material, rotation, origin, bone)
-
-
-def skull(r, y, size, eyes, jaw=True):
-    """Caveira de frente para -z, com a base em y."""
-    s = size
-    r.on("head", 0, y + s * 0.28, 0, s, s * 0.72, s, BONE)
-    if jaw:
-        r.on("head", 0, y, -s * 0.12, s * 0.72, s * 0.24, s * 0.7, BONE)
-        for i in range(-2, 3):
-            r.on("head", i * s * 0.13, y + s * 0.2, -s * 0.5, s * 0.08, s * 0.14, s * 0.06, BONE)
-    r.pair((-s * 0.36, y + s * 0.44, -s * 0.52), (-s * 0.1, y + s * 0.66, -s * 0.44), PUPIL, "head")
-    r.pair((-s * 0.29, y + s * 0.49, -s * 0.55), (-s * 0.17, y + s * 0.61, -s * 0.46), eyes, "head")
-    r.on("head", 0, y + s * 0.32, -s * 0.5, s * 0.1, s * 0.12, s * 0.06, PUPIL)
-
 
 def tomb_king():
     r = Rig(leg=26, torso=26, shoulder=14, arm=28, hip=6)
@@ -524,7 +477,7 @@ def animation(poses, loop=False, hold=False):
     return result
 
 
-REST = {part: R0 for part in ("root", "root.pos", "body", "head", "rightArm", "leftArm", "rightFore", "leftFore", "rightHand",
+REST = {part: R0 for part in ("root", "root.pos", "body", "head", "rightArm", "leftArm", "rightFore", "leftFore", "rightHand", "leftHand",
                               "rightLeg", "leftLeg", "rightShin", "leftShin", "cape")}
 IDLE_ARMS = {"rightArm": (-12, 0, 8), "leftArm": (-6, 0, -8), "rightFore": (-22, 0, 0), "leftFore": (-18, 0, 0)}
 STANCE = {"rightLeg": (14, 0, 5), "leftLeg": (-18, 0, -5), "rightShin": (8, 0, 0), "leftShin": (16, 0, 0)}
@@ -602,6 +555,32 @@ ANIMATIONS = {
                                          "root.pos": (0, 6, 0), "cape": (24, 0, 0)},
                           60: {"rightArm": (-70, 0, 80), "leftArm": (-70, 0, -80), "body": (-14, 0, 0), "head": (-24, 0, 0), "root.pos": (0, 8, 0), "cape": (32, 0, 0)},
                           72: READY}),
+    # Golpes dos bosses de missão.
+    "combo": animation({0: READY, 8: {**two(50, -70), "body": (0, -44, 0), "head": (0, 28, 0), **STANCE},  # 12, 22 e 34
+                        12: {**two(-40, -60), "body": (10, 40, 0), "head": (0, -24, 0), "rightHand": (30, 0, 0)},
+                        18: {**two(-54, -58), "body": (6, 52, 0), "head": (0, -30, 0), "rightHand": R0},
+                        22: {**two(44, -80), "body": (-2, -36, 0), "head": (0, 24, 0), "rightHand": (30, 0, 0)},
+                        30: {**two(0, -178), "body": (-26, 0, 0), "head": (8, 0, 0), "rightHand": R0, "root.pos": (0, 1, 0)},
+                        34: {**two(0, -40), "body": (40, 0, 0), "head": (-18, 0, 0), "root.pos": (0, -5, -4), "rightHand": (24, 0, 0)},
+                        41: {**two(0, -38), "body": (38, 0, 0), "root.pos": (0, -5, -4)}, 52: READY}),
+    "stomp": animation({0: READY, 12: {"rightLeg": (-84, 0, 0), "rightShin": (60, 0, 0), "body": (-16, 0, 0), "head": (-8, 0, 0), "rightArm": (-40, 0, 50),
+                                       "leftArm": (-40, 0, -50), "root.pos": (0, 2, 0)},  # 18
+                        15: {"rightLeg": (-92, 0, 0), "rightShin": (64, 0, 0), "body": (-20, 0, 0)},
+                        18: {"rightLeg": (-14, 0, 0), "rightShin": (14, 0, 0), "leftLeg": (20, 0, 0), "body": (30, 0, 0), "head": (-14, 0, 0), "rightArm": (-30, 0, 24),
+                             "leftArm": (-30, 0, -24), "root.pos": (0, -4, 0)},
+                        26: {"body": (28, 0, 0), "root.pos": (0, -4, 0)}, 38: READY}),
+    "dash": animation({0: READY, 11: {"rightArm": (40, 20, 20), "rightFore": (-50, 0, 0), "rightHand": (80, 0, 0), "leftArm": (-60, 20, 0), "body": (34, -20, 0),
+                                      "head": (-24, 16, 0), **STANCE, "root.pos": (0, -5, 0)},  # avança de 13 a 27
+                       15: {"rightArm": (-70, 50, 0), "rightHand": (70, 0, 0), "leftArm": (50, 0, -20), "body": (44, -10, 0), "head": (-34, 8, 0), "rightLeg": (-50, 0, 0),
+                            "leftLeg": (50, 0, 0), "cape": (60, 0, 0), "root.pos": (0, -5, 0)},
+                       26: {"rightArm": (-76, -50, 0), "rightHand": (60, 0, 0), "leftArm": (50, 0, -20), "body": (40, 30, 0), "head": (-30, -20, 0), "rightLeg": (46, 0, 0),
+                            "leftLeg": (-50, 0, 0), "cape": (60, 0, 0), "root.pos": (0, -5, 0)}, 42: READY}),
+    "flurry": animation({0: READY, 7: {"rightArm": (20, 14, 10), "rightFore": (-70, 0, 0), "rightHand": (90, 0, 0), "leftArm": (-94, 20, 0), "body": (6, -30, 0),
+                                       "head": (0, 24, 0), **STANCE},  # 10, 16, 22 e 28
+                         **{tick: {"rightArm": (-94, -20, 0), "rightFore": R0, "rightHand": (88, 0, 0), "leftArm": (20, 14, -10), "leftFore": (-70, 0, 0), "leftHand": (90, 0, 0),
+                                   "body": (14, 28, 0), "head": (0, -22, 0)} for tick in (10, 22)},
+                         **{tick: {"rightArm": (20, 14, 10), "rightFore": (-70, 0, 0), "rightHand": (90, 0, 0), "leftArm": (-94, 20, 0), "leftFore": R0, "leftHand": (88, 0, 0),
+                                   "body": (14, -28, 0), "head": (0, 22, 0)} for tick in (16, 28)}, 34: {"body": (12, -26, 0)}, 44: READY}),
 }
 
 SERPENT = {
@@ -613,10 +592,10 @@ SERPENT = {
 }
 
 if __name__ == "__main__":
-    for name, build in WEAPONS.items():
+    for name, build in {**WEAPONS, **chefes_missao.WEAPONS}.items():
         model, view = build()
         model.write_item(name, held_display(model, **view))
-    for name, build in BOSSES.items():
+    for name, build in {**BOSSES, **chefes_missao.BOSSES}.items():
         model = build()
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")

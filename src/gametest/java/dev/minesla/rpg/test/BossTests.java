@@ -65,7 +65,7 @@ public final class BossTests {
     private static final String PLATFORM = "platform";
     private static final int FLOOR = 22;
     /** Golpes que sempre alcançam quem fica parado. O giro da Serpente ("coil") pode passar em volta dele. */
-    private static final Set<String> MELEE = Set.of("slash", "slash_back", "thrust", "bite");
+    private static final Set<String> MELEE = Set.of("slash", "slash_back", "thrust", "bite", "combo", "flurry", "stomp");
 
     private static Item item(String name) {
         return BuiltInRegistries.ITEM.getOptional(Minesla.id(name)).orElseThrow(() -> new IllegalStateException(name));
@@ -181,7 +181,7 @@ public final class BossTests {
     }
 
     /** Um parry interrompe o golpe no meio do próprio tick dele. O boss precisa continuar a luta, também depois de salvo. */
-    private static void everyParry(GameTestHelper helper, BossKind kind) {
+    static void everyParry(GameTestHelper helper, BossKind kind) {
         floor(helper, FLOOR);
         whenTicking(helper, () -> withFighter(helper, Items.IRON_SWORD, Items.AIR, player -> {
             player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
@@ -247,7 +247,7 @@ public final class BossTests {
     }
 
     /** Cada golpe precisa funcionar e ferir quem ficou parado, ou ter o efeito próprio dele. */
-    private static void everyMove(GameTestHelper helper, BossKind kind) {
+    static void everyMove(GameTestHelper helper, BossKind kind) {
         floor(helper, FLOOR);
         whenTicking(helper, () -> withFighter(helper, Items.AIR, Items.AIR, player -> {
             // Vida de sobra: aqui só interessa saber se cada golpe acerta.
@@ -287,7 +287,7 @@ public final class BossTests {
         later(helper, end, () -> {
             String name = kind + " " + move.animation();
             helper.assertTrue(boss.isAlive(), name + ": o boss sumiu");
-            boolean summons = kind == BossKind.TOMB_KING && move.animation().equals("roar");
+            boolean summons = kind != BossKind.CORRUPTED_ARCHMAGE && kind != BossKind.ASTRAL_SERPENT && move.animation().equals("roar");
             boolean escapes = kind == BossKind.CORRUPTED_ARCHMAGE && move.animation().equals("roar");
             List<Mob> minions = helper.getLevel().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(40), BossMoves::isMinion);
             if (summons) {
@@ -452,6 +452,10 @@ public final class BossTests {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
         for (DungeonTheme theme : DungeonTheme.values()) {
+            if (theme.isQuest()) {
+                // Não nascem com o mundo: QuestDungeonTests cuida delas.
+                continue;
+            }
             String name = theme.getSerializedName();
             Structure structure = registry.get(Minesla.id(name));
             helper.assertTrue(structure instanceof DungeonStructure, "sem estrutura: " + name);

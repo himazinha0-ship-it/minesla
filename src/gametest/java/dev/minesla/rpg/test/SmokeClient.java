@@ -29,6 +29,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
@@ -103,6 +104,8 @@ final class SmokeClient {
             roomScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
+        } else if (script.startsWith("missao")) {
+            DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {
             KingdomSmoke.script(script);
         } else if (script.startsWith("nevaria")) {
@@ -460,7 +463,7 @@ final class SmokeClient {
         int index = 0;
         String only = System.getProperty("minesla.smoke").replaceFirst("bosses:?", "");
         for (BossKind kind : BossKind.values()) {
-            if (!only.isEmpty() && !only.equals(kind.id())) {
+            if (only.equals("missao") ? !kind.isQuest() : !only.isEmpty() && !List.of(only.split(",")).contains(kind.id())) {
                 continue;
             }
             double x = 0.5 + 45 * index++;
@@ -489,15 +492,18 @@ final class SmokeClient {
             }
         }
         step(1, () -> followBoss = false);
-        if (!only.isEmpty()) {
+        if (!only.isEmpty() && !only.equals("missao") && !only.equals("armas")) {
             return;
         }
         command(1, "gamemode creative");
-        String[] weapons = {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger", "horizon_spear",
-                "void_fragment", "astral_fang"};
+        String[] weapons = only.isEmpty()
+                ? new String[] {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger", "horizon_spear",
+                        "void_fragment", "astral_fang"}
+                : new String[] {"foremans_pick", "royal_club", "spore_sickle", "last_sentence", "everfrost", "widow_fang", "warbanner",
+                        "tide_trident", "skybreaker", "crimson_rapier", "minute_hand", "eclipse_blade"};
         for (int i = 0; i < weapons.length; i++) {
             double x = 0.5 + 14 * i;
-            scene(x, "minesla:" + weapons[i], weapons[i].equals("astral_fang") ? "minesla:astral_fang" : "air", "~ ~ ~5", "~1.6 ~ ~6");
+            scene(x, "minesla:" + weapons[i], weapons[i].endsWith("_fang") ? "minesla:" + weapons[i] : "air", "~ ~ ~5", "~1.6 ~ ~6");
             step(1, () -> {
                 studio = new Vec3(x + 6, -57, 2);
                 studioYaw = 85;
@@ -920,6 +926,19 @@ final class SmokeClient {
         STEPS.add(new Step(waitTicks, action));
     }
 
+    /** Só segue quando a condição valer, conferida a cada meio segundo por até um minuto. */
+    static void until(BooleanSupplier ready) {
+        step(10, () -> until(ready, 120));
+    }
+
+    private static void until(BooleanSupplier ready, int left) {
+        if (!ready.getAsBoolean() && left > 0) {
+            STEPS.addFirst(new Step(10, () -> until(ready, left - 1)));
+        } else if (left == 0) {
+            System.out.println("[smoke] desisti de esperar");
+        }
+    }
+
     /** Espera o mundo em volta carregar e ser desenhado, até um minuto. */
     static void settle() {
         step(20, () -> settle(System.nanoTime(), 0));
@@ -960,7 +979,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*|atlas");
+        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*|atlas|missao.*");
     }
 
     private static void tick() {
