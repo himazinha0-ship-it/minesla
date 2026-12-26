@@ -65,6 +65,11 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
                 head.setScaleY(size);
                 head.setScaleZ(size);
             });
+            // O tatu enrolado é outra forma, no lugar do corpo.
+            getBone("ball").ifPresent(ball -> {
+                ball.setHidden(!mob.isHidden());
+                getBone("body").ifPresent(body -> body.setHidden(mob.isHidden()));
+            });
             // A carga do camelo é só dos adultos.
             getBone("pack").ifPresent(pack -> pack.setHidden(mob.isBaby()));
         }

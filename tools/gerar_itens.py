@@ -8,6 +8,7 @@ from modelagem import Material, Model, held_display, noise, object_display, pain
 import itens_trovalia as trovalia
 import itens_realeza
 import itens_solaria
+import itens_cindaria
 from conteudo import (BONE, BY_ID, DARK, FUR, GOLD, ICE, LEATHER, METALS, NEVARIA, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
 
 C = 8  # centro
@@ -653,7 +654,7 @@ if __name__ == "__main__":
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     # Cada país depois de Nevária fica em um arquivo próprio.
-    for country in (itens_solaria, itens_realeza):
+    for country in (itens_solaria, itens_realeza, itens_cindaria):
         for name, (build, hand) in country.WEAPONS.items():
             model, size = build()
             model.write_item(name, held_display(model, size, size * 0.8, hand))

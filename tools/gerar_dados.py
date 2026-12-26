@@ -9,6 +9,7 @@ from pathlib import Path
 
 import itens_realeza as realeza
 import dados_solaria as solaria
+import dados_cindaria as cindaria
 import dungeons_missao as missao
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
@@ -115,6 +116,8 @@ def recipes():
         "result": {"id": MOD + "fruit_juice", "count": 1}}, "minecraft:melon_slice")
     solaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
                                                                       "result": {"id": MOD + name, "count": 1}}, unlock))
+    cindaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
+                                                                       "result": {"id": MOD + name, "count": 1}}, unlock))
     # Umbrália. A batata separa a sopa do ensopado de cogumelos do jogo.
     for name, unlock, count, items in (("mushroom_soup", "red_mushroom", 1, ["red_mushroom", "brown_mushroom", "potato", "bowl"]),
                                        ("purple_jelly", "slime_ball", 2, ["slime_ball", "sweet_berries", "sugar"]),
@@ -246,6 +249,7 @@ UMBRALIA_WILD = {
                     [("glowstone_dust", 1, 2, 0.4), ("redstone", 1, 2, 0.4), ("minesla:mana_crystal", 1, 1, 0.15)]),
 }
 WILD |= UMBRALIA_WILD
+WILD |= cindaria.WILD
 
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
@@ -461,6 +465,7 @@ KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # 
 KINGDOM_SKILLS |= solaria.SKILLS
 KINGDOM_SKILLS |= realeza.SKILLS
 KINGDOM_SKILLS |= {"umbral_scythe": "reap", "nightfang": "backstab"}
+KINGDOM_SKILLS |= cindaria.SKILLS
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -489,7 +494,8 @@ def tags():
         tag(f"item/{kind}s", *[f"{MOD}{ore.id}_{kind}" for ore in METALS])
     for piece, slot in SLOTS.items():
         tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}",
-            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}")
+            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}",
+            f"{MOD}{cindaria.GUARD}_{piece}")
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
     tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", f"#{MOD}weapon/kingdom", namespace="minesla")
@@ -513,7 +519,7 @@ def tags():
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED, *missao.ONE_HANDED)],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED, *missao.ONE_HANDED, *cindaria.ONE_HANDED)],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -595,6 +601,7 @@ KINGDOM_TEXT |= {
 }
 KINGDOM_TEXT |= solaria.WEAPON_TEXT
 KINGDOM_TEXT |= realeza.TEXTS
+KINGDOM_TEXT |= cindaria.WEAPON_TEXT
 BOSS_TEXT |= missao.WEAPON_TEXT
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
@@ -705,7 +712,7 @@ DUNGEON_NAMES = {
 
 
 def lang():
-    text = {**OTHER, **ATLAS, **solaria.TEXT}
+    text = {**OTHER, **ATLAS, **solaria.TEXT, **cindaria.TEXT}
     text.update({f"dungeon.minesla.{name}": value for name, value in DUNGEON_NAMES.items()})
     for ore in ORES:
         text[f"block.minesla.{ore.id}_ore"] = (f"Minério de {ore.pt}", f"{ore.en} Ore")
@@ -735,6 +742,7 @@ def lang():
         text[f"item.minesla.nevaria_guard_{piece}"] = (f"{pt} da Guarda de Nevária", f"Nevaria Guard {en}")
         text[f"item.minesla.trovalia_guard_{piece}"] = (f"{pt} da Guarda de Trovália", f"Trovalia Guard {en}")
         text.update(solaria.guard_text(piece, pt, en))
+        text.update(cindaria.guard_text(piece, pt, en))
         text[f"item.minesla.umbralia_guard_{piece}"] = (f"{'Capuz' if piece == 'helmet' else pt} da Guarda de Umbrália", f"Umbralia Guard {'Hood' if piece == 'helmet' else en}")
     for name, (pt, en, *_) in {**MOB_NAMES, **WILD}.items():
         text[f"entity.minesla.{name}"] = (pt, en)
@@ -761,6 +769,8 @@ if __name__ == "__main__":
     mob_loot()
     wild_loot()
     wild_tags()
+    cindaria.tags(tag)
+    cindaria.spawns(write)
     structures()
     worldgen()
     tags()

@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.wild;
 
 import dev.minesla.rpg.registry.ModEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +52,10 @@ public final class WildAnimal extends Animal implements Wild {
     /** O caracol fica na casca por este tempo, que recomeça a cada golpe, e lá só um quinto do dano passa. */
     private static final int SHELL_TICKS = 100;
     private static final float SHELL_DAMAGE = 0.2F;
+    /** Enrolado, o tatu quase não se fere. Ele também se enrola, por menos tempo, quando alguém corre a esta distância. */
+    private static final float ROLLED_DAMAGE = 0.1F;
+    private static final double STARTLED = 4.5;
+    private static final int STARTLED_TICKS = 50;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WildKind kind;
@@ -132,6 +138,18 @@ public final class WildAnimal extends Animal implements Wild {
         return isHidden() || super.isImmobile();
     }
 
+    private void closeShell(int ticks) {
+        shell = Math.max(shell, ticks);
+        entityData.set(HIDDEN, true);
+        getNavigation().stop();
+    }
+
+    /** Os animais do jogo procuram grama e luz, que no Nether não existem. */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return kind.livesInTheNether() ? 0 : super.getWalkTargetValue(pos, level);
+    }
+
     private boolean swims() {
         return kind == WildKind.PENGUIN;
     }
@@ -141,6 +159,10 @@ public final class WildAnimal extends Animal implements Wild {
         super.aiStep();
         if (shell > 0 && --shell == 0) {
             entityData.set(HIDDEN, false);
+        }
+        if (!level().isClientSide && kind == WildKind.BASALT_ARMADILLO && isAlive() && tickCount % 5 == 0
+                && level().getNearestPlayer(getX(), getY(), getZ(), STARTLED, each -> each.isSprinting() && !each.isSpectator()) != null) {
+            closeShell(STARTLED_TICKS);
         }
         Vec3 motion = getDeltaMovement();
         if (glides() && !onGround() && motion.y < 0) {
@@ -189,12 +211,10 @@ public final class WildAnimal extends Animal implements Wild {
             return false;
         }
         boolean shielded = isHidden() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        boolean hurt = super.hurt(source, shielded ? amount * SHELL_DAMAGE : amount);
+        boolean hurt = super.hurt(source, shielded ? amount * (kind == WildKind.BASALT_ARMADILLO ? ROLLED_DAMAGE : SHELL_DAMAGE) : amount);
         if (hurt && !level().isClientSide) {
             if (kind.hasShell() && isAlive()) {
-                shell = SHELL_TICKS;
-                entityData.set(HIDDEN, true);
-                getNavigation().stop();
+                closeShell(SHELL_TICKS);
             }
             if (kind == WildKind.SILVER_HERON && onGround()) {
                 setDeltaMovement(getDeltaMovement().add(0, 0.75, 0));

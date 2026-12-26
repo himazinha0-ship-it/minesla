@@ -107,8 +107,11 @@ public final class ModEntities {
             if (kind == WildKind.WIND_HORSE) {
                 continue;
             }
-            WILD_ANIMALS.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.<WildAnimal>of((type, level) ->
-                    new WildAnimal(type, level, kind), MobCategory.CREATURE).sized(kind.width(), kind.height()).clientTrackingRange(10).build(kind.id())));
+            WILD_ANIMALS.put(kind, TYPES.register(kind.id(), () -> {
+                EntityType.Builder<WildAnimal> builder = EntityType.Builder.<WildAnimal>of((type, level) -> new WildAnimal(type, level, kind),
+                        MobCategory.CREATURE).sized(kind.width(), kind.height()).clientTrackingRange(10);
+                return (kind.fireproof() ? builder.fireImmune() : builder).build(kind.id());
+            }));
         }
         for (WildKind kind : WildKind.monsters()) {
             WILD_MONSTERS.put(kind, TYPES.register(kind.id(), () -> {

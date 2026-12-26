@@ -57,6 +57,10 @@ final class WildFightGoal extends Goal {
         if (!fight.isAttacking()) {
             mob.getLookControl().setLookAt(target, 30, 30);
             WildKind kind = ((Wild) mob).kind();
+            if (mob instanceof WildMonster monster && monster.swim() != null && monster.swim().move(target)) {
+                fight.tick(target);
+                return;
+            }
             if (kind.flies()) {
                 fight.circle(target);
             } else if (kind.keepsAway() && fight.distanceTo(target) <= SHOOTING && mob.hasLineOfSight(target)) {

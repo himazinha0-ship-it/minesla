@@ -15,6 +15,9 @@ public final class ModTags {
     /** Chão em que os animais dos reinos nascem. */
     public static final TagKey<Block> ANIMALS_SPAWN_ON = TagKey.create(Registries.BLOCK, Minesla.id("animals_spawn_on"));
 
+    /** Chão do Nether em que os bichos de Cindária nascem. */
+    public static final TagKey<Block> CINDARIA_SPAWN_ON = TagKey.create(Registries.BLOCK, Minesla.id("cindaria_spawn_on"));
+
     private ModTags() {}
 
     public static TagKey<Item> item(String path) {

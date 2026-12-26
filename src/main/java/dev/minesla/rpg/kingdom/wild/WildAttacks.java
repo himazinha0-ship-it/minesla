@@ -55,6 +55,7 @@ public final class WildAttacks {
         put(WildKind.STORM_CREEPER, burst());
         SolariaAttacks.fill(ATTACKS);
         ATTACKS.putAll(UmbraliaAttacks.table());
+        ATTACKS.putAll(CindariaAttacks.table());
     }
 
     private WildAttacks() {}

@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.food;
 
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -106,6 +107,24 @@ public final class KingdomFoodItem extends Item {
         return meal(ModEffects.SECOND_WIND, nutrition, saturation, minutes, amplifier);
     }
 
+    // Cindária
+
+    public static KingdomFoodItem emberSteak(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.fireResistant().food(ashen(9, 0.8F, 4, 1).build()));
+    }
+
+    public static KingdomFoodItem stuffedPepper(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.stacksTo(16).fireResistant().food(ashen(8, 0.7F, 5, 2).build()));
+    }
+
+    public static KingdomFoodItem charcoalBread(Properties properties) {
+        return new KingdomFoodItem(false, false, properties.fireResistant().food(ashen(6, 0.6F, 4, 0).build()));
+    }
+
+    private static FoodProperties.Builder ashen(int nutrition, float saturation, int minutes, int amplifier) {
+        return meal(ModEffects.ASHEN_SKIN, nutrition, saturation, minutes, amplifier);
+    }
+
     private static FoodProperties.Builder meal(Holder<MobEffect> effect, int nutrition, float saturation, int minutes, int amplifier) {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
                 .effect(() -> new MobEffectInstance(effect, minutes * MINUTE, amplifier), 1);
@@ -135,6 +154,10 @@ public final class KingdomFoodItem extends Item {
         if (food != null) {
             PotionContents.addPotionTooltip(food.effects().stream().map(FoodProperties.PossibleEffect::effect).toList(), tooltip::add, 1,
                     context.tickRate());
+            // Este efeito não muda atributo nenhum, então o jogo não mostraria o quanto ele vale.
+            food.effects().stream().map(FoodProperties.PossibleEffect::effect).filter(effect -> effect.is(ModEffects.ASHEN_SKIN)).forEach(effect ->
+                    tooltip.add(Component.translatable("tooltip.minesla.fire_ward", Math.round(AshenSkinEffect.ward(effect.getAmplifier()) * 100))
+                            .withStyle(ChatFormatting.BLUE)));
         }
     }
 }

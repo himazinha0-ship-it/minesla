@@ -39,6 +39,12 @@ public interface Wild extends GeoEntity {
         float speed = mob.walkAnimation.speed();
         WildKind.Body body = mob.kind().body();
         boolean inTheAir = !mob.onGround() && !mob.isInWater();
+        if (body == WildKind.Body.BAT) {
+            return "fly";
+        }
+        if (body == WildKind.Body.LAVA_SERPENT && mob.isInLava()) {
+            return "swim";
+        }
         if (body == WildKind.Body.PENGUIN && mob.isInWater()) {
             return "swim";
         }

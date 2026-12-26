@@ -4,6 +4,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
+import dev.minesla.rpg.kingdom.food.AshenSkinEffect;
 import dev.minesla.rpg.kingdom.food.SecondWindEffect;
 import dev.minesla.rpg.kingdom.food.LucidityEffect;
 import dev.minesla.rpg.kingdom.food.WarmthEffect;
@@ -46,6 +47,9 @@ public final class ModEffects {
 
     /** Comidas de Umbrália: 5% de mana máxima por nível, até 15%. */
     public static final DeferredHolder<MobEffect, LucidityEffect> LUCIDITY = EFFECTS.register("lucidity", LucidityEffect::new);
+
+    /** Comidas de Cindária: seguram 15% do dano de fogo e lava por nível, até 45%. */
+    public static final DeferredHolder<MobEffect, AshenSkinEffect> ASHEN_SKIN = EFFECTS.register("ashen_skin", AshenSkinEffect::new);
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

@@ -18,6 +18,7 @@ import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -251,18 +252,20 @@ public final class NevariaTests {
         }));
     }
 
-    /** Cada bicho nasce em algum bioma de Nevária e nenhum na cidade. */
+    /** Cada bicho nasce em algum bioma e nenhum em uma cidade. */
     @GameTest(template = PLATFORM, batch = "nevaria4")
     public static void biomesDecideWhereTheySpawn(GameTestHelper helper) {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         Set<WildKind> found = EnumSet.noneOf(WildKind.class);
-        for (KingdomBiome biome : KingdomBiome.values()) {
+        // Todos os biomas, porque os bichos do Nether nascem nos do próprio jogo.
+        for (Biome biome : biomes) {
+            boolean city = Arrays.stream(KingdomBiome.values()).anyMatch(each -> each.isCity() && biomes.get(each.key) == biome);
             for (WildKind kind : WildKind.values()) {
                 EntityType<?> type = ModEntities.wild(kind);
                 MobCategory category = kind.temper().isAnimal() ? MobCategory.CREATURE : MobCategory.MONSTER;
                 helper.assertTrue(type.getCategory() == category, "categoria de " + kind);
-                if (biomes.getOrThrow(biome.key).getMobSettings().getMobs(category).unwrap().stream().anyMatch(entry -> entry.type == type)) {
-                    helper.assertTrue(!biome.isCity(), kind + " nasce na cidade");
+                if (biome.getMobSettings().getMobs(category).unwrap().stream().anyMatch(entry -> entry.type == type)) {
+                    helper.assertFalse(city, kind + " nasce na cidade");
                     found.add(kind);
                 }
             }

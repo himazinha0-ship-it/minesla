@@ -62,7 +62,12 @@ public enum WildKind {
     NIGHT_PANTHER(Temper.HOSTILE, Body.PANTHER, 0.9F, 1.1F, 32, 6, 0.33, Voice.CAT, 0.5F, 0x201A34, 0xB866FF),
     AWAKENED_TREE(Temper.TERRITORIAL, Body.TREE, 1.6F, 4.2F, 170, 12, 0.18, Voice.WOOD, 0.5F, 0x392A3C, 0x8A58C6),
     FUNGAL_ZOMBIE(Temper.HOSTILE, Body.FUNGAL, 0.6F, 1.95F, 30, 4, 0.22, Voice.ZOMBIE, 0.65F, 0x5E6C50, 0x9658C8),
-    MARSH_WITCH(Temper.HOSTILE, Body.WITCH, 0.6F, 1.95F, 30, 4, 0.24, Voice.WITCH, 0.8F, 0x283E3A, 0x86D828);
+    MARSH_WITCH(Temper.HOSTILE, Body.WITCH, 0.6F, 1.95F, 30, 4, 0.24, Voice.WITCH, 0.8F, 0x283E3A, 0x86D828),
+
+    // Cindária, nos biomas do Nether
+    BASALT_ARMADILLO(Temper.PEACEFUL, Body.ARMADILLO, 0.9F, 0.9F, 26, 0, 0.19, Voice.LIZARD, 0.6F, 0x504C56, 0xFF8C1C),
+    ASH_BAT(Temper.HOSTILE, Body.BAT, 0.9F, 0.8F, 18, 4.5, 0.34, Voice.BAT, 0.6F, 0x242124, 0xA8A0A2),
+    LAVA_SERPENT(Temper.HOSTILE, Body.LAVA_SERPENT, 1.6F, 1.5F, 180, 13, 0.26, Voice.SERPENT, 0.5F, 0x1E161C, 0xFF7414);
 
     public enum Temper {
         /** Foge quando apanha. */
@@ -92,7 +97,10 @@ public enum WildKind {
 
         // Umbrália
         DEER("wild_deer"), OWL("wild_owl"), TOAD("wild_toad"), SNAIL("wild_snail"), SHADOW("wild_shadow"), PANTHER("wild_panther"), TREE("wild_tree"),
-        FUNGAL("wild_fungal"), WITCH("wild_witch");
+        FUNGAL("wild_fungal"), WITCH("wild_witch"),
+
+        // Cindária
+        ARMADILLO("wild_armadillo"), BAT("wild_bat"), LAVA_SERPENT("wild_lava_serpent");
 
         private final String animations;
 
@@ -146,7 +154,11 @@ public enum WildKind {
         FOX(SoundEvents.FOX_AMBIENT, SoundEvents.FOX_HURT, SoundEvents.FOX_DEATH),
         PARROT(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH),
         SILVERFISH(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH),
-        HUSK(SoundEvents.HUSK_AMBIENT, SoundEvents.HUSK_HURT, SoundEvents.HUSK_DEATH);
+        HUSK(SoundEvents.HUSK_AMBIENT, SoundEvents.HUSK_HURT, SoundEvents.HUSK_DEATH),
+
+        // Cindária
+        BAT(SoundEvents.BAT_AMBIENT, SoundEvents.BAT_HURT, SoundEvents.BAT_DEATH),
+        SERPENT(SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT, SoundEvents.BLAZE_DEATH);
 
         final @Nullable SoundEvent ambient;
         final SoundEvent hurt;
@@ -231,26 +243,36 @@ public enum WildKind {
     }
 
     boolean flies() {
-        return this == TOUCAN || this == STORM_FALCON || this == OWL;
+        return this == TOUCAN || this == STORM_FALCON || this == OWL || this == ASH_BAT;
     }
 
     /** Vive em bando, e todos respondem quando um apanha. */
     boolean hunts() {
-        return this == ICE_WOLF || this == HYENA;
+        return this == ICE_WOLF || this == HYENA || this == ASH_BAT;
     }
 
     /** O mais forte do país: raro, com saque e XP maiores. */
     boolean rare() {
-        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE;
+        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE || this == LAVA_SERPENT;
     }
 
     public boolean fireproof() {
-        return this == EMBER_SCORPION || this == FIRE_LION;
+        return this == EMBER_SCORPION || this == FIRE_LION || livesInTheNether();
+    }
+
+    /** Bichos de Cindária: nascem nos biomas do Nether, onde não há céu nem dia. */
+    public boolean livesInTheNether() {
+        return this == BASALT_ARMADILLO || this == ASH_BAT || this == LAVA_SERPENT;
+    }
+
+    /** Nada na lava e volta para ela: veja {@link LavaSwim}. */
+    boolean swimsInLava() {
+        return this == LAVA_SERPENT;
     }
 
     /** Os que não cabem ou não fazem sentido em cavernas. */
     boolean onlyUnderTheSky() {
-        return hunts() || rare() || flies() || this == ELECTRIC_BOAR;
+        return !livesInTheNether() && (hunts() || rare() || flies() || this == ELECTRIC_BOAR);
     }
 
     /** Luta de longe e recua de quem chega perto. */
@@ -273,7 +295,7 @@ public enum WildKind {
 
     /** Animais que se fecham na casca em vez de fugir. */
     boolean hasShell() {
-        return this == GIANT_SNAIL;
+        return this == GIANT_SNAIL || this == BASALT_ARMADILLO;
     }
 
     /** Raio, em blocos, em que um bicho territorial ataca quem entra. */

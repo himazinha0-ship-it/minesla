@@ -8,6 +8,7 @@ import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
+import dev.minesla.rpg.gear.CindariaWeaponItem;
 import dev.minesla.rpg.gear.GearFocus;
 import dev.minesla.rpg.gear.KingdomArmorItem;
 import dev.minesla.rpg.gear.KingdomSet;
@@ -158,7 +159,7 @@ public final class ModItems {
             DeferredHolder<ArmorMaterial, ArmorMaterial> armor = ARMOR.register(set.id(), set::armor);
             for (ArmorItem.Type type : ARMOR_PIECES) {
                 ITEMS.registerItem(set.id() + "_" + type.getName(), properties -> new KingdomArmorItem(set, armor, type, properties),
-                        new Item.Properties().rarity(Rarity.RARE));
+                        set.fireproof() ? new Item.Properties().rarity(Rarity.RARE).fireResistant() : new Item.Properties().rarity(Rarity.RARE));
             }
         }
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
@@ -198,6 +199,15 @@ public final class ModItems {
         ITEMS.registerItem("mushroom_soup", KingdomFoodItem::mushroomSoup);
         ITEMS.registerItem("purple_jelly", KingdomFoodItem::purpleJelly);
         ITEMS.registerItem("berry_wine", KingdomFoodItem::berryWine);
+
+        // Cindária
+        ITEMS.registerItem("forge_hammer", properties ->
+                new CindariaWeaponItem(CindariaWeaponItem.Edge.EMBERS, 19.5F, 0.8F, 0.25F, false, properties.fireResistant()));
+        ITEMS.registerItem("cinder_blade", properties ->
+                new CindariaWeaponItem(CindariaWeaponItem.Edge.SEAR, 9.75F, 1.7F, 0, true, properties.fireResistant()));
+        ITEMS.registerItem("ember_steak", KingdomFoodItem::emberSteak);
+        ITEMS.registerItem("stuffed_pepper", KingdomFoodItem::stuffedPepper);
+        ITEMS.registerItem("charcoal_bread", KingdomFoodItem::charcoalBread);
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
