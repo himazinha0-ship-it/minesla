@@ -51,7 +51,9 @@ public final class KingdomClient {
             event.registerEntityRenderer(ModEntities.BANDIT.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.ADVENTURER.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.VILLAIN.get(), context -> cast(new PersonRenderer(context)));
+            event.registerEntityRenderer(ModEntities.SOLDIER.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.CARRIAGE.get(), CarriageRenderer::new);
+            event.registerEntityRenderer(ModEntities.WAGON.get(), WagonRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener(KingdomClient::tick);
         NeoForge.EVENT_BUS.addListener(KingdomClient::drawPurse);
@@ -183,6 +185,9 @@ public final class KingdomClient {
                     case TARGET -> AtlasIcon.TARGET;
                     case ADVENTURER -> AtlasIcon.ADVENTURER;
                     case HOME -> AtlasIcon.CITY;
+                    case CARAVAN -> AtlasIcon.CARAVAN;
+                    case POST -> AtlasIcon.POST;
+                    case WAR -> AtlasIcon.WAR;
                 }, mark.dimension())).toList());
     }
 

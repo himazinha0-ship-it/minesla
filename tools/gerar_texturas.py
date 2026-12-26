@@ -216,6 +216,9 @@ ATLAS_ICONS = [
     "...kkk...|...kwk...|...kwk...|...kwk...|...kwk...|...kkk...|...kwk...|...kwk...|...kkk...",
     "...kkk...|.kkwwwkk.|.kwkkkwk.|kwkkwkkwk|kwkwwwkwk|kwkkwkkwk|.kwkkkwk.|.kkwwwkk.|...kkk...",
     "......kkk|.....kwwk|....kwwk.|.kkkwwk..|.kwwwk...|..kwwk...|.kwkwwk..|kwk.kkk..|kk.......",
+    ".........|.kkkkk...|kwwwwwk..|kwswswkk.|kwswswkwk|kkkkkkkkk|kwkkkkwk.|.kwk.kwk.|..k...k..",
+    "..kkkkk..|..kwwwwk.|..kwwwwwk|..kwwwwk.|..kkkkk..|..kwk....|..kwk....|.kkwkk...|.kkkkk...",
+    "kk.....kk|kwk...kwk|.kwk.kwk.|..kwkwk..|...kwk...|..kwkwk..|kkwk.kwkk|.kwk.kwk.|kk.....kk",
 ]
 
 

@@ -4,6 +4,8 @@ import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Contracts;
+import dev.minesla.rpg.kingdom.border.BorderData;
+import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.ShopKind;
@@ -74,6 +76,31 @@ public final class Guild {
         }
         offers.addAll(contracts(player, clerk));
         offers.addAll(dungeons(player, clerk));
+        offers.addAll(wars(player, clerk));
+        return offers;
+    }
+
+    /** Em guerra, até duas missões para ajudar o país; depois de perder uma, até duas para reerguê-lo. */
+    private static List<Quest> wars(ServerPlayer player, Resident clerk) {
+        Journey journey = Journey.get(player);
+        long day = Journey.today(player);
+        Country country = clerk.site().country();
+        BorderData data = BorderData.of(player.serverLevel());
+        String wanted = data.war() != null && data.war().involves(country) ? "front" : data.isRebuilding(country) ? "rebuild" : "none";
+        List<String> pool = new ArrayList<>();
+        QuestDef.all().forEach((id, def) -> {
+            if (def.war().equals(wanted) && def.rank().ordinal() <= journey.rank() && find(player, id).isEmpty() && journey.count(taken(clerk, id), day) == 0) {
+                pool.add(id);
+            }
+        });
+        java.util.Collections.shuffle(pool, new java.util.Random(clerk.site().seed() + clerk.id() * 53L + day * 32452843));
+        List<Quest> offers = new ArrayList<>();
+        for (String id : pool.subList(0, Math.min(pool.size(), 2))) {
+            Quest quest = prepare(player, clerk, id, RandomSource.create(day * 41 + id.hashCode() + clerk.id()));
+            if (quest != null) {
+                offers.add(quest);
+            }
+        }
         return offers;
     }
 
@@ -301,6 +328,9 @@ public final class Guild {
         }
         Journey.change(player, before -> before.counted(rewards, 1, day));
         pay(player, quest, clerk.site().country());
+        if (def.war().equals("front")) {
+            Wars.helped(player, clerk.site().country());
+        }
         int xp = StatService.scaled(quest.guildRank().questXp);
         StatService.addXp(player, xp);
         player.sendSystemMessage(Component.translatable("message.minesla.quest_xp", xp).withStyle(ChatFormatting.AQUA));

@@ -41,6 +41,10 @@ public final class Palette {
         this.under = under;
     }
 
+    public Country country() {
+        return country;
+    }
+
     public static Palette of(Country country) {
         return ALL.computeIfAbsent(country, Palette::create);
     }

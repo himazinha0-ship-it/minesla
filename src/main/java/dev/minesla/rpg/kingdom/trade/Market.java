@@ -34,7 +34,11 @@ public final class Market extends SavedData {
     private static final Factory<Market> FACTORY = new Factory<>(Market::new, Market::load);
 
     private final Map<String, Float> pressure = new HashMap<>();
+    /** O humor de um país depois de uma guerra ou durante uma festa, somado a todos os preços dele. */
+    private final Map<Country, Mood> moods = new HashMap<>();
     private long day;
+
+    private record Mood(float change, long until) {}
 
     public static Market of(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
@@ -48,6 +52,11 @@ public final class Market extends SavedData {
         market.day = tag.getLong("day");
         CompoundTag saved = tag.getCompound("pressure");
         saved.getAllKeys().forEach(key -> market.pressure.put(key, saved.getFloat(key)));
+        for (Country country : Country.values()) {
+            if (tag.contains("mood_" + country.id())) {
+                market.moods.put(country, new Mood(tag.getFloat("mood_" + country.id()), tag.getLong("until_" + country.id())));
+            }
+        }
         return market;
     }
 
@@ -57,6 +66,10 @@ public final class Market extends SavedData {
         pressure.forEach(saved::putFloat);
         tag.put("pressure", saved);
         tag.putLong("day", day);
+        moods.forEach((country, mood) -> {
+            tag.putFloat("mood_" + country.id(), mood.change);
+            tag.putLong("until_" + country.id(), mood.until);
+        });
         return tag;
     }
 
@@ -68,6 +81,7 @@ public final class Market extends SavedData {
         float back = RECOVERY * Math.max(0, today - day);
         pressure.replaceAll((key, value) -> Mth.approach(value, 0, back));
         pressure.values().removeIf(value -> value == 0);
+        moods.values().removeIf(mood -> mood.until <= today);
         day = today;
         setDirty();
     }
@@ -91,7 +105,8 @@ public final class Market extends SavedData {
             return 1;
         }
         float local = rules.local.getOrDefault(country, Map.of()).getOrDefault(item, 0) / 100F;
-        return 1 + Mth.clamp(local + pressure.getOrDefault(key(country, item), 0F), -SWING, SWING);
+        float mood = moods.containsKey(country) ? moods.get(country).change : 0;
+        return 1 + Mth.clamp(local + mood + pressure.getOrDefault(key(country, item), 0F), -SWING, SWING);
     }
 
     public int price(Country country, ShopStock.Line line) {
@@ -104,6 +119,18 @@ public final class Market extends SavedData {
 
     public static boolean isStable(ResourceLocation item) {
         return rules.stable.contains(item);
+    }
+
+    /** Deixa tudo mais caro ou mais barato em um país por alguns dias. Como tudo aqui, não passa de {@link #SWING}. */
+    public void setMood(Country country, float change, int days) {
+        moods.put(country, new Mood(change, day + days));
+        setDirty();
+    }
+
+    /** Uma carga que chegou, ou que se perdeu, muda o preço daquele item ali. */
+    public void shift(Country country, ResourceLocation item, float change) {
+        pressure.merge(key(country, item), change, (before, more) -> Mth.clamp(before + more, -SWING * 2, SWING * 2));
+        setDirty();
     }
 
     /** Anota uma troca. */

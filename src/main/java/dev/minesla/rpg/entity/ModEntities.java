@@ -9,6 +9,8 @@ import dev.minesla.rpg.decor.TrainingDummy;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.kingdom.adventure.Villain;
+import dev.minesla.rpg.kingdom.border.Soldier;
+import dev.minesla.rpg.kingdom.border.Wagon;
 import dev.minesla.rpg.kingdom.people.Bandit;
 import dev.minesla.rpg.kingdom.people.Carriage;
 import dev.minesla.rpg.kingdom.people.Citizen;
@@ -27,6 +29,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -97,6 +100,12 @@ public final class ModEntities {
             () -> EntityType.Builder.<Carriage>of(Carriage::new, MobCategory.MISC).sized(3, 3.2F).noSave().noSummon().fireImmune()
                     .clientTrackingRange(8).updateInterval(20).build("carriage"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Soldier>> SOLDIER = TYPES.register("soldier",
+            () -> person(Soldier::new, MobCategory.MISC).noSave().noSummon().build("soldier"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Wagon>> WAGON = TYPES.register("wagon",
+            () -> EntityType.Builder.<Wagon>of(Wagon::new, MobCategory.MISC).sized(2.2F, 2.4F).passengerAttachments(new Vec3(0, 1.05, 1.15)).noSave().noSummon()
+                    .fireImmune().clientTrackingRange(7).updateInterval(1).build("wagon"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = TYPES.register("seat",
             () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.1F, 0.1F).passengerAttachments(0).noSave().noSummon().fireImmune()
                     .clientTrackingRange(5).updateInterval(20).build("seat"));
@@ -156,6 +165,7 @@ public final class ModEntities {
             event.put(BANDIT.get(), Bandit.attributes().build());
             event.put(ADVENTURER.get(), Fighter.attributes().build());
             event.put(VILLAIN.get(), Fighter.attributes().build());
+            event.put(SOLDIER.get(), Fighter.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
             WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
             event.put(WIND_HORSE.get(), WindHorse.attributes().build());

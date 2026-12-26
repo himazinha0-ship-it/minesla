@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -81,6 +82,11 @@ public final class KingdomMap {
     private final Site lone;
     private final List<Site> sites = new ArrayList<>();
     private final Map<Country, List<Site>> byCountry = new EnumMap<>(Country.class);
+    private final List<Outpost> outposts;
+    private final List<Route> routes;
+    /** As duas estradas de cada posto. */
+    private final Map<Integer, Road> borderRoads = new HashMap<>();
+    private final Map<Country, List<Road>> roads = new EnumMap<>(Country.class);
     /** Onde os portais de Estelária chegam nas ilhas de fora. */
     private final Map<Direction, BlockPos> landings = new ConcurrentHashMap<>();
     /** Lugares de missão já escolhidos, para reabrir o balcão não medir o terreno de novo. */
@@ -103,7 +109,110 @@ public final class KingdomMap {
         for (Country country : Country.LANDS) {
             byCountry.put(country, found.get(country.ordinal()));
             sites.addAll(found.get(country.ordinal()));
+            roads.put(country, roadsOf(country));
         }
+        outposts = java.util.stream.IntStream.range(0, Country.LANDS.size()).parallel().mapToObj(index -> outpost(sampler, index)).toList();
+        for (Outpost post : outposts) {
+            post.countries().forEach(country -> borderRoads.put(key(post, country), survey(sampler, post, country)));
+        }
+        routes = outposts.stream().map(post -> new Route(post, sites(post.first()).getFirst(), road(post, post.first()),
+                sites(post.second()).getFirst(), road(post, post.second()))).toList();
+    }
+
+    /** Da capital até a beira do país e até cada cidade. */
+    private List<Road> roadsOf(Country country) {
+        List<Site> cities = byCountry.get(country);
+        Site from = cities.getFirst();
+        List<Road> found = new ArrayList<>();
+        for (int i = 0; i < cities.size(); i++) {
+            double endX = i == 0 ? country.worldX(Country.NEUTRAL_RADIUS, 0) : cities.get(i).x();
+            double endZ = i == 0 ? country.worldZ(Country.NEUTRAL_RADIUS, 0) : cities.get(i).z();
+            // Cada estrada faz as próprias curvas.
+            found.add(new Road(seed + country.ordinal() * 1000L + i, from.x(), from.z(), endX, endZ));
+        }
+        return List.copyOf(found);
+    }
+
+    /** O lugar mais plano e seco da faixa neutra entre dois vizinhos, mais ou menos no meio das duas capitais. */
+    private Outpost outpost(Climate.Sampler sampler, int index) {
+        Country first = Country.LANDS.get(index);
+        Country second = Country.LANDS.get((index + 1) % Country.LANDS.size());
+        int signX = first.dirX + second.dirX;
+        int signZ = first.dirZ + second.dirZ;
+        int reach = Outpost.HALF + Outpost.MARGIN / 2;
+        Outpost best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int away = 2000; away <= 3200; away += 40) {
+            for (int side = -110; side <= 110; side += 55) {
+                int x = signX * (away + side) & ~15;
+                int z = signZ * (away - side) & ~15;
+                double sum = 0;
+                double squares = 0;
+                int wet = 0;
+                for (int i = -2; i <= 2; i++) {
+                    for (int j = -2; j <= 2; j++) {
+                        double height = height(sampler, x + i * reach / 2, z + j * reach / 2);
+                        wet += height < 63 ? 1 : 0;
+                        height = Math.max(height, 58);
+                        sum += height;
+                        squares += height * height;
+                    }
+                }
+                double mean = sum / 25;
+                double score = squares / 25 - mean * mean + wet * 12 + Math.max(0, mean - 95) * 6 + Math.abs(away - 2600) * 0.01;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new Outpost(index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z);
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Os quatro postos de fronteira; nenhum fora do mundo normal. */
+    public List<Outpost> outposts() {
+        return outposts;
+    }
+
+    public static List<Outpost> outposts(ServerLevel level) {
+        KingdomMap map = of(level);
+        return map == null ? List.of() : map.outposts;
+    }
+
+    /** O caminho das caravanas que passa por aquele posto. */
+    public Route route(Outpost post) {
+        return routes.get(post.index());
+    }
+
+    /** As estradas dentro do país. */
+    List<Road> roads(Country country) {
+        return roads.get(country);
+    }
+
+    /** A estrada da capital daquele país até o portão dele no posto. */
+    Road road(Outpost post, Country country) {
+        return borderRoads.get(key(post, country));
+    }
+
+    private static int key(Outpost post, Country country) {
+        return post.index() * 10 + country.ordinal();
+    }
+
+    private Road survey(Climate.Sampler sampler, Outpost post, Country country) {
+        List<Site> cities = sites(country);
+        BlockPos gate = post.doorstep(country);
+        return new Road(Hash.mix(seed, 900 + post.index(), country.ordinal()), cities.getFirst().x(), cities.getFirst().z(), gate.getX() + 0.5, gate.getZ() + 0.5)
+                .graded((x, z) -> {
+                    if (post.distance(x, z) <= Outpost.MARGIN) {
+                        return post.y();
+                    }
+                    for (Site site : cities) {
+                        if (site.distance(x, z) <= Site.MARGIN) {
+                            return site.y();
+                        }
+                    }
+                    return height(sampler, x, z);
+                });
     }
 
     /** O Nether e o End: uma capital só, sempre bem no centro. */
@@ -114,6 +223,8 @@ public final class KingdomMap {
         biomes = new Holder[KingdomBiome.values().length];
         biomes[city.ordinal()] = lookup.getOrThrow(city.key);
         vanilla = new Holder[0][];
+        outposts = List.of();
+        routes = List.of();
         lone = new Site(country, 0, 0, y, 0, Hash.mix(this.seed, 20, country.ordinal()));
         sites.add(lone);
         byCountry.put(country, List.of(lone));
@@ -198,6 +309,12 @@ public final class KingdomMap {
         }
         Country country = Country.at(x, z);
         if (country == null) {
+            // Em volta de um posto, cada metade tem o clima do seu país e, como nas cidades, nenhuma árvore.
+            for (Outpost post : outposts) {
+                if (post.distance(x, z) < Outpost.MARGIN + 12) {
+                    return biomes[KingdomBiome.city(post.sideOf(x, z)).ordinal()];
+                }
+            }
             return original;
         }
         for (Site site : byCountry.get(country)) {

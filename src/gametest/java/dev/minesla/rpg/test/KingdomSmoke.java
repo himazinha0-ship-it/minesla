@@ -125,6 +125,26 @@ final class KingdomSmoke {
                 }
             }
             case "moveis" -> furniture();
+            case "caravanas" -> BorderSmoke.caravans();
+            case "guerra" -> BorderSmoke.war();
+            case "postos" -> {
+                command(1, "time set 4000");
+                for (int i = 0; i < 4; i++) {
+                    int each = i;
+                    look(1, () -> post(each, -62, 46, 58, 0, 2, -2));
+                    settle();
+                    shot(5, "posto-" + i + "-alto");
+                }
+                look(1, () -> post(0, 6, 4, -44, 0, 6, -20));
+                settle();
+                shot(5, "posto-portao");
+                look(1, () -> post(0, 18, 4, -14, -12, 4, 4));
+                shot(20, "posto-patio");
+                look(1, () -> post(0, -2, 9, 6, -14, 2, 20));
+                shot(20, "posto-feira");
+                look(1, () -> post(0, -11, 3, -13, -19, 1, -4));
+                shot(20, "posto-quartel");
+            }
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -192,6 +212,14 @@ final class KingdomSmoke {
                 SmokeClient.view(Vec3.atCenterOf(at).add(-18, 12, 14), at.above(3));
             });
         }
+    }
+
+    /** Uma vista em blocos do desenho do posto de fronteira. */
+    private static void post(int index, int x, int y, int z, int toX, int toY, int toZ) {
+        var level = Minecraft.getInstance().getSingleplayerServer().overworld();
+        var post = KingdomMap.outposts(level).get(index);
+        System.out.println("[reino] " + post);
+        SmokeClient.view(Vec3.atCenterOf(post.at(x, y, z)), post.at(toX, toY, toZ));
     }
 
     /** Uma vista em blocos contados do centro da capital e da altura das ruas. */

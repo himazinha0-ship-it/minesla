@@ -8,6 +8,7 @@ public final class MineslaConfig {
     public static final ModConfigSpec.DoubleValue DUEL_DAMAGE;
     public static final ModConfigSpec.IntValue NEARBY_PEOPLE;
     public static final ModConfigSpec.BooleanValue PROTECT_CITIES;
+    public static final ModConfigSpec.IntValue WAR_CHANCE;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -24,6 +25,9 @@ public final class MineslaConfig {
         PROTECT_CITIES = builder
                 .comment("Se ninguem pode quebrar nem colocar blocos nas cidades dos reinos, fora do modo criativo.")
                 .define("protegerCidades", true);
+        WAR_CHANCE = builder
+                .comment("Chance, em %, de dois paises vizinhos entrarem em guerra a cada 7 dias do jogo. 0 desliga as guerras.")
+                .defineInRange("chanceDeGuerra", 15, 0, 100);
         SPEC = builder.build();
     }
 

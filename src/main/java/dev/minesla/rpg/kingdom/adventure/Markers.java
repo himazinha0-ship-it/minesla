@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.adventure;
 
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Journeyer.Task;
+import dev.minesla.rpg.kingdom.border.Borders;
 import dev.minesla.rpg.kingdom.court.LordHouses;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
@@ -83,6 +84,7 @@ final class Markers {
                 marks.add(new Mark(Icon.HOME, Component.translatable("marker.minesla.house"), house.getX(), house.getZ(), GOLD, site.country().dimension));
             }
         }
+        marks.addAll(Borders.marks(level, player));
         return marks;
     }
 

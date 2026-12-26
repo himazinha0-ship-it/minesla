@@ -26,6 +26,7 @@ public enum Title implements StringRepresentable {
     ESTELARIA_LORD(Country.ESTELARIA, Standing.LORD, 50),
     BOUNTY_HUNTER(30, 0, Stat.STRENGTH),
     PUBLIC_ENEMY(30, 0, Stat.DEXTERITY),
+    CARAVAN_GUARDIAN(30, 0, Stat.VIGOR),
     DUNGEON_LORD(45, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR);
 
     public static final Codec<Title> CODEC = StringRepresentable.fromEnum(Title::values);
@@ -33,6 +34,8 @@ public enum Title implements StringRepresentable {
     public static final int WORN = 2;
     /** Contratos cumpridos para {@link #BOUNTY_HUNTER}. */
     public static final int CONTRACTS = 20;
+    /** Caravanas salvas para {@link #CARAVAN_GUARDIAN}. */
+    public static final int CARAVANS = 10;
     /** Reinos em que é preciso ser procurado para {@link #PUBLIC_ENEMY}. */
     public static final int WANTED_IN = 3;
 

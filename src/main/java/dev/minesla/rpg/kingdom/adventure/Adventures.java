@@ -263,12 +263,12 @@ public final class Adventures {
         return level.getFluidState(top.below()).isEmpty() && level.getFluidState(top).isEmpty() ? top : null;
     }
 
-    static BlockPos ground(ServerLevel level, double x, double z) {
+    public static BlockPos ground(ServerLevel level, double x, double z) {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(x, 0, z));
     }
 
     /** Ninguém brota do nada bem na frente do jogador. */
-    private static boolean inPlainSight(Collection<ServerPlayer> players, BlockPos at) {
+    public static boolean inPlainSight(Collection<ServerPlayer> players, BlockPos at) {
         return players.stream().anyMatch(player -> {
             Vec3 way = at.getCenter().subtract(player.getEyePosition());
             return way.length() < 40 && way.normalize().dot(player.getLookAngle()) > 0.5;
@@ -276,7 +276,7 @@ public final class Adventures {
     }
 
     /** Um lugar livre ao lado do jogador, de preferência atrás dele. */
-    static @Nullable Vec3 besides(ServerPlayer player) {
+    public static @Nullable Vec3 besides(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (int i = 0; i < 16; i++) {
             Vec3 way = Vec3.directionFromRotation(0, player.getYRot() + 180 + (i % 2 == 0 ? 1 : -1) * i * 11F).scale(2.2 + i % 3);

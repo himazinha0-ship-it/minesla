@@ -16,11 +16,15 @@ import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
 import dev.minesla.rpg.kingdom.adventure.Outlaw;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.border.Borders;
+import dev.minesla.rpg.kingdom.border.Caravan;
+import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.OldDimensions;
+import dev.minesla.rpg.kingdom.world.Outpost;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
@@ -32,12 +36,13 @@ import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -60,6 +65,18 @@ public final class MineslaCommands {
                 .then(literal("livros").then(players().executes(MineslaCommands::books)))
                 .then(reputation())
                 .then(literal("cidade").then(amount(0, 25).executes(MineslaCommands::visit)))
+                .then(literal("posto").then(amount(0, 3).executes(MineslaCommands::outpost)))
+                .then(literal("caravana").then(amount(0, Caravan.COUNT - 1).executes(context -> {
+                    Borders.visit(context.getSource().getPlayerOrException(), value(context));
+                    return 1;
+                })).then(literal("emboscada").executes(context -> Borders.ambush(context.getSource().getPlayerOrException()) ? 1 : 0)))
+                .then(literal("guerra").then(literal("comecar").then(amount(0, 3).executes(context ->
+                                Wars.declare(context.getSource().getServer().overworld(), value(context)) ? 1 : 0)))
+                        .then(literal("batalha").executes(context -> Wars.hurry(context.getSource().getServer().overworld()) ? 1 : 0))
+                        .then(literal("parar").executes(context -> {
+                            Wars.stop(context.getSource().getServer().overworld());
+                            return 1;
+                        })))
                 .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
@@ -161,6 +178,19 @@ public final class MineslaCommands {
         CityPlan.Stop stop = CityPlan.of(site).stops().getFirst();
         Vec3 at = stop.pos().getBottomCenter().add(Vec3.atLowerCornerOf(stop.facing().getClockWise().getNormal()).scale(5));
         player.teleportTo(player.server.getLevel(site.country().dimension), at.x, at.y, at.z, stop.facing().getCounterClockWise().toYRot(), 0);
+        return 1;
+    }
+
+    /** Leva à soleira de um posto de fronteira, de 0 a 3 no sentido do relógio a partir do nordeste. */
+    private static int outpost(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        List<Outpost> posts = KingdomMap.outposts(player.server.overworld());
+        if (posts.isEmpty()) {
+            return 0;
+        }
+        Outpost post = posts.get(value(context));
+        Vec3 at = post.doorstep(post.first()).getBottomCenter();
+        player.teleportTo(player.server.overworld(), at.x, at.y, at.z, post.turn().rotate(Direction.SOUTH).toYRot(), 0);
         return 1;
     }
 

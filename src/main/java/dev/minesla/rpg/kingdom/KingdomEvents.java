@@ -4,6 +4,8 @@ import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
+import dev.minesla.rpg.kingdom.border.Borders;
+import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
@@ -18,6 +20,7 @@ import dev.minesla.rpg.kingdom.trade.Market;
 import dev.minesla.rpg.kingdom.trade.ShopStock;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.kingdom.world.Outpost;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.kingdom.world.Storms;
 import net.minecraft.core.BlockPos;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -64,8 +68,17 @@ public final class KingdomEvents {
         RoyalScenes.clear();
         GateScenes.clear();
         Adventures.clear();
+        Borders.clear();
         Residents.clear();
         CityPlan.clear();
+    }
+
+    /** Quem saiu durante uma guerra pode voltar com uma carta de paz que não serve mais. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Wars.dropLetter(player);
+        }
     }
 
     @SubscribeEvent
@@ -87,6 +100,7 @@ public final class KingdomEvents {
             Travel.tick();
             RoyalScenes.tick();
             Adventures.tick(level);
+            Borders.tick(level);
             level.players().forEach(Storms::tick);
         }
     }
@@ -98,6 +112,11 @@ public final class KingdomEvents {
         }
         for (Site site : KingdomMap.sites(level)) {
             if (site.distance(pos.getX(), pos.getZ()) <= 2 && pos.getY() > site.y() - 12) {
+                return true;
+            }
+        }
+        for (Outpost post : KingdomMap.outposts(level)) {
+            if (post.distance(pos.getX(), pos.getZ()) <= 2 && pos.getY() > post.y() - 12) {
                 return true;
             }
         }

@@ -32,10 +32,12 @@ import org.slf4j.LoggerFactory;
  * @param minutes tempo dos testes e da condição {@link Challenge#FAST}
  * @param rule    condição para a vitória contar, nas caçadas
  * @param story   de 1 a 5, nas missões que só o rei ou a rainha dá; 0 nas da guilda
+ * @param war     {@code front}, nas missões que só existem em guerra; {@code rebuild}, nas de quem a perdeu; {@code truce}, na carta de paz
  * @param contract se é um contrato de caça, que conta para o título de Caçador de Recompensas
  */
 public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country, String target, String place, List<Foe> foes, int count,
-        int minutes, Optional<Integer> points, Optional<Integer> coins, Optional<Challenge> rule, int story, boolean contract) {
+        int minutes, Optional<Integer> points, Optional<Integer> coins, Optional<Challenge> rule, int story, boolean contract,
+        String war) {
     /** Etapas de uma caçada lendária. */
     static final int STAGES = 3;
 
@@ -61,7 +63,8 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
             Foe.CODEC.listOf().optionalFieldOf("foes", List.of()).forGetter(QuestDef::foes), Codec.INT.optionalFieldOf("count", 1).forGetter(QuestDef::count),
             Codec.INT.optionalFieldOf("minutes", 0).forGetter(QuestDef::minutes), Codec.INT.optionalFieldOf("points").forGetter(QuestDef::points),
             Codec.INT.optionalFieldOf("coins").forGetter(QuestDef::coins), Challenge.CODEC.optionalFieldOf("rule").forGetter(QuestDef::rule),
-            Codec.INT.optionalFieldOf("story", 0).forGetter(QuestDef::story), Codec.BOOL.optionalFieldOf("contract", false).forGetter(QuestDef::contract)
+            Codec.INT.optionalFieldOf("story", 0).forGetter(QuestDef::story), Codec.BOOL.optionalFieldOf("contract", false).forGetter(QuestDef::contract),
+            Codec.STRING.optionalFieldOf("war", "").forGetter(QuestDef::war)
     ).apply(instance, QuestDef::new));
 
     private static Map<String, QuestDef> all = Map.of();
@@ -76,7 +79,7 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
 
     /** Se aparece no mural comum da guilda. */
     boolean isPosted() {
-        return type != QuestType.TRIAL && type != QuestType.DUNGEON && story == 0 && !contract;
+        return type != QuestType.TRIAL && type != QuestType.DUNGEON && story == 0 && !contract && war.isEmpty();
     }
 
     int needed() {

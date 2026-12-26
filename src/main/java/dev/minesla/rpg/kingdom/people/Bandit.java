@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.boss.Foes;
+import dev.minesla.rpg.kingdom.border.Soldier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -54,6 +55,7 @@ public final class Bandit extends Person implements Enemy {
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10));
         targetSelector.addGoal(0, new HurtByTargetGoal(this, Bandit.class).setAlertOthers());
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Soldier.class, true));
     }
 
     @Override

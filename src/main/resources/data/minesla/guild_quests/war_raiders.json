@@ -1,0 +1,12 @@
+{
+  "rank": "D",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:bandit",
+      "count": 7
+    }
+  ],
+  "coins": 380,
+  "war": "front"
+}

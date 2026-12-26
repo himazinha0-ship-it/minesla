@@ -40,6 +40,10 @@ public final class KingdomTerrain {
         ChunkPos pos = chunk.getPos();
         Country country = Country.at(pos.getMiddleBlockX(), pos.getMiddleBlockZ());
         if (country == null) {
+            for (Outpost post : map.outposts()) {
+                OutpostBuilder.build(chunk, post, null);
+            }
+            Roads.buildToPosts(chunk, map);
             return;
         }
         int city = Integer.MAX_VALUE;
@@ -56,6 +60,7 @@ public final class KingdomTerrain {
             });
         }
         Roads.build(chunk, map, country);
+        Roads.buildToPosts(chunk, map);
         if (city < Site.MARGIN + 40) {
             CityBuilder.build(chunk, map.sites(country));
         }

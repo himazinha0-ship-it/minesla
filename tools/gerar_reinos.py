@@ -5,6 +5,7 @@ import aventureiros
 import corte
 import decoracao
 import dungeons_missao
+import fronteiras
 import pais_cindaria
 import pais_estelaria
 import pais_solaria
@@ -337,7 +338,7 @@ def foe(entity, count, boost=1, stage=0):
 def quests():
     every = {name: (NEVARIA, quest) for name, quest in QUESTS.items()}
     every.update({f"{country}_{name}": (country, row[0]) for country, land in ABROAD.items() for name, row in land.QUESTS.items()})
-    every.update({name: (country, quest) for country, name, quest in (*corte.quests(), *aventureiros.quests(), *dungeons_missao.quests())})
+    every.update({name: (country, quest) for country, name, quest in (*corte.quests(), *aventureiros.quests(), *fronteiras.quests(), *dungeons_missao.quests())})
     for name, (country, quest) in every.items():
         foes = {"foes": [foe(*row) for row in quest["foes"]]} if "foes" in quest else {}
         write({**({"country": country} if country else {}), **quest, **foes}, f"minesla/guild_quests/{name}.json")

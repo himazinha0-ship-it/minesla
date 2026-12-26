@@ -3,6 +3,8 @@ package dev.minesla.rpg.kingdom.court;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.KingdomData;
+import dev.minesla.rpg.kingdom.border.BorderTalk;
+import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
 import dev.minesla.rpg.kingdom.fame.Title;
@@ -90,6 +92,9 @@ public final class Court {
         if (mayTakeEgg(player, country)) {
             dialogue.choice("egg", "", Component.translatable("court.minesla.egg"));
         }
+        if (Wars.involves(player.serverLevel(), country)) {
+            dialogue.choice("war", "", Component.translatable("border.minesla.war.ask"));
+        }
         if (Journey.get(player).count(asked(country), Journey.today(player)) == 0) {
             dialogue.choice("ask", "", Component.translatable("court.minesla.ask"));
         }
@@ -130,6 +135,7 @@ public final class Court {
             case "knight" -> knight(player, ruler, country, standing);
             case "egg" -> egg(player, ruler, country);
             case "house" -> house(player, ruler, country, standing);
+            case "war", "war_side", "war_truce" -> BorderTalk.war(player, ruler, Component.translatable(key(country, "role")), action, detail);
             default -> open(player, ruler);
         }
     }

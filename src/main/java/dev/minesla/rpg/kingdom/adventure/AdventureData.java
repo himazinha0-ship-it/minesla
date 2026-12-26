@@ -31,7 +31,7 @@ public final class AdventureData extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "minesla_adventures");
     }
 
-    void tell(long day, String key, String... args) {
+    public void tell(long day, String key, String... args) {
         news.addFirst(new News(day, key, List.of(args)));
         while (news.size() > NEWS) {
             news.removeLast();

@@ -4,6 +4,9 @@ import dev.minesla.rpg.decor.GuildBoardBlock;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.HeroTalk;
+import dev.minesla.rpg.kingdom.border.BorderTalk;
+import dev.minesla.rpg.kingdom.border.Soldier;
+import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.court.Court;
 import dev.minesla.rpg.kingdom.court.Emissary;
 import dev.minesla.rpg.kingdom.fame.Reputation;
@@ -35,6 +38,9 @@ public final class Talk {
         for (Quest quest : Journey.get(player).quests()) {
             if (quest.type() == QuestType.PARCEL && !quest.isDone() && quest.place().equals(person.key())) {
                 Guild.deliver(player, quest);
+                if (quest.id().equals(Wars.TRUCE)) {
+                    Wars.agree(player);
+                }
                 SpeechPayload.say(citizen, Component.translatable("talk.minesla.parcel"));
                 return;
             }
@@ -103,6 +109,10 @@ public final class Talk {
         Entity entity = player.level().getEntity(entityId);
         if (entity instanceof Adventurer adventurer && player.isAlive() && !player.isSpectator() && player.distanceToSqr(entity) <= REACH * REACH) {
             HeroTalk.act(player, adventurer, action, detail);
+            return;
+        }
+        if (entity instanceof Soldier soldier && player.isAlive() && !player.isSpectator() && player.distanceToSqr(entity) <= REACH * REACH) {
+            BorderTalk.act(player, soldier, action, detail);
             return;
         }
         if (!(entity instanceof Citizen citizen) || citizen.resident() == null || !player.isAlive() || player.isSpectator()

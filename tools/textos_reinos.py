@@ -3,6 +3,7 @@
 import aventureiros
 import dungeons_missao
 import corte
+import fronteiras
 import pais_cindaria
 import pais_estelaria
 import pais_solaria
@@ -230,5 +231,6 @@ def texts():
                 text[f"talk.minesla.{country}.{group}.{index}"] = line
     text.update(corte.texts())
     text.update(aventureiros.texts())
+    text.update(fronteiras.texts())
     text.update(dungeons_missao.texts())
     return text
