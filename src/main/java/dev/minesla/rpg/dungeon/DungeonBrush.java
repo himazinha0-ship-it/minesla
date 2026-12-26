@@ -27,6 +27,8 @@ final class DungeonBrush {
     private final BlockPos center;
     private final DungeonTheme theme;
     private final long seed;
+    /** Falso nas salas sem luta, que têm os mesmos móveis das outras, mas quase nunca um baú. */
+    boolean hasChests = true;
 
     DungeonBrush(WorldGenLevel level, BoundingBox box, BlockPos center, DungeonTheme theme, long seed) {
         this.level = level;
@@ -138,7 +140,7 @@ final class DungeonBrush {
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         long lootSeed = random.nextLong();
         BlockPos pos = center.offset(x, y, z);
-        if (box.isInside(pos)) {
+        if (hasChests && box.isInside(pos)) {
             set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(lootSeed), pos, theme.loot(treasure));
         }

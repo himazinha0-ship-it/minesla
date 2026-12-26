@@ -71,10 +71,10 @@ public final class QuestDungeons extends SavedData {
     public static final String COMMAND = "saque";
     /** Quanto a sala treme antes da fuga: o corpo do boss some no meio. */
     static final int SHAKE_TICKS = 64;
-    /** Distância em que ela começa a surgir. No máximo de velocidade, são uns 7 segundos até a porta. */
-    private static final int APPEARS = 160;
-    /** Do chão da superfície ao das salas. O teto da sala do boss fica uns 13 blocos abaixo da grama. */
-    private static final int DEPTH = 28;
+    /** Distância em que ela começa a surgir. No máximo de velocidade, são uns 9 segundos até a porta. */
+    private static final int APPEARS = 192;
+    /** Do chão da superfície ao das salas do primeiro andar, que tem teto de 8 blocos. */
+    private static final int DEPTH = 22;
     /** Tempo de cada tick que a construção pode usar. Um tick tem 50 ms. */
     private static final long WORK_NANOS = 5_000_000;
     private static final int MAX_RUINS = 100;
@@ -166,8 +166,8 @@ public final class QuestDungeons extends SavedData {
             return;
         }
         int ground = groundAt(level, spot);
-        BlockPos start = new BlockPos(spot.getX(), Math.max(ground - DEPTH, level.getMinBuildHeight() + 12), spot.getZ());
         DungeonTheme theme = DungeonTheme.valueOf(def.target().toUpperCase(Locale.ROOT));
+        BlockPos start = new BlockPos(spot.getX(), Math.max(ground - DEPTH, level.getMinBuildHeight() + 8 + theme.deepest()), spot.getZ());
         for (int i = 0; i < 12; i++) {
             QuestDungeon dungeon = new QuestDungeon(player.getUUID(), quest.id(), theme, start, ground, level.random.nextLong());
             // Se nenhuma planta couber, fica a última: a missão precisa ter para onde ir.
@@ -196,8 +196,8 @@ public final class QuestDungeons extends SavedData {
 
     /** Nenhuma cidade e nenhuma outra dungeon de missão por cima. */
     private boolean isClear(ServerLevel level, BoundingBox box) {
-        for (int x : new int[] {box.minX(), (box.minX() + box.maxX()) / 2, box.maxX()}) {
-            for (int z : new int[] {box.minZ(), (box.minZ() + box.maxZ()) / 2, box.maxZ()}) {
+        for (int x = box.minX(); x < box.maxX() + 40; x += 40) {
+            for (int z = box.minZ(); z < box.maxZ() + 40; z += 40) {
                 if (KingdomMap.sites(level).stream().anyMatch(site -> site.distance(x, z) < 24)) {
                     return false;
                 }
@@ -306,6 +306,11 @@ public final class QuestDungeons extends SavedData {
             each.playNotifySound(SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.5F, 0.6F);
         }
         return true;
+    }
+
+    /** Dentro de uma dungeon de missão de pé, contando paredes, salas de passagem e escadas: ninguém cava um atalho até o boss. */
+    public static boolean isInside(ServerLevel level, BlockPos pos) {
+        return level.dimension() == Level.OVERWORLD && of(level).all.stream().anyMatch(each -> each.state == State.OPEN && each.isBuried(pos));
     }
 
     /** Se o selo deste ponto não tranca mais: alguém usou um quebra-selos, ou a dungeon já está caindo. */

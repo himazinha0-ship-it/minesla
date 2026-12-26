@@ -46,6 +46,7 @@ public final class QuestDungeon {
     private final List<Part> parts = new ArrayList<>();
     private final List<DungeonPiece> pieces;
     private final BlockPos arena;
+    private final BoundingBox bounds;
     State state = State.BUILDING;
     int step;
     /** O dono já recebeu a vitória na missão. */
@@ -66,6 +67,7 @@ public final class QuestDungeon {
         pieces = DungeonStructure.planAt(theme, new WorldgenRandom(new LegacyRandomSource(seed)), start, ground).pieces().stream()
                 .map(piece -> (DungeonPiece) piece).toList();
         arena = pieces.stream().filter(DungeonPiece::isArena).findFirst().orElseThrow().center();
+        bounds = BoundingBox.encapsulatingBoxes(pieces.stream().map(DungeonPiece::getBoundingBox).toList()).orElseThrow();
         // A entrada fica por último: ela só abre quando o resto já existe.
         for (boolean entrance : new boolean[] {false, true}) {
             for (DungeonPiece piece : pieces) {
@@ -169,7 +171,7 @@ public final class QuestDungeon {
     }
 
     public boolean contains(BlockPos pos) {
-        return pieces.stream().anyMatch(piece -> piece.holds(pos));
+        return bounds.isInside(pos) && pieces.stream().anyMatch(piece -> piece.holds(pos));
     }
 
     /** Se o ponto está nas salas ou na escada, abaixo da superfície. */
@@ -178,7 +180,7 @@ public final class QuestDungeon {
     }
 
     public BoundingBox bounds() {
-        return BoundingBox.encapsulatingBoxes(pieces.stream().map(DungeonPiece::getBoundingBox).toList()).orElseThrow();
+        return bounds;
     }
 
     void build(ServerLevel level, Part part) {

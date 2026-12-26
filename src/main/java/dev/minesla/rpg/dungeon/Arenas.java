@@ -1,5 +1,6 @@
 package dev.minesla.rpg.dungeon;
 
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.court.LordHouses;
 import java.util.HashMap;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -52,7 +54,7 @@ public final class Arenas {
     }
 
     public static boolean isProtected(Level level, BlockPos pos) {
-        if (KingdomEvents.isCity(level, pos)) {
+        if (KingdomEvents.isCity(level, pos) || level instanceof ServerLevel server && QuestDungeons.isInside(server, pos)) {
             return true;
         }
         Map<BlockPos, AABB> areas = PROTECTED.get(level.dimension());

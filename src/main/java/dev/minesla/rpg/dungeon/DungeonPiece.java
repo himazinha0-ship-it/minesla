@@ -30,6 +30,8 @@ public final class DungeonPiece extends StructurePiece {
     enum Part {
         ENTRANCE(7, 3, 8), ROOM(7, 3, 8), TREASURE(7, 3, 8), ARENA(17, 6, 16), SHAFT(7, 2, 12),
         TOWER_FLOOR(12, 3, 8), TOWER_TOP(18, 7, 18), RUIN(9, 6, 17),
+        /** Escada entre dois andares: a sala de baixo e a de cima em uma peça só. */
+        STAIRS(7, 3, 20),
         /** Terreno limpo diante da entrada das dungeons de missão. */
         PORCH(7, 9, 10);
 
@@ -49,6 +51,10 @@ public final class DungeonPiece extends StructurePiece {
     static final int ARENA = 33;
     /** Altura de um andar da torre. */
     static final int FLOOR = 8;
+    /** Do piso de um andar de salas ao do seguinte. */
+    static final int STOREY = 12;
+    /** Valor de {@code extra} das salas de passagem, que não trancam. */
+    static final int PASSAGE = 1;
     private static final int WALL = 7;
     private static final int CEILING = 7;
     private static final int ARENA_RADIUS = 15;
@@ -63,11 +69,13 @@ public final class DungeonPiece extends StructurePiece {
     private final Part part;
     private final BlockPos center;
     private final int doors;
-    /** Andar da torre ou profundidade da escada, conforme a parte. */
+    /** Andar da torre, profundidade da escada ou {@link #PASSAGE}, conforme a parte. */
     private final int extra;
+    /** Andar das salas: 0 é o de cima. */
+    private final int floor;
     private final long seed;
 
-    DungeonPiece(DungeonTheme theme, Part part, BlockPos center, int doors, int extra, long seed) {
+    DungeonPiece(DungeonTheme theme, Part part, BlockPos center, int doors, int extra, int floor, long seed) {
         super(ModStructures.PIECE.get(), 0, new BoundingBox(center.getX() - part.half, center.getY() - part.below, center.getZ() - part.half,
                 center.getX() + part.half, center.getY() + part.above + (part == Part.SHAFT ? extra : 0), center.getZ() + part.half));
         this.theme = theme;
@@ -75,6 +83,7 @@ public final class DungeonPiece extends StructurePiece {
         this.center = center;
         this.doors = doors;
         this.extra = extra;
+        this.floor = floor;
         this.seed = seed;
     }
 
@@ -85,6 +94,7 @@ public final class DungeonPiece extends StructurePiece {
         center = new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
         doors = tag.getInt("Doors");
         extra = tag.getInt("Extra");
+        floor = tag.getInt("Floor");
         seed = tag.getLong("Seed");
     }
 
@@ -97,6 +107,7 @@ public final class DungeonPiece extends StructurePiece {
         tag.putInt("Z", center.getZ());
         tag.putInt("Doors", doors);
         tag.putInt("Extra", extra);
+        tag.putInt("Floor", floor);
         tag.putLong("Seed", seed);
     }
 
@@ -113,7 +124,7 @@ public final class DungeonPiece extends StructurePiece {
                     bridges(brush);
                 } else {
                     shell(brush, WALL, CEILING);
-                    doorways(brush, WALL);
+                    doorways(brush, WALL, doors);
                 }
                 furnish(brush, random, open);
             }
@@ -123,6 +134,7 @@ public final class DungeonPiece extends StructurePiece {
                     QuestDecor.arena(brush, theme);
                 }
             }
+            case STAIRS -> stairs(brush, new DungeonBrush(level, box, center.above(STOREY), theme, seed + 1));
             case SHAFT -> shaft(brush);
             case TOWER_FLOOR -> towerFloor(brush, random);
             case TOWER_TOP -> towerTop(brush, random);
@@ -138,6 +150,11 @@ public final class DungeonPiece extends StructurePiece {
 
     public boolean isArena() {
         return part == Part.ARENA;
+    }
+
+    /** 0 é o andar de cima. */
+    public int floor() {
+        return floor;
     }
 
     /** A escada e o que aparece na superfície. */
@@ -216,25 +233,25 @@ public final class DungeonPiece extends StructurePiece {
         }
     }
 
-    private boolean hasDoor(int side) {
+    private boolean hasDoor(int doors, int side) {
         // A entrada das dungeons sem escada abre para fora, a oeste.
         return (doors & side) != 0 || part == Part.ENTRANCE && side == DungeonStructure.WEST && theme.layout != Layout.BURIED;
     }
 
-    private void doorways(DungeonBrush brush, int half) {
+    private void doorways(DungeonBrush brush, int half, int doors) {
         for (int along = -2; along <= 2; along++) {
             for (int y = 0; y <= 4; y++) {
                 boolean frame = Math.abs(along) == 2 || y == 4;
-                if (hasDoor(DungeonStructure.NORTH)) {
+                if (hasDoor(doors, DungeonStructure.NORTH)) {
                     brush.door(along, y, -half, frame);
                 }
-                if (hasDoor(DungeonStructure.SOUTH)) {
+                if (hasDoor(doors, DungeonStructure.SOUTH)) {
                     brush.door(along, y, half, frame);
                 }
-                if (hasDoor(DungeonStructure.WEST)) {
+                if (hasDoor(doors, DungeonStructure.WEST)) {
                     brush.door(-half, y, along, frame);
                 }
-                if (hasDoor(DungeonStructure.EAST)) {
+                if (hasDoor(doors, DungeonStructure.EAST)) {
                     brush.door(half, y, along, frame);
                 }
             }
@@ -290,7 +307,24 @@ public final class DungeonPiece extends StructurePiece {
         }
     }
 
+    /** Quatro luzes no teto. */
+    private void lights(DungeonBrush brush) {
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                // Lanternas pendem do teto; os outros blocos de luz ficam embutidos nele.
+                boolean lantern = brush.hangs(brush.palette.light());
+                brush.set(sx * 4, CEILING, sz * 4, lantern ? brush.palette.accent() : brush.palette.light());
+                if (lantern) {
+                    brush.lantern(sx * 4, CEILING - 1, sz * 4);
+                }
+            }
+        }
+    }
+
     private void furnish(DungeonBrush brush, RandomSource random, boolean open) {
+        if (!open) {
+            lights(brush);
+        }
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sz = -1; sz <= 1; sz += 2) {
                 if (open) {
@@ -299,20 +333,18 @@ public final class DungeonPiece extends StructurePiece {
                         brush.set(sx * 3, y, sz * 3, brush.palette.accent());
                     }
                     brush.set(sx * 3, tall, sz * 3, brush.palette.light());
-                } else {
-                    // Lanternas pendem do teto; os outros blocos de luz ficam embutidos nele.
-                    boolean lantern = brush.hangs(brush.palette.light());
-                    brush.set(sx * 4, CEILING, sz * 4, lantern ? brush.palette.accent() : brush.palette.light());
-                    if (lantern) {
-                        brush.lantern(sx * 4, CEILING - 1, sz * 4);
-                    }
                 }
             }
         }
         if (part == Part.ENTRANCE) {
             return;
         }
-        brush.seal(open ? RoomShape.ISLAND : RoomShape.ROOM, part == Part.TREASURE);
+        if (extra == PASSAGE) {
+            // Sem luta não há prêmio, menos em uma a cada quatro.
+            brush.hasChests = random.nextInt(4) == 0;
+        } else {
+            brush.seal(open ? RoomShape.ISLAND : RoomShape.ROOM, part == Part.TREASURE);
+        }
         if (part == Part.TREASURE) {
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
@@ -483,7 +515,7 @@ public final class DungeonPiece extends StructurePiece {
             }
         } else {
             shell(brush, half, ARENA_HEIGHT);
-            doorways(brush, half);
+            doorways(brush, half, doors);
         }
         rings(brush);
         for (int i = 0; i < 8; i++) {
@@ -536,6 +568,51 @@ public final class DungeonPiece extends StructurePiece {
                 } else if (distance < 4) {
                     brush.set(x, -1, z, brush.palette.wall());
                 }
+            }
+        }
+    }
+
+    // Escada entre os andares
+
+    /** Caracol em volta de uma coluna, da sala de baixo ao vão no piso da de cima. */
+    private void stairs(DungeonBrush brush, DungeonBrush above) {
+        for (DungeonBrush each : new DungeonBrush[] {brush, above}) {
+            shell(each, WALL, CEILING);
+            doorways(each, WALL, each == brush ? doors & 15 : doors >> 4);
+            lights(each);
+            if (theme.isQuest()) {
+                QuestDecor.trim(each, theme);
+            }
+        }
+        for (int y = 0; y < STOREY + CEILING - 1; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    int ring = Math.max(Math.abs(x), Math.abs(z));
+                    if (ring < 2 && y < STOREY) {
+                        brush.set(x, y, z, y % 5 == 4 ? brush.palette.accent() : brush.palette.wall());
+                    } else if (ring < 3) {
+                        brush.air(x, y, z);
+                    } else if (y >= CEILING && y < STOREY - 1) {
+                        brush.wall(x, y, z);
+                    }
+                }
+            }
+        }
+        for (int step = 1; step <= STOREY * 2; step++) {
+            int[] cell = ringCell((step - 1) % 16);
+            brush.halfStep(cell[0], cell[1], step);
+        }
+        for (int y = 2; y < STOREY; y += 5) {
+            brush.set(1, y, 0, brush.solidLight());
+            brush.set(-1, y, 0, brush.solidLight());
+        }
+        // Em cima, a coluna termina em um marco com luz e quatro postes avisam do vão.
+        above.set(0, 0, 0, above.palette.accent());
+        above.lamp(0, 1, 0);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                above.set(sx * 3, 0, sz * 3, above.palette.accent());
+                above.set(sx * 3, 1, sz * 3, above.palette.slab());
             }
         }
     }

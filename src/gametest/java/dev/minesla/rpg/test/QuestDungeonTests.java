@@ -4,10 +4,13 @@ import static dev.minesla.rpg.test.BossTests.later;
 import static dev.minesla.rpg.test.StatTests.finish;
 import static dev.minesla.rpg.test.CombatTests.withFighter;
 
+import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.DungeonPiece;
+import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.dungeon.quest.Escape;
@@ -51,6 +54,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,7 +68,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class QuestDungeonTests {
     private static final String PLATFORM = "platform";
     private static final int FLOOR_Y = 60;
-    private static final int GROUND_Y = 88;
+    private static final int GROUND_Y = 82;
 
     /** O mundo dos testes continua de uma execução para a outra: cada uma usa um lugar novo, longe das ruínas da anterior. */
     private static final int FRESH = 4000 + (int) (System.currentTimeMillis() / 1000 % 60_000) * 400;
@@ -219,6 +224,37 @@ public final class QuestDungeonTests {
         helper.succeed();
     }
 
+    /** Andares e salas por andar de cada rank, com folga para a escada e o corredor até o boss. Nenhuma peça entra em outra. */
+    @GameTest(template = PLATFORM)
+    public static void dungeonsGrowWithTheRank(GameTestHelper helper) {
+        int[][] expected = {{2, 2, 4, 5}, {3, 3, 8, 11}, {3, 4, 14, 19}, {4, 5, 21, 26}, {5, 6, 28, 33}, {5, 8, 33, 45}};
+        for (DungeonTheme theme : themes()) {
+            int[] range = expected[theme.rank().ordinal() - 1];
+            for (int seed = 0; seed < 60; seed++) {
+                List<DungeonPiece> pieces = DungeonStructure.planAt(theme, new WorldgenRandom(new LegacyRandomSource(seed)), new BlockPos(0, 40, 0), 62)
+                        .pieces().stream().map(DungeonPiece.class::cast).toList();
+                int floors = pieces.stream().mapToInt(DungeonPiece::floor).max().orElseThrow() + 1;
+                helper.assertTrue(floors >= range[0] && floors <= range[1], theme + " com " + floors + " andares");
+                List<DungeonPiece> rooms = pieces.stream().filter(piece -> !piece.isArena() && !piece.isEntrance()).toList();
+                for (int i = 0; i < floors; i++) {
+                    int floor = i;
+                    // A chegada de cada andar de baixo é a escada do andar de cima.
+                    long count = rooms.stream().filter(piece -> piece.floor() == floor).count() + (floor > 0 ? 1 : 0);
+                    helper.assertTrue(count >= range[2] && (floor == floors - 1 || count <= range[3]), theme + ": " + count + " salas no andar " + floor);
+                }
+                DungeonPiece arena = pieces.stream().filter(DungeonPiece::isArena).findFirst().orElseThrow();
+                helper.assertTrue(arena.floor() == floors - 1 && arena.getBoundingBox().minY() > -60, theme + ": boss fora do ultimo andar");
+                for (int i = 0; i < rooms.size(); i++) {
+                    helper.assertTrue(!rooms.get(i).getBoundingBox().intersects(arena.getBoundingBox()), theme + ": uma sala entra na do boss");
+                    for (int j = 0; j < i; j++) {
+                        helper.assertTrue(!rooms.get(i).getBoundingBox().intersects(rooms.get(j).getBoundingBox()), theme + ": duas salas no mesmo lugar");
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
     private static QuestDungeon place(ServerLevel level, ServerPlayer owner, DungeonTheme theme, int x, int z, long seed) {
         QuestDungeon dungeon = new QuestDungeon(owner.getUUID(), "dungeon_" + theme.getSerializedName(), theme, new BlockPos(x, FLOOR_Y, z), GROUND_Y, seed);
         QuestDungeons.of(level).place(dungeon);
@@ -255,6 +291,8 @@ public final class QuestDungeonTests {
         ServerLevel level = helper.getLevel();
         DungeonTheme theme = themes().get(index / 2);
         QuestDungeon dungeon = place(level, player, theme, FRESH + index * 400, 4000, index * 77L + 5);
+        long began = System.currentTimeMillis();
+        long tick = helper.getTick();
         waitFor(helper, dungeon, State.OPEN, () -> {
             helper.assertTrue(level.getBlockEntity(dungeon.altar()) instanceof AltarBlockEntity, theme + " sem altar");
             boolean chest = BlockPos.betweenClosedStream(dungeon.altar().offset(-14, 1, -14), dungeon.altar().offset(14, 1, 14))
@@ -262,7 +300,8 @@ public final class QuestDungeonTests {
             helper.assertTrue(chest, theme + " sem o bau trancado");
             List<BlockPos> goals = new ArrayList<>(List.of(dungeon.altar().above()));
             seals(level, dungeon).forEach(seal -> goals.add(seal.above()));
-            helper.assertTrue(goals.size() == theme.rank().ordinal() + 3, theme + " tem " + (goals.size() - 1) + " salas com luta");
+            Minesla.LOGGER.info("[peso] {}: {} salas com luta, pronta em {} ms e {} ticks", theme, goals.size() - 1, System.currentTimeMillis() - began,
+                    helper.getTick() - tick);
             Set<BlockPos> reached = walk(level, BlockPos.containing(dungeon.exit()));
             for (BlockPos goal : goals) {
                 helper.assertTrue(BlockPos.betweenClosedStream(goal.offset(-3, 0, -3), goal.offset(3, 3, 3)).anyMatch(reached::contains),
@@ -297,7 +336,7 @@ public final class QuestDungeonTests {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (int up = 1; up >= -3; up--) {
                     BlockPos to = at.relative(side).above(up);
-                    if (to.distManhattan(from) < 400 && free(level, to) && free(level, to.above()) && !free(level, to.below()) && seen.add(to)) {
+                    if (to.distManhattan(from) < 700 && free(level, to) && free(level, to.above()) && !free(level, to.below()) && seen.add(to)) {
                         next.add(to);
                     }
                 }
