@@ -170,7 +170,7 @@ public final class SealBlockEntity extends BlockEntity {
         RandomSource random = level.getRandom();
         List<MobKind> kinds = new ArrayList<>(QuestCrew.of(theme));
         Collections.shuffle(kinds, new Random(random.nextLong()));
-        int count = MOBS_PER_WAVE + (shape == RoomShape.TOWER && wave == WAVES ? 1 : 0) + Math.min(MAX_EXTRA_MOBS, players.size() - 1);
+        int count = MOBS_PER_WAVE + shape.extraMobs(wave == WAVES) + Math.min(MAX_EXTRA_MOBS, players.size() - 1);
         for (int i = 0; i < count; i++) {
             DungeonMob mob = ModEntities.MOBS.get(kinds.get(i % kinds.size())).get().create(level);
             Vec3 spot = mob == null ? null : findSpot(level, mob, players);

@@ -164,8 +164,8 @@ public final class DungeonStructure extends Structure {
     private static void tower(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start) {
         int floors = 4 + random.nextInt(2);
         for (int floor = 0; floor < floors; floor++) {
-            builder.addPiece(new DungeonPiece(theme, Part.TOWER_FLOOR, start.above(floor * DungeonPiece.FLOOR), 0, floor, random.nextLong()));
+            builder.addPiece(new DungeonPiece(theme, Part.TOWER_FLOOR, start.above(floor * Towers.FLOOR), 0, floor, random.nextLong()));
         }
-        builder.addPiece(new DungeonPiece(theme, Part.TOWER_TOP, start.above(floors * DungeonPiece.FLOOR), 0, floors, random.nextLong()));
+        builder.addPiece(new DungeonPiece(theme, Part.TOWER_TOP, start.above(floors * Towers.FLOOR), 0, floors, random.nextLong()));
     }
 }
