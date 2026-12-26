@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
 
     private ModNetwork() {}
 
@@ -20,6 +20,7 @@ public final class ModNetwork {
                 .playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload::handle)
                 .playToServer(OffhandAttackPayload.TYPE, OffhandAttackPayload.STREAM_CODEC, OffhandAttackPayload::handle)
                 .playToServer(SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, SelectSpellPayload::handle)
+                .playToServer(OpenArtifactsPayload.TYPE, OpenArtifactsPayload.STREAM_CODEC, OpenArtifactsPayload::handle)
                 .playToServer(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC, OpenBackpackPayload::handle)
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
                 .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)

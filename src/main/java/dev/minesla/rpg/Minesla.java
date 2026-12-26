@@ -1,6 +1,8 @@
 package dev.minesla.rpg;
 
+import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.CombatEvents;
+import dev.minesla.rpg.combat.Criticals;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.entity.ModEntities;
@@ -56,6 +58,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(StatEvents.class);
         NeoForge.EVENT_BUS.register(SpeedService.class);
         NeoForge.EVENT_BUS.register(CombatEvents.class);
+        NeoForge.EVENT_BUS.register(Criticals.class);
+        NeoForge.EVENT_BUS.register(SetPowers.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());

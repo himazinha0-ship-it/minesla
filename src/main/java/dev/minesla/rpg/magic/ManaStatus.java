@@ -51,6 +51,12 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
                 player.getData(ModAttachments.MANA).readyAt));
     }
 
+    /** Devolve mana sem reiniciar a espera da regeneração. */
+    public static void restore(Player player, float amount) {
+        ManaStatus status = player.getData(ModAttachments.MANA);
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.min(max(player), status.mana + amount), status.spentAt, status.readyAt));
+    }
+
     static void spend(Player player, Spell spell) {
         long now = player.level().getGameTime();
         Map<Spell, Long> ready = new EnumMap<>(Spell.class);

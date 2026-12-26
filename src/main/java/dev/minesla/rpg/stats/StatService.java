@@ -1,6 +1,7 @@
 package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.registry.ModAttachments;
@@ -75,6 +76,7 @@ public final class StatService {
         if (health != null) {
             put(health, HEARTS_ID, fame.hearts() * 2, Operation.ADD_VALUE);
         }
+        Artifacts.applyModifiers(player);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }

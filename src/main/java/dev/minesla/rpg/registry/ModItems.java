@@ -1,6 +1,9 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.ArtifactItem;
+import dev.minesla.rpg.artifact.ArtifactSet;
+import dev.minesla.rpg.artifact.ArtifactSlot;
 import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
@@ -188,6 +191,18 @@ public final class ModItems {
         }
     }
 
+    static {
+        for (ArtifactSet set : ArtifactSet.values()) {
+            for (ArtifactSlot slot : ArtifactSlot.values()) {
+                ITEMS.registerItem(set.id() + "_" + slot.id(), properties -> new ArtifactItem(set, slot, properties));
+            }
+        }
+    }
+
+    public static Item artifact(ArtifactSet set, ArtifactSlot slot) {
+        return BuiltInRegistries.ITEM.get(Minesla.id(set.id() + "_" + slot.id()));
+    }
+
     private static Item.Properties epic() {
         return new Item.Properties().fireResistant();
     }
@@ -210,6 +225,7 @@ public final class ModItems {
         WEAPONS("weapons", "mithril_sword"),
         ARMOR("armor", "orichalcum_war_chestplate"),
         MAGIC("magic", "archmage_void_staff"),
+        ARTIFACTS("artifacts", "dusk_amulet"),
         UTILITY("utility", "leather_backpack"),
         CREATURES("creatures", "tomb_king_spawn_egg");
 
@@ -228,6 +244,7 @@ public final class ModItems {
                 case KingdomWeaponItem weapon -> WEAPONS;
                 case SetArmorItem piece -> ARMOR;
                 case StaffItem staff -> MAGIC;
+                case ArtifactItem artifact -> ARTIFACTS;
                 case DiggerItem tool -> UTILITY;
                 case BackpackItem backpack -> UTILITY;
                 case TravelerAtlasItem atlas -> UTILITY;

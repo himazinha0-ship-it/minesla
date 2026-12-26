@@ -8,6 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
@@ -34,7 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|reputacao|cidade|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|reputacao|cidade|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -53,6 +54,7 @@ public final class MineslaCommands {
                         .executes(context -> journey(context, before -> before.withPoints(value(context)))))))
                 .then(literal("rank").then(players().then(amount(0, GuildRank.values().length - 1)
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
+                .then(literal("artefatos").then(players().then(amount(0, GuildRank.values().length - 1).executes(MineslaCommands::artifacts))))
                 .then(reputation())
                 .then(literal("cidade").then(amount(0, 23).executes(MineslaCommands::visit)))
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
@@ -97,6 +99,19 @@ public final class MineslaCommands {
             Journey journey = Journey.get(player);
             context.getSource().sendSuccess(() -> Component.translatable("command.minesla.journey", player.getDisplayName(), journey.coins(),
                     journey.guildRank().displayName(), journey.points()), true);
+        }
+        return players.size();
+    }
+
+    /** {@code artefatos <jogadores> <rank>}: o mesmo sorteio do fim de uma dungeon de missão, de 0 (F) a 6 (S). */
+    private static int artifacts(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "jogadores");
+        for (ServerPlayer player : players) {
+            Artifacts.forDungeon(player.getRandom(), GuildRank.values()[value(context)]).forEach(stack -> {
+                if (!player.getInventory().add(stack)) {
+                    player.drop(stack, false);
+                }
+            });
         }
         return players.size();
     }
