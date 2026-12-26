@@ -961,6 +961,7 @@ A **Armadura da Guarda de Umbrália** dá 18 de proteção. Cada peça soma +38 
 | O que mudar | Onde | Valores |
 | --- | --- | --- |
 | Tremor da câmera | `config/minesla-client.toml`, em `tremorDaCamera` | 0 desliga, 1 é o normal, até 2 |
+| Braços nos golpes em primeira pessoa | `config/minesla-client.toml`, em `golpesEmPrimeiraPessoa` | `true` ou `false` |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
 | Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
 | Moradores ativos perto de você | `config/minesla-server.toml`, em `moradoresPorPerto` | O normal é 28; menos alivia o computador |
