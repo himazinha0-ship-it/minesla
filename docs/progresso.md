@@ -1,4 +1,4 @@
-# Andamento das fases 7 a 9
+# Andamento das fases 7 a 10
 
 Nota curta para quem continuar o trabalho. O plano completo está no documento do projeto, aprovado pelo Ever em 25/12/2026.
 
@@ -20,4 +20,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   lendários bons, o Arquimago cai em 10 golpes (sem artefatos, 25). Não conferido: multiplayer de verdade, som e Windows.
 - **Dois títulos em uso (pedido do Ever em 26/12/2026):** até 2 ao mesmo tempo, somados; Senhor das Dungeons com +45%; nenhum título dá Defesa. 
 - **Versão 0.9.4:** junta o rebalanceamento, os números de dano, as dungeons das missões, os artefatos e os dois títulos. Falta o Ever testar.
-- **Fase 10 (Nether e End):** aprovada e em andamento. As fases 11 e 12 não foram aprovadas.
+- **Fase 10, Cindária e Estelária (0.10.0):** pronta para testar, em um mundo novo ou em um onde o Nether e o End ainda não foram visitados. Não conferido:
+  som, multiplayer de verdade, Windows, FPS em uma placa de vídeo, equilíbrio, nascimento dos bichos ao longo do tempo. As fases 11 e 12 não foram aprovadas.

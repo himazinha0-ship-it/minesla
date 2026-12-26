@@ -42,8 +42,8 @@ final class KingdomSmoke {
             command(20, "execute in " + country.dimension.location() + " run tp @s 0 100 0");
         }
         command(1, "difficulty peaceful");
-        if (!name.endsWith("umbralia")) {
-            // A visão noturna clarearia a névoa.
+        if (!name.endsWith("umbralia") && !name.endsWith("cindaria")) {
+            // Nesses dois ela clarearia a névoa.
             command(1, "effect give @s night_vision infinite 0 true");
         }
         step(1, () -> {
@@ -85,6 +85,9 @@ final class KingdomSmoke {
                 }
             }
             case "mundo" -> dimension();
+            case "fotos" -> album();
+            case "portao" -> gate();
+            case "servicos" -> services();
             case "vida" -> life();
             case "corte" -> court();
             case "gente" -> people();
@@ -676,6 +679,117 @@ final class KingdomSmoke {
                         SmokeClient.view(person.position().add(person.getLookAngle().multiply(1, 0, 1).normalize().scale(3)).add(0, 1.62, 0), person.blockPosition().above(1));
                     }
                 }, () -> System.out.println("[reino] nenhum morador por perto"));
+    }
+
+    /** A capital em um meio-dia de tempo aberto: o portão, a praça, uma rua e o castelo. */
+    private static void album() {
+        long day = 0;
+        while (dev.minesla.rpg.kingdom.world.Weather.clouds(country, day * 24000 + 6100) > 0 && country != Country.UMBRALIA && day < 200) {
+            day++;
+        }
+        command(1, "time set " + (day * 24000 + 6100));
+        int up = country == Country.UMBRALIA ? 14 : 34;
+        look(1, () -> {
+            Site site = sites.getFirst();
+            int gate = site.y() + net.minecraft.util.Mth.floor(CityPlan.of(site).height(site.size() / 2, site.size() - 1));
+            SmokeClient.view(new Vec3(site.x() + 38, gate + up, site.z() + site.size() / 2.0 + 62), new BlockPos(site.x(), gate + 8, site.z() + site.size() / 2 - 10));
+        });
+        settle();
+        shot(100, "foto-1-portao");
+        look(1, () -> {
+            Site site = sites.getFirst();
+            SmokeClient.view(new Vec3(site.x() - 48, site.y() + up, site.z() + 44), new BlockPos(site.x(), site.y() + 4, site.z()));
+        });
+        settle();
+        shot(60, "foto-2-praca");
+        look(1, () -> street(sites.getFirst()));
+        settle();
+        shot(60, "foto-3-rua");
+        look(1, () -> landmark(sites.getFirst(), Landmark.CASTLE));
+        settle();
+        shot(60, "foto-4-castelo");
+    }
+
+    /** Estelária sem os títulos, com a guarda atrás, e depois com eles, com a cena da primeira entrada. */
+    private static void gate() {
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 60");
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> eye(0, 2.7, 585, 0, 3, 500));
+        settle();
+        shot(60, "portao-1-aviso");
+        command(1, "difficulty normal");
+        look(1, () -> eye(0, 2.7, 545, 0, 3, 500));
+        for (int i = 0; i < 4; i++) {
+            shot(30, "portao-2-perseguido-" + (char) ('a' + i));
+        }
+        step(1, () -> System.out.println("[reino] vida depois de perseguido: " + Minecraft.getInstance().player.getHealth()));
+        step(60, () -> {
+            if (Minecraft.getInstance().player.isDeadOrDying()) {
+                Minecraft.getInstance().player.respawn();
+                Minecraft.getInstance().setScreen(null);
+            }
+        });
+        // Sair do End ou morrer encerra a perseguição.
+        command(20, "gamemode creative");
+        command(60, "execute in minecraft:overworld run tp @s 0 200 0");
+        command(1, "minesla reputacao nevaria @s 320");
+        command(5, "minesla reputacao cindaria @s 320");
+        command(60, "execute in minecraft:the_end run tp @s 0 100 620");
+        look(1, () -> eye(0, 2.7, 585, 0, 3, 500));
+        settle();
+        command(20, "gamemode survival");
+        look(1, () -> eye(0, 2.7, 550, 0, 3, 500));
+        for (int i = 0; i < 14; i++) {
+            shot(15, "portao-3-cena-" + (char) ('a' + i));
+        }
+        step(1, () -> System.out.println("[reino] depois da cena: " + Minecraft.getInstance().player.position()));
+    }
+
+    /** Os reis de fora, o ovo, o conserto, o encantamento, os títulos e o Atlas. */
+    private static void services() {
+        String id = country.id();
+        for (Country other : new Country[] {Country.NEVARIA, Country.TROVALIA}) {
+            command(1, "minesla reputacao " + other.id() + " @s 320");
+        }
+        command(1, "minesla coroas @s 5230");
+        command(5, "minesla reputacao " + id + " @s 710");
+        command(1, "gamemode survival");
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> meet(Job.RULER));
+        settle();
+        look(1, () -> meet(Job.RULER));
+        shot(60, "alem-1-trono");
+        step(1, () -> talk(Job.RULER));
+        shot(20, "alem-2-conversa");
+        if (country == Country.ESTELARIA) {
+            step(1, () -> act(Job.RULER, "egg", ""));
+            for (int i = 0; i < 9; i++) {
+                shot(15, "alem-3-ovo-" + (char) ('a' + i));
+            }
+        }
+        step(60, () -> Minecraft.getInstance().setScreen(null));
+        command(1, "give @s minecraft:netherite_sword[damage=900" + (country == Country.CINDARIA ? ",enchantments={levels:{\"minecraft:sharpness\":5}}]" : "]"));
+        look(1, () -> counter());
+        settle();
+        look(1, () -> counter());
+        step(40, () -> talk(Job.SHOPKEEPER));
+        shot(20, "alem-4-servicos");
+        step(1, () -> act(Job.SHOPKEEPER, country == Country.CINDARIA ? "improve" : "enchant", ""));
+        shot(20, "alem-5-feito");
+        step(1, () -> act(Job.SHOPKEEPER, "shop", ""));
+        shot(20, "alem-6-loja");
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.kingdom.TitleScreen(null)));
+        shot(10, "alem-7-titulos");
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.atlas.AtlasScreen()));
+        shot(40, "alem-8-atlas");
+    }
+
+    private static void counter() {
+        dev.minesla.rpg.kingdom.city.ShopKind kind = country == Country.CINDARIA ? dev.minesla.rpg.kingdom.city.ShopKind.WEAPONS : dev.minesla.rpg.kingdom.city.ShopKind.MAGIC;
+        Resident person = Residents.of(sites.getFirst()).stream().filter(each -> each.shop() == kind).findFirst().orElseThrow();
+        Vec3 front = Vec3.atBottomCenterOf(person.work()).add(Vec3.atLowerCornerOf(person.facing().getNormal()).scale(2.6));
+        SmokeClient.view(front.add(0, 1.62, 0), person.work().above());
     }
 
     private static void court() {

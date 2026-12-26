@@ -97,7 +97,8 @@ public final class TitleScreen extends Screen {
         graphics.drawString(font, text, x + 156 - font.width(text), y, points < 0 ? 0xFFE07070 : Ui.TEXT);
         // O nome curto: o título inteiro não cabe aqui e já está na lista.
         Component name = Component.translatable("standing.minesla." + standing.name().toLowerCase(java.util.Locale.ROOT));
-        graphics.drawString(font, name, x + 58, y, Ui.TEXT_DIM);
+        int from = x + Math.min(58, 150 - font.width(text) - font.width(name));
+        graphics.drawString(font, name, Math.max(from, x + font.width(country.displayName()) + 5), y, Ui.TEXT_DIM);
         Standing next = standing.next();
         float part = next == null ? (points - standing.from) / (float) (Fame.HIGHEST - standing.from)
                 : (points - standing.from) / (float) (next.from - standing.from);

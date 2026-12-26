@@ -39,7 +39,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 ## Como trabalhamos
 
 - Fases: 1) status e níveis 2) combate 3) itens e magias 4) dungeons e bosses 5) documentação 6) mod de otimização, separado
-  7) Nevária 8) Trovália, Solária e Umbrália 9) reputação e aventureiros. O andamento está em `docs/progresso.md`.
+  7) Nevária 8) Trovália, Solária e Umbrália 9) reputação e aventureiros 10) Cindária e Estelária. O andamento está em `docs/progresso.md`.
 - Uma fase só começa depois que o Ever testar e aprovar a anterior.
 - Cada fase tem um pull request e entra na `main` como um único commit (squash).
 - Documentação: `docs/guia.md` é para o jogador e `docs/tecnico.md` é para quem mexe no código. Mudou um número, receita, nome ou
@@ -177,6 +177,12 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Cindária:** `tools/bichos_cindaria.py`, `itens_cindaria.py`, `dados_cindaria.py` e `nascimentos_cindaria.py`; golpes em `CindariaAttacks`. Os bichos
   entram nos biomas do próprio Nether por `neoforge:add_spawns`. `LavaSwim` move a serpente: ela boia, salta para terra e fica 4 s ao alcance de quem luta da
   margem. A Pele de Cinza (comidas) nunca passa de 45% do dano de fogo e lava.
+- **Reinos fora do mundo normal (fase 10):** `Country.LANDS` são os quatro do mundo normal; `Country.values()` inclui Cindária e Estelária, com uma cidade só
+  em 0, 0 da própria dimensão. Use `KingdomMap.everywhere` para todas as cidades e `Site.isIn` antes de comparar posições. Missões com cenário dadas lá
+  (`place: abroad`) acontecem no mundo normal; `Quest.dimension` diz onde. Textos dos dois reis em `tools/corte_alem.py`; lojas em `pais_cindaria.py` e `pais_estelaria.py`.
+- **Entrada de Estelária:** `Watch.next` é a regra inteira (fora, perseguido, admitido, segundos de tolerância), salva em `STAR_WATCH`. Títulos só somem de quem é
+  procurado. A cena está em `GateScenes`. `-Proteiro=reino:portao:estelaria` mostra as duas; `reino:mundo:<país>`, os lugares; `reino:servicos:<país>`, rei, ovo e balcões; `reino:fotos:<país>`, as capitais.
+- **Nether e End já visitados** ficam como estavam (`OldDimensions`), porque a cidade nasceria cortada.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
