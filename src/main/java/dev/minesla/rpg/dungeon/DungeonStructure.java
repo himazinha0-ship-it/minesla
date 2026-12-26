@@ -100,7 +100,7 @@ public final class DungeonStructure extends Structure {
 
     private static void plan(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
         switch (theme.layout) {
-            case BURIED, HALLS, ISLANDS -> rooms(theme, builder, random, start, ground);
+            case BURIED, HALLS, SANCTUM -> rooms(theme, builder, random, start, ground);
             case TOWER -> tower(theme, builder, random, start);
             case RUIN -> builder.addPiece(new DungeonPiece(theme, Part.RUIN, start, 0, 0, random.nextLong()));
         }
@@ -148,6 +148,9 @@ public final class DungeonStructure extends Structure {
                     open, 0, random.nextLong()));
         }
         int half = DungeonPiece.ROOM / 2;
+        if (theme.layout == DungeonTheme.Layout.SANCTUM) {
+            builder.addPiece(new DungeonPiece(theme, Part.LANDING, start.west(DungeonPiece.ROOM), 0, 0, random.nextLong()));
+        }
         builder.addPiece(new DungeonPiece(theme, Part.ARENA, start.offset(last.x * DungeonPiece.ROOM + half + 1 + DungeonPiece.ARENA / 2, 0,
                 last.z * DungeonPiece.ROOM), WEST, 0, random.nextLong()));
         if (theme.layout == DungeonTheme.Layout.BURIED) {

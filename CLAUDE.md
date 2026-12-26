@@ -113,6 +113,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   construção, explosão e habilidades. O altar apagado reacende com um Núcleo Arcano.
 - **Dungeons:** geradas por código (`DungeonStructure` planeja, `DungeonPiece` e `Ruins` constroem), sem arquivos `.nbt`. Cada peça
   guarda a própria semente, porque é construída um chunk por vez. Biomas, distância e saques saem de `gerar_dados.py`.
+- **Santuário do Vazio fechado (pedido do Ever em 26/12/2026):** usa as mesmas salas das outras, com o acabamento de `SanctumDecor`; nenhuma dungeon nova deve ser aberta. `RoomShape.ISLAND` só existe
+  para os santuários abertos de mundos antigos.
 - **Salas trancadas (pedido do Ever em 25/12/2026):** um `dungeon_seal` no piso de cada sala controla duas ondas e fecha os vãos com
   `dungeon_gate`; `RoomShape` diz quais são os vãos de cada formato. Ninguém pode ficar preso: sala vazia recomeça, mob sumido conta como
   vencido, mob fora do lugar volta, Pacífico abre e o portão deixa entrar quem está fora. As dungeons não têm mais geradores de mobs; só as ruínas.
