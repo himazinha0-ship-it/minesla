@@ -145,6 +145,10 @@ public final class SealBlockEntity extends BlockEntity {
     }
 
     private void tryStart(ServerLevel level) {
+        if (theme.isQuest() && QuestDungeons.isUnsealed(level, worldPosition)) {
+            unseal(level);
+            return;
+        }
         List<BlockPos> gaps = shape.gaps(level, worldPosition);
         AABB shell = shape.shell(worldPosition).inflate(1);
         for (ServerPlayer player : level.getPlayers(player -> player.isAlive() && !player.isSpectator()

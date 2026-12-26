@@ -94,7 +94,7 @@ final class GuildScreen extends Screen {
 
     /** Altura da linha do quebra-selos daquele rank. */
     private int row(GuildRank rank) {
-        return top + 76 + (rank.ordinal() - 1) * 21;
+        return top + 81 + (rank.ordinal() - 1) * 21;
     }
 
     private void store(GuiGraphics graphics) {
