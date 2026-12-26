@@ -7,5 +7,7 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   uma placa de vídeo, equilíbrio dos bichos, preços e testes de rank B.
 - **Fase 9, reputação e aventureiros (0.9.0):** pronta para testar, em um mundo novo. Não conferido: som, multiplayer de verdade, Windows, FPS em uma placa
   de vídeo, equilíbrio das lutas com procurados de rank A e S, a caçada lendária jogada do começo ao fim.
-- **Se sobrar tempo:** limpar e otimizar o mod; depois, animações de combate mais fluidas, com código e animações próprios.
+- **Limpeza e animações (0.9.1):** prontas para testar. Achar as cidades ao abrir o mundo caiu de cerca de 3 s para 0,3 s na nuvem, com o mesmo resultado
+  em 6 sementes. Quase não havia código morto, e o jar já estava perto do mínimo. As animações de combate têm sequência por arma, seguem a mira e deixam as
+  pernas andando. Não conferido: como elas parecem em movimento a 60 quadros por segundo, só em imagens tick a tick.
 - As fases 10 a 12 não foram aprovadas.

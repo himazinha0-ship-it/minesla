@@ -83,6 +83,8 @@ final class SmokeClient {
     static void start(String script) {
         if (script.equals("combate")) {
             combatScript();
+        } else if (script.startsWith("golpes")) {
+            swingScript(script.endsWith(":eu"));
         } else if (script.equals("itens")) {
             gearScript();
         } else if (script.startsWith("bosses")) {
@@ -251,6 +253,72 @@ final class SmokeClient {
             Minecraft.getInstance().setScreen(inventory);
         });
         shot(5, "17-inventario");
+    }
+
+    /** Cada arma na sequência de golpes, de lado; depois andando, mirando para baixo e em primeira pessoa. */
+    private static void swingScript(boolean onlyFirstPerson) {
+        prepareStudio();
+        command(1, "fill -20 -61 -12 100 -61 60 stone");
+        KeyMapping attack = Minecraft.getInstance().options.keyAttack;
+        String[] weapons = {"diamond_sword", "diamond_axe", "minesla:astralite_dagger", "minesla:astralite_hammer",
+                "minesla:astralite_greatsword", "minesla:astralite_spear", "minesla:astralite_scythe"};
+        for (int i = 0; i < weapons.length && !onlyFirstPerson; i++) {
+            String name = weapons[i].substring(weapons[i].lastIndexOf('_') + 1);
+            scene(0.5 + i * 10, weapons[i], "air");
+            step(20, () -> { });
+            for (int hit = 1; hit <= 3; hit++) {
+                step(4, () -> click(attack));
+                for (int frame = 0; frame < 6; frame++) {
+                    shot(frame == 0 ? 1 : 2, name + "-" + hit + (char) ('a' + frame));
+                }
+            }
+        }
+        if (!onlyFirstPerson) {
+            scene(0.5, "diamond_sword", "air");
+            step(5, () -> {
+                studio = new Vec3(6, -57.8, 6);
+                studioYaw = 90;
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            });
+            step(3, () -> click(attack));
+            for (int frame = 0; frame < 6; frame++) {
+                shot(2, "andando-" + (char) ('a' + frame));
+            }
+            step(1, () -> Minecraft.getInstance().options.keyUp.setDown(false));
+            for (String pitch : new String[] {"50", "-50"}) {
+                scene(0.5, "diamond_sword", "air");
+                command(1, "tp @s 0.5 -60 0.5 0 " + pitch);
+                step(20, () -> click(attack));
+                for (int frame = 0; frame < 4; frame++) {
+                    shot(2, "mira" + pitch + "-" + (char) ('a' + frame));
+                }
+            }
+        }
+        // Como com a Destreza alta: a animação acelera para caber entre um golpe e outro.
+        scene(0.5, "diamond_sword", "air");
+        command(1, "attribute @s minecraft:generic.attack_speed base set 9");
+        for (int frame = 0; frame < 18; frame++) {
+            int hit = frame;
+            step(1, () -> {
+                if (hit % 3 == 0) {
+                    click(attack);
+                }
+            });
+            shot(0, "rapido-" + (char) ('a' + frame));
+        }
+        command(1, "attribute @s minecraft:generic.attack_speed base set 4");
+        for (int i = 0; i < weapons.length; i++) {
+            String name = "eu-" + weapons[i].substring(weapons[i].lastIndexOf('_') + 1);
+            scene(0.5 + i * 10, weapons[i], "air", "~ ~ ~3");
+            firstPerson();
+            step(20, () -> { });
+            for (int hit = 1; hit <= 3; hit++) {
+                step(4, () -> click(attack));
+                for (int frame = 0; frame < 10; frame++) {
+                    shot(1, name + "-" + hit + (char) ('a' + frame));
+                }
+            }
+        }
     }
 
     /** Mede o tempo de cada quadro e de cada tick enquanto o parry é usado muitas vezes. */

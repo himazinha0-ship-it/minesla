@@ -101,6 +101,8 @@ Para passar do nível `n` ao próximo, são `25 + 5 × n` de XP. No total, o ní
 
 ### Energia
 
+Cada tipo de arma tem uma sequência de dois a quatro golpes diferentes, que recomeça depois de 1,5 s sem atacar. É só aparência: o dano é igual em todos. Se preferir a mão do jogo original em primeira pessoa, mude `golpesEmPrimeiraPessoa` para `false` em `config/minesla-client.toml`.
+
 Rolar, aparar golpes e usar habilidades gasta energia. Você começa com 100. Depois de 1 segundo sem gastar, ela volta, do zero ao máximo em 6 segundos. No criativo nada gasta energia nem mana.
 
 ### Roll

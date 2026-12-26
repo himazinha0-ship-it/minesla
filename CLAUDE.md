@@ -86,6 +86,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   conjunto (`ArmorSet`) é permanente pelo mesmo motivo dos 5 corações.
 - **Troca de foco:** `smithing_transform` com molde vazio (`[]`). O jogo aceita, e a peça mantém encantamentos.
 - **Mana** segue o modelo da energia (`ManaStatus`): só o último gasto é guardado. Enche em 30 s, após 0,5 s de pausa.
+- **Animações do jogador:** as poses de `gerar_animacoes.py` viram uma curva única por osso; não escreva `easing`. `BodyFlow` emenda uma animação na outra,
+  devolve as pernas a quem anda, inclina o golpe para a mira e, em primeira pessoa, mantém os braços à frente dos olhos. A sequência de cada arma está em
+  `CombatAnimations.combo` e é só aparência. `-Proteiro=golpes` (ou `golpes:eu`, em primeira pessoa) mostra todas. `-Pjfr=arquivo.jfr` grava um perfil.
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
