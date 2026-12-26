@@ -73,7 +73,7 @@ public final class GearTests {
         near(helper, items.stream().filter(WeaponItem.class::isInstance).count(), 48, "armas");
         near(helper, items.stream().filter(ArmorPieceItem.class::isInstance).count(), 72, "pecas de armadura");
         near(helper, items.stream().filter(StaffItem.class::isInstance).count(), 17, "cajados, com o do Arquimago");
-        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 20, "armas de boss, sem o cajado");
+        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 21, "armas de boss, sem o cajado");
         near(helper, items.stream().filter(DiggerItem.class::isInstance).count(), 18, "ferramentas");
         helper.succeed();
     }
@@ -89,6 +89,10 @@ public final class GearTests {
         }
         for (Item item : ours()) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+            // A comida e o prêmio de cada festival só existem na festa.
+            if (name.endsWith("_feast") || name.endsWith("_keepsake")) {
+                continue;
+            }
             if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof KingdomWeaponItem) && !(item instanceof KingdomArmorItem)
                     && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown") && !name.equals("seal_breaker") && !name.endsWith("_chest") && !name.startsWith("trophy_")) {

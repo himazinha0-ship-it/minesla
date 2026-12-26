@@ -132,8 +132,8 @@ final class KingdomSmoke {
             case "guerra" -> BorderSmoke.war();
             case "mensageiro" -> BorderSmoke.message();
             case "festival" -> {
-                if (name.endsWith(":jogos")) {
-                    FestivalSmoke.games();
+                if (name.contains(":jogos")) {
+                    FestivalSmoke.games(country);
                 } else {
                     FestivalSmoke.script(parts.length < 3, country);
                 }

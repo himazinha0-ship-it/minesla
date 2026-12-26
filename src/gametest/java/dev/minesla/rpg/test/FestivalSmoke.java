@@ -101,13 +101,17 @@ final class FestivalSmoke {
     private static final java.util.Map<Integer, Float> SHINE = new java.util.HashMap<>();
     private static int answered;
 
-    static void games() {
+    static void games(Country only) {
         command(1, "gamemode survival");
         command(1, "effect give @s resistance infinite 4 true");
         command(1, "minesla pontos @s 1");
         for (Country country : Country.values()) {
+            if (only != null && country != only) {
+                continue;
+            }
             command(1, "minesla festival " + country.id());
             SmokeClient.settle();
+            SmokeClient.until(() -> Festival.at(country) != null);
             step(80, () -> onServer(player -> {
                 ORDER.clear();
                 SHINE.clear();
