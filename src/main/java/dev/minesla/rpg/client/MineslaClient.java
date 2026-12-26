@@ -15,6 +15,8 @@ import dev.minesla.rpg.client.combat.CombatHud;
 import dev.minesla.rpg.client.combat.SkillTooltip;
 import dev.minesla.rpg.client.combat.SlashEffects;
 import dev.minesla.rpg.client.decor.DecorClient;
+import dev.minesla.rpg.client.dungeon.ChestRenderer;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.client.enchant.EnchantTooltip;
 import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.gear.TemperTooltip;
@@ -63,6 +65,8 @@ public final class MineslaClient {
         CombatAnimations.register();
         KingdomClient.register(modBus);
         DecorClient.register(modBus);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerBlockEntityRenderer(DungeonChestBlock.BOX.get(), context -> new ChestRenderer()));
         LevelHud hud = new LevelHud();
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(STATUS_KEY);

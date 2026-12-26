@@ -11,6 +11,8 @@ import dev.minesla.rpg.decor.Drink;
 import dev.minesla.rpg.decor.KegBlock;
 import dev.minesla.rpg.decor.Seat;
 import dev.minesla.rpg.decor.TrainingDummy;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
+import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.entity.ModEntities;
 import java.util.List;
 import net.minecraft.client.CameraType;
@@ -51,6 +53,9 @@ final class DecorSmoke {
         }
         if (part.isEmpty() || part.equals("uso")) {
             use(400);
+        }
+        if (part.isEmpty() || part.equals("baus")) {
+            chests(500);
         }
     }
 
@@ -263,6 +268,45 @@ final class DecorSmoke {
         put("hanging_food", x + 1, 1, 4, N);
         put("hanging_herbs", x + 3, 1, 4, N);
         put("price_sign", x + 4, 0, 1, N);
+    }
+
+    /** Os 18 baús, fechados e abertos, e os do boss atrás. */
+    private static void chests(int x) {
+        command(1, "tp @s " + (x + 5) + ".5 -60 -14.5 0 10");
+        List<DungeonTheme> themes = List.copyOf(DungeonChestBlock.ALL.keySet());
+        server(() -> {
+            fill(x - 6, -1, -20, x + 40, -1, 9, Blocks.SMOOTH_STONE);
+            for (int i = 0; i < themes.size(); i++) {
+                BlockState state = DungeonChestBlock.ALL.get(themes.get(i)).get().defaultBlockState();
+                BlockPos at = new BlockPos(x + i % 6 * 2, Y + (i < 6 ? 0 : i < 12 ? 2 : 4), i < 6 ? 0 : i < 12 ? 2 : 4);
+                for (int down = Y; down < at.getY(); down++) {
+                    level().setBlockAndUpdate(at.atY(down), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                }
+                level().setBlockAndUpdate(at, state);
+                if (themes.get(i).isQuest()) {
+                    level().setBlockAndUpdate(new BlockPos(x + 16 + (i - 6) % 6 * 3, Y + (i < 12 ? 0 : 3), i < 12 ? 0 : 3), state.setValue(DungeonChestBlock.BOSS, true));
+                }
+            }
+        });
+        for (int row = 0; row < 3; row++) {
+            Vec3 at = new Vec3(x + 5.5, Y + 3 + row * 2, -4.6 + row * 2);
+            BlockPos to = new BlockPos(x + 5, Y + row * 2, row * 2);
+            step(1, () -> SmokeClient.view(at, to));
+            shot(row == 0 ? 50 : 12, "4-baus-" + row + "-fechados");
+        }
+        server(() -> BlockPos.betweenClosed(x, Y, 0, x + 34, Y + 5, 5).forEach(pos -> {
+            if (level().getBlockState(pos).getBlock() instanceof DungeonChestBlock) {
+                level().blockEvent(pos.immutable(), level().getBlockState(pos).getBlock(), 1, 1);
+            }
+        }));
+        for (int row = 2; row >= 0; row--) {
+            Vec3 at = new Vec3(x + 5.5, Y + 3 + row * 2, -4.6 + row * 2);
+            BlockPos to = new BlockPos(x + 5, Y + row * 2, row * 2);
+            step(1, () -> SmokeClient.view(at, to));
+            shot(row == 2 ? 40 : 12, "4-baus-" + row + "-abertos");
+        }
+        step(1, () -> SmokeClient.view(new Vec3(x + 24, Y + 4.5, -6.5), new BlockPos(x + 24, Y + 2, 1)));
+        shot(12, "4-baus-boss");
     }
 
     /** Sentar, deitar, beber demais e bater no boneco. */

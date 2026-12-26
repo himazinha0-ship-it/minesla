@@ -5,6 +5,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.boss.BossEntity;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon.Part;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon.State;
@@ -293,6 +294,7 @@ public final class QuestDungeons extends SavedData {
         dungeon.won = true;
         dungeon.shaking = 0;
         data.setDirty();
+        DungeonChestBlock.openForVictory(level, altar);
         for (ServerPlayer player : boss.fighters()) {
             Spoils.add(player, roll(level, boss, dungeon, player, source));
             player.giveExperiencePoints(250);

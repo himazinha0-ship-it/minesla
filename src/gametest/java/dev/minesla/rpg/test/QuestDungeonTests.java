@@ -8,6 +8,7 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.dungeon.quest.Escape;
@@ -42,7 +43,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -249,7 +249,8 @@ public final class QuestDungeonTests {
         waitFor(helper, dungeon, State.OPEN, () -> {
             helper.assertTrue(level.getBlockEntity(dungeon.altar()) instanceof AltarBlockEntity, theme + " sem altar");
             boolean chest = BlockPos.betweenClosedStream(dungeon.altar().offset(-14, 1, -14), dungeon.altar().offset(14, 1, 14))
-                    .anyMatch(pos -> level.getBlockEntity(pos) instanceof ChestBlockEntity box && !box.canOpen(player));
+                    .anyMatch(pos -> level.getBlockEntity(pos) instanceof DungeonChestBlock.Box box && !box.canOpen(player)
+                            && box.getBlockState().getValue(DungeonChestBlock.BOSS) && box.theme() == theme);
             helper.assertTrue(chest, theme + " sem o bau trancado");
             List<BlockPos> goals = new ArrayList<>(List.of(dungeon.altar().above()));
             for (int x = -1; x <= 12; x++) {

@@ -10,10 +10,8 @@ import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -139,7 +137,7 @@ final class DungeonBrush {
         long lootSeed = random.nextLong();
         BlockPos pos = center.offset(x, y, z);
         if (box.isInside(pos)) {
-            set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
+            set(x, y, z, DungeonChestBlock.of(theme, facing, false));
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(lootSeed), pos, theme.loot(treasure));
         }
     }
@@ -148,8 +146,8 @@ final class DungeonBrush {
     void lockedChest(int x, int y, int z) {
         BlockPos pos = center.offset(x, y, z);
         if (box.isInside(pos)) {
-            set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+            set(x, y, z, DungeonChestBlock.of(theme, Direction.WEST, true));
+            if (level.getBlockEntity(pos) instanceof DungeonChestBlock.Box chest) {
                 CompoundTag tag = new CompoundTag();
                 tag.putString("Lock", "minesla:" + seed);
                 tag.putString("CustomName", "{\"translate\":\"container.minesla.boss_chest\"}");

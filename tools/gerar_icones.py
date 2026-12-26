@@ -194,6 +194,11 @@ EFFECTS["lucidity"] = ("void", lambda d, c, l, w: [disc(c, 8, 9.6, 5.4), poly(c,
 EFFECTS["ashen_skin"] = ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 12, 0.9), poly("#4c484c", (2, 7), (8, 9), (14, 7), (13, 12.4), (8, 15.4), (3, 12.4)),
                                                      poly("#989094", (3.4, 8.6), (8, 10.4), (8, 14), (4.2, 11.8)), line(l, 0.9, (9.6, 11), (11, 12), (12.4, 9.4))])
 
+# Tontura: uma caneca de cerveja com espuma e bolhas.
+EFFECTS["tipsy"] = ("fire", lambda d, c, l, w: [poly("#8a5a2c", (2, 6), (10, 6), (10, 15), (2, 15)), poly("#f0b030", (3.4, 8), (8.6, 8), (8.6, 13.6), (3.4, 13.6)),
+                                                arc("#8a5a2c", 1.4, 10.4, 10.4, 2.6, 270, 90), poly(w, (1.4, 4.6), (10.6, 4.6), (10.6, 7.4), (1.4, 7.4)),
+                                                disc(l, 12.6, 3, 2.2, 1), disc(w, 7, 2.2, 0.9)])
+
 
 def render(palette, recipe, size=16, background=True):
     dark, soft, *tones = PALETTES[palette]

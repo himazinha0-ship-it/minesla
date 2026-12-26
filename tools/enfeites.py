@@ -163,35 +163,28 @@ def stall_post():
 
 
 def awning(color):
-    d = Design().box(0, 14, 0, 16, 15, 16, f"~awning_{color}").box(0, 13, 7.2, 16, 14, 8.8, BEAM)
-    return d.hold((0, 13, 0, 16, 15, 16))
+    d = Design().box(0, 1, 0, 16, 2, 16, f"~awning_{color}").box(0, 0, 7.2, 16, 1, 8.8, BEAM)
+    return d.hold((0, 0, 0, 16, 2, 16))
 
 
-def valance(d, color, corner=False):
-    d.box(0, 2, 0, 16, 8, 0, f"~valance_{color}", fit=False, only=("north", "south"))
-    if corner:
-        d.box(0, 2, 0, 0, 8, 16, f"~valance_{color}", only=("west", "east"))
-    for part in d.parts[-(2 if corner else 1):]:
-        # A barra usa só o alto da textura, onde está o recorte.
-        part.start[1], part.end[1] = 2, 8
+def slope(color, *sides):
+    """A aba desce para fora da barraca, até a altura das cabeças, e termina na barra recortada."""
+    d = Design()
+    for i in range(4):
+        d.box(i * 4 if len(sides) > 1 else 0, i * 2 - 6, i * 4, 16, i * 2 - 4, 16 if len(sides) > 1 else i * 4 + 4, f"~awning_{color}")
+    for side in sides:
+        # A barra usa o alto da textura, onde está o recorte.
+        d.box(0, -11, 0, *((16, -5, 0) if side == "north" else (0, -5, 16)), f"~valance_{color}", only=("north", "south") if side == "north" else ("west", "east"))
     d.render = CUTOUT
+    return d.hold((0, 0, 0 if len(sides) > 1 else 8, 16, 2, 16))
 
 
 def awning_edge(color):
-    d = Design()
-    for i in range(4):
-        d.box(0, 7 + i * 2, i * 4, 16, 9 + i * 2, i * 4 + 4, f"~awning_{color}")
-    valance(d, color)
-    d.box(0, 13, 14.6, 16, 14, 16, BEAM)
-    return d.hold((0, 7, 0, 16, 9, 4), (0, 9, 4, 16, 11, 8), (0, 11, 8, 16, 13, 12), (0, 13, 12, 16, 15, 16))
+    return slope(color, "north").box(0, 0, 14.6, 16, 1, 16, BEAM)
 
 
 def awning_corner(color):
-    d = Design()
-    for i in range(4):
-        d.box(i * 4, 7 + i * 2, i * 4, 16, 9 + i * 2, 16, f"~awning_{color}")
-    valance(d, color, True)
-    return d.hold((0, 7, 0, 16, 9, 16), (4, 9, 4, 16, 11, 16), (8, 11, 8, 16, 13, 16), (12, 13, 12, 16, 15, 16))
+    return slope(color, "north", "west")
 
 
 def stall_counter():

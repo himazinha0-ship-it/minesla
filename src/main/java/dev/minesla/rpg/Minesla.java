@@ -7,6 +7,7 @@ import dev.minesla.rpg.combat.DamageReport;
 import dev.minesla.rpg.combat.DuelRules;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.decor.DecorBlocks;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
@@ -58,6 +59,7 @@ public final class Minesla {
         ModComponents.register(modBus);
         ModBlocks.register(modBus);
         DecorBlocks.register(modBus);
+        DungeonChestBlock.register(modBus);
         ModItems.register(modBus);
         ModMenus.register(modBus);
         ModEntities.register(modBus);

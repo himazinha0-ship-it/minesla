@@ -72,6 +72,24 @@
     "minesla:fountain_spout",
     "minesla:well",
     "minesla:coin_pile",
-    "minesla:coin_hoard"
+    "minesla:coin_hoard",
+    "minesla:forgotten_crypt_chest",
+    "minesla:arcane_tower_chest",
+    "minesla:infernal_forge_chest",
+    "minesla:cathedral_of_ashes_chest",
+    "minesla:void_sanctuary_chest",
+    "minesla:broken_observatory_chest",
+    "minesla:rusted_mine_chest",
+    "minesla:goblin_den_chest",
+    "minesla:rotten_garden_chest",
+    "minesla:condemned_prison_chest",
+    "minesla:frozen_vault_chest",
+    "minesla:silk_nest_chest",
+    "minesla:iron_arsenal_chest",
+    "minesla:sunken_temple_chest",
+    "minesla:storm_citadel_chest",
+    "minesla:crimson_manor_chest",
+    "minesla:clockwork_reliquary_chest",
+    "minesla:eclipse_sanctum_chest"
   ]
 }

@@ -8,6 +8,7 @@ import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.decor.DecorItem;
 import dev.minesla.rpg.decor.TrainingDummy;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.entity.ModEntities;
@@ -42,6 +43,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -243,6 +245,7 @@ public final class ModItems {
 
     static {
         DecorBlocks.ALL.forEach((spec, block) -> ITEMS.register(spec.id(), () -> DecorItem.of(spec, block.get())));
+        DungeonChestBlock.ALL.values().forEach(ITEMS::registerSimpleBlockItem);
         ITEMS.registerItem("training_dummy", TrainingDummy.Kit::new, new Item.Properties().stacksTo(16));
     }
 
@@ -299,6 +302,7 @@ public final class ModItems {
                 case TravelerAtlasItem atlas -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case CrownItem crown -> UTILITY;
+                case BlockItem chest when chest.getBlock() instanceof DungeonChestBlock -> DECOR;
                 case DecorItem piece -> piece.spec().tab().equals("furniture") ? FURNITURE : DECOR;
                 case TrainingDummy.Kit kit -> DECOR;
                 case SpawnEggItem egg -> CREATURES;

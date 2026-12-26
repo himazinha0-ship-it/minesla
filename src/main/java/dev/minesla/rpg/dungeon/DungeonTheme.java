@@ -4,15 +4,19 @@ import com.mojang.serialization.Codec;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 
@@ -170,6 +174,39 @@ public enum DungeonTheme implements StringRepresentable {
 
     public Component displayName() {
         return Component.translatable("dungeon.minesla." + id);
+    }
+
+    /** De qual dungeon é o baú usado aqui: as ruínas pegam o da dungeon que tem os mesmos blocos. */
+    DungeonTheme chestTheme() {
+        return isDungeon() ? this : Arrays.stream(values()).filter(theme -> theme.palette == palette).findFirst().orElseThrow();
+    }
+
+    SoundType chestSound() {
+        return switch (this) {
+            case RUSTED_MINE, CRIMSON_MANOR -> SoundType.WOOD;
+            case GOBLIN_DEN, SILK_NEST -> SoundType.WOOL;
+            case ROTTEN_GARDEN -> SoundType.FUNGUS;
+            case FROZEN_VAULT -> SoundType.GLASS;
+            case INFERNAL_FORGE, CONDEMNED_PRISON, IRON_ARSENAL, STORM_CITADEL, CLOCKWORK_RELIQUARY -> SoundType.COPPER;
+            case ARCANE_TOWER, BROKEN_OBSERVATORY -> SoundType.AMETHYST;
+            default -> SoundType.DEEPSLATE;
+        };
+    }
+
+    /** O som de quando o baú abre. */
+    SoundEvent chestOpens() {
+        return switch (this) {
+            case FORGOTTEN_CRYPT -> SoundEvents.GRINDSTONE_USE;
+            case ARCANE_TOWER, VOID_SANCTUARY, BROKEN_OBSERVATORY, ECLIPSE_SANCTUM -> SoundEvents.ENDER_CHEST_OPEN;
+            case INFERNAL_FORGE, CONDEMNED_PRISON, IRON_ARSENAL -> SoundEvents.IRON_TRAPDOOR_OPEN;
+            case GOBLIN_DEN -> SoundEvents.EVOKER_FANGS_ATTACK;
+            case ROTTEN_GARDEN, SILK_NEST -> SoundEvents.SHULKER_BOX_OPEN;
+            case FROZEN_VAULT -> SoundEvents.AMETHYST_BLOCK_BREAK;
+            case SUNKEN_TEMPLE -> SoundEvents.CONDUIT_ACTIVATE;
+            case STORM_CITADEL -> SoundEvents.TRIDENT_RETURN;
+            case CLOCKWORK_RELIQUARY -> SoundEvents.PISTON_EXTEND;
+            default -> SoundEvents.CHEST_OPEN;
+        };
     }
 
     /** Baús comuns; os do tesouro ficam no fim dos corredores e valem mais. */
