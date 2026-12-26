@@ -5,6 +5,7 @@ import static dev.minesla.rpg.test.StatTests.near;
 import static dev.minesla.rpg.test.StatTests.player;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
 import dev.minesla.rpg.gear.ArmorPieceItem;
@@ -79,7 +80,7 @@ public final class GearTests {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof KingdomWeaponItem) && !(item instanceof KingdomArmorItem)
-                    && !(item instanceof BossWeaponItem) && !name.equals("archmage_eye") && !name.startsWith("crown")) {
+                    && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }
         }

@@ -56,7 +56,7 @@ public record Artifact(ArtifactQuality quality, ArtifactStat main, double luck, 
         subs = List.copyOf(subs);
     }
 
-    static Artifact roll(ArtifactSet set, ArtifactSlot slot, ArtifactQuality quality, RandomSource random) {
+    public static Artifact roll(ArtifactSet set, ArtifactSlot slot, ArtifactQuality quality, RandomSource random) {
         ArtifactStat main = Util.getRandom(slot.mains(set), random);
         Set<ArtifactStat> left = EnumSet.allOf(ArtifactStat.class);
         left.remove(main);
@@ -98,7 +98,7 @@ public record Artifact(ArtifactQuality quality, ArtifactStat main, double luck, 
         return quality.worth + (int) (spent * RECYCLED);
     }
 
-    Artifact withXp(int amount, RandomSource random) {
+    public Artifact withXp(int amount, RandomSource random) {
         int newLevel = level;
         long newXp = (long) xp + Math.max(0, amount);
         List<Sub> grown = new ArrayList<>(subs);

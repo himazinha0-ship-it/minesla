@@ -37,7 +37,7 @@ public final class Artifacts {
         return player.getData(ModAttachments.ARTIFACTS);
     }
 
-    static void wear(ServerPlayer player, List<ItemStack> stacks) {
+    public static void wear(ServerPlayer player, List<ItemStack> stacks) {
         if (!ItemStack.listMatches(worn(player), stacks)) {
             player.setData(ModAttachments.ARTIFACTS, stacks.stream().map(ItemStack::copy).toList());
             applyModifiers(player);

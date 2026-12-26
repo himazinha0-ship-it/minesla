@@ -14,4 +14,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Aventureiros vivos e títulos (0.9.3, pedido do Ever em 26/12/2026):** bolsa, trocas, armaduras, luta com cabeça, rendição; rank e títulos multiplicam
   por cima dos +500%; vida dos mobs em números e corações em uma fileira. Não conferido: som, multiplayer de verdade, Windows e o equilíbrio dos bosses
   contra quem tem rank S. As dungeons de missão por rank estão sendo feitas no branch `claude/project-thread-us466g`.
+- **Artefatos e crítico (pedido do Ever em 26/12/2026, branch `claude/artefatos-e-critico`):** 50 artefatos, menu no `K`, crítico por chance. Falta ligar às dungeons de missão
+  (uma linha em `QuestDungeons.roll`) e medir o equilíbrio junto com `claude/rebalanceamento`. Não conferido: multiplayer de verdade, som e Windows.
 - As fases 10 a 12 não foram aprovadas.
