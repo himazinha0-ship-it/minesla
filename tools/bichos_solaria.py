@@ -133,9 +133,9 @@ def toucan():
     # Bico enorme, que desce na ponta.
     m.on("head", 0, 10, -5, 2.2, 2.8, 4.4, BILL).on("head", 0, 10.2, -8, 1.9, 2.4, 2.6, BILL).on("head", 0, 9.3, -9.7, 1.6, 2.8, 1.4, PLUME, ("x", 16)).on("head", 0, 12.4, -5.6, 1, 0.6, 5, BIB)
     m.on("jaw", 0, 9.1, -5.8, 1.6, 1, 6, BILL)
-    m.sides(wings, 2.9, 3.6, 0.8, 0.9, 5.8, 4.6, PLUME).sides(wings, 2.95, 1.4, 1.8, 0.7, 3, 3, PLUME)
+    m.sides(wings, 2.9, 3.6, 0.8, 0.9, 5.8, 5, PLUME).sides(wings, 2.95, 0.6, 1.8, 0.7, 3.6, 3.8, PLUME)
     m.sides(legs, 1.2, 0.4, 0.4, 0.8, 3.2, 0.8, SKY).sides(legs, 1.2, 0, -0.3, 1.6, 0.6, 2.6, SKY)
-    m.on("tail", 0, 2, 4.6, 2.8, 0.9, 6, PLUME, ("x", -30)).on("tail", 0, 0.4, 7, 2, 0.6, 2, RUG, ("x", -30))
+    m.on("tail", 0, 2, 4.6, 2.8, 0.9, 6, PLUME, ("x", 30)).on("tail", 0, 0.6, 7.6, 2.2, 0.7, 2.4, RUG, ("x", 30))
     return m
 
 

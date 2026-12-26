@@ -71,6 +71,7 @@ public final class SolariaTests {
                         helper.assertFalse(helper.getLevel().getBlockState(pos).is(Blocks.FIRE), "o rugido pos fogo no chao");
                     }
                     mark(helper, player, WildKind.MUMMIFIED_ZOMBIE, "drain", () -> {
+                        player.getFoodData().tick(player);
                         helper.assertTrue(player.hasEffect(MobEffects.HUNGER) && player.getFoodData().getFoodLevel() < 20, "a mumia nao tirou fome");
                         mark(helper, player, WildKind.DUNE_SPIDER, "kick", () -> {
                             helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "a areia nao cegou");
@@ -156,9 +157,12 @@ public final class SolariaTests {
         });
     }
 
-    @GameTest(template = PLATFORM)
+    @GameTest(template = PLATFORM, batch = "solaria7")
     public static void solariaGuardHitsHarderAndResistsFire(GameTestHelper helper) {
-        ServerPlayer player = StatTests.player(helper);
+        withFighter(helper, Items.AIR, Items.AIR, player -> guard(helper, player));
+    }
+
+    private static void guard(GameTestHelper helper, ServerPlayer player) {
         double before = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         float bare = burn(player);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item("solaria_guard_helmet")));

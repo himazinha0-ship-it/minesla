@@ -52,6 +52,10 @@ final class SolariaSmoke {
             shot(3, "3-tucano-voando-" + i);
         }
         command(1, "kill @e[type=!player]");
+        command(1, "summon minesla:toucan 0.5 -60 3 {Rotation:[205f,0f]}");
+        step(1, () -> SmokeClient.view(new Vec3(1.3, -59.2, 0.9), new BlockPos(0, -60, 3)));
+        shot(8, "3-tucano-pousado");
+        command(1, "kill @e[type=!player]");
         command(1, "fill -4 -61 0 6 -61 8 sand");
         command(1, "summon minesla:dune_spider 0.5 -60 4 {Rotation:[205f,0f]}");
         step(1, () -> SmokeClient.view(new Vec3(1.5, -58.2, 0.5), new BlockPos(0, -60, 4)));

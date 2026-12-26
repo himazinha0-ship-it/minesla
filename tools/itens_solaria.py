@@ -3,7 +3,8 @@ from conteudo import BY_ID, DARK, GOLD, LEATHER, SOLARIA, WOOD
 from modelagem import Material, Model, ramp
 
 C = 8
-EDGE = Material("ember_edge", ramp("#7a1c08", "#c03c0c", "#f0701c", "#ffac48", "#ffe4a0"), "crystal")
+EDGE = Material("ember_edge", ramp("#ff8c18", "#ffb83c", "#ffe07c", "#fffbe0"), "glow", glow=True)
+BLADE = Material("solar_blade", ramp("#8c2406", "#c4400a", "#ee6614", "#ff8e30", "#ffc46c"))
 GRILLED = Material("grilled", ramp("#3a1408", "#5e2610", "#8a401c", "#b4602c", "#d88a4c"), "bone")
 PEPPER = Material("pepper", ramp("#7c0c0c", "#b01814", "#dc3420", "#f86c44"), "bone")
 HERB = Material("herb", ramp("#1c4a18", "#2e6c24", "#489038", "#74b858"), "bone")
@@ -24,9 +25,9 @@ def solar_scimitar():
     x = 0.0
     for i, (wide, tall) in enumerate(((2.4, 3.4), (2.8, 3.4), (3.4, 3.4), (3.8, 3.2), (3, 2.8))):
         y = 5.4 + i * 3
-        m.center(C + x, y, C, wide, tall, 0.8, SOLARIA.main).center(C + x - wide / 2 + 0.3, y, C, 0.9, tall, 0.5, EDGE).center(C + x + wide * 0.2, y + 0.4, C, 0.5, tall - 0.8, 1.05, SOLARIA.glow)
+        m.center(C + x, y, C, wide, tall, 0.8, BLADE).center(C + x - wide / 2, y, C, 1.3, tall, 0.5, EDGE).center(C + x + wide * 0.2, y + 0.4, C, 0.6, tall - 0.8, 1.1, SOLARIA.main)
         x += (0.1, 0.35, 0.8, 1.4, 0)[i]
-    m.center(C + x + 0.9, 19.4, C, 2.2, 2.8, 0.7, SOLARIA.main, ("z", -45)).center(C + x + 0.1, 19.8, C, 0.8, 2.8, 0.45, EDGE, ("z", -45))
+    m.center(C + x + 0.9, 19.4, C, 2.2, 2.8, 0.7, BLADE, ("z", -45)).center(C + x + 0.1, 19.8, C, 1.2, 3, 0.45, EDGE, ("z", -45))
     return m, 0.92
 
 
@@ -41,10 +42,10 @@ def ember_glaive():
     x = 0.0
     for i, (wide, tall) in enumerate(((3, 3.4), (4.2, 3.4), (4.4, 3.4), (3.4, 3))):
         y = 15.4 + i * 3
-        m.center(C + x, y, C, wide, tall, 0.9, SOLARIA.main).center(C + x - wide / 2 + 0.2, y, C, 1.1, tall, 0.55, EDGE).center(C + x + wide * 0.14, y + 0.4, C, 0.7, tall - 0.8, 1.2, SOLARIA.glow)
+        m.center(C + x, y, C, wide, tall, 0.9, BLADE).center(C + x - wide / 2, y, C, 1.5, tall, 0.55, EDGE).center(C + x + wide * 0.14, y + 0.4, C, 0.8, tall - 0.8, 1.2, SOLARIA.main)
         x += (0, 0.3, 0.8, 0)[i]
     # Gancho nas costas da lâmina e a ponta.
-    m.center(C + 2.6, 18.6, C, 2.6, 1.4, 0.7, SOLARIA.main, ("z", 45)).center(C + x + 0.5, 26.4, C, 2.3, 2.9, 0.7, SOLARIA.main, ("z", -22.5)).center(C + x - 0.4, 26.6, C, 0.8, 2.6, 0.45, EDGE, ("z", -22.5))
+    m.center(C + 2.6, 18.6, C, 2.6, 1.4, 0.7, BLADE, ("z", 45)).center(C + x + 0.5, 26.4, C, 2.3, 2.9, 0.7, BLADE, ("z", -22.5)).center(C + x - 0.4, 26.6, C, 1.3, 3, 0.45, EDGE, ("z", -22.5))
     return m, 1.05
 
 
