@@ -1,5 +1,9 @@
 package dev.minesla.rpg.test;
 
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import dev.minesla.rpg.dungeon.DungeonStructure;
+import dev.minesla.rpg.dungeon.DungeonPiece;
+import java.util.ArrayList;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
@@ -1040,7 +1044,8 @@ final class SmokeClient {
 
     private static void lookOutside() {
         if (built.isValid()) {
-            BoundingBox box = built.getPieces().getFirst().getBoundingBox();
+            BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+            BoundingBox box = new BoundingBox(door).inflatedBy(7);
             BoundingBox all = built.getBoundingBox();
             boolean tall = all.getYSpan() > 40;
             view(new Vec3(all.minX() - (tall ? 26 : 14), all.maxY() + (tall ? 0 : 5), box.minZ() - (tall ? 26 : 14)), all.getCenter().above(tall ? 4 : all.getYSpan() / 3));
@@ -1052,8 +1057,12 @@ final class SmokeClient {
         if (!built.isValid()) {
             return;
         }
-        var pieces = built.getPieces();
-        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : index == 6 ? Math.max(0, pieces.size() - 2) : Math.min(index, pieces.size() - 1)).getBoundingBox();
+        // Primeiro a entrada, depois as escadas, as salas e, por último, a do boss.
+        BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+        var pieces = new ArrayList<>(built.getPieces());
+        pieces.sort(Comparator.comparing(piece -> piece.getBoundingBox().getCenter().equals(door) ? 0 : piece instanceof DungeonPiece dungeon
+                && dungeon.isStairs() ? 1 : piece.getBoundingBox().getXSpan() > 30 && built.getPieces().size() > 10 ? 3 : 2));
+        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : Math.min(index, pieces.size() - 1)).getBoundingBox();
         BlockPos center = box.getCenter();
         double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 36 ? 10 : box.getXSpan() > 20 ? 6 : 2.5);
         view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));

@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -109,8 +110,7 @@ public final class AtlasService {
         for (StructureStart start : structures.startsForStructure(new ChunkPos(at),
                 structure -> structure instanceof DungeonStructure dungeon && dungeon.theme().isDungeon())) {
             if (structures.structureHasPieceAt(at, start)) {
-                // A primeira peça é sempre a entrada.
-                BlockPos entrance = start.getPieces().getFirst().getBoundingBox().getCenter();
+                BlockPos entrance = DungeonStructure.entrance(new PiecesContainer(start.getPieces()));
                 found = found.with(new Discoveries.Dungeon(((DungeonStructure) start.getStructure()).theme(), level.dimension(),
                         entrance.getX(), entrance.getZ()));
             }

@@ -121,7 +121,8 @@ public enum DungeonTheme implements StringRepresentable {
      */
     record Size(int minFloors, int maxFloors, int minRooms, int maxRooms, double sealed) {}
 
-    private static final Size BASE = new Size(1, 1, 9, 13, 1);
+    /** As que nascem com o mundo: cada andar tem 2,5 vezes as salas da dungeon inteira até a 0.10. */
+    private static final Size BASE = new Size(2, 3, 24, 28, 0.4);
 
     private final String id = name().toLowerCase(Locale.ROOT);
     final Layout layout;

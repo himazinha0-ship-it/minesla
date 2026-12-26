@@ -57,7 +57,7 @@ final class DungeonBrush {
         }
     }
 
-    /** Só para a peça que sabe que está em um mundo já pronto: o bloco que existe ali agora. */
+    /** O bloco que existe ali agora. Fora do pedaço que está sendo construído, é sempre ar. */
     BlockState at(int x, int y, int z) {
         BlockPos pos = center.offset(x, y, z);
         return box.isInside(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();

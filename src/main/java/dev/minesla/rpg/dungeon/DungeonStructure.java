@@ -38,6 +38,13 @@ public final class DungeonStructure extends Structure {
     private static final int[][] STEPS = {{0, -1, NORTH, SOUTH}, {1, 0, EAST, WEST}, {0, 1, SOUTH, NORTH}, {-1, 0, WEST, EAST}};
     /** Quantas salas o caminho direto entre duas escadas pode ter, por maior que seja o andar. */
     private static final int LONGEST_WAY = 10;
+    /** Folga entre o último andar e o fundo do mundo. */
+    private static final int BOTTOM_MARGIN = 12;
+    /**
+     * O jogo só constrói as peças a até 8 chunks do chunk sorteado, e as salas crescem para o leste. Começar a oeste dele deixa a planta
+     * inteira dentro desse limite.
+     */
+    public static final int WEST_SHIFT = 48;
 
     private record Cell(int x, int z) {}
 
@@ -59,7 +66,8 @@ public final class DungeonStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        int x = context.chunkPos().getMiddleBlockX();
+        boolean wide = theme.layout != DungeonTheme.Layout.TOWER && theme.layout != DungeonTheme.Layout.RUIN;
+        int x = context.chunkPos().getMiddleBlockX() - (wide ? WEST_SHIFT : 0);
         int z = context.chunkPos().getMiddleBlockZ();
         int ground = groundAt(context, x, z);
         if (ground == Integer.MIN_VALUE) {
@@ -68,7 +76,8 @@ public final class DungeonStructure extends Structure {
         int floor = theme.layout == DungeonTheme.Layout.BURIED
                 ? Math.max(ground - MAX_DEPTH, Math.min(ground - 26, 30)) : ground;
         BlockPos start = new BlockPos(x, floor, z);
-        return Optional.of(new GenerationStub(start, builder -> plan(theme, builder, context.random(), start, ground)));
+        int lowest = context.heightAccessor().getMinBuildHeight() + BOTTOM_MARGIN;
+        return Optional.of(new GenerationStub(start, builder -> plan(theme, builder, context.random(), start, ground, lowest)));
     }
 
     /** Primeira altura livre sobre o chão; no Nether, dentro de uma caverna alta o bastante. */
@@ -96,16 +105,22 @@ public final class DungeonStructure extends Structure {
         return water > height || height <= context.heightAccessor().getMinBuildHeight() + 20 ? Integer.MIN_VALUE : height;
     }
 
+    /** O meio da entrada de uma dungeon já planejada. */
+    public static BlockPos entrance(PiecesContainer pieces) {
+        return pieces.pieces().stream().filter(piece -> piece instanceof DungeonPiece dungeon && dungeon.isFirst()).findFirst()
+                .orElse(pieces.pieces().getFirst()).getBoundingBox().getCenter();
+    }
+
     /** A planta de uma dungeon nesse lugar, sem conferir o terreno. Usada pelos testes. */
     public static PiecesContainer planAt(DungeonTheme theme, WorldgenRandom random, BlockPos start, int ground) {
         StructurePiecesBuilder builder = new StructurePiecesBuilder();
-        plan(theme, builder, random, start, ground);
+        plan(theme, builder, random, start, ground, Integer.MIN_VALUE / 2);
         return builder.build();
     }
 
-    private static void plan(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
+    private static void plan(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground, int lowest) {
         switch (theme.layout) {
-            case BURIED, HALLS, SANCTUM -> rooms(theme, builder, random, start, ground);
+            case BURIED, HALLS, SANCTUM -> rooms(theme, builder, random, start, ground, lowest);
             case TOWER -> tower(theme, builder, random, start);
             case RUIN -> builder.addPiece(new DungeonPiece(theme, Part.RUIN, start, 0, 0, 0, random.nextLong()));
         }
@@ -172,9 +187,10 @@ public final class DungeonStructure extends Structure {
      * Andares um embaixo do outro, todos sobre a mesma área. Cada um cresce a partir da escada por onde se chega; a descida fica longe dela, e
      * a sala do boss, a leste do último andar, fora de baixo dos outros, porque é mais alta que eles.
      */
-    private static void rooms(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground) {
+    private static void rooms(DungeonTheme theme, StructurePiecesBuilder builder, WorldgenRandom random, BlockPos start, int ground, int lowest) {
         Size size = theme.size();
-        int floors = Mth.nextInt(random, size.minFloors(), size.maxFloors());
+        int floors = Math.min(Mth.nextInt(random, size.minFloors(), size.maxFloors()),
+                Math.max(size.minFloors(), 1 + (start.getY() - lowest) / DungeonPiece.STOREY));
         // Uma área com metade de sobra, um pouco mais comprida que larga, para o andar ter forma de caverna e não de quadrado.
         double area = (size.maxRooms() + 1) * 1.5;
         int side = Mth.clamp((int) Math.round((Math.sqrt(area * 0.9) - 1) / 2), 1, 5);
@@ -225,7 +241,7 @@ public final class DungeonStructure extends Structure {
             }
             belowWay = way;
         }
-        if (theme.layout == DungeonTheme.Layout.SANCTUM) {
+        if (theme.layout != DungeonTheme.Layout.BURIED) {
             builder.addPiece(new DungeonPiece(theme, Part.LANDING, start.west(DungeonPiece.ROOM), 0, 0, 0, random.nextLong()));
         }
         if (theme.layout == DungeonTheme.Layout.BURIED) {

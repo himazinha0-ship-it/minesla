@@ -265,6 +265,25 @@ public final class RoomTests {
         return BlockPos.betweenClosedStream(seal.offset(-4, 1, -4), seal.offset(4, 2, 4)).anyMatch(seen::contains);
     }
 
+    /** O jogo ignora as peças longe demais do chunk sorteado: a dungeon sairia cortada, com portas para o nada. */
+    @GameTest(template = PLATFORM, batch = "salas8")
+    public static void everyPlanFitsTheWorld(GameTestHelper helper) {
+        ChunkPos origin = new ChunkPos(40, 40);
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            if (theme.boss() == null || theme.isQuest()) {
+                continue;
+            }
+            boolean tower = theme == DungeonTheme.ARCANE_TOWER || theme == DungeonTheme.BROKEN_OBSERVATORY;
+            BlockPos start = new BlockPos(origin.getMiddleBlockX() - (tower ? 0 : DungeonStructure.WEST_SHIFT), 60, origin.getMiddleBlockZ());
+            for (int seed = 0; seed < 300; seed++) {
+                BoundingBox box = DungeonStructure.planAt(theme, new WorldgenRandom(new LegacyRandomSource(seed)), start, 90).calculateBoundingBox();
+                helper.assertTrue(box.minX() >> 4 >= origin.x - 8 && box.maxX() >> 4 <= origin.x + 8 && box.minZ() >> 4 >= origin.z - 8
+                        && box.maxZ() >> 4 <= origin.z + 8, theme + " passa do limite com a semente " + seed + ": " + box);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Tudo o que se alcança andando, com pulos de um bloco e quedas de até três. */
     private static Set<BlockPos> reachable(ServerLevel level, BlockPos from) {
         Set<BlockPos> seen = new HashSet<>();

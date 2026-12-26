@@ -34,7 +34,7 @@ public final class DungeonPiece extends StructurePiece {
         STAIRS(7, 3, 20),
         /** Terreno limpo diante da entrada das dungeons de missão. */
         PORCH(7, 9, 10),
-        /** Patamar e escada diante da porta do santuário. */
+        /** Patamar e escada diante da porta das que não ficam sob a terra. */
         LANDING(7, 14, 6);
 
         private final int half;
@@ -132,7 +132,7 @@ public final class DungeonPiece extends StructurePiece {
             case TOWER_TOP -> Towers.top(brush, theme, extra, random);
             case RUIN -> Ruins.build(brush, theme, random);
             case PORCH -> QuestDecor.porch(brush);
-            case LANDING -> SanctumDecor.landing(brush);
+            case LANDING -> landing(brush);
         }
     }
 
@@ -143,6 +143,11 @@ public final class DungeonPiece extends StructurePiece {
 
     public boolean isArena() {
         return part == Part.ARENA;
+    }
+
+    /** A sala por onde se entra. */
+    boolean isFirst() {
+        return part == Part.ENTRANCE || part == Part.TOWER_FLOOR && extra == 0;
     }
 
     /** 0 é o andar de cima. */
@@ -271,19 +276,27 @@ public final class DungeonPiece extends StructurePiece {
                 }
             }
         }
-        if (part == Part.ENTRANCE && theme.layout == Layout.HALLS) {
-            // Um patamar do lado de fora, para dar para chegar à porta.
-            for (int x = half + 1; x <= half + 4; x++) {
-                for (int z = -3; z <= 3; z++) {
-                    brush.wall(-x, -1, z);
-                    brush.foundation(-x, -2, z, 30);
-                    for (int y = 0; y <= 4; y++) {
-                        brush.air(-x, y, z);
-                    }
+    }
+
+    /** Patamar e escada diante da única entrada, para dar para chegar à porta em qualquer terreno. */
+    private static void landing(DungeonBrush brush) {
+        for (int x = -WALL; x <= WALL; x++) {
+            // A porta fica a leste; os quatro primeiros blocos são planos e o resto desce um por bloco.
+            int drop = Math.max(0, WALL - 3 - x);
+            for (int z = -3; z <= 3; z++) {
+                boolean side = Math.abs(z) == 3;
+                for (int y = -drop; y <= 5; y++) {
+                    brush.air(x, y, z);
                 }
+                brush.set(x, -1 - drop, z, side ? brush.palette.wallBroken() : brush.palette.floor());
+                brush.foundation(x, -2 - drop, z, 24);
             }
-            brush.set(-half - 2, 0, -3, brush.palette.light());
-            brush.set(-half - 2, 0, 3, brush.palette.light());
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            for (int y = 0; y < 4; y++) {
+                brush.set(WALL - 3, y, side * 3, brush.palette.accent());
+            }
+            brush.lamp(WALL - 3, 4, side * 3);
         }
     }
 
