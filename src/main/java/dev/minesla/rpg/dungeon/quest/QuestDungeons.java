@@ -196,12 +196,12 @@ public final class QuestDungeons extends SavedData {
 
     /** Nenhuma cidade e nenhuma outra dungeon de missão por cima. */
     private boolean isClear(ServerLevel level, BoundingBox box) {
-        for (int x = box.minX(); x < box.maxX() + 40; x += 40) {
-            for (int z = box.minZ(); z < box.maxZ() + 40; z += 40) {
-                if (KingdomMap.sites(level).stream().anyMatch(site -> site.distance(x, z) < 24)) {
-                    return false;
-                }
-            }
+        if (KingdomMap.sites(level).stream().anyMatch(site -> {
+            BlockPos center = site.center();
+            int reach = site.size() / 2 + 24;
+            return center.getX() + reach > box.minX() && center.getX() - reach < box.maxX() && center.getZ() + reach > box.minZ() && center.getZ() - reach < box.maxZ();
+        })) {
+            return false;
         }
         return all.stream().noneMatch(other -> other.state != State.RUINS && other.bounds().intersects(box));
     }

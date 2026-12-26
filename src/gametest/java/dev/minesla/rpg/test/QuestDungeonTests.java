@@ -4,7 +4,6 @@ import static dev.minesla.rpg.test.BossTests.later;
 import static dev.minesla.rpg.test.StatTests.finish;
 import static dev.minesla.rpg.test.CombatTests.withFighter;
 
-import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
@@ -51,6 +50,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -243,9 +243,11 @@ public final class QuestDungeonTests {
                     helper.assertTrue(count >= range[2] && (floor == floors - 1 || count <= range[3]), theme + ": " + count + " salas no andar " + floor);
                 }
                 DungeonPiece arena = pieces.stream().filter(DungeonPiece::isArena).findFirst().orElseThrow();
+                // A caixa da sala do boss tem um bloco de folga de cada lado.
+                BoundingBox walls = arena.getBoundingBox().inflatedBy(-1);
                 helper.assertTrue(arena.floor() == floors - 1 && arena.getBoundingBox().minY() > -60, theme + ": boss fora do ultimo andar");
                 for (int i = 0; i < rooms.size(); i++) {
-                    helper.assertTrue(!rooms.get(i).getBoundingBox().intersects(arena.getBoundingBox()), theme + ": uma sala entra na do boss");
+                    helper.assertTrue(!rooms.get(i).getBoundingBox().intersects(walls), theme + ": uma sala entra na do boss");
                     for (int j = 0; j < i; j++) {
                         helper.assertTrue(!rooms.get(i).getBoundingBox().intersects(rooms.get(j).getBoundingBox()), theme + ": duas salas no mesmo lugar");
                     }
@@ -300,8 +302,8 @@ public final class QuestDungeonTests {
             helper.assertTrue(chest, theme + " sem o bau trancado");
             List<BlockPos> goals = new ArrayList<>(List.of(dungeon.altar().above()));
             seals(level, dungeon).forEach(seal -> goals.add(seal.above()));
-            Minesla.LOGGER.info("[peso] {}: {} salas com luta, pronta em {} ms e {} ticks", theme, goals.size() - 1, System.currentTimeMillis() - began,
-                    helper.getTick() - tick);
+            System.out.printf("[peso] %s: %d salas com luta, pronta em %d ms e %d ticks%n", theme, goals.size() - 1,
+                    System.currentTimeMillis() - began, helper.getTick() - tick);
             Set<BlockPos> reached = walk(level, BlockPos.containing(dungeon.exit()));
             for (BlockPos goal : goals) {
                 helper.assertTrue(BlockPos.betweenClosedStream(goal.offset(-3, 0, -3), goal.offset(3, 3, 3)).anyMatch(reached::contains),
@@ -391,7 +393,8 @@ public final class QuestDungeonTests {
                 List<BlockPos> seals = seals(level, dungeon);
                 seals.forEach(seal -> level.setChunkForced(seal.getX() >> 4, seal.getZ() >> 4, true));
                 BlockPos treasure = seals.stream().filter(seal -> level.getBlockEntity(seal.above(2)) instanceof ChestBlockEntity
-                        && level.getBlockState(seal.above()).isCollisionShapeFullBlock(level, seal.above())).findFirst().orElseThrow();
+                        && level.getBlockState(seal.offset(2, 1, 2)).getBlock() instanceof SlabBlock).findFirst().orElseThrow();
+                player.setInvulnerable(true);
                 ItemStack weak = SealBreakerItem.of(GuildRank.E);
                 use(player, weak);
                 helper.assertTrue(weak.getCount() == 1, "gastou do lado de fora");
