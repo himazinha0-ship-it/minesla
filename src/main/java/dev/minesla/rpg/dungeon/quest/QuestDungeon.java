@@ -128,6 +128,10 @@ public final class QuestDungeon {
         return state;
     }
 
+    public List<DungeonPiece> pieces() {
+        return pieces;
+    }
+
     List<Part> parts() {
         return parts;
     }

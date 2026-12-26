@@ -32,7 +32,7 @@ public enum DungeonTheme implements StringRepresentable {
             new Palette(Blocks.RED_NETHER_BRICKS, Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.SMOOTH_BASALT,
                     Blocks.CRIMSON_NYLIUM, Blocks.CHISELED_NETHER_BRICKS, Blocks.RED_NETHER_BRICK_SLAB, Blocks.OCHRE_FROGLIGHT,
                     Blocks.LAVA, Blocks.BONE_BLOCK), List.of()),
-    VOID_SANCTUARY(Layout.ISLANDS, BossKind.VOID_GUARDIAN,
+    VOID_SANCTUARY(Layout.SANCTUM, BossKind.VOID_GUARDIAN,
             new Palette(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.PURPUR_BLOCK, Blocks.END_STONE_BRICKS, Blocks.PURPUR_BLOCK,
                     Blocks.PURPUR_PILLAR, Blocks.PURPUR_SLAB, Blocks.PEARLESCENT_FROGLIGHT, null, Blocks.AMETHYST_BLOCK), List.of()),
     BROKEN_OBSERVATORY(Layout.TOWER, BossKind.ASTRAL_SERPENT,
@@ -103,8 +103,8 @@ public enum DungeonTheme implements StringRepresentable {
         BURIED,
         /** Salas fechadas apoiadas no chão do Nether. */
         HALLS,
-        /** Plataformas abertas ligadas por pontes. */
-        ISLANDS,
+        /** Salas fechadas sobre uma rocha que flutua no End. */
+        SANCTUM,
         /** Andares redondos com o boss no topo. */
         TOWER,
         RUIN
