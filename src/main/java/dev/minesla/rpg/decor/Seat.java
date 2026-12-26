@@ -24,11 +24,16 @@ public final class Seat extends Entity {
         noPhysics = true;
     }
 
+    /** Se há um assento ali e ninguém nele. */
+    public static boolean isFree(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof DecorBlock block && block.spec().seat() > 0
+                && level.getEntitiesOfClass(Seat.class, new AABB(pos)).isEmpty();
+    }
+
     /** Senta alguém no móvel, virado para a frente dele. Não faz nada se o lugar já tem dono. */
     public static boolean sit(Level level, BlockPos pos, LivingEntity sitter) {
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof DecorBlock block) || block.spec().seat() == 0
-                || !level.getEntitiesOfClass(Seat.class, new AABB(pos)).isEmpty()) {
+        if (!isFree(level, pos) || !(state.getBlock() instanceof DecorBlock block)) {
             return false;
         }
         Seat seat = new Seat(ModEntities.SEAT.get(), level);

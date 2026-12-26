@@ -16,7 +16,9 @@ public enum Job {
     /** Guarda da sala do trono: fica no posto, mas luta. */
     SENTINEL(0),
     /** Do lado de fora da muralha, para atender quem não pode entrar. */
-    EMISSARY(0);
+    EMISSARY(0),
+    /** Freguês: passa parte do dia sentado em uma cadeira da taverna ou da guilda. */
+    PATRON(0);
 
     /** Peso no sorteio da profissão de quem não tem lugar fixo. */
     final int weight;
@@ -35,6 +37,11 @@ public enum Job {
     /** Fica sempre no mesmo lugar e não pode ser ferido, para ninguém travar uma loja ou uma missão. */
     public boolean isFixed() {
         return this == SHOPKEEPER || this == CLERK || this == COACHMAN || this == BANKER || this == RULER || this == EMISSARY;
+    }
+
+    /** Não anda pela cidade: aparece no lugar dele e some quando vai embora. */
+    public boolean staysPut() {
+        return isFixed() || this == PATRON;
     }
 
     public boolean isArmed() {

@@ -97,6 +97,7 @@ public final class Residents {
             add(people, site, random, Job.GUARD, post, post, homes.get(random.nextInt(homes.size())), -1);
         }
         court(people, plan, random);
+        patrons(people, plan, random);
         return List.copyOf(people);
     }
 
@@ -120,6 +121,22 @@ public final class Residents {
                 for (int[] post : new int[][] {{-8, -3}, {8, -3}, {-5, -18}, {5, -18}}) {
                     BlockPos at = lot.at(plan, middle + post[0], 1, Landmarks.throne(lot.depth()) + post[1]);
                     add(people, site, random, Job.SENTINEL, at, at, lot, -1);
+                }
+            }
+        }
+    }
+
+    /** Quem ocupa as cadeiras das tavernas e das guildas: pelo menos um em cada lugar. */
+    private static void patrons(List<Resident> people, CityPlan plan, RandomSource random) {
+        for (Lot lot : plan.lots()) {
+            boolean empty = true;
+            for (Landmarks.Chair chair : Landmarks.chairs(lot)) {
+                if (empty || random.nextInt(3) == 0) {
+                    BlockPos seat = lot.at(plan, chair.a(), 1, chair.b());
+                    int look = random.nextInt(LOOKS);
+                    people.add(new Resident(plan.site(), people.size(), Job.PATRON, look, Names.pick(plan.site().country(), look, random), seat, seat,
+                            lot.turn().rotate(chair.facing()), null, -1));
+                    empty = false;
                 }
             }
         }

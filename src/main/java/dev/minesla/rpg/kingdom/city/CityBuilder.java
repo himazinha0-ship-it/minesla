@@ -1,5 +1,7 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.decor.DecorBlock;
+import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.kingdom.city.CityPlan.Ground;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Hash;
@@ -198,11 +200,8 @@ public final class CityBuilder {
         if (Math.floorMod(along + offset, spacing) != 0) {
             return;
         }
-        Palette palette = Palette.of(plan.site().country());
-        Canvas.put(chunk, cursor.set(x, ground + 1, z), palette.apply(Blocks.STONE_BRICK_WALL.defaultBlockState()));
-        Canvas.put(chunk, cursor.set(x, ground + 2, z), palette.apply(Blocks.SPRUCE_FENCE.defaultBlockState()));
-        Canvas.put(chunk, cursor.set(x, ground + 3, z), palette.apply(Blocks.SPRUCE_FENCE.defaultBlockState()));
-        Canvas.put(chunk, cursor.set(x, ground + 4, z), palette.apply(Blocks.LANTERN.defaultBlockState()));
+        DecorBlock lamp = (DecorBlock) DecorBlocks.get(plan.site().country().id() + "_street_lamp");
+        lamp.build(new BlockPos(x, ground + 1, z), lamp.defaultBlockState(), (pos, state) -> Canvas.put(chunk, pos, state));
     }
 
     private static void park(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, CityPlan plan, int x, int z, int u, int v, int ground) {

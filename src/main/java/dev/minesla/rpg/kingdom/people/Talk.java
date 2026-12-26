@@ -26,6 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Talk {
     private static final double REACH = 8;
     private static final int LINES = 4;
+    private static final int PATRON_LINES = 8;
 
     private Talk() {}
 
@@ -55,11 +56,17 @@ public final class Talk {
 
     private static MutableComponent line(ServerPlayer player, Resident person) {
         String country = person.site().country().id();
+        if (person.job() == Job.PATRON && player.getRandom().nextInt(3) > 0) {
+            return Component.translatable("talk.minesla.patron." + player.getRandom().nextInt(PATRON_LINES));
+        }
         int roll = player.getRandom().nextInt(6);
         if (roll == 0 && player.serverLevel().isNight()) {
             return Component.translatable("talk.minesla." + country + ".night." + player.getRandom().nextInt(LINES));
         }
         if (roll <= 2) {
+            return Component.translatable("talk.minesla." + country + ".any." + player.getRandom().nextInt(8));
+        }
+        if (person.job() == Job.PATRON) {
             return Component.translatable("talk.minesla." + country + ".any." + player.getRandom().nextInt(8));
         }
         return Component.translatable("talk.minesla." + country + "." + (person.job() == Job.SENTINEL ? Job.GUARD : person.job()).id() + "." + player.getRandom().nextInt(LINES));

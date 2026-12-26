@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.decor.Seat;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.KingdomData;
 import dev.minesla.rpg.kingdom.city.CityPlan;
@@ -202,7 +203,9 @@ public final class CityLife {
 
     private static boolean spawn(ServerLevel level, Candidate candidate) {
         BlockPos at = candidate.at();
-        if (!level.isPositionEntityTicking(at)) {
+        boolean patron = candidate.resident().job() == Job.PATRON;
+        // Cidades construídas antes dos móveis não têm onde sentar.
+        if (!level.isPositionEntityTicking(at) || patron && !Seat.isFree(level, at)) {
             return false;
         }
         if (candidate.resident().job() == Job.EMISSARY) {
@@ -214,13 +217,16 @@ public final class CityLife {
         citizen.standAt(spot);
         citizen.moveTo(spot.x, spot.y, spot.z, candidate.resident().facing().toYRot(), 0);
         citizen.setYHeadRot(citizen.getYRot());
-        if (!candidate.resident().job().isFixed() && !level.noCollision(citizen)) {
+        if (!candidate.resident().job().staysPut() && !level.noCollision(citizen)) {
             citizen.setPos(spot.x, spot.y + 0.5, spot.z);
             if (!level.noCollision(citizen)) {
                 return false;
             }
         }
         level.addFreshEntity(citizen);
+        if (patron) {
+            Seat.sit(level, at, citizen);
+        }
         if (candidate.resident().job() == Job.EMISSARY) {
             camp(level, at);
         }

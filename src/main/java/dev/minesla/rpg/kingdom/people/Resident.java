@@ -43,6 +43,10 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         if (job != Job.SHOPKEEPER && job.isFixed() || job == Job.SENTINEL) {
             return work;
         }
+        if (job == Job.PATRON) {
+            // Um terço do dia sentado, cada um no seu horário, com mais gente à noitinha.
+            return Math.floorMod(clock - 5000 - (long) (Hash.unit(site.seed(), id, 7) * 5000), (long) DAY) < 8000 ? work : null;
+        }
         if (job == Job.SHOPKEEPER) {
             return clock > 500 && clock < 15000 ? work : null;
         }
@@ -70,7 +74,7 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
     /** Onde ele está agora, no meio do caminho entre o último destino e o próximo; {@code null} dentro de casa. */
     public BlockPos where(long time) {
         BlockPos goal = goal(time);
-        if (job.isFixed()) {
+        if (job.staysPut()) {
             return goal;
         }
         long since = since(time);

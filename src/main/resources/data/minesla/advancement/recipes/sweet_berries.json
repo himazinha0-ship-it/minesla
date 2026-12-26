@@ -19,9 +19,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minesla:northern_stew",
-      "minesla:hot_tea",
-      "minesla:berry_wine"
+      "minesla:northern_stew"
     ]
   }
 }

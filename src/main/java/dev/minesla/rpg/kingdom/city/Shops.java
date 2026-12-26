@@ -29,16 +29,23 @@ final class Shops {
                 c.box(a, 2, b0, a, 3, b0, look.glass());
             }
         }
-        Block[] awning = awning(lot.shop());
+        String awning = awning(lot.shop()) + "_awning_edge";
         for (int a = a0; a <= a1; a++) {
-            c.set(a, 4, 0, awning[a % 2]);
+            c.decor(awning, a, 4, 0, Direction.NORTH);
         }
-        c.lantern(a0, 3, 0, true);
-        c.lantern(a1, 3, 0, true);
+        c.decor("wall_lantern", a0, 2, 0, Direction.NORTH);
+        c.decor("wall_lantern", a1, 2, 0, Direction.NORTH);
+        c.decor("sign_" + lot.shop().id(), a1 - 1, 5, 0, Direction.NORTH);
+        String[] outside = outside(lot.shop());
+        if (outside.length > 0) {
+            c.decor(outside[0], a0 + 1, 1, 0, Direction.NORTH);
+            c.decor(outside[1], a1 - 1, 1, 0, Direction.NORTH);
+        }
         // Balcão e atendente.
         for (int a = a0 + 2; a <= a1 - 2; a++) {
-            c.slab(a, 1, KEEPER_B - 1, Blocks.SPRUCE_SLAB, true);
+            c.decor("counter", a, 1, KEEPER_B - 1, Direction.NORTH);
         }
+        c.decor(display(lot.shop()), a1 - 2, 2, KEEPER_B - 1, Direction.NORTH);
         c.lantern(a0 + 2, 2, KEEPER_B - 1, false);
         for (int floor = 0; floor < 2; floor++) {
             c.lantern(middle, floor * 4 + 3, 4, true);
@@ -50,26 +57,54 @@ final class Shops {
         }
         c.set(a0 + 1, 1, 3, goods[0]);
         c.set(a1 - 1, 1, 3, goods[1 % goods.length]);
+        if (lot.shop() == ShopKind.ARMOR || lot.shop() == ShopKind.WEAPONS) {
+            c.decor("armor_display", a1 - 1, 1, 3, Direction.WEST);
+        }
         c.bed(a0 + 2, 5, b1 - 2, look.bed(), Direction.SOUTH);
         c.set(a0 + 1, 5, b1 - 1, Blocks.BARREL);
     }
 
-    private static Block[] awning(ShopKind kind) {
-        Block color = switch (kind) {
-            case WEAPONS -> Blocks.RED_WOOL;
-            case ARMOR -> Blocks.GRAY_WOOL;
-            case TOOLS -> Blocks.ORANGE_WOOL;
-            case FOOD -> Blocks.GREEN_WOOL;
-            case BAKERY -> Blocks.YELLOW_WOOL;
-            case POTIONS -> Blocks.MAGENTA_WOOL;
-            case MAGIC -> Blocks.PURPLE_WOOL;
-            case BUILDING -> Blocks.BROWN_WOOL;
-            case FARM -> Blocks.LIME_WOOL;
-            case HUNTER -> Blocks.BLACK_WOOL;
-            case JEWELS -> Blocks.CYAN_WOOL;
-            case TRAVEL -> Blocks.BLUE_WOOL;
+    private static String awning(ShopKind kind) {
+        return switch (kind) {
+            case WEAPONS -> "red";
+            case ARMOR -> "gray";
+            case TOOLS -> "orange";
+            case FOOD -> "green";
+            case BAKERY -> "yellow";
+            case POTIONS -> "magenta";
+            case MAGIC -> "purple";
+            case BUILDING -> "brown";
+            case FARM -> "lime";
+            case HUNTER -> "black";
+            case JEWELS -> "cyan";
+            case TRAVEL -> "blue";
         };
-        return new Block[] {color, Blocks.WHITE_WOOL};
+    }
+
+    /** O que fica na calçada, dos dois lados da porta. */
+    private static String[] outside(ShopKind kind) {
+        return switch (kind) {
+            case FOOD -> new String[] {"crate_of_fruit", "crate_of_vegetables"};
+            case BAKERY -> new String[] {"crate_of_bread", "sacks"};
+            case FARM -> new String[] {"crate_of_flowers", "sacks"};
+            case HUNTER -> new String[] {"crate_of_fish", "crate"};
+            case TOOLS, BUILDING, TRAVEL -> new String[] {"crate", "crate"};
+            default -> new String[0];
+        };
+    }
+
+    /** O que fica em cima do balcão. */
+    private static String display(ShopKind kind) {
+        return switch (kind) {
+            case FOOD -> "cheese_board";
+            case BAKERY -> "bread_basket";
+            case POTIONS -> "bottles";
+            case MAGIC -> "book_pile";
+            case JEWELS -> "coin_pile";
+            case FARM -> "fruit_bowl";
+            case TRAVEL -> "open_map";
+            default -> "quill";
+        };
     }
 
     private static Block[] goods(ShopKind kind) {

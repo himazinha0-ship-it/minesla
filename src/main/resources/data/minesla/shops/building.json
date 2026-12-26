@@ -47,6 +47,618 @@
       "country": "nevaria"
     },
     {
+      "item": "minesla:nevaria_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:trovalia_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:solaria_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:umbralia_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:cindaria_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:estelaria_chair",
+      "count": 2,
+      "price": 10,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_table",
+      "count": 4,
+      "price": 16,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_counter",
+      "count": 4,
+      "price": 18,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_bookcase",
+      "count": 1,
+      "price": 18,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_double_bed",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_wall_lantern",
+      "count": 2,
+      "price": 14,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_chandelier",
+      "count": 1,
+      "price": 24,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_street_lamp",
+      "count": 1,
+      "price": 20,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_runner",
+      "count": 6,
+      "price": 12,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_standard",
+      "count": 2,
+      "price": 18,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_crest_glass",
+      "count": 8,
+      "price": 16,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_fireplace",
+      "count": 1,
+      "price": 40,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_statue",
+      "count": 1,
+      "price": 60,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_throne",
+      "count": 1,
+      "price": 180,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:crate",
+      "count": 2,
+      "price": 10,
+      "limit": 8
+    },
+    {
+      "item": "minesla:stall_post",
+      "count": 6,
+      "price": 6,
+      "limit": 8
+    },
+    {
+      "item": "minesla:red_awning",
+      "count": 6,
+      "price": 12,
+      "limit": 8
+    },
+    {
+      "item": "minesla:training_dummy",
+      "count": 1,
+      "price": 40,
+      "limit": 2
+    },
+    {
       "item": "minecraft:tuff_bricks",
       "count": 32,
       "price": 10,

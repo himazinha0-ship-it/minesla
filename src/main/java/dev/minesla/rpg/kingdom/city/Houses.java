@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /** Casas e lojas. O modelo, o tamanho, os andares e os materiais são sorteados, então duas vizinhas quase nunca são iguais. */
 final class Houses {
     private static final int FLOOR = 4;
+    private static final String[] MEALS = {"bread_basket", "fruit_bowl", "cheese_board", "vase", "candelabra", "wooden_mug", "book_pile"};
 
     /** Os modelos de casa. Os prédios únicos estão em {@link Landmarks}. */
     private enum Model { COTTAGE, TOWNHOUSE, TALL, OVERHANG, LONGHOUSE, WING, TOWER, MANSION, SHACK, PORCH }
@@ -124,6 +125,9 @@ final class Houses {
             for (int a = a0 + 2; a <= a1 - 2; a += spacing) {
                 if (floor > 0 || Math.abs(a - door) > 1) {
                     window(c, look, a, y + 1, bf, Direction.NORTH, shutters && bf > 0);
+                    if (floor > 0 && bf > 0 && a % 2 == 0) {
+                        c.decor("flower_box", a, y, bf - 1, Direction.NORTH);
+                    }
                 }
                 window(c, look, a, y + 1, b1, Direction.SOUTH, false);
             }
@@ -151,10 +155,10 @@ final class Houses {
         int door = (a0 + a1) / 2;
         switch (c.palette.country) {
             case SOLARIA -> {
-                Block[] colors = {Blocks.RED_WOOL, Blocks.ORANGE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.MAGENTA_WOOL, Blocks.PINK_WOOL};
-                Block color = colors[random.nextInt(colors.length)];
+                String[] colors = {"red", "orange", "yellow", "lime", "magenta", "pink"};
+                String color = colors[random.nextInt(colors.length)];
                 for (int a = door - 2; a <= door + 2; a++) {
-                    c.raw(a, 4, b0 - 1, (a % 2 == 0 ? color : Blocks.WHITE_WOOL).defaultBlockState());
+                    c.decor(color + "_awning_edge", a, 4, b0 - 1, Direction.NORTH);
                 }
             }
             case UMBRALIA -> {
@@ -214,6 +218,7 @@ final class Houses {
 
     /** Escada de mão entre os andares, luz em todos e, em parte das casas, móveis completos. */
     private static void interior(Canvas c, RandomSource random, Look look, int a0, int b0, int a1, int b1, int floors, boolean furnished) {
+        RandomSource taste = c.taste();
         int ladder = a0 + 1;
         BlockState rungs = Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
         for (int floor = 0; floor < floors; floor++) {
@@ -230,7 +235,7 @@ final class Houses {
             }
             if (floor == floors - 1) {
                 c.bed(a1 - 1, y, b0 + 2, look.bed(), Direction.NORTH);
-                c.set(a1 - 2, y, b0 + 1, Blocks.BARREL);
+                c.decor("dresser", a1 - 2, y, b0 + 1, Direction.SOUTH);
                 if (a1 - a0 > 9) {
                     c.bed(a1 - 4, y, b0 + 2, look.bed(), Direction.NORTH);
                 }
@@ -238,16 +243,18 @@ final class Houses {
             if (floor == 0) {
                 int a = (a0 + a1) / 2 + 1;
                 int b = (b0 + b1) / 2 + 1;
-                c.set(a, y, b, look.fence());
-                c.set(a, y + 1, b, Blocks.SPRUCE_PRESSURE_PLATE);
-                c.stair(a - 1, y, b, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
+                c.decor("table", a, y, b, Direction.NORTH);
+                c.decor(MEALS[taste.nextInt(MEALS.length)], a, y + 1, b, Direction.NORTH);
+                c.decor("chair", a - 1, y, b, Direction.EAST);
                 if (a + 1 < a1) {
-                    c.stair(a + 1, y, b, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
+                    c.decor("chair", a + 1, y, b, Direction.WEST);
                 }
                 c.set(a1 - 1, y, b1 - 1, Blocks.SMOKER);
                 c.set(a1 - 2, y, b1 - 1, Blocks.CAULDRON);
             } else {
-                c.box(a0 + 2, y, b1 - 1, a0 + 3, y + 1, b1 - 1, Blocks.BOOKSHELF);
+                c.decor("bookcase", a0 + 2, y, b1 - 1, Direction.NORTH);
+                c.decor("bookcase", a0 + 2, y + 1, b1 - 1, Direction.NORTH);
+                c.decor("wardrobe", a0 + 3, y, b1 - 1, Direction.NORTH);
             }
             for (int a = a0 + 3; a <= a1 - 3; a++) {
                 c.set(a, y, b0 + 3, look.carpet());
@@ -282,8 +289,9 @@ final class Houses {
             }
         } else {
             c.set(a0 + 1, 1, b, Blocks.HAY_BLOCK);
-            c.set(a0 + 2, 1, b, Blocks.BARREL);
+            c.decor("crate", a0 + 2, 1, b, Direction.NORTH);
             c.set(a0 + 3, 1, b, Blocks.COMPOSTER);
+            c.decor("sacks", a0 + 4, 1, b, Direction.NORTH);
         }
     }
 

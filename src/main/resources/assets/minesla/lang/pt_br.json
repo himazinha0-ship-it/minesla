@@ -2842,5 +2842,14 @@
   "block.minesla.storm_citadel_chest": "Baú da Tempestade",
   "block.minesla.crimson_manor_chest": "Caixão Carmesim",
   "block.minesla.clockwork_reliquary_chest": "Baú de Engrenagens",
-  "block.minesla.eclipse_sanctum_chest": "Baú do Eclipse"
+  "block.minesla.eclipse_sanctum_chest": "Baú do Eclipse",
+  "job.minesla.patron": "Freguês",
+  "talk.minesla.patron.0": "Puxe uma cadeira. A que está livre, de preferência.",
+  "talk.minesla.patron.1": "Uma dose aquece. Cinco fazem a sala girar.",
+  "talk.minesla.patron.2": "Já viu o quadro de missões? Eu só leio. Aceitar é outra história.",
+  "talk.minesla.patron.3": "Aquele troféu ali me encara desde ontem.",
+  "talk.minesla.patron.4": "A caneca é de quem encher primeiro.",
+  "talk.minesla.patron.5": "Vim por cinco minutos. Isso foi depois do almoço.",
+  "talk.minesla.patron.6": "Dizem que o baú da Cripta é um caixão. Eu não abriria.",
+  "talk.minesla.patron.7": "O barril da casa é bom. O do vizinho eu não conto."
 }

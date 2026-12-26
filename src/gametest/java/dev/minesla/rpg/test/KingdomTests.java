@@ -96,7 +96,7 @@ public final class KingdomTests {
             List<Resident> people = Residents.of(site);
             Map<Job, Long> jobs = people.stream().collect(Collectors.groupingBy(Resident::job, Collectors.counting()));
             boolean capital = site.isCapital();
-            near(helper, people.stream().filter(person -> !COURT.contains(person.job())).count(), capital ? 500 : 75, "pessoas em " + site.key());
+            near(helper, people.stream().filter(person -> !COURT.contains(person.job()) && person.job() != Job.PATRON).count(), capital ? 500 : 75, "pessoas em " + site.key());
             near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
             near(helper, jobs.get(Job.SHOPKEEPER), capital ? 40 : 8, "lojas em " + site.key());
             near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());

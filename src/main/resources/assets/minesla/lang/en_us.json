@@ -2842,5 +2842,14 @@
   "block.minesla.storm_citadel_chest": "Storm Chest",
   "block.minesla.crimson_manor_chest": "Crimson Coffin",
   "block.minesla.clockwork_reliquary_chest": "Clockwork Chest",
-  "block.minesla.eclipse_sanctum_chest": "Eclipse Chest"
+  "block.minesla.eclipse_sanctum_chest": "Eclipse Chest",
+  "job.minesla.patron": "Patron",
+  "talk.minesla.patron.0": "Pull up a chair. A free one, preferably.",
+  "talk.minesla.patron.1": "One drink warms you. Five make the room spin.",
+  "talk.minesla.patron.2": "Seen the quest board? I only read it. Accepting is another matter.",
+  "talk.minesla.patron.3": "That trophy has been staring at me since yesterday.",
+  "talk.minesla.patron.4": "The mug belongs to whoever fills it first.",
+  "talk.minesla.patron.5": "I came for five minutes. That was after lunch.",
+  "talk.minesla.patron.6": "They say the Crypt's chest is a coffin. I wouldn't open it.",
+  "talk.minesla.patron.7": "The house keg is good. The neighbor's, I won't say."
 }

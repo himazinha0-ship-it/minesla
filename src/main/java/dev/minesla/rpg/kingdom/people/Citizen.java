@@ -51,6 +51,8 @@ public final class Citizen extends Person {
     /** Até onde a guarda reconhece um procurado. */
     private static final int WATCH = 18;
 
+    private static final Job[] CROWD = {Job.SMITH, Job.FARMER, Job.MINER, Job.HUNTER, Job.MAGE, Job.NOBLE};
+
     private Resident resident;
     private Vec3 post = Vec3.ZERO;
     /** Quando o último golpe em alguém daqui custou reputação. */
@@ -90,7 +92,12 @@ public final class Citizen extends Person {
     public void become(Resident resident) {
         this.resident = resident;
         post = resident.work().getBottomCenter();
-        String job = resident.job() == Job.SENTINEL ? Job.GUARD.id() : resident.job().id();
+        String job = switch (resident.job()) {
+            case SENTINEL -> Job.GUARD.id();
+            // Os fregueses são gente de todo ofício.
+            case PATRON -> CROWD[resident.id() % CROWD.length].id();
+            default -> resident.job().id();
+        };
         setSkin(resident.site().country().id() + "_" + job + "_" + resident.look());
         setCustomName(Component.literal(resident.name()));
         setPersistenceRequired();
@@ -129,6 +136,12 @@ public final class Citizen extends Person {
             return;
         }
         if (tickCount % 20 != 0) {
+            return;
+        }
+        if (resident.job() == Job.PATRON) {
+            if (!isPassenger() || resident.goal(clock()) == null) {
+                discard();
+            }
             return;
         }
         if (resident.job().isFixed()) {
@@ -216,7 +229,7 @@ public final class Citizen extends Person {
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         boolean absolute = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        return super.isInvulnerableTo(source) || !absolute && (resident == null || resident.job().isFixed() || source.is(DamageTypeTags.IS_FALL)
+        return super.isInvulnerableTo(source) || !absolute && (resident == null || resident.job().staysPut() || source.is(DamageTypeTags.IS_FALL)
                 || source.is(DamageTypeTags.IS_FIRE));
     }
 
@@ -293,7 +306,7 @@ public final class Citizen extends Person {
 
         @Override
         public boolean canUse() {
-            return resident != null && !resident.job().isFixed() && getTarget() == null && --pause <= 0;
+            return resident != null && !resident.job().staysPut() && getTarget() == null && --pause <= 0;
         }
 
         @Override

@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.city;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 
 /**
  * Um terreno, em coordenadas da cidade. A frente do prédio olha para {@code facing}.
@@ -37,6 +38,16 @@ public record Lot(int id, int u, int v, int width, int depth, Direction facing, 
             case SOUTH -> v + depth - 1 - b;
             case EAST -> v + a;
             default -> v + width - 1 - a;
+        };
+    }
+
+    /** Quanto o prédio gira em relação ao desenho, que tem a frente para o norte. */
+    public Rotation turn() {
+        return switch (facing) {
+            case EAST -> Rotation.CLOCKWISE_90;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
         };
     }
 

@@ -69,6 +69,10 @@ public final class DecorBlocks {
         return BY_ID.get(id).get();
     }
 
+    public static boolean has(String id) {
+        return BY_ID.containsKey(id);
+    }
+
     public static List<String> ids() {
         return List.copyOf(BY_ID.keySet());
     }

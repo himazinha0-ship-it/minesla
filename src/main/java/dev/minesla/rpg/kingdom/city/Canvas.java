@@ -1,5 +1,7 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.decor.DecorBlock;
+import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.kingdom.world.Brush;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,17 +45,26 @@ final class Canvas {
         palette = Palette.of(plan.site().country());
         w = lot.width();
         d = lot.depth();
-        rotation = switch (lot.facing()) {
-            case EAST -> Rotation.CLOCKWISE_90;
-            case SOUTH -> Rotation.CLOCKWISE_180;
-            case WEST -> Rotation.COUNTERCLOCKWISE_90;
-            default -> Rotation.NONE;
-        };
+        rotation = lot.turn();
     }
 
     /** O sorteio recomeça igual em cada chunk que o prédio ocupa. */
     RandomSource random() {
         return RandomSource.create(lot.seed());
+    }
+
+    /** Um sorteio à parte para os enfeites, para mudá-los sem mudar as casas que já existem. */
+    RandomSource taste() {
+        return RandomSource.create(lot.seed() + 99);
+    }
+
+    /** Uma peça de decoração, com a célula 0 em (a, y, b). Peças com uma versão por reino usam a do país. */
+    void decor(String piece, int a, int y, int b, Direction facing) {
+        String own = palette.country.id() + "_" + piece;
+        if (DecorBlocks.get(DecorBlocks.has(own) ? own : piece) instanceof DecorBlock block) {
+            BlockPos main = new BlockPos(a, y, b);
+            block.build(main, block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing), (pos, state) -> raw(pos.getX(), pos.getY(), pos.getZ(), state));
+        }
     }
 
     void set(int a, int y, int b, BlockState state) {

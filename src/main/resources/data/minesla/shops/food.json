@@ -39,6 +39,60 @@
       "limit": 12
     },
     {
+      "item": "minesla:beer",
+      "count": 1,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minesla:mead",
+      "count": 1,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minesla:cider",
+      "count": 1,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minesla:red_wine",
+      "count": 1,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minesla:white_wine",
+      "count": 1,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minesla:wooden_mug",
+      "count": 2,
+      "price": 4,
+      "limit": 16
+    },
+    {
+      "item": "minesla:crystal_goblet",
+      "count": 2,
+      "price": 7,
+      "limit": 16
+    },
+    {
+      "item": "minesla:keg",
+      "count": 1,
+      "price": 45,
+      "limit": 2
+    },
+    {
+      "item": "minesla:plate",
+      "count": 4,
+      "price": 8,
+      "limit": 8
+    },
+    {
       "item": "minesla:meat_pie",
       "count": 1,
       "price": 9,

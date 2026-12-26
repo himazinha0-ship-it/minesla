@@ -9,6 +9,7 @@ import dev.minesla.rpg.client.kingdom.QuestLogScreen;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.Lot;
+import dev.minesla.rpg.kingdom.city.ShopKind;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Job;
@@ -123,6 +124,7 @@ final class KingdomSmoke {
                     step(1, () -> System.out.println("[reino] moradores ativos: " + CityLife.count()));
                 }
             }
+            case "moveis" -> furniture();
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -920,6 +922,45 @@ final class KingdomSmoke {
                     .filter(person -> person.resident().job() == Job.COACHMAN).findFirst()
                     .ifPresent(driver -> dev.minesla.rpg.kingdom.travel.Travel.ride(player, driver, sites.get(5).key() + ":0"));
         });
+    }
+
+    /** Os móveis e enfeites dentro dos prédios da capital, na hora em que as tavernas enchem. */
+    private static void furniture() {
+        command(1, "time set 10500");
+        command(1, "gamemode spectator");
+        inside("taverna-salao", Landmark.INN, null, 23.5, 3.4, 5, 12, 1, 17);
+        inside("taverna-bar", Landmark.INN, null, 18, 3.2, 21, 11, 1, 27);
+        inside("taverna-mesa", Landmark.INN, null, 9.5, 2.6, 5.2, 7, 1, 9);
+        inside("guilda-balcao", Landmark.GUILD_HQ, null, 19, 3.4, 16, 19, 2, 30);
+        inside("guilda-quadro", Landmark.GUILD_HQ, null, 17, 3, 11, 22, 1, 3);
+        inside("guilda-lareira", Landmark.GUILD_HQ, null, 16, 3.2, 9, 3, 1, 17);
+        inside("guilda-menor", Landmark.GUILD, null, 9, 3.2, 4, 12, 1, 14);
+        inside("trono", Landmark.CASTLE, null, 55, 8, 60, 55, 4, 90);
+        inside("banco", Landmark.BANK, null, 11, 4, 5.5, 14, 1, 16);
+        inside("catedral", Landmark.CATHEDRAL, null, 22, 7, 11, 22, 1, 30);
+        inside("mercado", Landmark.MARKET_HALL, null, 11, 4, 12, 19, 2, 21);
+        inside("universidade", Landmark.UNIVERSITY, null, 0, 0, 0, 0, 0, 0);
+        inside("loja-frente", null, ShopKind.FOOD, 3, 5.5, -8, 6, 2, 2);
+        inside("loja-dentro", null, ShopKind.ARMOR, 3, 3.2, 2.4, 8, 1, 6);
+        inside("padaria", null, ShopKind.BAKERY, 9, 5.5, -7, 6, 2, 2);
+    }
+
+    /** Uma foto de um prédio, com a câmera e o alvo nas coordenadas do desenho dele. Sem câmera, olha de fora. */
+    private static void inside(String name, Landmark landmark, ShopKind shop, double a, double y, double b, int toA, int toY, int toB) {
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> landmark == null ? each.shop() == shop : each.landmark() == landmark).findFirst().orElseThrow();
+            if (y == 0) {
+                landmark(sites.getFirst(), landmark);
+                return;
+            }
+            Vec3 corner = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 0));
+            Vec3 right = Vec3.atBottomCenterOf(lot.at(plan, 1, 0, 0)).subtract(corner);
+            Vec3 deep = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 1)).subtract(corner);
+            SmokeClient.view(corner.add(right.scale(a)).add(deep.scale(b)).add(0, y, 0), lot.at(plan, toA, toY, toB));
+        });
+        settle();
+        shot(60, "moveis-" + name);
     }
 
     private static void weigh(String name, Runnable go) {

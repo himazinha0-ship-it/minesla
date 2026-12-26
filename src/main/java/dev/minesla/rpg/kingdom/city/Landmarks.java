@@ -1,12 +1,20 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.decor.DecorBlocks;
+import dev.minesla.rpg.decor.Drink;
+import dev.minesla.rpg.decor.KegBlock;
 import dev.minesla.rpg.kingdom.world.Country;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
@@ -15,11 +23,64 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 /** Os prédios únicos: castelo, catedral, universidade, guildas, estação e os que cada cidade tem de só dela. */
 public final class Landmarks {
     private static final Look R = Look.ROYAL;
+    private static final Drink[] KEGS = {Drink.BEER, Drink.MEAD, Drink.CIDER, Drink.RED_WINE, Drink.WHITE_WINE};
+    private static final String[] STUDY = {"book_pile", "scrolls", "quill", "open_map"};
 
     private Landmarks() {}
 
     /** Onde o banqueiro fica, a partir da frente do banco. */
     public static final int BANK_KEEPER_B = 12;
+
+    /** Uma cadeira de taverna: onde fica, no desenho do prédio, e para que lado olha quem senta. */
+    public record Chair(int a, int b, Direction facing) {}
+
+    /** As mesas da estalagem e das guildas, como (a, b). Cada uma tem uma cadeira de cada lado. */
+    private static List<int[]> tables(Landmark kind, int w, int d) {
+        List<int[]> tables = new ArrayList<>();
+        if (kind == Landmark.INN) {
+            for (int a = 7; a < w - 9; a += 5) {
+                for (int b = 8; b < d - 11; b += 5) {
+                    tables.add(new int[] {a, b});
+                }
+            }
+            return tables;
+        }
+        boolean headquarters = kind == Landmark.GUILD_HQ;
+        int a1 = w - 2;
+        for (int a : headquarters ? new int[] {6, 11, a1 - 11, a1 - 6} : new int[] {5, a1 - 4}) {
+            for (int b = 7; b < d - 8; b += 5) {
+                // Os dois cantos da frente da sede são torres.
+                if (!headquarters || b > 7 || a == 11 || a == a1 - 11) {
+                    tables.add(new int[] {a, b});
+                }
+            }
+        }
+        return tables;
+    }
+
+    /** Os lugares de um prédio em que alguém pode passar a tarde sentado. */
+    public static List<Chair> chairs(Lot lot) {
+        if (lot.landmark() != Landmark.INN && lot.landmark() != Landmark.GUILD && lot.landmark() != Landmark.GUILD_HQ) {
+            return List.of();
+        }
+        return tables(lot.landmark(), lot.width(), lot.depth()).stream()
+                .flatMap(at -> Stream.of(new Chair(at[0] - 1, at[1], Direction.EAST), new Chair(at[0] + 1, at[1], Direction.WEST))).toList();
+    }
+
+    /** Uma mesa posta, com as duas cadeiras. */
+    private static void table(Canvas c, RandomSource taste, int a, int b) {
+        String[] served = {"beer", "beer", "mead", "cider", "red_wine", "bread_basket", "cheese_board", "wooden_mug", "candelabra", "fruit_bowl"};
+        c.decor("table", a, 1, b, Direction.NORTH);
+        c.decor(served[taste.nextInt(served.length)], a, 2, b, taste.nextBoolean() ? Direction.EAST : Direction.WEST);
+        c.decor("chair", a - 1, 1, b, Direction.EAST);
+        c.decor("chair", a + 1, 1, b, Direction.WEST);
+    }
+
+    /** Um barril cheio, deitado, com a torneira para {@code facing}. */
+    private static void keg(Canvas c, int a, int y, int b, Direction facing, Drink drink) {
+        KegBlock keg = (KegBlock) DecorBlocks.get("keg");
+        c.raw(a, y, b, keg.with(keg.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing), drink, KegBlock.CAPACITY));
+    }
 
     static void build(Canvas c, Lot lot) {
         RandomSource random = c.random();
@@ -220,7 +281,17 @@ public final class Landmarks {
         }
         for (int b = kb + 1; b < b1 - 22; b++) {
             for (int a = middle - 2; a <= middle + 2; a++) {
-                c.set(a, 1, b, Math.abs(a - middle) == 2 ? Blocks.YELLOW_CARPET : Blocks.BLUE_CARPET);
+                c.decor("runner", a, 1, b, Direction.NORTH);
+            }
+        }
+        for (int b = kb + 10; b < b1 - 22; b += 7) {
+            c.decor("armor_display", middle - 10, 1, b, Direction.EAST);
+            c.decor("armor_display", middle + 10, 1, b, Direction.WEST);
+        }
+        c.box(middle - 1, 10, b1 - 14, middle + 1, 13, b1 - 14, Blocks.AIR);
+        for (int a = middle - 1; a <= middle + 1; a++) {
+            for (int y = 10; y <= 13; y++) {
+                c.decor("crest_glass", a, y, b1 - 14, Direction.NORTH);
             }
         }
         int throne = throne(c.d);
@@ -233,7 +304,11 @@ public final class Landmarks {
             c.stair(a, 1, throne - 3, Blocks.QUARTZ_STAIRS, Direction.SOUTH, false);
         }
         c.box(middle - 1, 3, throne + 2, middle + 1, 7, throne + 2, Blocks.BLUE_ICE);
-        c.stair(middle, 3, throne + 1, Blocks.DARK_PRISMARINE_STAIRS, Direction.SOUTH, false);
+        c.decor("throne", middle, 3, throne + 1, Direction.NORTH);
+        c.decor("standard", middle - 1, 5, throne + 1, Direction.NORTH);
+        c.decor("standard", middle + 1, 5, throne + 1, Direction.NORTH);
+        c.decor("candelabra", middle - 3, 3, throne + 1, Direction.NORTH);
+        c.decor("candelabra", middle + 3, 3, throne + 1, Direction.NORTH);
         c.set(middle, 8, throne + 2, Blocks.SEA_LANTERN);
         for (int a : new int[] {middle - 5, middle + 5}) {
             c.box(a, 2, throne + 1, a, 4, throne + 1, Blocks.PACKED_ICE);
@@ -268,9 +343,7 @@ public final class Landmarks {
     }
 
     static void lamp(Canvas c, int a, int y, int b) {
-        c.set(a, y, b, Blocks.STONE_BRICK_WALL);
-        c.box(a, y + 1, b, a, y + 2, b, Blocks.SPRUCE_FENCE);
-        c.lantern(a, y + 3, b, false);
+        c.decor("street_lamp", a, y, b, Direction.NORTH);
     }
 
     private static void cathedral(Canvas c) {
@@ -298,10 +371,10 @@ public final class Landmarks {
                 c.box(side, 0, b, side, 9, b, Blocks.STONE_BRICKS);
                 c.box(Math.min(side, side < middle ? a0 - 1 : a1 + 1), 9, b, Math.max(side, side < middle ? a0 - 1 : a1 + 1), 10, b, Blocks.STONE_BRICKS);
             }
-            for (int a = a0 + 3; a < a1 - 2; a++) {
-                if (Math.abs(a - middle) > 1) {
-                    c.stair(a, 1, b, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
-                    c.stair(a, 1, b + 3, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
+            for (int i = 0; i < 8; i += 2) {
+                for (int a : new int[] {a0 + 4 + i, middle + 3 + i}) {
+                    c.decor("bench", a, 1, b, Direction.SOUTH);
+                    c.decor("bench", a, 1, b + 3, Direction.SOUTH);
                 }
             }
         }
@@ -311,6 +384,7 @@ public final class Landmarks {
         c.box(middle - 2, 7, b1 - 3, middle + 2, 7, b1 - 3, Blocks.BLUE_ICE);
         for (int a : new int[] {middle - 3, middle + 3}) {
             c.set(a, 2, b1 - 5, Blocks.SEA_LANTERN);
+            c.decor("candelabra", a, 3, b1 - 5, Direction.NORTH);
         }
         c.box(middle, top + 1, 51, middle, top + 8, 51, Blocks.CALCITE);
     }
@@ -363,6 +437,9 @@ public final class Landmarks {
                 Houses.tree(c, a == 3 ? a + 4 : a - 4, 1, b, 7);
             }
         }
+        for (int side : new int[] {-1, 1}) {
+            c.decor("bench", m, 1, m + side * 9, side < 0 ? Direction.NORTH : Direction.SOUTH);
+        }
     }
 
     private static void university(Canvas c) {
@@ -379,8 +456,9 @@ public final class Landmarks {
         for (int b = 10; b < b1 - 4; b += 4) {
             c.box(5, 1, b, 15, 4, b, Blocks.BOOKSHELF);
             for (int a = a1 - 14; a < a1 - 4; a += 3) {
-                c.stair(a, 1, b, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
-                c.slab(a, 1, b + 1, Blocks.SPRUCE_SLAB, true);
+                c.decor("chair", a, 1, b, Direction.SOUTH);
+                c.decor("table", a, 1, b + 1, Direction.SOUTH);
+                c.decor(STUDY[(a + b) % STUDY.length], a, 2, b + 1, Direction.NORTH);
             }
         }
         c.box(22, 0, 2, a1 - 20, 0, b1 - 21, Blocks.GRASS_BLOCK);
@@ -454,6 +532,10 @@ public final class Landmarks {
         for (int b = 6; b < c.d; b += 11) {
             lamp(c, m - 4, 1, b);
             lamp(c, m + 4, 1, b);
+            if (b < c.d - 6) {
+                c.decor("bench", m - 4, 1, b + 4, Direction.EAST);
+                c.decor("bench", m + 4, 1, b + 5, Direction.WEST);
+            }
         }
     }
 
@@ -513,14 +595,16 @@ public final class Landmarks {
         for (int a = 8; a < a1 - 8; a += 3) {
             c.bed(a, 1, c.d - 7, look.bed(), Direction.SOUTH);
         }
+        for (int a : new int[] {m - 5, m + 6}) {
+            c.decor("armor_display", a, 1, c.d - 19, Direction.SOUTH);
+        }
         for (int a : new int[] {7, a1 - 7}) {
             roundTower(c, a, 7, 5, 14, Blocks.STONE_BRICKS, look);
         }
         for (int a = 18; a < a1 - 16; a += 7) {
             c.box(a, 1, 14, a, 2, 14, Blocks.HAY_BLOCK);
             c.set(a, 3, 14, Blocks.CARVED_PUMPKIN);
-            c.set(a, 1, 30, Blocks.SPRUCE_FENCE);
-            c.set(a, 2, 30, Blocks.TARGET);
+            c.decor("training_target", a, 1, 30, Direction.NORTH);
         }
         lamp(c, m - 6, 1, 6);
         lamp(c, m + 6, 1, 6);
@@ -572,21 +656,40 @@ public final class Landmarks {
         }
     }
 
+    /** Barraca de 6 por 4, montada com as mesmas peças que o jogador pode comprar. */
     static void stall(Canvas c, int a, int b, Block wool, Block goods) {
-        for (int da = 0; da < 6; da++) {
-            for (int db = 0; db < 4; db++) {
-                c.set(a + da, 4, b + db, da % 2 == 0 ? wool : Blocks.WHITE_WOOL);
-            }
-            c.slab(a + da, 1, b, Blocks.SPRUCE_SLAB, true);
+        String color = BuiltInRegistries.BLOCK.getKey(c.palette.apply(wool)).getPath().replace("_wool", "_awning");
+        for (int da = 1; da < 5; da++) {
+            c.decor(color, a + da, 4, b + 1, Direction.NORTH);
+            c.decor(color, a + da, 4, b + 2, Direction.NORTH);
+            c.decor(color + "_edge", a + da, 4, b, Direction.NORTH);
+            c.decor(color + "_edge", a + da, 4, b + 3, Direction.SOUTH);
+            c.decor("stall_counter", a + da, 1, b, Direction.NORTH);
         }
+        for (int db = 1; db < 3; db++) {
+            c.decor(color + "_edge", a, 4, b + db, Direction.WEST);
+            c.decor(color + "_edge", a + 5, 4, b + db, Direction.EAST);
+        }
+        c.decor(color + "_corner", a, 4, b, Direction.NORTH);
+        c.decor(color + "_corner", a + 5, 4, b, Direction.EAST);
+        c.decor(color + "_corner", a + 5, 4, b + 3, Direction.SOUTH);
+        c.decor(color + "_corner", a, 4, b + 3, Direction.WEST);
         for (int da : new int[] {0, 5}) {
             for (int db : new int[] {0, 3}) {
-                c.box(a + da, 1, b + db, a + da, 3, b + db, Blocks.SPRUCE_FENCE);
+                for (int y = 1; y <= 3; y++) {
+                    c.decor("stall_post", a + da, y, b + db, Direction.NORTH);
+                }
             }
         }
+        String[] crates = {"crate_of_fruit", "crate_of_vegetables", "crate_of_fish", "crate_of_bread", "crate_of_flowers"};
+        int first = Math.floorMod(a * 3 + b, crates.length);
+        c.decor(crates[first], a + 1, 2, b, Direction.NORTH);
+        c.decor(crates[(first + 1) % crates.length], a + 2, 2, b, Direction.NORTH);
+        c.decor("price_sign", a + 4, 2, b, Direction.NORTH);
+        c.decor(first % 2 == 0 ? "hanging_food" : "hanging_herbs", a + 1, 3, b + 2, Direction.NORTH);
         c.set(a + 1, 1, b + 3, goods);
-        c.set(a + 4, 1, b + 3, Blocks.BARREL);
-        c.set(a + 2, 2, b, goods == Blocks.BARREL ? Blocks.CAKE : goods);
+        c.decor("sacks", a + 3, 1, b + 3, Direction.NORTH);
+        c.decor("crate", a + 4, 1, b + 3, Direction.NORTH);
         c.lantern(a + 3, 3, b + 1, true);
     }
 
@@ -600,17 +703,26 @@ public final class Landmarks {
             c.box(a, 1, b1 - 1, a + 1, top + 3, b1 - 1, Blocks.BRICKS);
             c.set(a, 1, b1 - 2, Blocks.CAMPFIRE);
         }
+        RandomSource taste = c.taste();
+        for (int[] at : tables(Landmark.INN, c.w, c.d)) {
+            table(c, taste, at[0], at[1]);
+            c.decor("chandelier", at[0], 3, at[1], Direction.NORTH);
+        }
+        c.decor("sign_tavern", (2 + a1) / 2 - 2, 3, 2, Direction.NORTH);
         for (int a = 7; a < a1 - 6; a += 5) {
-            for (int b = 8; b < b1 - 8; b += 5) {
-                c.set(a, 1, b, Blocks.SPRUCE_FENCE);
-                c.set(a, 2, b, Blocks.SPRUCE_PRESSURE_PLATE);
-                c.stair(a - 1, 1, b, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
-                c.stair(a + 1, 1, b, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
-                c.lantern(a, 3, b + 1, true);
+            // O bar: balcão e bancos na frente, barris e garrafas no fundo.
+            for (int i = 0; i < 4; i++) {
+                c.decor("counter", a + i, 1, b1 - 5, Direction.NORTH);
             }
-            c.slab(a, 1, b1 - 5, Blocks.SPRUCE_SLAB, true);
-            c.slab(a + 1, 1, b1 - 5, Blocks.SPRUCE_SLAB, true);
-            c.set(a, 1, b1 - 1, Blocks.BARREL);
+            c.decor("stool", a, 1, b1 - 6, Direction.SOUTH);
+            c.decor("stool", a + 2, 1, b1 - 6, Direction.SOUTH);
+            keg(c, a + 1, 2, b1 - 5, Direction.NORTH, KEGS[(a / 5) % KEGS.length]);
+            c.decor(a % 2 == 0 ? "wooden_mug" : "bottles", a + 3, 2, b1 - 5, Direction.NORTH);
+            c.decor("wine_rack", a, 1, b1 - 1, Direction.NORTH);
+            c.decor("crate", a + 1, 1, b1 - 1, Direction.NORTH);
+            for (int y : new int[] {5, 9}) {
+                c.decor("dresser", a + 1, y, b1 - 1, Direction.NORTH);
+            }
             c.bed(a, 5, b1 - 3, look.bed(), Direction.SOUTH);
             c.bed(a, 9, b1 - 3, look.bed(), Direction.SOUTH);
             c.lantern(a, 7, b1 - 6, true);
@@ -645,6 +757,8 @@ public final class Landmarks {
             c.set(a + 4, 1, 22, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
         }
         c.box(6, 1, 9, 8, 2, 11, Blocks.COAL_BLOCK);
+        c.decor("crate", 9, 1, 9, Direction.NORTH);
+        c.decor("sacks", 9, 1, 10, Direction.NORTH);
     }
 
     private static void windmill(Canvas c) {
@@ -669,6 +783,9 @@ public final class Landmarks {
             c.box(a, 1, c.d - 5, a + 1, 2, c.d - 4, Blocks.HAY_BLOCK);
         }
         c.lantern(m, 8, m, true);
+        c.decor("well", c.w - 7, 1, 6, Direction.NORTH);
+        c.decor("cart", 4, 1, 5, Direction.NORTH);
+        c.decor("sacks", 8, 1, 5, Direction.NORTH);
     }
 
     private static void bathhouse(Canvas c) {
@@ -768,21 +885,34 @@ public final class Landmarks {
         }
         // Balcão com o mestre da guilda e o mural atrás dele.
         for (int a = m - 4; a <= m + 4; a++) {
-            c.set(a, 1, b1 - 4, look.plank());
+            c.decor("counter", a, 1, b1 - 4, Direction.NORTH);
             c.box(a, 1, b1 - 1, a, 3, b1 - 1, Math.abs(a - m) == 4 ? Blocks.BOOKSHELF : Blocks.STRIPPED_DARK_OAK_WOOD);
         }
         c.lantern(m - 4, 2, b1 - 4, false);
         c.lantern(m + 4, 2, b1 - 4, false);
         for (int b = 3; b < b1 - 5; b++) {
-            c.set(m, 1, b, look.carpet());
+            c.decor("runner", m, 1, b, Direction.NORTH);
         }
-        for (int a : headquarters ? new int[] {6, 11, a1 - 11, a1 - 6} : new int[] {5, a1 - 4}) {
-            for (int b = 7; b < b1 - 6; b += 5) {
-                c.set(a, 1, b, look.fence());
-                c.set(a, 2, b, Blocks.SPRUCE_PRESSURE_PLATE);
-                c.stair(a - 1, 1, b, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
-                c.stair(a + 1, 1, b, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
-            }
+        RandomSource taste = c.taste();
+        for (int[] at : tables(headquarters ? Landmark.GUILD_HQ : Landmark.GUILD, c.w, c.d)) {
+            table(c, taste, at[0], at[1]);
+        }
+        // O quadro que abre as missões, os troféus atrás do balcão e o canto da bebida.
+        c.decor("quest_board", m + 4, 1, 3, Direction.SOUTH);
+        c.decor("sign_guild", m - 2, 3, 1, Direction.NORTH);
+        List<String> trophies = DecorBlocks.ids().stream().filter(id -> id.startsWith("trophy_")).toList();
+        for (int a = m - 2; a <= m + 2; a += 2) {
+            c.decor(trophies.get(taste.nextInt(trophies.size())), a, 3, b1 - 2, Direction.NORTH);
+        }
+        c.decor("quill", m + 2, 2, b1 - 4, Direction.NORTH);
+        int corner = headquarters ? 13 : 10;
+        c.decor("counter", a1 - 1, 1, corner, Direction.WEST);
+        keg(c, a1 - 1, 2, corner, Direction.WEST, KEGS[taste.nextInt(KEGS.length)]);
+        c.decor("counter", a1 - 1, 1, corner + 1, Direction.WEST);
+        c.decor("wooden_mug", a1 - 1, 2, corner + 1, Direction.WEST);
+        c.decor("fireplace", 2, 1, headquarters ? 13 : 8, Direction.EAST);
+        for (int a : new int[] {m - 6, m + 6}) {
+            c.decor("armor_display", a, 1, b1 - 1, Direction.NORTH);
         }
         if (headquarters) {
             roundTower(c, 3, 5, 3.5, top + 6, Blocks.STONE_BRICKS, look);
@@ -804,7 +934,7 @@ public final class Landmarks {
         c.box(1, 8, 1, a1, 8, 4, Blocks.SMOOTH_QUARTZ);
         c.box(m - 1, 9, 1, m + 1, Math.min(top, 11), 1, Blocks.GOLD_BLOCK);
         for (int a = 3; a <= a1 - 2; a++) {
-            c.box(a, 1, BANK_KEEPER_B - 1, a, 1, BANK_KEEPER_B - 1, Blocks.POLISHED_ANDESITE);
+            c.decor("counter", a, 1, BANK_KEEPER_B - 1, Direction.NORTH);
             if (Math.abs(a - m) > 2) {
                 c.box(a, 2, BANK_KEEPER_B - 1, a, 3, BANK_KEEPER_B - 1, Blocks.IRON_BARS);
             }
@@ -812,6 +942,10 @@ public final class Landmarks {
         c.box(m - 6, 1, b1 - 2, m + 6, 4, b1 - 2, Blocks.IRON_BLOCK);
         c.box(m - 1, 1, b1 - 2, m + 1, 3, b1 - 2, Blocks.IRON_BARS);
         c.box(m - 5, 1, b1 - 1, m + 5, 2, b1 - 1, Blocks.GOLD_BLOCK);
+        c.decor("coin_pile", m + 2, 2, BANK_KEEPER_B - 1, Direction.NORTH);
+        c.decor("coin_hoard", m - 4, 1, b1 - 3, Direction.NORTH);
+        c.decor("open_treasure", m + 4, 1, b1 - 3, Direction.NORTH);
+        c.decor("wall_clock", m, 4, b1 - 3, Direction.NORTH);
         lamp(c, 3, 1, 2);
         lamp(c, a1 - 2, 1, 2);
     }
