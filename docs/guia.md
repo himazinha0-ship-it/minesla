@@ -586,6 +586,48 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 
 O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
 
+## Nevária: animais, monstros e itens
+
+### Animais e monstros
+
+Vivem nos biomas de Nevária, nunca dentro das cidades. Os monstros nascem no escuro e, como os mobs das dungeons, acompanham o seu nível: no 300, recebem um quarto do dano e causam o triplo. Os golpes corpo a corpo podem ser aparados.
+
+| Animal | Vida | Comida que atrai | Solta | Ao apanhar |
+| --- | --- | --- | --- | --- |
+| Alce | 40 | Trigo, maçã, bagas doces | Bife e couro | Revida, com 7 de dano |
+| Pinguim | 10 | Bacalhau, salmão | Penas e bacalhau | Foge |
+| Lebre Gigante | 16 | Cenoura, cenoura dourada, dente-de-leão | Coelho, pele e, às vezes, o pé | Foge |
+| Boi-almiscarado | 36 | Trigo | Bife, lã marrom e couro | Foge |
+
+| Monstro | Vida | Dano | Como luta |
+| --- | --- | --- | --- |
+| Lobo de Gelo | 24 | 5 | Morde e salta, em matilhas de 3 a 5 que se defendem juntas |
+| Urso das Cavernas | 64 | 8 | Só ataca quem chega a 9 blocos ou bate nele; patadas e investida |
+| Troll da Neve | 150 | 12 | Raro. Golpeia o chão e arremessa gelo. Solta esmeraldas, Mithril e, às vezes, Cristal de Mana ou Sangrita |
+| Zumbi Congelado | 28 | 4 | Cada golpe congela, e o frio continua ferindo por alguns segundos |
+| Aranha de Gelo | 24 | 4 | Morde, salta e cospe gelo que prende por 1,5 s; dá para rolar e aparar mesmo preso |
+
+### Comidas
+
+Todas dão Aconchego, que aumenta a resistência em 5% por nível, até 15%. Comer outra não soma: vale o efeito mais forte.
+
+| Comida | Receita (bancada) | Fome | Aconchego |
+| --- | --- | --- | --- |
+| Ensopado do Norte | Tigela, cenoura, bagas doces e carne de boi, carneiro ou coelho, crua ou assada | 10 | +15% por 5 min |
+| Pão de Mel (2) | Três trigos em linha e um frasco de mel acima do meio | 7 | +5% por 4 min |
+| Chá Quente | Garrafa de água e duas bagas doces | 2 | +10% por 3 min; também tira o congelamento |
+
+### Armas e armadura da guarda
+
+Não têm receita. São mais fortes que as de Mithril e mais fracas que as de Sangrita.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Presa de Gelo | 8,75 | 1,6 | Redemoinho | Deixa o alvo lento por 2 s |
+| Alabarda da Geleira | 12,5 | 1,05, com +1,5 bloco de alcance | Fissura | Deixa o alvo lento por 2 s |
+
+A **Armadura da Guarda de Nevária** dá 22 de proteção. Cada peça soma +4,5% de dano e +18 de energia. O conjunto completo dá +20% de resistência e +30 de energia, e qualquer peça protege do congelamento. As armas são consertadas com gelo azul e a armadura, com barras de Mithril.
+
 ## Configuração
 
 | O que mudar | Onde | Valores |

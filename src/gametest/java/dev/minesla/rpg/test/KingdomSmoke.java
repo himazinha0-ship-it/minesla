@@ -62,6 +62,30 @@ final class KingdomSmoke {
                 }
             }
             case "vida" -> life();
+            case "missoes" -> {
+                command(1, "minesla nivel @s 60");
+                command(1, "gamemode creative");
+                for (String id : new String[] {"camp", "treasure", "rescue", "trial_e"}) {
+                    look(1, () -> quest(id));
+                    SmokeClient.settle();
+                    shot(80, "missao-" + id);
+                }
+            }
+            case "ruas" -> {
+                command(1, "time set 4000");
+                for (int i = 0; i < 6; i++) {
+                    int each = i;
+                    look(1, () -> {
+                        CityPlan plan = CityPlan.of(sites.getFirst());
+                        CityPlan.Stop stop = plan.stops().get(each % plan.stops().size());
+                        BlockPos from = plan.streetAt(stop.pos().getX() + 22, stop.pos().getZ() + 16);
+                        SmokeClient.view(Vec3.atBottomCenterOf(from).add(0, 5, 0), stop.pos());
+                    });
+                    SmokeClient.settle();
+                    shot(160, "rua-" + each);
+                    step(1, () -> System.out.println("[reino] moradores ativos: " + CityLife.count()));
+                }
+            }
             case "peso" -> {
                 // Em terreno do próprio jogo, longe dos reinos, e depois em três pontos da capital.
                 weigh("floresta", () -> SmokeClient.view(new Vec3(4000, 90, 4000), new BlockPos(4040, 80, 4000)));
@@ -161,6 +185,25 @@ final class KingdomSmoke {
                 .filter(person -> person.skin().contains(job.id())).findFirst().ifPresentOrElse(
                         person -> minecraft.gameMode.interact(minecraft.player, person, net.minecraft.world.InteractionHand.MAIN_HAND),
                         () -> System.out.println("[reino] ninguem para conversar: " + job));
+    }
+
+    /** Coloca uma missão de cenário em campo aberto e leva a câmera até lá. */
+    private static void quest(String id) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        Site home = sites.get(5);
+        BlockPos at = server.submit(() -> {
+            var level = server.overworld();
+            BlockPos spot = KingdomMap.of(level).wild(level, home, home.size() / 2 + 220, net.minecraft.util.RandomSource.create(id.hashCode()));
+            var def = dev.minesla.rpg.kingdom.guild.QuestDef.get(id);
+            int needed = Math.max(1, def.foes().stream().mapToInt(foe -> foe.count()).sum());
+            var quest = new dev.minesla.rpg.kingdom.guild.Quest(id, def.type(), 0, home.key() + ":0", true, spot.getX(), spot.getZ(), home.key(), 0,
+                    needed, 1, 1, 0);
+            dev.minesla.rpg.kingdom.Journey.change(server.getPlayerList().getPlayers().getFirst(), before -> before.with(quest));
+            return spot;
+        }).join();
+        BlockPos ground = server.submit(() -> server.overworld().getChunk(at).getLevel() == null ? at : new BlockPos(at.getX(),
+                server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ())).join();
+        SmokeClient.view(Vec3.atBottomCenterOf(ground).add(11, 7, 11), ground);
     }
 
     private static void press(int button) {

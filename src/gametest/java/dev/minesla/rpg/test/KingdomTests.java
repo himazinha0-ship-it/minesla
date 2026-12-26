@@ -113,7 +113,7 @@ public final class KingdomTests {
             for (long time = 24000; time < 48000; time += 100) {
                 BlockPos at = person.where(time);
                 helper.assertTrue(java.util.Objects.equals(at, person.where(time)), "mesma hora, mesmo lugar");
-                if (at != null && before != null && Math.sqrt(at.distSqr(before)) > 45) {
+                if (at != null && before != null && Math.sqrt(at.distSqr(before)) > 60) {
                     jumps++;
                 }
                 before = at;

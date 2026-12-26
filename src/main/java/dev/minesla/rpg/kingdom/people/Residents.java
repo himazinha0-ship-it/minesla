@@ -5,6 +5,7 @@ import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.Lot;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,7 +76,7 @@ public final class Residents {
             Lot place = workplace(plan, job);
             BlockPos work = place == null || random.nextInt(3) > 0 ? hubs.get(random.nextInt(hubs.size())) : front(plan, place);
             List<Lot> close = homes.stream().filter(lot -> front(plan, lot).closerThan(work, WALK)).toList();
-            Lot home = close.isEmpty() ? homes.get(random.nextInt(homes.size())) : close.get(random.nextInt(close.size()));
+            Lot home = close.isEmpty() ? homes.stream().min(Comparator.comparingDouble(lot -> front(plan, lot).distSqr(work))).orElseThrow() : close.get(random.nextInt(close.size()));
             add(people, site, random, job, front(plan, home), work, home, -1);
         }
         int guards = site.isCapital() ? CAPITAL_GUARDS : TOWN_GUARDS;

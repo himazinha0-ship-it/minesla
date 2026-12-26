@@ -52,7 +52,7 @@ final class NevariaSmoke {
             double x = i * 2.6 - (kinds.size() - 1) * 1.3 + 0.5;
             command(1, "summon minesla:" + kind.id() + " " + x + " -60 4 {NoAI:1b,Rotation:[205f,0f]}");
             if (kind.temper().isAnimal()) {
-                command(1, "summon minesla:" + kind.id() + " " + (x - 0.7) + " -60 1.6 {NoAI:1b,Age:-24000,Rotation:[205f,0f]}");
+                command(1, "summon minesla:" + kind.id() + " " + (x - 1.3) + " -60 0.4 {NoAI:1b,Age:-24000,Rotation:[205f,0f]}");
             }
         }
         step(1, () -> SmokeClient.view(new Vec3(0.5, -57.6, -3.2), new BlockPos(0, -59, 4)));
@@ -60,8 +60,8 @@ final class NevariaSmoke {
         // De perto, um a um.
         for (int i = 0; i < kinds.size(); i++) {
             double x = i * 2.6 - (kinds.size() - 1) * 1.3 + 0.5;
-            boolean tall = kinds.get(i).height() > 2;
-            step(1, () -> SmokeClient.view(new Vec3(x + 2.6, tall ? -57.4 : -58.4, tall ? -0.6 : 0.8), BlockPos.containing(x, tall ? -58.6 : -59.4, 4)));
+            double far = kinds.get(i).height() * 0.7 + 1.6;
+            step(1, () -> SmokeClient.view(new Vec3(x + 0.8, -59 + far * 0.45, 4 - far), BlockPos.containing(x, -59.6 + far * 0.2, 4)));
             shot(8, name + "-" + kinds.get(i).id());
         }
     }
