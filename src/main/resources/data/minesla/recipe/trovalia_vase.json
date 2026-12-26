@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RFR",
+    " A "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:tuff_bricks"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "A": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_vase",
+    "count": 2
+  }
+}

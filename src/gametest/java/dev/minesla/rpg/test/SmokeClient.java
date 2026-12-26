@@ -1,15 +1,19 @@
 package dev.minesla.rpg.test;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.boss.BossMoves;
 import dev.minesla.rpg.boss.Move;
+import dev.minesla.rpg.client.kingdom.Cinema;
 import dev.minesla.rpg.client.MineslaClient;
 import dev.minesla.rpg.client.SpeedKey;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
+import dev.minesla.rpg.dungeon.DungeonPiece;
+import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.magic.Spell;
@@ -20,17 +24,19 @@ import dev.minesla.rpg.mob.MobKind;
 import dev.minesla.rpg.network.SpeedInputPayload;
 import dev.minesla.rpg.network.SpendPointsPayload;
 import dev.minesla.rpg.stats.SpeedService;
+import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.stats.Stat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -50,6 +56,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
@@ -62,10 +69,10 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -83,22 +90,54 @@ final class SmokeClient {
     static void start(String script) {
         if (script.equals("combate")) {
             combatScript();
+        } else if (script.startsWith("golpes")) {
+            swingScript(script.endsWith(":eu"));
         } else if (script.equals("itens")) {
             gearScript();
         } else if (script.startsWith("bosses")) {
             bossScript();
         } else if (script.equals("parry")) {
             parryScript();
-        } else if (script.equals("dungeons")) {
+        } else if (script.startsWith("dungeons")) {
             dungeonScript();
         } else if (script.startsWith("mobs")) {
             mobScript();
         } else if (script.startsWith("velocidade")) {
             speedScript();
+        } else if (script.equals("barras")) {
+            barScript();
+        } else if (script.equals("dano")) {
+            damageScript();
         } else if (script.equals("salas")) {
             roomScript();
+        } else if (script.equals("artefatos")) {
+            artifactScript();
+        } else if (script.equals("encantamentos")) {
+            enchantScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
+        } else if (script.startsWith("missao")) {
+            DungeonSmoke.script(script);
+        } else if (script.startsWith("reino")) {
+            KingdomSmoke.script(script);
+        } else if (script.startsWith("batalha")) {
+            FinaleSmoke.script(script);
+        } else if (script.startsWith("nevaria")) {
+            NevariaSmoke.script(script);
+        } else if (script.startsWith("trovalia")) {
+            TrovaliaSmoke.script(script);
+        } else if (script.startsWith("solaria")) {
+            SolariaSmoke.script(script);
+        } else if (script.startsWith("decoracao")) {
+            DecorSmoke.script(script);
+        } else if (script.startsWith("umbralia")) {
+            UmbraliaSmoke.script(script);
+        } else if (script.startsWith("estelaria")) {
+            EstelariaSmoke.script(script);
+        } else if (script.startsWith("cindaria")) {
+            CindariaSmoke.script(script);
+        } else if (script.equals("atlas")) {
+            AtlasSmoke.script();
         } else if (script.equals("magias")) {
             magicScript();
         } else {
@@ -135,34 +174,32 @@ final class SmokeClient {
     private static float studioYaw;
     private static boolean followBoss;
 
-    private static void studioCamera(ViewportEvent.ComputeCameraAngles event) {
+    /** Câmera parada do estúdio, para os roteiros em outros arquivos. */
+    static void camera(double x, double y, double z, float yaw) {
+        step(1, () -> {
+            studio = new Vec3(x, y, z);
+            studioYaw = yaw;
+        });
+    }
+
+    private static Cinema.View studioCamera(float partialTick) {
         if (studio == null) {
-            return;
+            return null;
         }
-        float pitch = 12;
         if (followBoss) {
             Minecraft minecraft = Minecraft.getInstance();
             for (BossEntity boss : minecraft.level.getEntitiesOfClass(BossEntity.class, minecraft.player.getBoundingBox().inflate(60))) {
-                Vec3 middle = boss.getPosition((float) event.getPartialTick()).add(0, boss.getBbHeight() / 2, 0);
+                Vec3 middle = boss.getPosition(partialTick).add(0, boss.getBbHeight() / 2, 0);
                 double distance = boss.kind() == BossKind.ASTRAL_SERPENT ? 15 : 8.5;
                 studio = new Vec3(middle.x - distance * 0.75, Math.max(-58.5, middle.y + 1.5), middle.z - distance * 0.66);
-                studioYaw = (float) Math.toDegrees(Math.atan2(middle.z - studio.z, middle.x - studio.x)) - 90;
-                pitch = (float) Math.toDegrees(Math.atan2(studio.y - middle.y, distance));
+                return new Cinema.View(studio, middle);
             }
         }
-        try {
-            Method move = Camera.class.getDeclaredMethod("setPosition", Vec3.class);
-            move.setAccessible(true);
-            move.invoke(event.getCamera(), studio);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-        event.setYaw(studioYaw);
-        event.setPitch(pitch);
+        return new Cinema.View(studio, studio.add(Vec3.directionFromRotation(12, studioYaw)));
     }
 
     /** Leva o jogador a um lugar limpo e põe a câmera na diagonal da frente dele. */
-    private static void scene(double x, String main, String off, String... husks) {
+    static void scene(double x, String main, String off, String... husks) {
         command(1, "kill @e[type=!player]");
         command(1, "item replace entity @s weapon.mainhand with " + main);
         command(1, "item replace entity @s weapon.offhand with " + off);
@@ -179,7 +216,7 @@ final class SmokeClient {
         });
     }
 
-    private static void firstPerson() {
+    static void firstPerson() {
         step(1, () -> {
             studio = null;
             Minecraft.getInstance().options.hideGui = false;
@@ -233,6 +270,72 @@ final class SmokeClient {
         shot(5, "17-inventario");
     }
 
+    /** Cada arma na sequência de golpes, de lado; depois andando, mirando para baixo e em primeira pessoa. */
+    private static void swingScript(boolean onlyFirstPerson) {
+        prepareStudio();
+        command(1, "fill -20 -61 -12 100 -61 60 stone");
+        KeyMapping attack = Minecraft.getInstance().options.keyAttack;
+        String[] weapons = {"diamond_sword", "diamond_axe", "minesla:astralite_dagger", "minesla:astralite_hammer",
+                "minesla:astralite_greatsword", "minesla:astralite_spear", "minesla:astralite_scythe"};
+        for (int i = 0; i < weapons.length && !onlyFirstPerson; i++) {
+            String name = weapons[i].substring(weapons[i].lastIndexOf('_') + 1);
+            scene(0.5 + i * 10, weapons[i], "air");
+            step(20, () -> { });
+            for (int hit = 1; hit <= 3; hit++) {
+                step(4, () -> click(attack));
+                for (int frame = 0; frame < 6; frame++) {
+                    shot(frame == 0 ? 1 : 2, name + "-" + hit + (char) ('a' + frame));
+                }
+            }
+        }
+        if (!onlyFirstPerson) {
+            scene(0.5, "diamond_sword", "air");
+            step(5, () -> {
+                studio = new Vec3(6, -57.8, 6);
+                studioYaw = 90;
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            });
+            step(3, () -> click(attack));
+            for (int frame = 0; frame < 6; frame++) {
+                shot(2, "andando-" + (char) ('a' + frame));
+            }
+            step(1, () -> Minecraft.getInstance().options.keyUp.setDown(false));
+            for (String pitch : new String[] {"50", "-50"}) {
+                scene(0.5, "diamond_sword", "air");
+                command(1, "tp @s 0.5 -60 0.5 0 " + pitch);
+                step(20, () -> click(attack));
+                for (int frame = 0; frame < 4; frame++) {
+                    shot(2, "mira" + pitch + "-" + (char) ('a' + frame));
+                }
+            }
+        }
+        // Como com a Destreza alta: a animação acelera para caber entre um golpe e outro.
+        scene(0.5, "diamond_sword", "air");
+        command(1, "attribute @s minecraft:generic.attack_speed base set 9");
+        for (int frame = 0; frame < 18; frame++) {
+            int hit = frame;
+            step(1, () -> {
+                if (hit % 3 == 0) {
+                    click(attack);
+                }
+            });
+            shot(0, "rapido-" + (char) ('a' + frame));
+        }
+        command(1, "attribute @s minecraft:generic.attack_speed base set 4");
+        for (int i = 0; i < weapons.length; i++) {
+            String name = "eu-" + weapons[i].substring(weapons[i].lastIndexOf('_') + 1);
+            scene(0.5 + i * 10, weapons[i], "air", "~ ~ ~3");
+            firstPerson();
+            step(20, () -> { });
+            for (int hit = 1; hit <= 3; hit++) {
+                step(4, () -> click(attack));
+                for (int frame = 0; frame < 10; frame++) {
+                    shot(1, name + "-" + hit + (char) ('a' + frame));
+                }
+            }
+        }
+    }
+
     /** Mede o tempo de cada quadro e de cada tick enquanto o parry é usado muitas vezes. */
     private static void parryScript() {
         prepareStudio();
@@ -277,8 +380,8 @@ final class SmokeClient {
         }
     }
 
-    private static void prepareStudio() {
-        NeoForge.EVENT_BUS.addListener(SmokeClient::studioCamera);
+    static void prepareStudio() {
+        Cinema.film(SmokeClient::studioCamera);
         step(0, () -> Minecraft.getInstance().getTutorial().setStep(TutorialSteps.NONE));
         command(0, "gamerule sendCommandFeedback false");
         command(1, "gamerule doMobSpawning false");
@@ -370,7 +473,7 @@ final class SmokeClient {
         int index = 0;
         String only = System.getProperty("minesla.smoke").replaceFirst("bosses:?", "");
         for (BossKind kind : BossKind.values()) {
-            if (!only.isEmpty() && !only.equals(kind.id())) {
+            if (only.equals("missao") ? !kind.isQuest() : !only.isEmpty() && !List.of(only.split(",")).contains(kind.id())) {
                 continue;
             }
             double x = 0.5 + 45 * index++;
@@ -399,15 +502,18 @@ final class SmokeClient {
             }
         }
         step(1, () -> followBoss = false);
-        if (!only.isEmpty()) {
+        if (!only.isEmpty() && !only.equals("missao") && !only.equals("armas")) {
             return;
         }
         command(1, "gamemode creative");
-        String[] weapons = {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger", "horizon_spear",
-                "void_fragment", "astral_fang"};
+        String[] weapons = only.isEmpty()
+                ? new String[] {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger", "horizon_spear",
+                        "void_fragment", "astral_fang"}
+                : new String[] {"foremans_pick", "royal_club", "spore_sickle", "last_sentence", "everfrost", "widow_fang", "warbanner",
+                        "tide_trident", "skybreaker", "crimson_rapier", "minute_hand", "eclipse_blade"};
         for (int i = 0; i < weapons.length; i++) {
             double x = 0.5 + 14 * i;
-            scene(x, "minesla:" + weapons[i], weapons[i].equals("astral_fang") ? "minesla:astral_fang" : "air", "~ ~ ~5", "~1.6 ~ ~6");
+            scene(x, "minesla:" + weapons[i], weapons[i].endsWith("_fang") ? "minesla:" + weapons[i] : "air", "~ ~ ~5", "~1.6 ~ ~6");
             step(1, () -> {
                 studio = new Vec3(x + 6, -57, 2);
                 studioYaw = 85;
@@ -511,6 +617,175 @@ final class SmokeClient {
     }
 
     /** Corre em linha reta e escreve blocos por segundo; {@code velocidade:mundo} corre em terreno que ainda não existe. */
+    /** A fileira de corações em cada camada e a vida dos mobs em números. */
+    private static void barScript() {
+        step(1, () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720));
+        prepareStudio();
+        command(1, "gamemode survival");
+        command(1, "gamerule naturalRegeneration false");
+        command(1, "item replace entity @s armor.chest with diamond_chestplate");
+        int[][] lives = {{10, 10, 0}, {10, 5, 8}, {20, 20, 0}, {26, 23, 0}, {26, 23, 8}, {60, 47, 0}, {130, 130, 0}, {130, 101, 0}, {130, 101, 30}, {180, 180, 0}, {250, 187, 0}, {625, 480, 0}};
+        for (int[] life : lives) {
+            hearts(life[0], life[1], life[2]);
+            shot(30, "vida-" + life[1] + "-de-" + life[0] + (life[2] > 0 ? "-mais-" + life[2] : ""));
+        }
+        hearts(60, 47, 0);
+        for (String effect : List.of("poison", "wither", "regeneration")) {
+            command(5, "effect give @s " + effect + " 30");
+            shot(12, "vida-" + effect);
+            command(1, "effect clear @s");
+        }
+        hearts(60, 44, 0);
+        // O golpe atravessa uma camada, e o que saiu pisca.
+        command(60, "damage @s 7");
+        for (int i = 0; i < 6; i++) {
+            shot(2, "vida-golpe-" + i);
+        }
+        hearts(60, 60, 0);
+        command(1, "effect give @s resistance infinite 4 true");
+        command(1, "time set noon");
+        command(1, "item replace entity @s weapon.mainhand with minesla:mithril_sword");
+        command(1, "tp @s 0.5 -60 -3 0 12");
+        List<String> mobs = List.of("husk", "minecraft:creeper", "cow", "minesla:cave_bear", "minesla:bandit");
+        for (int i = 0; i < mobs.size(); i++) {
+            command(1, "summon " + mobs.get(i) + " " + (4.5 - i * 2) + " -60 " + (i == 2 ? 1.5 : 2.5) + " {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]"
+                    + (i == 0 ? ",CustomName:'\"Bandido\"',CustomNameVisible:1b}" : "}"));
+        }
+        shot(20, "mobs-inteiros");
+        command(1, "execute as @e[type=!player] run damage @s 7");
+        shot(30, "mobs-feridos");
+        command(1, "kill @e[type=!player]");
+        command(1, "kill @e[type=item]");
+        command(30, "summon minesla:corrupted_archmage 0.5 -60 5 {NoAI:1b,Rotation:[180f,0f]}");
+        command(1, "summon wither 5.5 -60 8 {NoAI:1b}");
+        command(20, "data merge entity @e[type=minesla:corrupted_archmage,limit=1] {Health:187.4f}");
+        shot(20, "bosses");
+    }
+
+    /** Os números de dano, a soma no canto e o texto das armaduras com 1, 2 e 4 peças. */
+    private static void damageScript() {
+        step(1, () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720));
+        prepareStudio();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 100");
+        step(5, () -> PacketDistributor.sendToServer(new SpendPointsPayload(Map.of(Stat.STRENGTH, 90, Stat.DEXTERITY, 60))));
+        command(1, "item replace entity @s weapon.mainhand with minesla:voidite_sword");
+        command(1, "item replace entity @s armor.head with minesla:voidite_war_helmet");
+        tooltip("armadura-1-peca");
+        command(1, "item replace entity @s armor.chest with minesla:voidite_war_chestplate");
+        tooltip("armadura-2-pecas");
+        command(1, "item replace entity @s armor.legs with minesla:voidite_war_leggings");
+        command(1, "item replace entity @s armor.feet with minesla:voidite_war_boots");
+        tooltip("armadura-4-pecas");
+        command(1, "tp @s 0.5 -60 0.5 0 5");
+        command(1, "effect give @s minecraft:regeneration infinite 1 true");
+        for (int i = -1; i <= 1; i++) {
+            command(1, "summon husk " + (0.5 + i * 1.4) + " -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:900f,attributes:[{id:\"minecraft:generic.max_health\",base:900}]}");
+        }
+        for (int i = 0; i < 7; i++) {
+            strike(14);
+            shot(3, "dano-golpe-" + i);
+        }
+        command(1, "effect give @s minecraft:strength 60 0");
+        command(1, "effect give @s minecraft:slowness 60 0");
+        strike(14);
+        shot(3, "dano-com-efeitos");
+        shot(30, "dano-parado");
+        shot(40, "dano-sumiu");
+        command(1, "item replace entity @s weapon.mainhand with minesla:archmage_fire_staff");
+        command(1, "effect clear @s");
+        step(30, () -> onServer(player -> MagicService.cast(player, Spell.FIREBALL, 2.6F)));
+        for (int i = 0; i < 5; i++) {
+            shot(4, "dano-magia-" + i);
+        }
+    }
+
+    /** O texto dos livros e das peças, o meteoro caindo e a onda do Ceifador. */
+    private static void enchantScript() {
+        step(1, () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720));
+        prepareStudio();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 100");
+        for (String[] book : new String[][] {{"arcane_resistance", "5"}, {"echo", "3"}, {"meteor", "1"}}) {
+            command(1, "item replace entity @s armor.head with enchanted_book[stored_enchantments={levels:{\"minesla:" + book[0] + "\":" + book[1] + "}}]");
+            tooltip("livro-" + book[0]);
+        }
+        command(1, "item replace entity @s armor.head with minesla:voidite_war_helmet[enchantments={levels:{\"minesla:vitality\":5,"
+                + "\"minesla:regeneration\":3,\"minesla:soulmate\":1}}]");
+        tooltip("elmo-encantado");
+        command(1, "clear @s");
+        command(1, "minesla livros @s");
+        step(10, () -> Minecraft.getInstance().setScreen(
+                new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "todos-os-livros");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        for (String unique : List.of("meteor", "reaper")) {
+            boolean reaper = unique.equals("reaper");
+            command(1, "kill @e[type=husk]");
+            command(1, "item replace entity @s weapon.mainhand with minesla:voidite_sword[enchantments={levels:{\"minesla:" + unique + "\":1}}]");
+            command(1, "tp @s 0.5 -60 0.5 0 5");
+            command(1, "effect give @s minecraft:regeneration infinite 1 true");
+            for (int i = -1; i <= 1; i++) {
+                command(1, "summon husk " + (0.5 + i * 1.4) + " -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:"
+                        + (reaper && i == 0 ? 1 : 900) + "f,attributes:[{id:\"minecraft:generic.max_health\",base:900}]}");
+            }
+            for (int i = 0; i < (reaper ? 1 : 10); i++) {
+                strike(16);
+            }
+            for (int i = 0; i < 12; i++) {
+                shot(reaper ? 1 : 3, unique + "-" + (char) ('a' + i));
+            }
+        }
+    }
+
+    private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    /** Um golpe em quem está na frente, pelo mesmo caminho do clique. */
+    private static void strike(int waitTicks) {
+        step(waitTicks, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, minecraft.player.getBoundingBox().inflate(4)).stream()
+                    .min(java.util.Comparator.comparingDouble(husk -> Math.abs(husk.getX() - 0.5)))
+                    .ifPresent(husk -> minecraft.gameMode.attack(minecraft.player, husk));
+        });
+    }
+
+    /** O inventário aberto com o mouse sobre o elmo. */
+    private static void tooltip(String name) {
+        step(10, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+            double scale = minecraft.getWindow().getGuiScale();
+            double x = (minecraft.getWindow().getGuiScaledWidth() - 176) / 2 + 16;
+            double y = (minecraft.getWindow().getGuiScaledHeight() - 166) / 2 + 16;
+            try {
+                for (Map.Entry<String, Double> at : Map.of("xpos", x * scale, "ypos", y * scale).entrySet()) {
+                    Field field = MouseHandler.class.getDeclaredField(at.getKey());
+                    field.setAccessible(true);
+                    field.set(minecraft.mouseHandler, at.getValue());
+                }
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
+        shot(6, name);
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+    }
+
+    private static void hearts(int max, int health, int absorption) {
+        step(1, () -> Minecraft.getInstance().getSingleplayerServer().execute(() -> {
+            var player = Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            var attribute = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            attribute.setBaseValue(attribute.getBaseValue() + max - player.getMaxHealth());
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).setBaseValue(100);
+            player.setHealth(health);
+            player.setAbsorptionAmount(absorption);
+        }));
+    }
+
     private static void speedScript() {
         prepareStudio();
         command(1, "difficulty peaceful");
@@ -617,6 +892,78 @@ final class SmokeClient {
     }
 
     /** As três mochilas, a tela delas e as abas do criativo. */
+    /** Sorteia, equipa, melhora e mostra os artefatos pela tela de verdade. */
+    private static void artifactScript() {
+        prepareStudio();
+        command(5, "clear @s");
+        command(1, "xp set @s 60 levels");
+        step(5, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
+        shot(15, "1-status-sem-artefatos");
+        step(2, () -> press(15, 1));
+        shot(15, "2-menu-vazio");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+        for (String slot : List.of("brooch", "ring", "amulet", "bracelet")) {
+            command(1, "give @s minesla:dusk_" + slot);
+        }
+        command(1, "give @s minesla:storm_relic");
+        command(1, "minesla artefatos @s 2");
+        command(1, "minesla artefatos @s 4");
+        command(1, "minesla artefatos @s 6");
+        step(15, () -> click(MineslaClient.STATUS_KEY));
+        step(10, () -> press(15, 1));
+        for (int i = 0; i < 5; i++) {
+            int slot = i;
+            // Os cinco primeiros do inventário ficam na barra de itens, que vem depois das outras 27 casas.
+            step(10, () -> shiftClick(5 + 5 + 27 + slot));
+        }
+        shot(15, "3-equipados");
+        for (int i = 0; i < 5; i++) {
+            int slot = i;
+            step(5, () -> menuButton(slot));
+            for (int j = 0; j < 15; j++) {
+                step(2, () -> menuButton(6));
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            int slot = i;
+            step(10, () -> shiftClick(5 + 5 + 27 + 5 + slot));
+        }
+        step(2, () -> menuButton(4));
+        shot(15, "4-melhorados-e-bandeja");
+        step(2, () -> pointAt(122, 62));
+        shot(5, "4b-texto-do-artefato");
+        step(2, () -> pointAt(200, 270));
+        shot(5, "4c-texto-do-conjunto");
+        step(2, () -> menuButton(5));
+        shot(15, "5-gastou-a-bandeja");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+        step(5, () -> Minecraft.getInstance().setScreen(new StatusScreen()));
+        shot(15, "6-status-com-artefatos");
+    }
+
+    /** Põe o ponteiro em um pixel da janela, para os textos que só aparecem com o mouse em cima. */
+    private static void pointAt(double x, double y) {
+        try {
+            for (var entry : Map.of("xpos", x, "ypos", y).entrySet()) {
+                Field field = MouseHandler.class.getDeclaredField(entry.getKey());
+                field.setAccessible(true);
+                field.setDouble(Minecraft.getInstance().mouseHandler, entry.getValue());
+            }
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static void menuButton(int button) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gameMode.handleInventoryButtonClick(minecraft.player.containerMenu.containerId, button);
+    }
+
+    private static void shiftClick(int slot) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
+    }
+
     private static void backpackScript() {
         prepareStudio();
         String[] names = {"leather", "mithril", "voidite"};
@@ -638,7 +985,7 @@ final class SmokeClient {
         command(1, "gamemode creative");
         step(20, () -> Minecraft.getInstance().setScreen(new CreativeModeInventoryScreen(Minecraft.getInstance().player,
                 Minecraft.getInstance().player.connection.enabledFeatures(), true)));
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
             int index = i;
             step(10, () -> {
                 // Só aqui os itens e as abas já estão registrados.
@@ -675,6 +1022,7 @@ final class SmokeClient {
 
     /** Constrói cada estrutura no mundo normal, no Nether e no End e fotografa por fora e por dentro. */
     private static void dungeonScript() {
+        String only = System.getProperty("minesla.smoke").replaceFirst("dungeons:?", "");
         prepareStudio();
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
@@ -684,6 +1032,9 @@ final class SmokeClient {
         for (String[] place : places) {
             for (int i = 1; i < place.length; i++) {
                 String name = place[i];
+                if (!only.isEmpty() && !only.equals(name)) {
+                    continue;
+                }
                 int x = 3000 * i;
                 command(5, "execute in " + place[0] + " run tp @s " + x + " 100 1200");
                 step(5, () -> locate(name));
@@ -695,7 +1046,7 @@ final class SmokeClient {
                 for (int room = 1; i <= 2 && room <= 7; room++) {
                     int index = room;
                     step(2, () -> lookInside(index));
-                    shot(25, name + "-sala-" + room);
+                    shot(room == 7 ? 120 : 25, name + "-sala-" + room);
                 }
             }
         }
@@ -727,7 +1078,8 @@ final class SmokeClient {
 
     private static void lookOutside() {
         if (built.isValid()) {
-            BoundingBox box = built.getPieces().getFirst().getBoundingBox();
+            BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+            BoundingBox box = new BoundingBox(door).inflatedBy(7);
             BoundingBox all = built.getBoundingBox();
             boolean tall = all.getYSpan() > 40;
             view(new Vec3(all.minX() - (tall ? 26 : 14), all.maxY() + (tall ? 0 : 5), box.minZ() - (tall ? 26 : 14)), all.getCenter().above(tall ? 4 : all.getYSpan() / 3));
@@ -739,14 +1091,22 @@ final class SmokeClient {
         if (!built.isValid()) {
             return;
         }
-        var pieces = built.getPieces();
-        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : index == 6 ? Math.max(0, pieces.size() - 2) : Math.min(index, pieces.size() - 1)).getBoundingBox();
+        // Primeiro a entrada, depois as escadas, as salas e, por último, a do boss.
+        BlockPos door = DungeonStructure.entrance(new PiecesContainer(built.getPieces()));
+        var pieces = new ArrayList<>(built.getPieces());
+        pieces.sort(Comparator.comparing(piece -> piece.getBoundingBox().getCenter().equals(door) ? 0 : piece instanceof DungeonPiece dungeon
+                && dungeon.isStairs() ? 1 : piece.getBoundingBox().getXSpan() > 30 && built.getPieces().size() > 10 ? 3 : 2));
+        BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : Math.min(index, pieces.size() - 1)).getBoundingBox();
         BlockPos center = box.getCenter();
-        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 20 ? 6 : 2.5);
+        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 36 ? 10 : box.getXSpan() > 20 ? 6 : 2.5);
         view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));
     }
 
-    private static void view(Vec3 from, BlockPos to) {
+    static void show(boolean interfaceVisible) {
+        Minecraft.getInstance().options.hideGui = !interfaceVisible;
+    }
+
+    static void view(Vec3 from, BlockPos to) {
         Minecraft.getInstance().options.hideGui = true;
         Vec3 way = Vec3.atCenterOf(to).subtract(from);
         double yaw = Math.toDegrees(Math.atan2(way.z, way.x)) - 90;
@@ -755,26 +1115,59 @@ final class SmokeClient {
                 from.x, from.y - 1.6, from.z, yaw, pitch));
     }
 
-    private static void click(KeyMapping key) {
+    static void click(KeyMapping key) {
         KeyMapping.click(key.getKey());
     }
 
-    private static void burst(String name, int frames, Runnable action) {
+    static void burst(String name, int frames, Runnable action) {
         step(25, action);
         for (int frame = 1; frame <= frames; frame++) {
             shot(2, name + "-" + (char) ('a' + frame - 1));
         }
     }
 
-    private static void step(int waitTicks, Runnable action) {
+    static void step(int waitTicks, Runnable action) {
         STEPS.add(new Step(waitTicks, action));
     }
 
-    private static void command(int waitTicks, String command) {
+    /** Só segue quando a condição valer, conferida a cada meio segundo por até um minuto. */
+    static void until(BooleanSupplier ready) {
+        step(10, () -> until(ready, 120));
+    }
+
+    private static void until(BooleanSupplier ready, int left) {
+        if (!ready.getAsBoolean() && left > 0) {
+            STEPS.addFirst(new Step(10, () -> until(ready, left - 1)));
+        } else if (left == 0) {
+            System.out.println("[smoke] desisti de esperar");
+        }
+    }
+
+    /** Espera o mundo em volta carregar e ser desenhado, até um minuto. */
+    static void settle() {
+        until(() -> !Arrival.isPending(Minecraft.getInstance().player));
+        step(20, () -> settle(System.nanoTime(), 0));
+    }
+
+    private static void settle(long since, int tries) {
+        Minecraft minecraft = Minecraft.getInstance();
+        int reach = Math.min(minecraft.options.getEffectiveRenderDistance() - 1, 10);
+        ChunkPos here = minecraft.player.chunkPosition();
+        long missing = ChunkPos.rangeClosed(here, reach).filter(at -> !minecraft.level.getChunkSource().hasChunk(at.x, at.z)
+                && Math.hypot(at.x - here.x, at.z - here.z) < reach).count();
+        if (tries < 120 && (missing > 0 || !minecraft.levelRenderer.hasRenderedAllSections())) {
+            STEPS.addFirst(new Step(10, () -> settle(since, tries + 1)));
+        } else {
+            System.out.printf(Locale.ROOT, "[smoke] mundo pronto em %.1f s, %d pedacos%n", (System.nanoTime() - since) / 1e9,
+                    minecraft.level.getChunkSource().getLoadedChunksCount());
+        }
+    }
+
+    static void command(int waitTicks, String command) {
         step(waitTicks, () -> Minecraft.getInstance().player.connection.sendCommand(command));
     }
 
-    private static void shot(int waitTicks, String name) {
+    static void shot(int waitTicks, String name) {
         step(waitTicks, () -> {
             Minecraft minecraft = Minecraft.getInstance();
             Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(),
@@ -791,7 +1184,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
     }
 
     private static void tick() {

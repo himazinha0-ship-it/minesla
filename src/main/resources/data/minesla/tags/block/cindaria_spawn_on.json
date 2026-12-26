@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:base_stone_nether",
+    "minecraft:smooth_basalt",
+    "minecraft:magma_block",
+    "minecraft:gravel",
+    "#minecraft:nylium",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil"
+  ]
+}

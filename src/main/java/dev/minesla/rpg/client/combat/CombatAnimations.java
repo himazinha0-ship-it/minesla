@@ -1,16 +1,21 @@
 package dev.minesla.rpg.client.combat;
 
+import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.animation.Animation;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
-import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.ClientConfig;
+import dev.minesla.rpg.client.combat.BodyFlow.Blend;
+import dev.minesla.rpg.client.combat.SlashEffects.Swing;
 import dev.minesla.rpg.combat.CombatAction;
 import dev.minesla.rpg.combat.WeaponSkill;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -27,22 +32,33 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 public final class CombatAnimations {
     private static final ResourceLocation LAYER = Minesla.id("combat");
     private static final int PRIORITY = 1500;
-    private static final int FADE_TICKS = 2;
+    /** Depois deste tempo sem atacar, a sequência recomeça do primeiro golpe. */
+    private static final int COMBO_TICKS = 30;
+    /** Com a Destreza alta os golpes vêm mais rápido que a animação, que então acelera junto. */
+    private static final float MAX_SPEED = 3;
 
     private static final Map<AbstractClientPlayer, SwingTracker> SWINGS = new WeakHashMap<>();
 
-    /** Guarda o último golpe visto, para notar quando um novo começa e alternar o lado. */
+    /** Guarda o último golpe visto, para notar quando um novo começa e qual é o próximo da sequência. */
     private static final class SwingTracker {
         private int lastSwingTime;
         private boolean wasSwinging;
-        private boolean backhand;
+        private WeaponSkill weapon;
+        private int combo;
+        private int lastTick;
     }
 
     private CombatAnimations() {}
 
     public static void register() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY,
-                player -> new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP));
+                player -> {
+                    PlayerAnimationController controller = new PlayerAnimationController(player, (self, state, setter) -> PlayState.STOP);
+                    controller.addModifierLast(new BodyFlow(player));
+                    controller.addModifierLast(new SpeedModifier(1));
+                    controller.setFirstPersonFollowsCamera(true);
+                    return controller;
+                });
     }
 
     /** O primeiro corpo animado em primeira pessoa demora a carregar; aqui isso acontece ainda na tela de entrada. */
@@ -101,39 +117,52 @@ public final class CombatAnimations {
             return;
         }
         boolean leftArm = (player.getMainArm() == HumanoidArm.LEFT) != offhand;
-        SlashEffects.Swing slash = switch (type) {
-            case GROUND_SLAM -> SlashEffects.Swing.CHOP;
-            case STORM_DASH -> SlashEffects.Swing.THRUST;
-            case FISSURE -> SlashEffects.Swing.CHOP;
-            case BACKSTAB -> SlashEffects.Swing.STAB;
-            case QUAKE -> SlashEffects.Swing.SMASH;
-            case SWORD_WAVE -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
-            case IMPALE -> SlashEffects.Swing.LUNGE;
-            case REAP -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
-            case KINGS_RUIN -> tracker.backhand ? SlashEffects.Swing.CLEAVE_BACK : SlashEffects.Swing.CLEAVE;
-            case FORGE_HEART -> SlashEffects.Swing.SMASH;
-            case ASH_HARVEST -> tracker.backhand ? SlashEffects.Swing.SCYTHE_BACK : SlashEffects.Swing.SCYTHE;
-            case RITUAL, ASTRAL_FANGS -> SlashEffects.Swing.STAB;
-            case HORIZON -> SlashEffects.Swing.LUNGE;
-            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT -> tracker.backhand ? SlashEffects.Swing.BACKHAND : SlashEffects.Swing.SLASH;
-        };
+        List<Swing> combo = combo(type);
+        Swing slash = combo.getFirst();
         if (!offhand) {
-            tracker.backhand = !tracker.backhand;
-        } else if (slash == SlashEffects.Swing.BACKHAND) {
-            slash = SlashEffects.Swing.SLASH;
+            if (tracker.weapon != type || player.tickCount - tracker.lastTick > COMBO_TICKS) {
+                tracker.combo = 0;
+            }
+            tracker.weapon = type;
+            tracker.lastTick = player.tickCount;
+            slash = combo.get(tracker.combo++ % combo.size());
         }
-        trigger(player, slash.animation() + (leftArm ? "_left" : "_right"), false);
-        SlashEffects.swing(player, slash, leftArm);
+        String animation = slash.animation() + (leftArm ? "_left" : "_right");
+        float speed = Mth.clamp(slash.beat() / player.getCurrentItemAttackStrengthDelay(), 1, MAX_SPEED);
+        start(player, animation, Blend.AIMED, slash.beat() + 4, speed, ClientConfig.FIRST_PERSON_SWINGS.get());
+        SlashEffects.swing(player, slash, leftArm, speed);
+    }
+
+    /** Os golpes de cada arma, na ordem em que saem. É só aparência: o dano é igual em todos. */
+    private static List<Swing> combo(WeaponSkill type) {
+        return switch (type) {
+            case GROUND_SLAM, FISSURE -> List.of(Swing.CHOP, Swing.RISE);
+            case STORM_DASH -> List.of(Swing.THRUST, Swing.THRUST, Swing.SLASH);
+            case BACKSTAB, RITUAL, ASTRAL_FANGS -> List.of(Swing.STAB, Swing.BACKHAND, Swing.STAB, Swing.SLASH);
+            case QUAKE, FORGE_HEART -> List.of(Swing.SMASH, Swing.CLEAVE_BACK, Swing.CLEAVE);
+            case SWORD_WAVE, KINGS_RUIN -> List.of(Swing.CLEAVE, Swing.CLEAVE_BACK, Swing.SMASH);
+            case IMPALE, HORIZON -> List.of(Swing.LUNGE, Swing.LUNGE, Swing.CLEAVE);
+            case REAP, ASH_HARVEST -> List.of(Swing.SCYTHE, Swing.SCYTHE_BACK);
+            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT, DRAGON_BREATH -> List.of(Swing.SLASH, Swing.BACKHAND, Swing.FINISH);
+        };
     }
 
     /** @param firstPerson mostra os braços animados também em primeira pessoa */
     public static void trigger(AbstractClientPlayer player, String animation, boolean firstPerson) {
-        if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof PlayerAnimationController controller)) {
+        boolean aimed = animation.startsWith("cast_") || animation.startsWith("parry");
+        start(player, animation, aimed ? Blend.AIMED : Blend.WHOLE, Float.MAX_VALUE, 1, firstPerson);
+    }
+
+    private static void start(AbstractClientPlayer player, String name, Blend blend, float eyesEnd, float speed, boolean firstPerson) {
+        Animation animation = PlayerAnimResources.getAnimation(Minesla.id(name));
+        if (animation == null || !(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof PlayerAnimationController controller)) {
             return;
         }
-        controller.setFirstPersonMode(firstPerson ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
+        BodyFlow flow = (BodyFlow) controller.getModifier(0);
+        controller.setFirstPersonModeHandler(self -> firstPerson && flow.fillsEyes() ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
         controller.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, true));
-        controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_OUT_SINE),
-                Minesla.id(animation));
+        flow.begin(blend, animation.length(), Math.min(eyesEnd, animation.length()), speed, controller.isActive());
+        ((SpeedModifier) controller.getModifier(1)).speed = speed;
+        controller.triggerAnimation(animation);
     }
 }

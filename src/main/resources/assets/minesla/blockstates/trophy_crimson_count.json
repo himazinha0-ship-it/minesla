@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_crimson_count"},"facing=east":{"model":"minesla:block/decor/trophy_crimson_count","y":90},"facing=south":{"model":"minesla:block/decor/trophy_crimson_count","y":180},"facing=west":{"model":"minesla:block/decor/trophy_crimson_count","y":270}}}

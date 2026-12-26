@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LAL",
+    "LSL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:quartz_pillar"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_fence",
+    "count": 6
+  }
+}

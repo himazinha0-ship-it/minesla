@@ -1,0 +1,123 @@
+{
+  "sells": [
+    {
+      "item": "minesla:mana_crystal",
+      "count": 1,
+      "price": 20,
+      "limit": 8
+    },
+    {
+      "item": "minesla:arcane_core",
+      "count": 1,
+      "price": 350,
+      "limit": 1
+    },
+    {
+      "item": "minesla:apprentice_ice_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:book",
+      "count": 2,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 8,
+      "price": 14,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1,
+      "price": 20,
+      "limit": 8
+    },
+    {
+      "item": "minesla:apprentice_lightning_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:apprentice_fire_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:apprentice_void_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:apprentice_fire_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:apprentice_void_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 1,
+      "price": 40,
+      "limit": 4,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1,
+      "price": 160,
+      "limit": 2,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minesla:mana_crystal",
+      "count": 1,
+      "price": 8,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 1,
+      "price": 45,
+      "limit": 8,
+      "country": "estelaria"
+    }
+  ]
+}

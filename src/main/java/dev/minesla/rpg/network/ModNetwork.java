@@ -1,12 +1,21 @@
 package dev.minesla.rpg.network;
 
+import dev.minesla.rpg.client.DamageNumbers;
+import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
+import dev.minesla.rpg.client.kingdom.EscapeScene;
+import dev.minesla.rpg.client.kingdom.FinaleScene;
+import dev.minesla.rpg.client.kingdom.GateScene;
+import dev.minesla.rpg.client.kingdom.KingdomClient;
+import dev.minesla.rpg.client.kingdom.RideScene;
+import dev.minesla.rpg.client.kingdom.RoyalScene;
 import dev.minesla.rpg.client.magic.ClientMagic;
+import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "6";
+    private static final String VERSION = "11";
 
     private ModNetwork() {}
 
@@ -16,9 +25,24 @@ public final class ModNetwork {
                 .playToServer(CombatInputPayload.TYPE, CombatInputPayload.STREAM_CODEC, CombatInputPayload::handle)
                 .playToServer(OffhandAttackPayload.TYPE, OffhandAttackPayload.STREAM_CODEC, OffhandAttackPayload::handle)
                 .playToServer(SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, SelectSpellPayload::handle)
+                .playToServer(OpenArtifactsPayload.TYPE, OpenArtifactsPayload.STREAM_CODEC, OpenArtifactsPayload::handle)
                 .playToServer(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC, OpenBackpackPayload::handle)
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
+                .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)
                 // Dentro de um lambda, a classe do cliente nunca é carregada em um servidor dedicado.
+                .playToClient(SpeechPayload.TYPE, SpeechPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onSpeech(payload))
+                .playToClient(GuildPayload.TYPE, GuildPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onGuild(payload))
+                .playToClient(ShopPayload.TYPE, ShopPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onShop(payload))
+                .playToClient(BankPayload.TYPE, BankPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onBank(payload))
+                .playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDestinations(payload))
+                .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDialogue(payload))
+                .playToClient(NewsPayload.TYPE, NewsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onNews(payload))
+                .playToClient(MarkersPayload.TYPE, MarkersPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onMarkers(payload))
+                .playToClient(GatePayload.TYPE, GatePayload.STREAM_CODEC, (payload, context) -> GateScene.onGate(payload, (LocalPlayer) context.player()))
+                .playToClient(ScenePayload.TYPE, ScenePayload.STREAM_CODEC, (payload, context) -> RoyalScene.onScene(payload))
+                .playToClient(FinalePayload.TYPE, FinalePayload.STREAM_CODEC, (payload, context) -> FinaleScene.onScene(payload))
+                .playToClient(EscapePayload.TYPE, EscapePayload.STREAM_CODEC, (payload, context) -> EscapeScene.onStep(payload))
+                .playToClient(RidePayload.TYPE, RidePayload.STREAM_CODEC, (payload, context) -> RideScene.onStep(payload))
                 .playToClient(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,
                         (payload, context) -> ClientCombat.onAction(payload))
                 .playToClient(SpellCastPayload.TYPE, SpellCastPayload.STREAM_CODEC,
@@ -28,6 +52,10 @@ public final class ModNetwork {
                 .playToClient(ImpactPayload.TYPE, ImpactPayload.STREAM_CODEC,
                         (payload, context) -> ClientCombat.onImpact(payload))
                 .playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC,
-                        (payload, context) -> ClientCombat.onArc(payload));
+                        (payload, context) -> ClientCombat.onArc(payload))
+                .playToClient(DamageDealtPayload.TYPE, DamageDealtPayload.STREAM_CODEC,
+                        (payload, context) -> DamageNumbers.onDamage(payload))
+                .playToClient(AtlasWorldPayload.TYPE, AtlasWorldPayload.STREAM_CODEC,
+                        (payload, context) -> AtlasRecorder.onWorld(payload));
     }
 }

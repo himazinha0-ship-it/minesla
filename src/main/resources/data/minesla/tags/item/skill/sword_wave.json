@@ -1,5 +1,8 @@
 {
   "values": [
-    "#minesla:weapon/greatsword"
+    "#minesla:weapon/greatsword",
+    "minesla:everfrost",
+    "minesla:masterpiece",
+    "minesla:winter_oath"
   ]
 }

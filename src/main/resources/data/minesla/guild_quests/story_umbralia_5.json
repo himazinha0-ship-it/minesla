@@ -1,0 +1,18 @@
+{
+  "country": "umbralia",
+  "rank": "B",
+  "coins": 700,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:awakened_tree",
+      "count": 1,
+      "boost": 2.5
+    },
+    {
+      "entity": "minesla:night_panther",
+      "count": 3
+    }
+  ],
+  "story": 5
+}

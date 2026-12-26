@@ -1,0 +1,9 @@
+{
+  "country": "solaria",
+  "rank": "E",
+  "coins": 150,
+  "type": "deliver",
+  "target": "minecraft:gold_ingot",
+  "count": 12,
+  "story": 1
+}

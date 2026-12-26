@@ -1,0 +1,9 @@
+{
+  "type": "hunt",
+  "target": "minesla:void_guardian",
+  "count": 1,
+  "rank": "A",
+  "coins": 1600,
+  "points": 240,
+  "contract": true
+}

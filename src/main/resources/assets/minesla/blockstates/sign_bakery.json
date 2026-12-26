@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/sign_bakery"},"facing=east":{"model":"minesla:block/decor/sign_bakery","y":90},"facing=south":{"model":"minesla:block/decor/sign_bakery","y":180},"facing=west":{"model":"minesla:block/decor/sign_bakery","y":270}}}

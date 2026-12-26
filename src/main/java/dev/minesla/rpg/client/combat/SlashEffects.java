@@ -22,16 +22,23 @@ import org.joml.Matrix4f;
 public final class SlashEffects {
     /** Golpes comuns, com a animação e o formato do rastro de cada um. */
     enum Swing {
-        SLASH("slash", 28), BACKHAND("backhand", -22), CHOP("chop", 84), THRUST("thrust", 0),
-        STAB("stab", 0), SMASH("smash", 88), CLEAVE("cleave", 34), CLEAVE_BACK("cleave_back", -30), LUNGE("lunge", 0),
-        SCYTHE("scythe", 10), SCYTHE_BACK("scythe_back", -8);
+        SLASH("slash", 28, 6), BACKHAND("backhand", -22, 6), FINISH("finish", 64, 7), CHOP("chop", 84, 7), RISE("rise", -76, 6.5F),
+        THRUST("thrust", 0, 6), STAB("stab", 0, 4), SMASH("smash", 88, 10), CLEAVE("cleave", 34, 8), CLEAVE_BACK("cleave_back", -30, 8),
+        LUNGE("lunge", 0, 7), SCYTHE("scythe", 10, 8), SCYTHE_BACK("scythe_back", -8, 8);
 
         private final String animation;
         private final float tilt;
+        /** Em quantos ticks a lâmina chega ao fim do golpe. Um ataque mais curto que isso acelera a animação. */
+        private final float beat;
 
-        Swing(String animation, float tilt) {
+        Swing(String animation, float tilt, float beat) {
             this.animation = animation;
             this.tilt = tilt;
+            this.beat = beat;
+        }
+
+        float beat() {
+            return beat;
         }
 
         String animation() {
@@ -61,40 +68,42 @@ public final class SlashEffects {
      * @param velocity deslocamento por tick de um rastro solto no mundo
      * @param growth  quanto o raio cresce até o fim, em blocos
      */
-    private record Trail(LivingEntity follow, Vec3 origin, float yaw, float pitch, float start, int delay,
-            int life, float tilt, float from, float sweep, float inner, float outer, float growth, int color, Vec3 velocity) {}
+    private record Trail(LivingEntity follow, Vec3 origin, float yaw, float pitch, float start, float delay,
+            float life, float tilt, float from, float sweep, float inner, float outer, float growth, int color, Vec3 velocity) {
+        Trail faster(float speed) {
+            return new Trail(follow, origin, yaw, pitch, start, delay / speed, Math.max(3, life / speed), tilt, from, sweep, inner, outer,
+                    growth, color, velocity);
+        }
+    }
 
     private SlashEffects() {}
 
-    static void swing(AbstractClientPlayer player, Swing swing, boolean leftArm) {
+    static void swing(AbstractClientPlayer player, Swing swing, boolean leftArm, float speed) {
         float side = leftArm ? -1 : 1;
-        if (swing == Swing.STAB) {
-            add(player, 1, 5, 60, -7, 14, 0.5F, 2.0F, 0.3F, SHADOW);
-            return;
-        }
-        if (swing == Swing.LUNGE) {
-            add(player, 2, 7, 90, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
-            add(player, 2, 7, 0, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
-            return;
-        }
-        if (swing == Swing.THRUST) {
-            add(player, 1, 6, 90, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
-            add(player, 1, 6, 0, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
-            return;
-        }
-        boolean back = swing == Swing.BACKHAND || swing == Swing.CLEAVE_BACK || swing == Swing.SCYTHE_BACK;
+        boolean back = swing == Swing.BACKHAND || swing == Swing.RISE || swing == Swing.CLEAVE_BACK || swing == Swing.SCYTHE_BACK;
         float direction = back ? -side : side;
+        float tilt = swing.tilt * side;
+        int first = TRAILS.size();
         switch (swing) {
-            case SMASH -> add(player, 3, 8, swing.tilt * side, 95 * direction, -160 * direction, 1.6F, 2.9F, 0.2F, EARTH);
-            case CLEAVE, CLEAVE_BACK -> add(player, 2, 9, swing.tilt * side, 95 * direction, -190 * direction, 1.7F, 3.5F, 0.2F, STEEL);
-            case SCYTHE, SCYTHE_BACK -> add(player, 2, 9, swing.tilt * side, 110 * direction, -220 * direction, 2.0F, 3.3F, 0.1F, SOUL);
-            default -> { }
+            case STAB -> add(player, 1, 5, 60, -7, 14, 0.5F, 2.0F, 0.3F, SHADOW);
+            case LUNGE -> {
+                add(player, 2, 7, 90, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
+                add(player, 2, 7, 0, -4, 8, 0.6F, 3.8F, 0.5F, STEEL);
+            }
+            case THRUST -> {
+                add(player, 1, 6, 90, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
+                add(player, 1, 6, 0, -4, 8, 0.6F, 2.9F, 0.4F, STORM);
+            }
+            case SMASH -> add(player, 3, 8, tilt, 95 * direction, -160 * direction, 1.6F, 2.9F, 0.2F, EARTH);
+            case CLEAVE, CLEAVE_BACK -> add(player, 2, 9, tilt, 95 * direction, -190 * direction, 1.7F, 3.5F, 0.2F, STEEL);
+            case SCYTHE, SCYTHE_BACK -> add(player, 2, 9, tilt, 110 * direction, -220 * direction, 2.0F, 3.3F, 0.1F, SOUL);
+            case FINISH -> add(player, 1, 8, tilt, 95 * direction, -180 * direction, 1.5F, 2.7F, 0.2F, STEEL);
+            case CHOP, RISE -> add(player, 1, 7, tilt, 75 * direction, -150 * direction, 1.6F, 2.4F, 0.1F, GOLD);
+            case SLASH, BACKHAND -> add(player, 1, 7, tilt, 75 * direction, -150 * direction, 1.6F, 2.4F, 0.1F, STEEL);
         }
-        if (swing.ordinal() > Swing.THRUST.ordinal()) {
-            return;
+        for (int i = first; speed > 1 && i < TRAILS.size(); i++) {
+            TRAILS.set(i, TRAILS.get(i).faster(speed));
         }
-        int color = swing == Swing.CHOP ? GOLD : STEEL;
-        add(player, 1, 7, swing.tilt * side, 75 * direction, -150 * direction, 1.6F, 2.4F, 0.1F, color);
     }
 
     static void play(AbstractClientPlayer player, CombatAction action) {
@@ -171,7 +180,7 @@ public final class SlashEffects {
                     add(player, 1 + i * 2, 6, side * (25 + i * 9), 70 * side, -140 * side, 0.9F, 2.8F, 0.3F, i % 2 == 0 ? STORM : STEEL);
                 }
             }
-            case ROLL, PARRY, SWORD_WAVE, ARCANE_GAZE, ARCANE_BLADE, HORIZON -> { }
+            case ROLL, PARRY, SWORD_WAVE, ARCANE_GAZE, ARCANE_BLADE, HORIZON, DRAGON_BREATH, VOID_STEP -> { }
         }
     }
 

@@ -5,7 +5,12 @@ Uso: python3 tools/gerar_itens.py. As armas ficam em pé no eixo y: x é a largu
 O jogo só aceita giros de 22,5 ou 45 graus em um eixo por caixa.
 """
 from modelagem import Material, Model, held_display, noise, object_display, paint, save_image, save_json, transform
-from conteudo import (BY_ID, DARK, GOLD, LEATHER, METALS, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
+import festivais
+import itens_trovalia as trovalia
+import itens_realeza
+import itens_solaria
+import itens_cindaria
+from conteudo import (BONE, BY_ID, DARK, FUR, GOLD, ICE, LEATHER, METALS, NEVARIA, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
 
 C = 8  # centro
 
@@ -492,6 +497,130 @@ def backpack(level):
     return m
 
 
+# Nevária
+
+def frostfang():
+    """Uma presa de gelo que se curva, presa em aço claro e enrolada em pele."""
+    m = Model()
+    m.center(C, 0, C, 1.4, 4.4, 1.4, NEVARIA.cloth).center(C, -1.4, C, 2.4, 1.6, 2.4, NEVARIA.main).center(C, -1.2, C, 1.2, 1.2, 2.8, NEVARIA.glow, ("z", 45))
+    m.center(C, 4.2, C, 6.4, 1.4, 2, NEVARIA.main).center(C, 3.6, C, 3.4, 2.4, 2.6, FUR).center(C, 4.2, C, 1.3, 1.3, 3, NEVARIA.glow, ("z", 45))
+    m.mirror_x((C - 4.4, 4.6, C - 0.6), (C - 2.8, 7.4, C + 0.6), NEVARIA.main, ("z", 22.5))
+    x = 0.0
+    for i, (wide, tall) in enumerate(((3.4, 3.4), (3.2, 3.4), (2.8, 3.4), (2.3, 3.2), (1.6, 2.8))):
+        y = 5.6 + i * 3
+        m.center(C + x, y, C, wide, tall, 0.9, ICE).center(C + x - 0.3, y, C, wide * 0.36, tall, 1.3, NEVARIA.glow if i % 2 == 0 else ICE)
+        # Farpas no lado de fora da curva.
+        m.center(C + x - wide / 2, y + 1, C, 1.3, 1.3, 0.6, ICE, ("z", 45))
+        x += 0.22 * (i + 1) * 0.8
+    m.center(C + x - 0.1, 20.2, C, 1.1, 2.4, 0.6, ICE, ("z", -22.5))
+    return m, 0.9
+
+
+def glacier_halberd():
+    """Haste comprida com um machado de gelo de um lado, um gancho do outro e uma ponta de lança."""
+    m = Model()
+    m.center(C, -14, C, 1.4, 34, 1.4, WOOD).center(C, -14.8, C, 2.2, 1.8, 2.2, NEVARIA.main)
+    m.center(C, -2, C, 1.8, 6, 1.8, NEVARIA.cloth).center(C, 9, C, 2, 1, 2, NEVARIA.main).center(C, 10, C, 3, 2.4, 3, FUR)
+    m.center(C, 14, C, 2.6, 6, 2.4, NEVARIA.main).center(C, 16, C, 1.7, 1.7, 2.9, NEVARIA.glow, ("z", 45))
+    m.box((C - 4.6, 14.2, C - 0.7), (C - 1.2, 19.4, C + 0.7), NEVARIA.main)
+    m.box((C - 7.4, 12.6, C - 0.5), (C - 4.2, 21, C + 0.5), ICE).box((C - 8.6, 14, C - 0.25), (C - 7.2, 19.6, C + 0.25), NEVARIA.glow)
+    m.box((C - 7.6, 19.8, C - 0.4), (C - 5.2, 22.2, C + 0.4), ICE, ("z", 45)).box((C - 7.6, 11.4, C - 0.4), (C - 5.2, 13.8, C + 0.4), ICE, ("z", 45))
+    m.box((C + 1.2, 15.8, C - 0.6), (C + 4.8, 17.8, C + 0.6), NEVARIA.main).box((C + 4, 13.8, C - 0.4), (C + 6, 17.4, C + 0.4), ICE, ("z", 22.5))
+    m.center(C, 20, C, 2.4, 6, 1, ICE).center(C, 20.4, C, 0.9, 5.4, 1.4, NEVARIA.glow).center(C, 25, C, 1.7, 1.7, 0.9, ICE, ("z", 45))
+    return m, 1.05
+
+
+BROTH = Material("broth", ramp("#4a240c", "#6e3814", "#94521e", "#b8702e", "#d89448"), "bone")
+CARROT = Material("carrot", ramp("#a04808", "#d06810", "#f08c28", "#ffb060"), "bone")
+MEAT = Material("meat", ramp("#3c1c10", "#5c2e1c", "#80442a", "#a4603e", "#c48058"), "bone")
+CRUST = Material("crust", ramp("#6a3a10", "#94581c", "#c07e30", "#dca04c", "#f4c878"), "bone")
+HONEY = Material("honey", ramp("#b86404", "#e88c0c", "#ffb42c", "#ffd870", "#fff2b8"), "crystal")
+CLAY = Material("clay", ramp("#1c3458", "#2c4c7c", "#4068a0", "#5c88c0", "#8cb0dc"), "bone")
+
+
+def bowl(m, side, y, tall, half):
+    """Quatro paredes e um fundo. ``half`` é metade da largura."""
+    for z in (C - half, C + half - 1):
+        m.box((C - half, y, z), (C + half, y + tall, z + 1), side)
+    m.box((C - half, y, C - half + 1), (C - half + 1, y + tall, C + half - 1), side).box((C + half - 1, y, C - half + 1), (C + half, y + tall, C + half - 1), side)
+    return m
+
+
+def northern_stew():
+    m = Model()
+    m.center(C, 2, C, 7, 1.6, 7, WOOD).center(C, 3.4, C, 10, 2, 10, WOOD)
+    bowl(m, WOOD, 5, 3.4, 6).center(C, 5, C, 10, 2.2, 10, BROTH)
+    m.center(6, 6.6, 6.4, 3, 1.8, 2.6, MEAT, ("y", 22.5)).center(10.2, 6.6, 9.6, 2.8, 2, 2.8, MEAT, ("y", 45))
+    m.center(9.8, 6.8, 5.6, 1.8, 1.2, 1.8, CARROT).center(5.6, 6.8, 10, 1.8, 1.2, 1.8, CARROT, ("y", 22.5)).center(7.8, 6.8, 8.2, 1.2, 1.2, 1.2, BY_ID["sangrite"].main)
+    m.box((11, 6, 7), (12.2, 13, 8.2), WOOD, ("z", -22.5))
+    return m
+
+
+def honey_bread():
+    m = Model()
+    m.box((2, 3, 5), (14, 7, 11), CRUST).box((3, 6.6, 5.6), (13, 8.4, 10.4), CRUST)
+    m.box((3.6, 8, 5.4), (12.4, 9, 10.6), HONEY)
+    for x, z, low in ((4.6, 4.7, 4.4), (8.2, 4.7, 5.4), (11, 4.7, 3.8), (6.4, 10.6, 5), (10, 10.6, 4.2)):
+        m.box((x - 0.8, low, z), (x + 0.8, 8.4, z + 0.7), HONEY)
+    for x in (5, 8, 11):
+        m.center(x, 8.7, 8, 0.9, 0.8, 5, CRUST, ("y", 22.5))
+    return m
+
+
+def atlas():
+    """Livro de capa de couro com cantos de ouro e uma bússola de cristal na frente."""
+    mana = BY_ID["mana_crystal"]
+    m = Model()
+    m.box((3, 1, 6.4), (13, 15, 7.4), LEATHER).box((3, 1, 9.6), (13, 15, 10.6), LEATHER).box((2.4, 1, 6.6), (3.4, 15, 10.4), LEATHER)
+    m.box((3.4, 1.6, 7.4), (12.4, 14.4, 9.6), BONE)
+    for y in (1, 12.6):
+        m.box((10.8, y - 0.2, 6), (13.2, y + 2.6, 7), GOLD).box((10.8, y - 0.2, 10), (13.2, y + 2.6, 11), GOLD)
+    for y in (3.4, 11.4):
+        m.box((2, y, 6.2), (3.6, y + 1.2, 10.8), GOLD)
+    # Bússola: aro, fundo escuro e a agulha.
+    m.center(8, 8, 6.2, 5.6, 5.6, 0.8, GOLD, ("z", 45)).center(8, 8, 6, 5.6, 5.6, 0.8, GOLD).center(8, 8, 5.7, 4.2, 4.2, 0.6, DARK)
+    m.center(8, 8, 5.4, 1, 5, 0.6, mana.glow, ("z", 45)).center(8, 8, 5.3, 1.4, 1.4, 0.6, GOLD)
+    # Fita que marca a página.
+    m.box((6, -0.6, 8.2), (7.2, 2, 8.8), BY_ID["sangrite"].cloth)
+    return m
+
+
+def crown():
+    """Moeda grossa com uma coroa de três pontas dos dois lados."""
+    m = Model()
+    m.center(8, 8, 8, 11, 7, 2, GOLD).center(8, 8, 8, 7, 11, 2, GOLD).center(8, 8, 8, 9.4, 9.4, 1.8, GOLD)
+    for z in (6.7, 9.3):
+        m.center(8, 6, z, 6, 1.4, 0.5, LEATHER)
+        for x in (5.6, 8, 10.4):
+            m.center(x, 8, z, 1.2, 3.4, 0.5, LEATHER)
+    return m
+
+
+def crown_bag():
+    """Saco de pano amarrado, com moedas aparecendo na boca."""
+    m = Model()
+    m.box((3.4, 0, 3.4), (12.6, 7, 12.6), LEATHER).box((2.6, 1, 4.4), (13.4, 6, 11.6), LEATHER).box((4.4, 1, 2.6), (11.6, 6, 13.4), LEATHER)
+    m.box((5, 7, 5), (11, 9.4, 11), LEATHER).box((4.6, 8.4, 4.6), (11.4, 9.6, 11.4), GOLD).box((4, 9.6, 4), (12, 11.4, 12), LEATHER)
+    m.center(6.6, 11.8, 7, 3.4, 1, 3.4, GOLD).center(9.6, 12, 8.8, 3.4, 1, 3.4, GOLD, ("z", 22.5)).center(7.4, 12.6, 9.6, 3, 1, 3, GOLD)
+    m.center(8, 4, 2.4, 3, 3, 0.6, GOLD)
+    return m
+
+
+def seal_breaker():
+    """Cadeado partido: a argola saltou de um lado e a rachadura brilha."""
+    glow = BY_ID["mana_crystal"].glow
+    m = Model()
+    m.box((3, 1, 5.6), (13, 9, 10.4), DARK).box((2.6, 1.6, 6.2), (13.4, 2.8, 9.8), GOLD).box((2.6, 7.2, 6.2), (13.4, 8.4, 9.8), GOLD)
+    for z in (5.4, 10.6):
+        m.center(8, 5.4, z, 2.2, 2.2, 0.5, GOLD).center(8, 3.8, z, 1, 2, 0.5, GOLD)
+        for x, y, turn in ((5.2, 6.4, 22.5), (6.2, 4.4, -22.5), (10.8, 5.8, -22.5), (10, 3.4, 22.5)):
+            m.center(x, y, z, 0.7, 2.6, 0.4, glow, ("z", turn))
+    # A argola gira para fora, presa só no lado esquerdo.
+    m.box((3.8, 9, 7), (5.8, 14, 9), GOLD).box((3.8, 13, 7), (11.6, 15, 9), GOLD).box((9.8, 11, 7), (11.6, 14, 9), GOLD)
+    m.center(10.8, 9.8, 8, 1, 1, 1, glow, ("y", 45))
+    return m
+
+
 BUILDERS = {"sword": sword, "dagger": dagger, "katana": katana, "battle_axe": battle_axe, "hammer": hammer,
             "greatsword": greatsword, "spear": spear, "scythe": scythe, "pickaxe": pickaxe, "axe": axe, "shovel": shovel}
 GRIPS = {"greatsword": -2.0, "hammer": 0, "spear": 0, "scythe": 0, "battle_axe": 0, "katana": 1.5}
@@ -515,6 +644,47 @@ if __name__ == "__main__":
     for level, name in enumerate(("leather", "mithril", "voidite")):
         shape = backpack(level)
         shape.write_item(f"{name}_backpack", object_display(shape, 14, 0.6))
+    for build in (frostfang, glacier_halberd):
+        model, size = build()
+        model.write_item(build.__name__, held_display(model, size, size * 0.8, 2 if build is frostfang else 0))
+    for build in (northern_stew, honey_bread):
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Trovália
+    for build, hold in ((trovalia.stormneedle, 2), (trovalia.lightning_spear, 0)):
+        model, size = build()
+        model.write_item(build.__name__, held_display(model, size, size * 0.8, hold))
+    for build in (trovalia.meat_pie, trovalia.silver_cheese, trovalia.fruit_juice):
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Cada país depois de Nevária fica em um arquivo próprio.
+    for country in (itens_solaria, itens_realeza, itens_cindaria, festivais):
+        for name, (build, hand) in getattr(country, "WEAPONS", {}).items():
+            model, size = build()
+            model.write_item(name, held_display(model, size, size * 0.8, hand))
+        for build in getattr(country, "FOODS", ()):
+            shape = build()
+            shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    import itens_umbralia as umbralia
+    for build, grip_at in umbralia.WEAPONS.items():
+        model, size = build()
+        model.write_item(build.__name__, held_display(model, size, size * 0.8, grip_at))
+    for build in umbralia.FOODS:
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Estelária
+    import itens_estelaria as estelaria
+    for name, (build, hand) in estelaria.WEAPONS.items():
+        model, size = build()
+        model.write_item(name, held_display(model, size, size * 0.8, hand))
+    for build in estelaria.FOODS:
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    shape = atlas()
+    shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
+    for build in (crown, crown_bag, seal_breaker):
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 13, 0.3))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))

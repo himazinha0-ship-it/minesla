@@ -4,6 +4,11 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
+import dev.minesla.rpg.kingdom.food.AshenSkinEffect;
+import dev.minesla.rpg.kingdom.food.SecondWindEffect;
+import dev.minesla.rpg.kingdom.food.LucidityEffect;
+import dev.minesla.rpg.kingdom.food.WarmthEffect;
+import dev.minesla.rpg.kingdom.food.ZestEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -31,6 +36,24 @@ public final class ModEffects {
 
     /** Veneno das Presas Astrais. */
     public static final DeferredHolder<MobEffect, StarlightEffect> STARLIGHT = EFFECTS.register("starlight", StarlightEffect::new);
+
+    /** Calor das comidas de Nevária: 5% de resistência por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, WarmthEffect> WARMTH = EFFECTS.register("warmth", WarmthEffect::new);
+    /** Comidas de Trovália. */
+    public static final DeferredHolder<MobEffect, SecondWindEffect> SECOND_WIND = EFFECTS.register("second_wind", SecondWindEffect::new);
+
+    /** Tempero das comidas de Solária: 5% de dano corpo a corpo por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, ZestEffect> ZEST = EFFECTS.register("zest", ZestEffect::new);
+
+    /** Comidas de Umbrália: 5% de mana máxima por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, LucidityEffect> LUCIDITY = EFFECTS.register("lucidity", LucidityEffect::new);
+
+    /** Comidas de Cindária: seguram 15% do dano de fogo e lava por nível, até 45%. */
+    public static final DeferredHolder<MobEffect, AshenSkinEffect> ASHEN_SKIN = EFFECTS.register("ashen_skin", AshenSkinEffect::new);
+
+    /** Doses de bebida forte: a tela só balança a partir da terceira. */
+    public static final DeferredHolder<MobEffect, MobEffect> TIPSY =
+            EFFECTS.register("tipsy", () -> new SimpleEffect(MobEffectCategory.NEUTRAL, 0xD89428));
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

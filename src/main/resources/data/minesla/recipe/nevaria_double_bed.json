@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LAL",
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stripped_spruce_log"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    },
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_double_bed",
+    "count": 1
+  }
+}

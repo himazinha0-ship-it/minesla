@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:blackstone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:cindaria_chair",
+      "minesla:cindaria_stool",
+      "minesla:cindaria_bench",
+      "minesla:cindaria_armchair",
+      "minesla:cindaria_table",
+      "minesla:cindaria_counter",
+      "minesla:cindaria_counter_gate",
+      "minesla:cindaria_bookcase",
+      "minesla:cindaria_runner",
+      "minesla:cindaria_standard",
+      "minesla:cindaria_chandelier",
+      "minesla:cindaria_candelabra",
+      "minesla:cindaria_vase",
+      "minesla:cindaria_fence"
+    ]
+  }
+}

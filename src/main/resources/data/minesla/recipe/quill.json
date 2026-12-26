@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X ",
+    "ZO"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:feather"
+    },
+    "Z": {
+      "item": "minecraft:ink_sac"
+    },
+    "O": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "minesla:quill",
+    "count": 1
+  }
+}

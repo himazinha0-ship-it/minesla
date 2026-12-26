@@ -41,6 +41,9 @@ public final class HazardRenderer extends EntityRenderer<Hazard> {
             warn(glow(pose, buffers), kind, 1 + age / Math.max(1, hazard.delay()));
             if (kind == Hazard.Kind.STAR) {
                 star(pose, buffers, kind, -age);
+            } else if (kind == Hazard.Kind.DEBRIS && age > -10) {
+                // A pedra acelera até o chão.
+                rock(pose, buffers, age * age * 0.12F, age * 14, 1);
             }
         } else {
             float progress = Mth.clamp(age / kind.life(), 0, 1);
@@ -113,8 +116,133 @@ public final class HazardRenderer extends EntityRenderer<Hazard> {
                             new Vector3f(x - 0.02F, tall, z), kind.light(), 0.85F * fade, 0xFF2A00, 0.1F);
                 }
             }
+            case ICE_SPIKE -> {
+                float up = Math.min(Math.min(1, age / 2), Math.max(0, (kind.life() - age) / 6));
+                Glow glow = glow(pose, buffers);
+                for (int i = 0; i < 5; i++) {
+                    float angle = i * 2.5F;
+                    float reach = i == 0 ? 0 : kind.radius() * 0.55F;
+                    float tall = (i == 0 ? 2.6F : 1.5F + (i % 3) * 0.3F) * up;
+                    pose.pushPose();
+                    pose.translate(Mth.cos(angle) * reach, 0, Mth.sin(angle) * reach);
+                    pose.mulPose(Axis.ZP.rotation(-Mth.cos(angle) * reach * 0.35F));
+                    pose.mulPose(Axis.XP.rotation(Mth.sin(angle) * reach * 0.35F));
+                    slab(pose, buffers, i % 2 == 0 ? Blocks.PACKED_ICE : Blocks.BLUE_ICE, 0.42F, tall * 0.7F, 0.42F, 0);
+                    slab(pose, buffers, Blocks.PACKED_ICE, 0.24F, tall * 0.35F, 0.24F, tall * 0.7F);
+                    pose.popPose();
+                }
+                glow.ring(0.02F, 0, kind.radius(), kind.light(), 0.5F * up, 0.05F);
+            }
+            case SPORES -> cloud(glow(pose, buffers), kind, age, fade);
+            case WEB -> {
+                Glow glow = glow(pose, buffers);
+                for (int i = 1; i <= 4; i++) {
+                    float reach = kind.radius() * i / 4;
+                    glow.ring(0.02F, reach - 0.05F, reach, kind.light(), 0.7F * fade, 0.7F * fade);
+                }
+                for (int i = 0; i < 8; i++) {
+                    float x = Mth.cos(i * Mth.PI / 4) * kind.radius();
+                    float z = Mth.sin(i * Mth.PI / 4) * kind.radius();
+                    float side = 0.03F;
+                    glow.quad(new Vector3f(-z * side, 0.03F, x * side), new Vector3f(z * side, 0.03F, -x * side),
+                            new Vector3f(x + z * side, 0.03F, z - x * side), new Vector3f(x - z * side, 0.03F, z + x * side),
+                            kind.light(), 0.8F * fade, kind.color(), 0.6F * fade);
+                }
+                glow.ring(0.01F, 0, kind.radius(), kind.color(), 0.3F * fade, 0.15F * fade);
+            }
+            case LIGHTNING -> {
+                Glow glow = glow(pose, buffers);
+                // O raio muda de forma a cada dois ticks.
+                int shape = hazard.getId() * 7 + (int) age / 2;
+                float x = 0;
+                float z = 0;
+                for (int i = 0; i < 7; i++) {
+                    float nextX = Mth.sin(shape * 1.9F + i * 2.3F) * 0.55F;
+                    float nextZ = Mth.cos(shape * 1.3F + i * 1.7F) * 0.55F;
+                    bolt(glow, x, i * 1.6F, z, nextX, (i + 1) * 1.6F, nextZ, 0.16F, kind.color(), 0.6F * fade);
+                    bolt(glow, x, i * 1.6F, z, nextX, (i + 1) * 1.6F, nextZ, 0.06F, kind.light(), fade);
+                    x = nextX;
+                    z = nextZ;
+                }
+                glow.ring(0.05F, 0, kind.radius() * (0.4F + progress), kind.light(), 0.8F * fade, 0);
+            }
+            case BLOOD, VOID_POOL -> {
+                Glow glow = glow(pose, buffers);
+                glow.ring(0.01F, 0, kind.radius(), kind.color(), 0.85F * fade, 0.5F * fade);
+                for (int i = 0; i < 3; i++) {
+                    float grow = Mth.frac(age / 22 + i / 3F);
+                    glow.ring(0.03F, kind.radius() * grow * 0.85F, kind.radius() * grow, kind.light(), 0, 0.6F * (1 - grow) * fade);
+                }
+            }
+            case GEYSER -> {
+                Glow glow = glow(pose, buffers);
+                float tall = 5.5F * Math.min(1, age / 3) * (1 - progress * 0.4F);
+                glow.tube(0, kind.radius() * 0.8F, tall, kind.radius() * 0.5F, 12, age * 0.5F, kind.color(), 0.8F * fade, kind.light(), 0.25F * fade);
+                glow.tube(0, kind.radius() * 0.45F, tall * 1.15F, kind.radius() * 0.65F, 10, -age * 0.4F, kind.light(), 0.7F * fade, kind.light(), 0);
+                glow.ring(0.04F, kind.radius() * 0.5F, kind.radius() * (1 + progress), kind.light(), 0.7F * fade, 0);
+            }
+            case CLOCK -> {
+                Glow glow = glow(pose, buffers);
+                glow.ring(0.04F, kind.radius() * 0.86F, kind.radius(), kind.light(), fade, fade);
+                glow.ring(0.02F, 0, kind.radius(), kind.color(), 0.6F * fade, 0.25F * fade);
+                glow.tube(0, kind.radius(), 2.6F * progress + 0.4F, kind.radius(), 12, 0, kind.color(), 0.6F * fade, kind.light(), 0);
+                for (int i = 0; i < 2; i++) {
+                    float angle = age * (i == 0 ? 0.9F : 0.12F);
+                    float reach = kind.radius() * (i == 0 ? 0.85F : 0.55F);
+                    bolt(glow, 0, 0.1F, 0, Mth.cos(angle) * reach, 0.1F, Mth.sin(angle) * reach, 0.12F, kind.light(), fade);
+                }
+            }
+            case ECLIPSE -> {
+                float open = Math.min(1, age / 3) * fade;
+                new Glow(buffers.getBuffer(RenderType.debugQuads()), pose).tube(0, kind.radius() * 0.6F * open, 4.5F, 0.1F, 10, age * 0.2F,
+                        0x07020E, 1, 0x07020E, 1);
+                Glow glow = glow(pose, buffers);
+                glow.tube(0, kind.radius() * 0.8F * open, 5, 0.3F, 12, -age * 0.3F, kind.light(), 0.7F * open, kind.color(), 0);
+                glow.ring(0.05F, kind.radius() * 0.6F, kind.radius(), kind.light(), 0.9F * open, 0);
+            }
+            case DEBRIS -> {
+                float shrink = Math.max(0, 1 - Math.max(0, age - 12) / 10);
+                rock(pose, buffers, 0.1F, hazard.getId() * 40, shrink);
+                glow(pose, buffers).ring(0.05F, kind.radius() * Math.min(1, age / 6), kind.radius() * (0.6F + Math.min(1, age / 6)), kind.light(),
+                        0, 0.5F * Math.max(0, 1 - age / 8));
+            }
             case VOID_RIFT -> rift(pose, buffers, kind, age, fade * Math.min(1, age / 5));
         }
+    }
+
+    /** Nuvem baixa: bolas de luz que sobem e descem. */
+    private static void cloud(Glow glow, Hazard.Kind kind, float age, float fade) {
+        glow.ring(0.01F, 0, kind.radius(), kind.color(), 0.5F * fade, 0.12F * fade);
+        for (int i = 0; i < 9; i++) {
+            float angle = i * 2.4F + age * 0.01F;
+            float reach = kind.radius() * (0.15F + 0.75F * i / 9);
+            float y = 0.35F + 0.25F * Mth.sin(age * 0.12F + i);
+            float x = Mth.cos(angle) * reach;
+            float z = Mth.sin(angle) * reach;
+            float size = 0.16F + 0.08F * Mth.sin(age * 0.2F + i * 2);
+            bolt(glow, x, y - size, z, x, y + size, z, size, kind.light(), 0.55F * fade);
+        }
+    }
+
+    /** Faixa em cruz entre dois pontos, visível de qualquer lado. */
+    private static void bolt(Glow glow, float x, float y, float z, float toX, float toY, float toZ, float width, int color, float alpha) {
+        Vector3f way = new Vector3f(toX - x, toY - y, toZ - z).normalize();
+        Vector3f side = (Math.abs(way.y) > 0.9F ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)).cross(way).normalize(width);
+        Vector3f other = new Vector3f(way).cross(side).normalize(width);
+        for (Vector3f edge : new Vector3f[] {side, other}) {
+            glow.quad(new Vector3f(x, y, z).sub(edge), new Vector3f(x, y, z).add(edge), new Vector3f(toX, toY, toZ).add(edge),
+                    new Vector3f(toX, toY, toZ).sub(edge), color, alpha, color, alpha);
+        }
+    }
+
+    private static void rock(PoseStack pose, MultiBufferSource buffers, float y, float turn, float size) {
+        pose.pushPose();
+        pose.translate(0, y, 0);
+        pose.mulPose(Axis.YP.rotationDegrees(turn));
+        pose.mulPose(Axis.ZP.rotationDegrees(turn * 0.4F % 40));
+        slab(pose, buffers, Blocks.COBBLED_DEEPSLATE, 1.1F * size, 0.9F * size, 1.1F * size, 0);
+        slab(pose, buffers, Blocks.COBBLESTONE, 0.6F * size, 0.5F * size, 1.4F * size, 0.1F);
+        pose.popPose();
     }
 
     /** Rasgo vertical no ar com um disco de poeira girando. */

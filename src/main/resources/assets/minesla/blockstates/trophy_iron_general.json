@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_iron_general"},"facing=east":{"model":"minesla:block/decor/trophy_iron_general","y":90},"facing=south":{"model":"minesla:block/decor/trophy_iron_general","y":180},"facing=west":{"model":"minesla:block/decor/trophy_iron_general","y":270}}}

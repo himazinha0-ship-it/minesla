@@ -3,6 +3,8 @@ package dev.minesla.rpg.entity;
 import dev.minesla.rpg.boss.Foes;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -14,10 +16,14 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,7 +36,21 @@ public final class Hazard extends Entity {
         STAR(2.0F, 10, false, 0x6FA8FF, 0xF0F8FF),
         FISSURE(1.3F, 60, true, 0xFF5A08, 0xFFD27A),
         ASH(1.7F, 70, true, 0xFF7A3C, 0xFFC890),
-        VOID_RIFT(5.0F, 60, true, 0xA030F0, 0xF0B8FF);
+        VOID_RIFT(5.0F, 60, true, 0xA030F0, 0xF0B8FF),
+        ICE_SPIKE(1.3F, 26, false, 0x5FC8FF, 0xE6FAFF),
+        SPORES(2.2F, 80, true, 0x9AC83C, 0xE8FF9A),
+        /** Prende os pés de quem pisa. */
+        WEB(1.9F, 110, true, 0xE8DCE4, 0xFFFFFF),
+        LIGHTNING(1.7F, 9, false, 0xFFE23C, 0xFFFFE0),
+        /** A vida que tira vai para o dono. */
+        BLOOD(1.8F, 80, true, 0xC01028, 0xFF6078),
+        GEYSER(1.6F, 16, false, 0x2FA8E0, 0xD0F8FF),
+        CLOCK(2.3F, 14, false, 0xE8A83C, 0xFFF0C0),
+        ECLIPSE(2.1F, 16, false, 0x7A3CD0, 0xFFE0A0),
+        /** Pedra que cai do teto. */
+        DEBRIS(1.3F, 22, false, 0xB08A60, 0xFFE8C8),
+        /** O chão que o sopro do Dragão do Vazio deixa queimando. */
+        VOID_POOL(2.3F, 70, true, 0x8A2CE0, 0xF0B8FF);
 
         private final float radius;
         private final int life;
@@ -126,7 +146,10 @@ public final class Hazard extends Entity {
         if (kind().lasting) {
             particles(switch (kind()) {
                 case ASH -> ParticleTypes.WHITE_ASH;
-                case VOID_RIFT -> ParticleTypes.PORTAL;
+                case VOID_RIFT, VOID_POOL -> ParticleTypes.PORTAL;
+                case SPORES -> ParticleTypes.SPORE_BLOSSOM_AIR;
+                case WEB -> ParticleTypes.WHITE_ASH;
+                case BLOOD -> ParticleTypes.CRIMSON_SPORE;
                 default -> ParticleTypes.FLAME;
             }, position().add(0, 0.2, 0), 2, kind().radius * 0.4, 0.02);
         }
@@ -145,14 +168,27 @@ public final class Hazard extends Entity {
                     target.igniteForSeconds(4);
                 }
                 case FISSURE, ASH -> target.igniteForSeconds(2);
-                case ARCANE_RUNE, STAR -> SkillCast.pushAway(position(), target, 0.4, 0.35);
-                case VOID_RIFT -> { }
+                case ARCANE_RUNE, STAR, CLOCK, ECLIPSE -> SkillCast.pushAway(position(), target, 0.4, 0.35);
+                case ICE_SPIKE -> {
+                    SkillCast.pushAway(position(), target, 0.2, 0.5);
+                    afflict(target, MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
+                }
+                case SPORES -> afflict(target, MobEffects.POISON, 60, 0);
+                case WEB -> afflict(target, MobEffects.MOVEMENT_SLOWDOWN, 25, 3);
+                case LIGHTNING -> SkillCast.pushAway(position(), target, 0.3, 0.3);
+                case BLOOD -> owner.heal(owner.getMaxHealth() * 0.004F);
+                case GEYSER -> SkillCast.pushAway(position(), target, 0.15, 0.95);
+                case VOID_RIFT, DEBRIS, VOID_POOL -> { }
             }
         }
     }
 
+    private static void afflict(LivingEntity target, Holder<MobEffect> effect, int ticks, int level) {
+        target.addEffect(new MobEffectInstance(effect, ticks, level, false, true, true));
+    }
+
     private List<LivingEntity> targets(double radius) {
-        double height = kind() == Kind.FIRE_PILLAR ? 5 : kind().lasting && kind() != Kind.VOID_RIFT ? 1.2 : 3;
+        double height = kind() == Kind.FIRE_PILLAR || kind() == Kind.GEYSER || kind() == Kind.LIGHTNING ? 5 : kind().lasting && kind() != Kind.VOID_RIFT ? 1.2 : 3;
         AABB area = new AABB(getX() - radius, getY() - 0.8, getZ() - radius, getX() + radius, getY() + height, getZ() + radius);
         return Foes.in(owner, area).stream().filter(target ->
                 target.position().subtract(position()).horizontalDistance() <= radius + target.getBbWidth() / 2).toList();
@@ -178,7 +214,35 @@ public final class Hazard extends Entity {
             }
             case FISSURE -> sound(SoundEvents.LAVA_POP, 1.2F, 0.6F);
             case ASH -> sound(SoundEvents.FIRE_AMBIENT, 0.8F, 0.7F);
+            case VOID_POOL -> sound(SoundEvents.SOUL_ESCAPE.value(), 1.4F, 0.5F);
             case VOID_RIFT -> sound(SoundEvents.PORTAL_TRIGGER, 0.5F, 1.6F);
+            case ICE_SPIKE -> {
+                particles(ParticleTypes.SNOWFLAKE, position().add(0, 0.8, 0), 14, 0.5, 0.1);
+                sound(SoundEvents.GLASS_BREAK, 1.0F, 0.7F);
+            }
+            case SPORES -> sound(SoundEvents.FUNGUS_BREAK, 1.2F, 0.6F);
+            case WEB -> sound(SoundEvents.COBWEB_PLACE, 1.4F, 0.7F);
+            case LIGHTNING -> {
+                particles(ParticleTypes.ELECTRIC_SPARK, position().add(0, 0.5, 0), 24, 0.6, 0.3);
+                sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7F, 1.3F);
+            }
+            case BLOOD -> sound(SoundEvents.HONEY_BLOCK_PLACE, 1.4F, 0.5F);
+            case GEYSER -> {
+                particles(ParticleTypes.SPLASH, position().add(0, 0.5, 0), 30, 0.7, 0.3);
+                sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.0F, 0.8F);
+            }
+            case CLOCK -> {
+                particles(ParticleTypes.WAX_ON, position().add(0, 0.5, 0), 16, 0.8, 0.2);
+                sound(SoundEvents.BELL_BLOCK, 1.0F, 1.7F);
+            }
+            case ECLIPSE -> {
+                particles(ParticleTypes.SQUID_INK, position().add(0, 0.6, 0), 8, 0.5, 0.05);
+                sound(SoundEvents.WARDEN_SONIC_BOOM, 0.4F, 1.6F);
+            }
+            case DEBRIS -> {
+                particles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLED_DEEPSLATE.defaultBlockState()), position().add(0, 0.4, 0), 24, 0.5, 0.1);
+                sound(SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.6F);
+            }
         }
     }
 

@@ -10,15 +10,67 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/minesla/player_animations"
 
 
-def animation(poses, ease="easeInOutSine", length=None):
+STEP = 0.5
+# O quadril puxa o golpe, os braços vêm logo depois e a arma chega por último. É isso que dá peso ao movimento.
+LEAD = {"body": 0.35, "rightItem": -0.35, "leftItem": -0.35}
+
+
+def curve(ticks, values):
+    """Curva que passa por todas as poses sem parar em cada uma e sem passar do ponto (cúbica monótona)."""
+    count = len(ticks)
+    gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+    slopes = [(b - a) / gap for a, b, gap in zip(values, values[1:], gaps)]
+    tangents = [0.0] * count
+    for i in range(1, count - 1):
+        if slopes[i - 1] * slopes[i] > 0:
+            near, far = 2 * gaps[i] + gaps[i - 1], gaps[i] + 2 * gaps[i - 1]
+            tangents[i] = (near + far) / (near / slopes[i - 1] + far / slopes[i])
+
+    def at(tick):
+        if tick <= ticks[0] or tick >= ticks[-1]:
+            return values[0] if tick <= ticks[0] else values[-1]
+        i = next(k for k in range(count - 1) if tick <= ticks[k + 1])
+        t = (tick - ticks[i]) / gaps[i]
+        return ((1 + 2 * t) * (1 - t) ** 2 * values[i] + t * (1 - t) ** 2 * gaps[i] * tangents[i]
+                + t * t * (3 - 2 * t) * values[i + 1] + t * t * (t - 1) * gaps[i] * tangents[i + 1])
+
+    return at
+
+
+def thin(frames, slack):
+    """Tira os quadros que uma linha reta entre os vizinhos já daria."""
+    if len(frames) < 3:
+        return frames
+    (start, first), (end, last) = frames[0], frames[-1]
+    worst, where = 0, 0
+    for i, (tick, vector) in enumerate(frames[1:-1], 1):
+        t = (tick - start) / (end - start)
+        off = max(abs(a + (b - a) * t - v) for a, b, v in zip(first, last, vector))
+        if off > worst:
+            worst, where = off, i
+    if worst <= slack:
+        return [frames[0], frames[-1]]
+    return thin(frames[:where + 1], slack)[:-1] + thin(frames[where:], slack)
+
+
+def animation(poses):
     """poses: {tick: pose}. Partes ausentes em uma pose são interpoladas entre as vizinhas."""
-    bones = {}
+    tracks = {}
     for tick, pose in sorted(poses.items()):
         for part, value in pose.items():
-            bone, _, channel = part.partition(".")
-            frames = bones.setdefault(bone, {}).setdefault("position" if channel else "rotation", {})
-            frames[f"{tick / 20:.4g}"] = {"vector": list(value), "easing": ease}
-    return {"animation_length": (length or max(poses)) / 20, "bones": bones}
+            tracks.setdefault(part, []).append((tick, value))
+    length = max(poses)
+    bones = {}
+    for part, keys in tracks.items():
+        bone, _, channel = part.partition(".")
+        axes = [curve([tick for tick, _ in keys], [value[axis] for _, value in keys]) for axis in range(3)]
+        lead = LEAD.get(bone, 0)
+        frames = [(k * STEP, [at(k * STEP + lead) for at in axes]) for k in range(int(length / STEP) + 1)]
+        frames[0], frames[-1] = (0, list(keys[0][1])), (length, list(keys[-1][1]))
+        bones.setdefault(bone, {})["position" if channel else "rotation"] = {
+            f"{tick / 20:.4g}": {"vector": [round(value, 2) + 0 for value in vector]}
+            for tick, vector in thin(frames, 0.04 if channel else 0.4)}
+    return {"animation_length": length / 20, "bones": bones}
 
 
 SWAP = {"right_arm": "left_arm", "left_arm": "right_arm", "right_leg": "left_leg", "left_leg": "right_leg",
@@ -39,48 +91,69 @@ def mirror(anim):
 
 REST = (0, 0, 0)
 
+REST_ALL = {part: REST for part in ("right_arm", "left_arm", "body", "body.pos", "rightItem", "right_leg", "left_leg")}
+STANCE = {"right_leg": (18, 0, 5), "left_leg": (-20, 0, -5)}
+
+# Golpes comuns: a força toda sai em 2 ou 3 ticks e a volta é lenta, para o próximo golpe continuar de onde este parou.
 ONE_HAND = {
     # Corte da direita para a esquerda, com o corpo girando junto.
     "slash": animation({
-        0: {"right_arm": (-70, 55, 40), "body": (0, -14, 0), "left_arm": (10, 0, -8), "rightItem": REST},
-        1: {"right_arm": (-95, 70, 50), "body": (0, -24, 0), "right_leg": (12, 0, 4), "left_leg": (-14, 0, -4)},
-        4: {"right_arm": (-75, -55, -10), "body": (4, 26, 0), "left_arm": (32, 0, -22), "rightItem": (35, 0, 0),
-            "right_leg": (20, 0, 4), "left_leg": (-24, 0, -4)},
-        6: {"right_arm": (-55, -62, -10), "body": (4, 22, 0)},
-        9: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST, "right_leg": REST, "left_leg": REST},
+        0: {"right_arm": (-70, 55, 40), "body": (0, -14, 0), "body.pos": REST, "left_arm": (10, 0, -8), "rightItem": REST},
+        1: {"right_arm": (-98, 74, 52), "body": (-2, -28, 0), "right_leg": (12, 0, 4), "left_leg": (-14, 0, -4), "rightItem": (-14, 0, 0)},
+        3.5: {"right_arm": (-76, -50, -8), "body": (5, 26, 0), "body.pos": (0, -0.6, -1.6), "left_arm": (34, 0, -24),
+              "rightItem": (38, 0, 0), "right_leg": (22, 0, 4), "left_leg": (-26, 0, -4)},
+        6: {"right_arm": (-54, -66, -12), "body": (6, 32, 0), "body.pos": (0, -0.8, -1.8), "left_arm": (38, 0, -28), "rightItem": (46, 0, 0)},
+        12: REST_ALL,
     }),
     # A volta: sobe cruzando o peito.
     "backhand": animation({
-        0: {"right_arm": (-60, -55, -10), "body": (0, 16, 0), "left_arm": (10, 0, -8), "rightItem": REST},
-        1: {"right_arm": (-55, -68, -15), "body": (2, 24, 0), "right_leg": (-14, 0, 4), "left_leg": (12, 0, -4)},
-        4: {"right_arm": (-105, 60, 35), "body": (0, -26, 0), "left_arm": (28, 0, -26), "rightItem": (35, 0, 0),
-            "right_leg": (-22, 0, 4), "left_leg": (20, 0, -4)},
-        6: {"right_arm": (-95, 68, 35), "body": (0, -22, 0)},
-        9: {"right_arm": REST, "left_arm": REST, "body": REST, "rightItem": REST, "right_leg": REST, "left_leg": REST},
+        0: {"right_arm": (-60, -55, -10), "body": (2, 18, 0), "body.pos": REST, "left_arm": (10, 0, -8), "rightItem": REST},
+        1: {"right_arm": (-52, -72, -18), "body": (4, 30, 0), "right_leg": (-14, 0, 4), "left_leg": (12, 0, -4), "rightItem": (-10, 0, 0)},
+        3.5: {"right_arm": (-104, 54, 32), "body": (0, -26, 0), "body.pos": (0, -0.4, -1.4), "left_arm": (26, 0, -26),
+              "rightItem": (38, 0, 0), "right_leg": (-24, 0, 4), "left_leg": (22, 0, -4)},
+        6: {"right_arm": (-112, 74, 40), "body": (-3, -34, 0), "body.pos": (0, -0.4, -1.6), "left_arm": (30, 0, -32), "rightItem": (48, 0, 0)},
+        12: REST_ALL,
+    }),
+    # O terceiro da sequência: passo à frente e a lâmina desce inteira na diagonal.
+    "finish": animation({
+        0: {"right_arm": (-120, 40, 20), "body": (-2, -16, 0), "body.pos": REST, "left_arm": (-30, 0, -10), "rightItem": REST},
+        1.5: {"right_arm": (-186, 32, 18), "body": (-12, -34, 0), "body.pos": (0, 0.6, 0.6), "left_arm": (-66, 10, -16),
+              "rightItem": (-22, 0, 0), "right_leg": (-22, 0, 5), "left_leg": (16, 0, -5)},
+        4: {"right_arm": (-48, -36, -6), "body": (20, 28, 0), "body.pos": (0, -1.8, -3), "left_arm": (44, 0, -28),
+            "rightItem": (34, 0, 0), "right_leg": (30, 0, 5), "left_leg": (-46, 0, -5)},
+        7: {"right_arm": (-30, -50, -10), "body": (24, 36, 0), "body.pos": (0, -2.2, -3.2), "left_arm": (50, 0, -32),
+            "rightItem": (42, 0, 0), "right_leg": (30, 0, 5), "left_leg": (-50, 0, -5)},
+        14: REST_ALL,
     }),
     # Machadada de cima para baixo.
     "chop": animation({
-        0: {"right_arm": (-150, 10, 8), "body": (-6, -8, 0), "left_arm": (-30, 0, -10)},
-        2: {"right_arm": (-195, 12, 10), "body": (-10, -12, 0), "left_arm": (-60, 0, -14)},
-        5: {"right_arm": (-35, -18, 0), "body": (16, 12, 0), "left_arm": (35, 0, -18),
-            "right_leg": (22, 0, 3), "left_leg": (-26, 0, -3)},
-        7: {"right_arm": (-28, -18, 0), "body": (14, 10, 0)},
-        10: {"right_arm": REST, "left_arm": REST, "body": REST, "right_leg": REST, "left_leg": REST},
+        0: {"right_arm": (-150, 10, 8), "body": (-6, -8, 0), "body.pos": REST, "left_arm": (-30, 0, -10), "rightItem": REST},
+        2: {"right_arm": (-200, 14, 12), "body": (-13, -16, 0), "body.pos": (0, 0.5, 0.5), "left_arm": (-66, 0, -14), "rightItem": (-20, 0, 0)},
+        4.5: {"right_arm": (-40, -16, 0), "body": (18, 14, 0), "body.pos": (0, -1.4, -2), "left_arm": (38, 0, -20),
+              "rightItem": (16, 0, 0), "right_leg": (24, 0, 3), "left_leg": (-34, 0, -3)},
+        7: {"right_arm": (-22, -22, 0), "body": (22, 18, 0), "body.pos": (0, -1.8, -2.2), "left_arm": (42, 0, -24), "rightItem": (22, 0, 0)},
+        14: REST_ALL,
+    }),
+    # O machado volta de baixo para cima.
+    "rise": animation({
+        0: {"right_arm": (-30, -30, 0), "body": (16, 18, 0), "body.pos": REST, "left_arm": (20, 0, -14), "rightItem": REST},
+        1.5: {"right_arm": (-8, -44, -8), "body": (22, 32, 0), "body.pos": (0, -1.6, -0.6), "left_arm": (30, 0, -20),
+              "rightItem": (30, 0, 0), "right_leg": (24, 0, 4), "left_leg": (-30, 0, -4)},
+        4: {"right_arm": (-128, 34, 20), "body": (-8, -26, 0), "body.pos": (0, 0.6, -1.4), "left_arm": (14, 0, -34),
+            "rightItem": (24, 0, 0), "right_leg": (-20, 0, 4), "left_leg": (20, 0, -4)},
+        6.5: {"right_arm": (-156, 46, 26), "body": (-12, -34, 0), "body.pos": (0, 0.6, -1.4), "left_arm": (10, 0, -40), "rightItem": (6, 0, 0)},
+        14: REST_ALL,
     }),
     # Estocada reta.
     "thrust": animation({
-        0: {"right_arm": (-40, 25, 0), "body": (0, -20, 0), "left_arm": (-30, 0, 0), "rightItem": REST},
-        1: {"right_arm": (15, 25, 10), "body": (0, -32, 0), "left_arm": (-55, 10, 0), "rightItem": (60, 0, 0)},
-        4: {"right_arm": (-98, -18, 0), "body": (8, 24, 0), "body.pos": (0, -1, -3), "left_arm": (40, 0, -20),
-            "rightItem": (85, 0, 0), "right_leg": (28, 0, 0), "left_leg": (-30, 0, 0)},
-        6: {"right_arm": (-96, -18, 0), "body": (8, 20, 0), "body.pos": (0, -1, -3), "rightItem": (85, 0, 0)},
-        9: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST,
-            "right_leg": REST, "left_leg": REST},
+        0: {"right_arm": (-40, 25, 0), "body": (0, -20, 0), "body.pos": REST, "left_arm": (-30, 0, 0), "rightItem": REST},
+        1: {"right_arm": (18, 26, 10), "body": (0, -36, 0), "body.pos": (0, 0, 1), "left_arm": (-60, 12, 0), "rightItem": (60, 0, 0)},
+        3: {"right_arm": (-98, -20, 0), "body": (9, 28, 0), "body.pos": (0, -1.2, -3.6), "left_arm": (42, 0, -22),
+            "rightItem": (86, 0, 0), "right_leg": (32, 0, 0), "left_leg": (-36, 0, 0)},
+        6: {"right_arm": (-94, -24, 0), "body": (10, 30, 0), "body.pos": (0, -1.4, -3.8), "left_arm": (44, 0, -24), "rightItem": (86, 0, 0)},
+        12: REST_ALL,
     }),
 }
-
-REST_ALL = {part: REST for part in ("right_arm", "left_arm", "body", "body.pos", "rightItem", "right_leg", "left_leg")}
-STANCE = {"right_leg": (18, 0, 5), "left_leg": (-20, 0, -5)}
 
 
 def two_handed(yaw, pitch, twist=0):
@@ -95,7 +168,7 @@ HEAVY = {
         1: {"right_arm": (-20, 35, 10), "body": (0, -22, 0), "rightItem": (50, 0, 0)},
         3: {"right_arm": (-95, -22, 0), "body": (6, 22, 0), "rightItem": (80, 0, 0), "left_arm": (25, 0, -16), **STANCE},
         4: {"right_arm": (-93, -22, 0), "body": (6, 20, 0), "rightItem": (80, 0, 0)},
-        7: REST_ALL,
+        10: REST_ALL,
     }),
     # Martelo: sobe por cima da cabeça e desaba.
     "smash": animation({
@@ -104,7 +177,7 @@ HEAVY = {
         7: {**two_handed(-4, -34), "body": (28, 6, 0), "body.pos": (0, -2, 0), "rightItem": (20, 0, 0),
             "right_leg": (14, 0, 5), "left_leg": (-46, 0, -5)},
         10: {**two_handed(-4, -32), "body": (26, 5, 0), "body.pos": (0, -2, 0)},
-        14: REST_ALL,
+        18: REST_ALL,
     }),
     # Espada gigante: varre de lado a lado, com o corpo todo.
     "cleave": animation({
@@ -112,7 +185,7 @@ HEAVY = {
         2: {**two_handed(58, -110, 20), "body": (-4, -42, 0), "right_leg": (-16, 0, 6), "left_leg": (16, 0, -6)},
         6: {**two_handed(-40, -62, -6), "body": (10, 40, 0), "rightItem": (40, 0, 0), **STANCE},
         8: {**two_handed(-46, -50, -6), "body": (10, 44, 0), "rightItem": (40, 0, 0)},
-        13: REST_ALL,
+        17: REST_ALL,
     }),
     "cleave_back": animation({
         0: {**two_handed(-34, -60, -6), "body": (4, 30, 0), "rightItem": REST},
@@ -120,7 +193,7 @@ HEAVY = {
         6: {**two_handed(44, -112, 14), "body": (-2, -38, 0), "rightItem": (40, 0, 0),
             "right_leg": (-22, 0, 6), "left_leg": (20, 0, -6)},
         8: {**two_handed(50, -118, 14), "body": (-4, -42, 0), "rightItem": (40, 0, 0)},
-        13: REST_ALL,
+        17: REST_ALL,
     }),
     # Lança: estocada longa com as duas mãos.
     "lunge": animation({
@@ -131,7 +204,7 @@ HEAVY = {
             "body.pos": (0, -2, -5), "right_leg": (36, 0, 3), "left_leg": (-42, 0, -3)},
         7: {"right_arm": (-90, -30, 0), "left_arm": (-82, 6, 0), "body": (12, 30, 0), "rightItem": (88, 0, 0),
             "body.pos": (0, -2, -5)},
-        11: REST_ALL,
+        15: REST_ALL,
     }),
     # Foice: ceifada baixa e ampla.
     "scythe": animation({
@@ -141,7 +214,7 @@ HEAVY = {
         6: {**two_handed(-44, -48, -6), "body": (16, 52, 0), "body.pos": (0, -2, 0), "rightItem": (50, 0, 0),
             "right_leg": (22, 0, 10), "left_leg": (-22, 0, -10)},
         8: {**two_handed(-50, -44, -6), "body": (14, 56, 0), "body.pos": (0, -2, 0), "rightItem": (50, 0, 0)},
-        13: REST_ALL,
+        17: REST_ALL,
     }),
     "scythe_back": animation({
         0: {**two_handed(-36, -50, -6), "body": (8, 34, 0), "rightItem": REST},
@@ -150,7 +223,7 @@ HEAVY = {
         6: {**two_handed(48, -60, 10), "body": (12, -48, 0), "body.pos": (0, -2, 0), "rightItem": (50, 0, 0),
             "right_leg": (-22, 0, 10), "left_leg": (22, 0, -10)},
         8: {**two_handed(54, -62, 10), "body": (10, -52, 0), "body.pos": (0, -2, 0), "rightItem": (50, 0, 0)},
-        13: REST_ALL,
+        17: REST_ALL,
     }),
 }
 
@@ -170,7 +243,7 @@ def roll(axis, turn):
         5: {"body": spin[2], "body.pos": (0, 4, 0), **TUCK},
         8: {"body": spin[3], "body.pos": (0, -5, 0), **TUCK},
         11: {"body": spin[4], "body.pos": REST, **OPEN},
-    }, ease="linear")
+    })
 
 
 SKILLS = {
@@ -178,6 +251,17 @@ SKILLS = {
     "roll_back": roll(0, -360),
     "roll_right": roll(2, 360),
     "roll_left": roll(2, -360),
+    # Fuga da dungeon: mergulha de braços esticados e rola ao tocar o chão.
+    "dive": animation({
+        0: {"body": REST, "body.pos": REST, **OPEN},
+        3: {"body": (48, 0, 0), "body.pos": (0, 1, 0), "right_arm": (-165, 0, -8), "left_arm": (-165, 0, 8),
+            "right_leg": (14, 0, 4), "left_leg": (4, 0, -4)},
+        8: {"body": (82, 0, 0), "body.pos": (0, -2, 0), "right_arm": (-172, 0, -8), "left_arm": (-172, 0, 8),
+            "right_leg": (8, 0, 4), "left_leg": (14, 0, -4)},
+        11: {"body": (150, 0, 0), "body.pos": (0, -1, 0), **TUCK},
+        14: {"body": (290, 0, 0), "body.pos": (0, -4, 0), **TUCK},
+        18: {"body": (360, 0, 0), "body.pos": REST, **OPEN},
+    }),
     # Lâmina atravessada na frente do corpo.
     "parry": animation({
         0: {"right_arm": (-40, 0, 0), "left_arm": (-30, 0, 0), "rightItem": REST, "body": REST},
@@ -204,7 +288,7 @@ SKILLS = {
              "rightItem": (60, 0, 0), "right_leg": (14, 0, 12), "left_leg": (-10, 0, -12)},
         18: {"body": (0, 1080, 0), "body.pos": REST, "right_arm": REST, "left_arm": REST, "rightItem": REST,
              "right_leg": REST, "left_leg": REST},
-    }, ease="linear"),
+    }),
     # Salta com as duas mãos no cabo e desce tudo de uma vez.
     "ground_slam": animation({
         0: {"right_arm": (-20, 0, 0), "left_arm": (-20, 0, 0), "body": REST, "body.pos": REST},
@@ -445,6 +529,15 @@ SKILLS |= {
         12: {"right_arm": (-32, -42, 0), "left_arm": (28, 0, -40), "body": (24, 38, 0), "rightItem": (50, 0, 0)},
         17: REST_ALL,
     }),
+    # A espada apontada para a frente com as duas mãos, e o corpo segurando o tranco do sopro.
+    "dragon_breath": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
+        6: {**two_handed(-150, -10, 0), "body": (-14, -12, 0), "body.pos": (0, 0, 2), "rightItem": (20, 0, 0), **STANCE},
+        9: {**two_handed(-90, -8, 0), "body": (12, -8, 0), "body.pos": (0, -3, -1), "rightItem": (88, 0, 0), **STANCE},
+        20: {**two_handed(-86, -8, 0), "body": (8, -10, 0), "body.pos": (0, -3, 1), "rightItem": (90, 0, 0)},
+        32: {**two_handed(-90, -8, 0), "body": (10, -8, 0), "body.pos": (0, -3, 0), "rightItem": (88, 0, 0)},
+        38: REST_ALL,
+    }),
     # Alterna as mãos, um golpe a cada dois ticks.
     "astral_fangs": animation({
         0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
@@ -455,11 +548,39 @@ SKILLS |= {
     }),
 }
 
+# Diante do trono, a 20 ticks por segundo como as outras.
+DOWN = {"body": (6, 0, 0), "body.pos": (0, -8.8, 0), "right_leg": (74, 0, 3), "left_leg": (76, 0, -3), "head": (26, 0, 0)}
+SCENES = {
+    # Estende o que tem na mão e recolhe.
+    # Comemora com o braço erguido, duas vezes.
+    "cheer": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "head": REST},
+        8: {"right_arm": (-172, 0, 14), "left_arm": (-20, 0, -24), "body": (-8, 0, 0), "head": (-16, 0, 0)},
+        18: {"right_arm": (-140, 0, 20), "left_arm": (-14, 0, -20), "body": (-4, 0, 0), "head": (-10, 0, 0)},
+        28: {"right_arm": (-174, 0, 10), "left_arm": (-22, 0, -26), "body": (-10, 0, 0), "head": (-18, 0, 0)},
+        70: {"right_arm": (-168, 0, 14), "left_arm": (-20, 0, -24), "body": (-8, 0, 0), "head": (-16, 0, 0)},
+        84: {"right_arm": REST, "left_arm": REST, "body": REST, "head": REST},
+    }),
+    "give": animation({
+        0: {"right_arm": REST, "body": REST, "head": REST, "rightItem": REST},
+        6: {"right_arm": (-74, -10, 0), "body": (7, 0, 0), "head": (6, 0, 0)},
+        18: {"right_arm": (-78, -10, 0), "body": (9, 0, 0), "head": (6, 0, 0)},
+        28: {"right_arm": REST, "body": REST, "head": REST},
+    }),
+    # Um joelho no chão, cabeça baixa, mão no peito; levanta no fim.
+    "kneel": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "right_leg": REST, "left_leg": REST, "head": REST},
+        16: {"right_arm": (-46, -44, 0), "left_arm": (-18, 0, -10), **DOWN},
+        124: {"right_arm": (-46, -44, 0), "left_arm": (-18, 0, -10), **DOWN},
+        142: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "right_leg": REST, "left_leg": REST, "head": REST},
+    }),
+}
+
 if __name__ == "__main__":
-    animations = dict(SKILLS)
+    animations = {**SKILLS, **SCENES}
     for name, anim in {**ONE_HAND, **HEAVY}.items():
         animations[f"{name}_right"] = anim
         animations[f"{name}_left"] = mirror(anim)
     OUT.mkdir(parents=True, exist_ok=True)
     document = {"format_version": "1.8.0", "animations": animations}
-    (OUT / "combat.json").write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "combat.json").write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")

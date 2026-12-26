@@ -1,0 +1,199 @@
+{
+  "sells": [
+    {
+      "item": "minesla:northern_stew",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:hot_tea",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:cooked_beef",
+      "count": 2,
+      "price": 8,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:cooked_salmon",
+      "count": 2,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:baked_potato",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 2,
+      "price": 16,
+      "limit": 12
+    },
+    {
+      "item": "minesla:beer",
+      "count": 1,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minesla:mead",
+      "count": 1,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minesla:cider",
+      "count": 1,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minesla:red_wine",
+      "count": 1,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minesla:white_wine",
+      "count": 1,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minesla:wooden_mug",
+      "count": 2,
+      "price": 4,
+      "limit": 16
+    },
+    {
+      "item": "minesla:crystal_goblet",
+      "count": 2,
+      "price": 7,
+      "limit": 16
+    },
+    {
+      "item": "minesla:keg",
+      "count": 1,
+      "price": 45,
+      "limit": 2
+    },
+    {
+      "item": "minesla:plate",
+      "count": 4,
+      "price": 8,
+      "limit": 8
+    },
+    {
+      "item": "minesla:meat_pie",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:fruit_juice",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:spiced_skewer",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:golden_rice",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:mushroom_soup",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:berry_wine",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:ember_steak",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:stuffed_pepper",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:star_fruit",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:nectar",
+      "count": 1,
+      "price": 8,
+      "limit": 16,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:beef",
+      "count": 4,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:salmon",
+      "count": 4,
+      "price": 4,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:potato",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:carrot",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:cooked_salmon",
+      "count": 4,
+      "price": 4,
+      "limit": 24,
+      "country": "solaria"
+    }
+  ]
+}

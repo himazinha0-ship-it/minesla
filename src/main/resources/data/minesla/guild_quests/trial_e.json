@@ -1,0 +1,12 @@
+{
+  "country": "nevaria",
+  "rank": "E",
+  "type": "trial",
+  "minutes": 5,
+  "foes": [
+    {
+      "entity": "minesla:frozen_zombie",
+      "count": 6
+    }
+  ]
+}

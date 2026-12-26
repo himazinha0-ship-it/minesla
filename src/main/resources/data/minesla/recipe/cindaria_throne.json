@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:blackstone"
+    },
+    "P": {
+      "item": "minecraft:crimson_planks"
+    },
+    "W": {
+      "item": "minecraft:black_wool"
+    },
+    "R": {
+      "item": "minecraft:polished_blackstone_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_throne",
+    "count": 1
+  }
+}

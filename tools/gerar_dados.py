@@ -7,6 +7,12 @@ import json
 import shutil
 from pathlib import Path
 
+import itens_realeza as realeza
+import dados_solaria as solaria
+import dados_estelaria as estelaria
+import dados_cindaria as cindaria
+import batalha_final
+import dungeons_missao as missao
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
 
@@ -83,11 +89,42 @@ def recipes():
             for kind, pattern in shapes.items():
                 shaped(f"{ore.id}_{kind}", pattern, {"M": MOD + ore.item, "S": "minecraft:stick"}, MOD + ore.item)
     shaped("leather_backpack", ["SLS", "LCL", "LLL"], {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:chest"}, "minecraft:leather")
+    recipe("traveler_atlas", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:map"}, {"item": "minecraft:compass"}, {"item": MOD + "mana_crystal"}],
+        "result": {"id": MOD + "traveler_atlas", "count": 1}}, MOD + "mana_crystal")
     # Na bancada de ferraria a mochila melhorada mantém o que tinha dentro.
     for name, base, crystal, ingot in (("mithril_backpack", "leather_backpack", "mana_crystal", "mithril_ingot"),
                                        ("voidite_backpack", "mithril_backpack", "star_crystal", "voidite_ingot")):
         recipe(name, {"type": "minecraft:smithing_transform", "template": {"item": MOD + crystal}, "base": {"item": MOD + base},
                "addition": {"item": MOD + ingot}, "result": {"id": MOD + name, "count": 1}}, MOD + base)
+    recipe("northern_stew", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"tag": "minesla:northern_meat"}, {"item": "minecraft:carrot"}, {"item": "minecraft:sweet_berries"}, {"item": "minecraft:bowl"}],
+        "result": {"id": MOD + "northern_stew", "count": 1}}, "minecraft:sweet_berries")
+    shaped("honey_bread", [" H ", "WWW"], {"H": "minecraft:honey_bottle", "W": "minecraft:wheat"}, "minecraft:honey_bottle", "misc", 2)
+    # Trovália
+    recipe("meat_pie", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"tag": "minesla:pie_meat"}, {"item": "minecraft:egg"}, {"item": "minecraft:wheat"}, {"item": "minecraft:wheat"}],
+        "result": {"id": MOD + "meat_pie", "count": 1}}, "minecraft:egg")
+    recipe("silver_cheese", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:milk_bucket"}, {"item": "minecraft:honeycomb"}],
+        "result": {"id": MOD + "silver_cheese", "count": 3}}, "minecraft:milk_bucket")
+    recipe("fruit_juice", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:apple"}, {"item": "minecraft:melon_slice"}, {"item": "minecraft:sweet_berries"}, {"item": "minecraft:glass_bottle"}],
+        "result": {"id": MOD + "fruit_juice", "count": 1}}, "minecraft:melon_slice")
+    solaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
+                                                                      "result": {"id": MOD + name, "count": 1}}, unlock))
+    cindaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
+                                                                       "result": {"id": MOD + name, "count": 1}}, unlock))
+    # Umbrália. A batata separa a sopa do ensopado de cogumelos do jogo.
+    for name, unlock, count, items in (("mushroom_soup", "red_mushroom", 1, ["red_mushroom", "brown_mushroom", "potato", "bowl"]),
+                                       ("purple_jelly", "slime_ball", 2, ["slime_ball", "sweet_berries", "sugar"])):
+        recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:" + item} for item in items],
+                      "result": {"id": MOD + name, "count": count}}, "minecraft:" + unlock)
+    recipe("violet_lantern", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:lantern"}, {"item": "minecraft:amethyst_shard"}],
+                              "result": {"id": MOD + "violet_lantern", "count": 1}}, "minecraft:amethyst_shard")
+    # Estelária
+    estelaria.recipes(shaped, lambda name, parts, unlock: recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": parts,
+                                                                        "result": {"id": MOD + name, "count": 1}}, unlock))
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],
@@ -131,7 +168,8 @@ BOSS_DROPS = {
     "magma_colossus": (["forge_heart"], "nether"), "ash_priestess": (["ash_reaper", "ritual_dagger"], "nether"),
     "void_guardian": (["horizon_spear", "void_fragment"], "end"), "astral_serpent": (["astral_fang"], "end"),
 }
-BOSS_WEAPONS = [weapon for weapons, _ in BOSS_DROPS.values() for weapon in weapons]
+BOSS_WEAPONS = [weapon for weapons, _ in (*BOSS_DROPS.values(), *missao.BOSS_DROPS.values()) for weapon in weapons]
+BOSS_WEAPONS.append(batalha_final.SKILL[0])
 BOTH_WEIGHT, ONE_WEIGHT = 35, 33
 
 # mob: (português, inglês, dimensão)
@@ -161,19 +199,74 @@ MOB_DROPS = {
 }
 
 # estrutura: (dimensão, altura de geração, espaçamento, separação, sal, biomas)
+# Bichos dos reinos: (português, inglês, animal, comida que atrai, saque de sempre, saque de quem foi morto por um jogador).
+# Um saque é (item, mínimo, máximo[, chance]). Bicho em chamas solta as carnes de ``COOKED`` já assadas.
+WILD = {
+    "moose": ("Alce", "Moose", True, ["wheat", "apple", "sweet_berries"], [("beef", 2, 4), ("leather", 1, 2)], []),
+    "penguin": ("Pinguim", "Penguin", True, ["cod", "salmon"], [("feather", 1, 2), ("cod", 1, 1, 0.5)], []),
+    "giant_hare": ("Lebre Gigante", "Giant Hare", True, ["carrot", "golden_carrot", "dandelion"], [("rabbit", 1, 2), ("rabbit_hide", 1, 2)],
+                   [("rabbit_foot", 1, 1, 0.1)]),
+    "musk_ox": ("Boi-almiscarado", "Musk Ox", True, ["wheat"], [("beef", 1, 3), ("brown_wool", 1, 3), ("leather", 0, 1)], []),
+    "ice_wolf": ("Lobo de Gelo", "Ice Wolf", False, [], [("bone", 0, 2)], [("leather", 1, 1, 0.4), ("ice", 1, 1, 0.2)]),
+    "cave_bear": ("Urso das Cavernas", "Cave Bear", False, [], [("leather", 1, 3), ("bone", 1, 2)], [("minesla:raw_mithril", 1, 1, 0.15)]),
+    "snow_troll": ("Troll da Neve", "Snow Troll", False, [], [("leather", 2, 4), ("bone", 2, 4)],
+                   [("emerald", 2, 5, 1), ("minesla:mithril_ingot", 1, 3, 1), ("minesla:mana_crystal", 1, 2, 0.5), ("minesla:sangrite_ingot", 1, 1, 0.3)]),
+    "frozen_zombie": ("Zumbi Congelado", "Frozen Zombie", False, [], [("rotten_flesh", 0, 2), ("snowball", 0, 3)], [("iron_nugget", 1, 3, 0.2)]),
+    "ice_spider": ("Aranha de Gelo", "Ice Spider", False, [], [("string", 0, 2)], [("spider_eye", 1, 1, 0.33), ("packed_ice", 1, 1, 0.2)]),
+}
+NEVARIA_MONSTERS = [name for name, row in WILD.items() if not row[2]]
+NEVARIA_WILD = list(WILD)
+COOKED = ("beef", "rabbit", "cod", "mutton", "porkchop", "chicken")
+# Trovália
+TROVALIA_WILD = {
+    "shock_ram": ("Carneiro Elétrico", "Shock Ram", True, ["wheat", "short_grass", "dandelion"], [("mutton", 1, 3), ("white_wool", 1, 2)], [("copper_ingot", 1, 1, 0.25)]),
+    "silver_heron": ("Garça Prateada", "Silver Heron", True, ["cod", "salmon", "tropical_fish"], [("feather", 1, 3)], [("iron_nugget", 1, 3, 0.3)]),
+    "wind_horse": ("Cavalo dos Ventos", "Wind Horse", True, ["golden_carrot", "golden_apple", "enchanted_golden_apple", "wheat", "sugar", "apple", "hay_block"], [("leather", 0, 2)], [("feather", 1, 2, 0.3)]),
+    "copper_lizard": ("Lagarto de Cobre", "Copper Lizard", True, ["spider_eye", "sweet_berries", "glow_berries"], [("raw_copper", 1, 3)], []),
+    "storm_falcon": ("Falcão da Tempestade", "Storm Falcon", False, [], [("feather", 1, 3)], [("phantom_membrane", 1, 1, 0.25)]),
+    "electric_boar": ("Javali Elétrico", "Electric Boar", False, [], [("porkchop", 1, 3), ("leather", 0, 1)], [("copper_ingot", 1, 2, 0.3)]),
+    "broken_copper_golem": ("Golem de Cobre Partido", "Broken Copper Golem", False, [], [("copper_ingot", 4, 9), ("lightning_rod", 0, 1)],
+                            [("emerald", 2, 5, 1), ("minesla:mithril_ingot", 1, 3, 1), ("minesla:orichalcum_ingot", 1, 2, 0.5), ("minesla:sangrite_ingot", 1, 1, 0.3)]),
+    "lightning_skeleton": ("Esqueleto Relampejante", "Lightning Skeleton", False, [], [("bone", 0, 2), ("arrow", 0, 2)], [("copper_ingot", 1, 1, 0.2)]),
+    "storm_creeper": ("Creeper da Tempestade", "Storm Creeper", False, [], [("gunpowder", 0, 2)], [("glowstone_dust", 1, 2, 0.25)]),
+}
+WILD |= TROVALIA_WILD
+TROVALIA_MONSTERS = [name for name, row in TROVALIA_WILD.items() if not row[2]]
+WILD |= solaria.WILD
+# Umbrália
+UMBRALIA_WILD = {
+    "violet_deer": ("Cervo Violeta", "Violet Deer", True, ["sweet_berries", "glow_berries", "apple"], [("mutton", 1, 3), ("leather", 1, 2)], [("amethyst_shard", 1, 2, 0.3)]),
+    "owl": ("Coruja", "Owl", True, ["rabbit", "chicken"], [("feather", 1, 2), ("chicken", 1, 1, 0.5)], []),
+    "glow_toad": ("Sapo Luminoso", "Glow Toad", True, ["spider_eye", "slime_ball"], [("slime_ball", 1, 2), ("glow_berries", 1, 2, 0.6)], [("glow_ink_sac", 1, 1, 0.3)]),
+    "giant_snail": ("Caracol Gigante", "Giant Snail", True, ["brown_mushroom", "red_mushroom"], [("slime_ball", 1, 3), ("brown_mushroom", 1, 2), ("red_mushroom", 0, 1)],
+                    [("nautilus_shell", 1, 1, 0.1)]),
+    "shadow_spider": ("Aranha das Sombras", "Shadow Spider", False, [], [("string", 0, 2)], [("spider_eye", 1, 1, 0.33), ("ender_pearl", 1, 1, 0.1)]),
+    "night_panther": ("Pantera Noturna", "Night Panther", False, [], [("leather", 1, 2)], [("bone", 1, 2, 0.4), ("phantom_membrane", 1, 1, 0.15)]),
+    "awakened_tree": ("Árvore Desperta", "Awakened Tree", False, [], [("dark_oak_log", 4, 8), ("apple", 1, 3)],
+                      [("emerald", 2, 5, 1), ("minesla:mana_crystal", 2, 4, 1), ("minesla:mithril_ingot", 1, 2, 0.6), ("minesla:sangrite_ingot", 1, 1, 0.3)]),
+    "fungal_zombie": ("Zumbi Fúngico", "Fungal Zombie", False, [], [("rotten_flesh", 0, 2), ("red_mushroom", 0, 1), ("brown_mushroom", 0, 1)], [("iron_nugget", 1, 3, 0.2)]),
+    "marsh_witch": ("Bruxa do Charco", "Marsh Witch", False, [], [("glass_bottle", 0, 2), ("stick", 0, 1)],
+                    [("glowstone_dust", 1, 2, 0.4), ("redstone", 1, 2, 0.4), ("minesla:mana_crystal", 1, 1, 0.15)]),
+}
+WILD |= UMBRALIA_WILD
+# Estelária
+WILD |= estelaria.WILD
+WILD |= cindaria.WILD
+
+# As do Nether e o santuário são construídos por último: colunas de basalto, deltas e coro nasceriam dentro das salas.
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
                         "#minecraft:is_badlands", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert",
-                        "minecraft:meadow", "minecraft:swamp"]),
+                        "minecraft:meadow", "minecraft:swamp", "#minesla:nevaria", "#minesla:trovalia", "#minesla:solaria", "#minesla:umbralia"]),
     "arcane_tower": ("overworld", "surface_structures", 26, 9, 720229, ["#minecraft:is_mountain", "#minecraft:is_hill", "minecraft:windswept_savanna"]),
-    "infernal_forge": ("nether", "surface_structures", 22, 8, 720331, ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:basalt_deltas"]),
-    "cathedral_of_ashes": ("nether", "surface_structures", 24, 9, 720431, ["minecraft:soul_sand_valley", "minecraft:warped_forest"]),
-    "void_sanctuary": ("end", "surface_structures", 24, 9, 720541, ["minecraft:end_highlands", "minecraft:end_midlands"]),
+    "infernal_forge": ("nether", "top_layer_modification", 22, 8, 720331, ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:basalt_deltas"]),
+    "cathedral_of_ashes": ("nether", "top_layer_modification", 24, 9, 720431, ["minecraft:soul_sand_valley", "minecraft:warped_forest"]),
+    "void_sanctuary": ("end", "top_layer_modification", 24, 9, 720541, ["minecraft:end_highlands", "minecraft:end_midlands"]),
     "broken_observatory": ("end", "surface_structures", 28, 10, 720647, ["minecraft:end_highlands", "minecraft:end_midlands"]),
     "ruined_shrine": ("overworld", "surface_structures", 22, 8, 720743, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_jungle", "minecraft:plains",
-                      "minecraft:meadow", "minecraft:swamp"]),
+                      "minecraft:meadow", "minecraft:swamp", "#minesla:nevaria", "#minesla:trovalia", "#minesla:solaria", "#minesla:umbralia"]),
     "lost_camp": ("overworld", "surface_structures", 24, 9, 720847, ["#minecraft:is_savanna", "#minecraft:is_forest", "minecraft:plains", "minecraft:desert",
-                  "minecraft:snowy_plains", "#minecraft:is_badlands"]),
+                  "minecraft:snowy_plains", "#minecraft:is_badlands", "#minesla:nevaria", "#minesla:trovalia", "#minesla:solaria", "#minesla:umbralia"]),
     "cracked_obelisk": ("nether", "surface_structures", 14, 5, 720953, ["#minecraft:is_nether"]),
     "ash_outpost": ("nether", "surface_structures", 16, 6, 721051, ["#minecraft:is_nether"]),
     "broken_gate": ("end", "surface_structures", 16, 6, 721157, ["minecraft:end_highlands", "minecraft:end_midlands", "minecraft:end_barrens"]),
@@ -241,6 +334,27 @@ def dungeon_loot():
               f"minesla/loot_table/entities/{boss}.json")
 
 
+def quest_dungeon_loot():
+    """Os doze bosses das missões e o baú da sala deles. As outras salas têm baús comuns do mesmo rank."""
+    for name, row in missao.DUNGEONS.items():
+        rank, boss, weapon = row[0], row[2], row[4]
+        ores, (low, high), extras = missao.LOOT[rank]
+        step = missao.RANKS.index(rank)
+        materials = [entry(MOD + BY_ID[ore].item, 1, low, high) for ore in ores]
+        metals = [ore for ore in ores if BY_ID[ore].metal]
+        gear = [entry(f"{MOD}{ore}_{kind}", 1, 1, 1, ENCHANT) for ore in metals for kind in WEAPONS]
+        gear += [entry(f"{MOD}{ore}_{focus}_{piece}", 1, 1, 1, ENCHANT) for ore in metals for focus in CORES for piece in PIECES]
+        cores = [entry(core, 1, 1, 2) for core in CORES.values()]
+        extra = [entry(item, 1, least, most) for item, least, most in extras]
+        write({"type": "minecraft:entity", "pools": [pool([entry(MOD + weapon)], 2 if weapon in missao.PAIRS else 1), pool(materials, 2),
+               pool([entry(MOD + "arcane_core", 1, 1, 1 + step // 2)]), pool(extra, 1)]}, f"minesla/loot_table/entities/{boss}.json")
+        write({"type": "minecraft:chest", "pools": [pool(extra, 2, 3), pool(materials, 2, 3), pool(cores, 1, 1 + step // 2), pool(gear, 1, 1 + step // 3),
+               pool([entry(MOD + "oblivion_orb")], chance=0.15 + step * 0.05)]}, f"minesla/loot_table/chests/{name}_treasure.json")
+        common = [entry(*each) for each in COMMON_LOOT["overworld" if step < 3 else "nether" if step < 5 else "end"]]
+        few = [entry(MOD + BY_ID[ore].item, 1, 1, 3) for ore in ores]
+        write({"type": "minecraft:chest", "pools": [pool(common, 3, 5), pool(few, 1, 2), pool(gear, chance=0.12)]}, f"minesla/loot_table/chests/{name}.json")
+
+
 def mob_loot():
     for mob, (_, _, dimension) in MOB_NAMES.items():
         materials = pool([entry(MOD + ore.item, 1, 1, 2) for ore in ORES if ore.dimension == dimension], chance=0.15)
@@ -251,6 +365,48 @@ def mob_loot():
               f"minesla/loot_table/entities/{mob}.json")
 
 
+def wild_loot():
+    burning = {"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}
+    looting = {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}
+
+    def drop(item, low, high, chance=None, by_player=False):
+        functions = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}, looting]
+        if item in COOKED:
+            functions.append({"function": "minecraft:furnace_smelt", "conditions": [burning]})
+        result = pool([{"type": "minecraft:item", "name": item if ":" in item else "minecraft:" + item, "functions": functions}],
+                      chance=chance if chance != 1 else None)
+        if by_player:
+            result.setdefault("conditions", []).append({"condition": "minecraft:killed_by_player"})
+        return result
+
+    for name, (_, _, _, _, always, by_player) in WILD.items():
+        pools = [drop(*row) for row in always] + [drop(*row, by_player=True) for row in by_player]
+        write({"type": "minecraft:entity", "pools": pools}, f"minesla/loot_table/entities/{name}.json")
+
+
+def wild_tags():
+    for name, (_, _, animal, foods, _, _) in WILD.items():
+        if animal:
+            tag(f"item/animal_food/{name}", *["minecraft:" + food for food in foods], namespace="minesla")
+    everyone = [MOD + name for name in NEVARIA_WILD]
+    tag("entity_type/nevaria_monsters", *[MOD + name for name in NEVARIA_MONSTERS], namespace="minesla")
+    tag("entity_type/solaria_monsters", *[MOD + name for name in solaria.MONSTERS], namespace="minesla")
+    tag("entity_type/freeze_immune_entity_types", *everyone)
+    tag("entity_type/powder_snow_walkable_mobs", *everyone)
+    tag("entity_type/zombies", MOD + "frozen_zombie", *[MOD + name for name in solaria.ZOMBIES], MOD + "fungal_zombie")
+    tag("entity_type/arthropod", MOD + "ice_spider", *[MOD + name for name in solaria.ARTHROPODS], MOD + "shadow_spider")
+    # Trovália
+    tag("entity_type/trovalia_monsters", *[MOD + name for name in TROVALIA_MONSTERS], namespace="minesla")
+    tag("entity_type/skeletons", MOD + "lightning_skeleton")
+    tag("entity_type/fall_damage_immune", MOD + "silver_heron", MOD + "storm_falcon", MOD + "broken_copper_golem",
+        *[MOD + name for name in estelaria.FLYERS])
+    tag("entity_type/umbralia_monsters", *[MOD + name for name, row in UMBRALIA_WILD.items() if not row[2]], namespace="minesla")
+    # Estelária
+    tag("entity_type/estelaria_monsters", *[MOD + name for name in estelaria.MONSTERS], namespace="minesla")
+    tag("block/animals_spawn_on", "#minecraft:animals_spawnable_on", "#minecraft:dirt", "#minecraft:snow", "#minecraft:ice", "minecraft:stone",
+        "minecraft:gravel", *solaria.SPAWN_GROUND, namespace="minesla")
+
+
 def structures():
     for name, (_, step, spacing, separation, salt, biomes) in STRUCTURES.items():
         tag(f"worldgen/biome/has_structure/{name}", *biomes, namespace="minesla")
@@ -259,7 +415,9 @@ def structures():
         write({"structures": [{"structure": MOD + name, "weight": 1}],
                "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}},
               f"minesla/worldgen/structure_set/{name}.json")
-    tag("entity_type/bosses", *[MOD + boss for boss in BOSS_DROPS], namespace="c")
+    tag("entity_type/bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.BOSS_DROPS)], MOD + "void_dragon", namespace="c")
+    # As missões de "vença um boss" não valem para os bosses de rank baixo.
+    tag("entity_type/strong_bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.STRONG)], MOD + "void_dragon", "minecraft:wither", "minecraft:ender_dragon", namespace="minesla")
 
 
 # id: (tamanho do veio, veios por chunk, altura mínima, altura máxima, distribuição, XP de RPG)
@@ -307,6 +465,15 @@ SKILL_OF = {"sword": "whirlwind", "dagger": "backstab", "katana": "blade_rush", 
 BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcane_blade": "arcane_blade", "forge_heart": "forge_heart",
                "ash_reaper": "ash_harvest", "ritual_dagger": "ritual", "horizon_spear": "horizon", "void_fragment": "void_rift",
                "astral_fang": "astral_fangs"}
+BOSS_SKILLS |= dict([batalha_final.SKILL])
+# Armas dos reinos usam a habilidade da arma comum mais parecida.
+KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
+KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # Trovália
+KINGDOM_SKILLS |= solaria.SKILLS
+KINGDOM_SKILLS |= realeza.SKILLS
+KINGDOM_SKILLS |= {"umbral_scythe": "reap", "nightfang": "backstab"}
+KINGDOM_SKILLS |= estelaria.SKILLS
+KINGDOM_SKILLS |= cindaria.SKILLS
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -334,25 +501,39 @@ def tags():
     for kind in TOOLS:
         tag(f"item/{kind}s", *[f"{MOD}{ore.id}_{kind}" for ore in METALS])
     for piece, slot in SLOTS.items():
-        tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES])
+        tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}",
+            f"{MOD}trovalia_guard_{piece}", f"{MOD}{solaria.GUARD}_{piece}", f"{MOD}umbralia_guard_{piece}",
+            f"{MOD}{estelaria.GUARD}_{piece}", f"{MOD}{cindaria.GUARD}_{piece}")
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
-    tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", namespace="minesla")
+    tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", f"#{MOD}weapon/kingdom", namespace="minesla")
+    tag("item/weapon/kingdom", *[MOD + weapon for weapon in KINGDOM_SKILLS], namespace="minesla")
+    tag("item/freeze_immune_wearables", *[f"{MOD}nevaria_guard_{piece}" for piece in SLOTS])
+    meats = ("beef", "mutton", "rabbit")
+    tag("item/northern_meat", *["minecraft:" + cooked + meat for meat in meats for cooked in ("", "cooked_")], namespace="minesla")
+    pies = ("beef", "porkchop", "mutton", "chicken", "rabbit")
+    tag("item/pie_meat", *["minecraft:" + cooked + meat for meat in pies for cooked in ("", "cooked_")], namespace="minesla")
+    tag("item/skewer_meat", *solaria.SKEWER_MEAT, namespace="minesla")
     tag("item/weapon/boss", *[MOD + weapon for weapon in BOSS_WEAPONS], namespace="minesla")
     skills = {name: list(items) for name, items in VANILLA_SKILLS.items()}
     for kind, skill in SKILL_OF.items():
         skills.setdefault(skill, []).append(f"#{MOD}weapon/{kind}")
-    for weapon in BOSS_WEAPONS:
-        skills[BOSS_SKILLS[weapon]] = [MOD + weapon]
+    for weapon, skill in BOSS_SKILLS.items():
+        skills[skill] = [MOD + weapon]
+    for weapon, skill in missao.SKILLS.items():
+        skills.setdefault(skill, []).append(MOD + weapon)
+    for weapon, skill in KINGDOM_SKILLS.items():
+        skills[skill].append(MOD + weapon)
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang")],
+        *[MOD + weapon for weapon in estelaria.ONE_HANDED],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED, *missao.ONE_HANDED, *cindaria.ONE_HANDED)],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
         tag(f"item/enchantable/{enchantable}", f"#{MOD}weapons")
-    tag("damage_type/no_knockback", MOD + "spell")
+    tag("damage_type/no_knockback", MOD + "spell", MOD + "enchantment")
     write({"message_id": "minesla.spell", "scaling": "never", "exhaustion": 0.1}, "minesla/damage_type/spell.json")
 
 
@@ -403,6 +584,7 @@ SKILLS |= {
     "ritual": ("Pacto de Sangue", "Gasta 15% da vida: +40% de dano por 12 s.", "Blood Pact", "Spends 15% health: +40% damage for 12 s."),
     "horizon": ("Além do Horizonte", "Arremessa a lança e leva você até onde ela cair.", "Beyond the Horizon", "Throws the spear and takes you where it lands."),
     "void_rift": ("Rasgo no Ar", "Abre uma fenda que suga os inimigos.", "Torn Air", "Opens a rift that sucks enemies in."),
+    batalha_final.SKILL[1]: batalha_final.SKILL_TEXT,
     "astral_fangs": ("Bote Estelar", "Seis golpes rápidos que envenenam com luz.", "Star Strike", "Six quick strikes that poison with light."),
 }
 # arma: nome e frase em português, nome e frase em inglês
@@ -415,14 +597,38 @@ BOSS_TEXT = {
     "ritual_dagger": ("Adaga do Ritual", "Cobra antes de dar.", "Ritual Dagger", "It charges before it gives."),
     "horizon_spear": ("Lança do Horizonte", "Está sempre um pouco mais adiante.", "Horizon Spear", "Always a little further ahead."),
     "void_fragment": ("Fragmento do Vazio", "A ponta quebrou, mas não caiu.", "Void Fragment", "The tip broke, but it never fell."),
+    batalha_final.SKILL[0]: batalha_final.WEAPON_TEXT,
     "astral_fang": ("Presa Astral", "Uma de um par. Use as duas.", "Astral Fang", "One of a pair. Use both."),
 }
+KINGDOM_TEXT = {
+    "frostfang": ("Presa de Gelo", "Quem ela morde demora a fugir.", "Frostfang", "Whoever it bites is slow to flee."),
+    "glacier_halberd": ("Alabarda da Geleira", "Cortada do gelo que nunca derreteu.", "Glacier Halberd", "Cut from ice that never melted."),
+}
+KINGDOM_TEXT |= {
+    "stormneedle": ("Agulha da Tempestade", "Costura o céu ao chão.", "Stormneedle", "It stitches the sky to the ground."),
+    "lightning_spear": ("Lança do Raio", "O trovão chega depois dela.", "Lightning Spear", "Thunder arrives after it."),
+    "umbral_scythe": ("Foice Umbral", "O que ela corta vem mais perto.", "Umbral Scythe", "Whatever it cuts comes closer."),
+    "nightfang": ("Presa da Noite", "Fere mais quem não a vê chegar.", "Nightfang", "It bites deeper when unseen."),
+}
+KINGDOM_TEXT |= solaria.WEAPON_TEXT
+KINGDOM_TEXT |= realeza.TEXTS
+KINGDOM_TEXT |= estelaria.WEAPON_TEXT
+KINGDOM_TEXT |= cindaria.WEAPON_TEXT
+BOSS_TEXT |= missao.WEAPON_TEXT
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
     "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),
     "void_guardian": ("Guardião do Vazio", "Void Guardian"), "astral_serpent": ("Serpente Astral", "Astral Serpent"),
+    **missao.BOSS_NAMES,
 }
 OTHER = {
+    "item.minesla.northern_stew": ("Ensopado do Norte", "Northern Stew"),
+    "item.minesla.honey_bread": ("Pão de Mel", "Honey Bread"),
+    "effect.minesla.warmth": ("Aconchego", "Warmth"),
+    "item.minesla.meat_pie": ("Torta de Carne", "Meat Pie"),
+    "item.minesla.silver_cheese": ("Queijo Prateado", "Silver Cheese"),
+    "item.minesla.fruit_juice": ("Suco de Frutas", "Fruit Juice"),
+    "effect.minesla.second_wind": ("Fôlego", "Second Wind"),
     "block.minesla.boss_altar": ("Altar do Boss", "Boss Altar"),
     "block.minesla.arena_barrier": ("Barreira da Arena", "Arena Barrier"),
     "block.minesla.dungeon_seal": ("Selo da Sala", "Room Seal"),
@@ -434,6 +640,7 @@ OTHER = {
     "stat.minesla.dexterity.effect": ("+%s%% atq., +%s%% andar", "+%s%% atk., +%s%% speed"),
     "stat.minesla.dexterity.desc": ("Os ataques recarregam mais rápido, e você anda e corre mais rápido, até 4x.",
                                     "Attacks recharge faster, and you walk and run faster, up to 4x."),
+    "hud.minesla.damage_total": ("dano", "damage"),
     "key.minesla.speed": ("Velocidade (toque ou segure e gire a roda)", "Speed (tap, or hold and scroll)"),
     "message.minesla.speed.on": ("Velocidade extra ligada, até %sx", "Extra speed on, up to %sx"),
     "message.minesla.speed.off": ("Velocidade extra desligada", "Extra speed off"),
@@ -456,7 +663,23 @@ OTHER = {
     "item.minesla.arcane_core": ("Núcleo Arcano", "Arcane Core"),
     "key.minesla.spell_wheel": ("Roda de magias (segurar)", "Spell wheel (hold)"),
     "gui.minesla.spell.info": ("%s de mana, recarga de %s s", "%s mana, %s s cooldown"),
-    "tooltip.minesla.set": ("Conjunto completo:", "Full set:"),
+    "minesla.set_power.endurance": ("Roll, parry e habilidades gastam %s%% menos energia", "Rolls, parries and skills cost %s%% less energy"),
+    "minesla.set_power.thrift": ("Magias gastam %s%% menos mana", "Spells cost %s%% less mana"),
+    "minesla.set_power.haste": ("Magias recarregam %s%% mais rápido", "Spells cool down %s%% faster"),
+    "minesla.set_power.skill": ("Habilidades de arma causam +%s%% de dano", "Weapon skills deal +%s%% damage"),
+    "minesla.set_power.execute": ("+%s%% de dano em quem tem menos da metade da vida", "+%s%% damage to targets below half health"),
+    "minesla.set_power.combo": ("Todo 3º golpe é um crítico garantido", "Every 3rd hit is a guaranteed critical"),
+    "minesla.set_power.spell_combo": ("Toda 3ª magia sai com +%s%% de poder", "Every 3rd spell has +%s%% power"),
+    "attribute.minesla.damage_cut": ("Corte de dano (depois da Defesa)", "Damage Cut (after Defense)"),
+    "minesla.set_power.burn": ("Incendeia, e causa +%s%% de dano em quem está em chamas", "Sets targets ablaze, with +%s%% damage to burning ones"),
+    "minesla.set_power.leech": ("Cura %s%% do dano que você causa", "Heals %s%% of the damage you deal"),
+    "minesla.set_power.thorns": ("Devolve %s%% do golpe a quem bater de perto", "Returns %s%% of melee hits to the attacker"),
+    "minesla.set_power.last_stand": ("Com menos de 40%% da vida, recebe %s%% menos dano", "Below 40%% health, take %s%% less damage"),
+    "minesla.set_power.mana_shield": ("%s%% do dano recebido sai da mana", "%s%% of damage taken is paid with mana"),
+    "minesla.set_power.parry_heal": ("Um parry perfeito cura %s%% da vida", "A perfect parry heals %s%% of your health"),
+    "tooltip.minesla.set": ("Conjunto (%s de 4 vestidas)", "Set (%s of 4 worn)"),
+    "tooltip.minesla.set.pair": ("Com 2 peças:", "With 2 pieces:"),
+    "tooltip.minesla.set.full": ("Com 4 peças, também:", "With 4 pieces, also:"),
     "tooltip.minesla.staff.power": ("Poder das magias: %s%%", "Spell power: %s%%"),
     "tooltip.minesla.spell.cost": (" (%s de mana)", " (%s mana)"),
     "attribute.minesla.mana_regen": ("Regeneração de mana", "Mana Regeneration"),
@@ -468,9 +691,44 @@ OTHER = {
     "death.attack.minesla.spell.item": ("%1$s foi morto pela magia de %2$s com %3$s", "%1$s was killed by %2$s's magic using %3$s"),
 }
 
+OTHER |= {
+    "item.minesla.mushroom_soup": ("Sopa de Cogumelos", "Mushroom Soup"),
+    "item.minesla.purple_jelly": ("Geleia Roxa", "Purple Jelly"),
+    "effect.minesla.lucidity": ("Lucidez", "Lucidity"),
+    "entity.minesla.witch_flask": ("Frasco da Bruxa", "Witch's Flask"),
+}
+
+# Estelária
+OTHER |= estelaria.TEXT
+
+
+ATLAS = {
+    "item.minesla.traveler_atlas": ("Atlas do Viajante", "Traveler's Atlas"),
+    "gui.minesla.atlas.me": ("Eu", "Me"),
+    "gui.minesla.atlas.overworld": ("Mundo", "World"),
+    "gui.minesla.atlas.the_nether": ("Nether", "Nether"),
+    "gui.minesla.atlas.the_end": ("End", "End"),
+    "gui.minesla.atlas.capital": ("Capital", "Capital"),
+    "gui.minesla.atlas.city": ("Cidade", "City"),
+    "gui.minesla.atlas.quarter": ("Bairro", "District"),
+    "gui.minesla.atlas.dungeon": ("Dungeon", "Dungeon"),
+    "gui.minesla.atlas.guild": ("Guilda", "Guild"),
+    "gui.minesla.atlas.castle": ("Castelo", "Castle"),
+    "gui.minesla.atlas.neutral": ("Terra de ninguém", "No man's land"),
+    "gui.minesla.atlas.position": ("X %s, Z %s", "X %s, Z %s"),
+    "message.minesla.atlas.discovered": ("Marcada no Atlas", "Marked on the Atlas"),
+}
+DUNGEON_NAMES = {
+    "forgotten_crypt": ("Cripta Esquecida", "Forgotten Crypt"), "arcane_tower": ("Torre Arcana", "Arcane Tower"),
+    "infernal_forge": ("Forja Infernal", "Infernal Forge"), "cathedral_of_ashes": ("Catedral das Cinzas", "Cathedral of Ashes"),
+    "void_sanctuary": ("Santuário do Vazio", "Void Sanctuary"), "broken_observatory": ("Observatório Partido", "Broken Observatory"),
+    **missao.NAMES,
+}
+
 
 def lang():
-    text = dict(OTHER)
+    text = {**OTHER, **ATLAS, **solaria.TEXT, **cindaria.TEXT}
+    text.update({f"dungeon.minesla.{name}": value for name, value in DUNGEON_NAMES.items()})
     for ore in ORES:
         text[f"block.minesla.{ore.id}_ore"] = (f"Minério de {ore.pt}", f"{ore.en} Ore")
         if ore in OVERWORLD:
@@ -489,13 +747,20 @@ def lang():
         text[f"school.minesla.{school.id}"] = (school.pt, school.en)
         for tier, pt, en in STAFF_TIERS:
             text[f"item.minesla.{tier}_{school.id}_staff"] = (f"Cajado de {school.pt} do {pt}", f"{en}'s {school.en} Staff")
-    for name, (pt, pt_lore, en, en_lore) in BOSS_TEXT.items():
+    for name, (pt, pt_lore, en, en_lore) in {**BOSS_TEXT, **KINGDOM_TEXT}.items():
         text[f"item.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}.lore"] = (pt_lore, en_lore)
     for name, (pt, en) in BOSS_NAMES.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
-    for name, (pt, en, _) in MOB_NAMES.items():
+    for piece, (pt, en) in PIECES.items():
+        text[f"item.minesla.nevaria_guard_{piece}"] = (f"{pt} da Guarda de Nevária", f"Nevaria Guard {en}")
+        text[f"item.minesla.trovalia_guard_{piece}"] = (f"{pt} da Guarda de Trovália", f"Trovalia Guard {en}")
+        text.update(solaria.guard_text(piece, pt, en))
+        text.update(cindaria.guard_text(piece, pt, en))
+        text[f"item.minesla.umbralia_guard_{piece}"] = (f"{'Capuz' if piece == 'helmet' else pt} da Guarda de Umbrália", f"Umbralia Guard {'Hood' if piece == 'helmet' else en}")
+        text.update(estelaria.guard_text(piece, pt, en))
+    for name, (pt, en, *_) in {**MOB_NAMES, **WILD}.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
     for prefix, table in (("spell", SPELLS), ("skill", SKILLS)):
@@ -516,8 +781,15 @@ if __name__ == "__main__":
     recipes()
     loot()
     dungeon_loot()
+    quest_dungeon_loot()
     mob_loot()
+    wild_loot()
+    wild_tags()
+    cindaria.tags(tag)
+    cindaria.spawns(write)
     structures()
     worldgen()
     tags()
     lang()
+    # Estelária
+    estelaria.spawns(write)

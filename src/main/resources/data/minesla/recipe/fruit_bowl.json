@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX",
+    " O"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:apple"
+    },
+    "O": {
+      "item": "minecraft:bowl"
+    }
+  },
+  "result": {
+    "id": "minesla:fruit_bowl",
+    "count": 1
+  }
+}

@@ -6,9 +6,20 @@
     "#minesla:weapon/dagger",
     "#minesla:weapon/katana",
     "#minesla:weapon/battle_axe",
+    "minesla:astral_rapier",
     "minesla:arcane_blade",
     "minesla:ritual_dagger",
     "minesla:void_fragment",
-    "minesla:astral_fang"
+    "minesla:astral_fang",
+    "minesla:frostfang",
+    "minesla:stormneedle",
+    "minesla:nightfang",
+    "minesla:solar_scimitar",
+    "minesla:unasked",
+    "minesla:noon_saber",
+    "minesla:last_secret",
+    "minesla:widow_fang",
+    "minesla:crimson_rapier",
+    "minesla:cinder_blade"
   ]
 }

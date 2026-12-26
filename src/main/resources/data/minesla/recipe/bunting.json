@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "YYY",
+    "XZX"
+  ],
+  "key": {
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "item": "minecraft:red_wool"
+    },
+    "Z": {
+      "item": "minecraft:yellow_wool"
+    }
+  },
+  "result": {
+    "id": "minesla:bunting",
+    "count": 8
+  }
+}

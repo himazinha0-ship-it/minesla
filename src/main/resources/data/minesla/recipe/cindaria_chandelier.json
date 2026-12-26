@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "TAT",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+    "A": {
+      "item": "minecraft:blackstone"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_chandelier",
+    "count": 1
+  }
+}

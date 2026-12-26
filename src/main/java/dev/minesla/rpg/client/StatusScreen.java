@@ -1,16 +1,16 @@
 package dev.minesla.rpg.client;
 
+import dev.minesla.rpg.artifact.ArtifactStat;
+import dev.minesla.rpg.network.OpenArtifactsPayload;
 import dev.minesla.rpg.network.SpendPointsPayload;
+import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.Stat;
 import dev.minesla.rpg.stats.StatService;
+import dev.minesla.rpg.client.kingdom.TitleScreen;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Tela de status: os pontos ficam pendentes até o jogador confirmar. */
 public final class StatusScreen extends Screen {
     private static final int WIDTH = 304;
-    private static final int HEIGHT = 208;
+    private static final int HEIGHT = 226;
     private static final int LEFT_COLUMN = 92;
     private static final int ROW_HEIGHT = 25;
     private static final int ROWS_TOP = 28;
@@ -48,6 +48,10 @@ public final class StatusScreen extends Screen {
                 Component.translatable("gui.minesla.confirm"), this::confirm, () -> pendingTotal() > 0));
         addRenderableWidget(new UiButton(left + WIDTH - 104, top + HEIGHT - 25, 96, 18,
                 Component.translatable("gui.minesla.undo"), pending::clear, () -> pendingTotal() > 0));
+        addRenderableWidget(new UiButton(left + 8, top + HEIGHT - 37, LEFT_COLUMN - 10, 14, Component.translatable("gui.minesla.titles"),
+                () -> minecraft.setScreen(new TitleScreen(this)), () -> true));
+        addRenderableWidget(new UiButton(left + 8, top + HEIGHT - 20, LEFT_COLUMN - 10, 14, Component.translatable("gui.minesla.artifacts"),
+                () -> PacketDistributor.sendToServer(new OpenArtifactsPayload()), () -> true));
     }
 
     private int rowY(Stat stat) {
@@ -104,6 +108,7 @@ public final class StatusScreen extends Screen {
         for (Stat stat : Stat.values()) {
             renderRow(graphics, stats, stat, mouseX, mouseY);
         }
+        renderCritical(graphics, mouseX, mouseY);
     }
 
     private void renderCharacter(GuiGraphics graphics, PlayerStats stats, int mouseX, int mouseY) {
@@ -120,8 +125,26 @@ public final class StatusScreen extends Screen {
                 : Component.literal(stats.xp() + " / " + PlayerStats.xpToNext(stats.level()) + " XP");
         graphics.drawCenteredString(font, xp, center, top + 151, Ui.TEXT_DIM);
         int free = remaining();
-        graphics.drawCenteredString(font, Component.translatable("gui.minesla.points"), center, top + 169, Ui.TEXT_DIM);
-        graphics.drawCenteredString(font, String.valueOf(free), center, top + 181, free > 0 ? Ui.GREEN : Ui.TEXT);
+        graphics.drawCenteredString(font, Component.translatable("gui.minesla.points"), center, top + 164, Ui.TEXT_DIM);
+        graphics.drawCenteredString(font, String.valueOf(free), center, top + 175, free > 0 ? Ui.GREEN : Ui.TEXT);
+    }
+
+    /** Só artefatos mudam o crítico, então ele não tem botões. */
+    private void renderCritical(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = left + LEFT_COLUMN + 6;
+        int y = top + ROWS_TOP + Stat.values().length * ROW_HEIGHT;
+        int right = left + WIDTH - 8;
+        boolean hovered = mouseX >= x && mouseX < right && mouseY >= y && mouseY < y + 16;
+        graphics.fill(x, y, right, y + 16, hovered ? Ui.PANEL_LIGHT : Ui.PANEL_DEEP);
+        Component chance = Component.translatable("gui.minesla.crit_chance",
+                ArtifactStat.number(minecraft.player.getAttributeValue(ModAttributes.CRIT_CHANCE) * 100));
+        Component damage = Component.translatable("gui.minesla.crit_damage",
+                ArtifactStat.number(minecraft.player.getAttributeValue(ModAttributes.CRIT_DAMAGE) * 100));
+        graphics.drawString(font, chance, x + 5, y + 4, Ui.GOLD);
+        graphics.drawString(font, damage, right - 5 - font.width(damage), y + 4, Ui.GOLD);
+        if (hovered) {
+            setTooltipForNextRenderPass(font.split(Component.translatable("gui.minesla.crit.desc"), 190));
+        }
     }
 
     private void renderRow(GuiGraphics graphics, PlayerStats stats, Stat stat, int mouseX, int mouseY) {
@@ -136,6 +159,11 @@ public final class StatusScreen extends Screen {
         int extra = pending(stat);
         String value = (points + extra) + "/" + Stat.MAX_POINTS;
         graphics.drawString(font, stat.displayName(), x + 23, y + 3, Ui.TEXT);
+        int honor = (int) Math.round(StatService.honor(minecraft.player, stat) * 100);
+        if (honor > 0) {
+            // O rank da guilda e o título em uso, por cima dos pontos.
+            graphics.drawString(font, "+" + honor + "%", x + 27 + font.width(stat.displayName()), y + 3, Ui.GREEN);
+        }
         graphics.drawString(font, value, rowRight - 4 - font.width(value), y + 3, extra > 0 ? Ui.GREEN : Ui.GOLD);
         graphics.drawString(font, stat.effect(points + extra), x + 23, y + 13, extra > 0 ? Ui.GREEN : Ui.TEXT_DIM);
         if (hovered) {
@@ -155,37 +183,5 @@ public final class StatusScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    private static final class UiButton extends AbstractButton {
-        private final Runnable action;
-        private final BooleanSupplier enabled;
-
-        private UiButton(int x, int y, int width, int height, Component label, Runnable action,
-                BooleanSupplier enabled) {
-            super(x, y, width, height, label);
-            this.action = action;
-            this.enabled = enabled;
-        }
-
-        @Override
-        public void onPress() {
-            action.run();
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            active = enabled.getAsBoolean();
-            boolean highlighted = active && isHoveredOrFocused();
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, highlighted ? Ui.GOLD_DARK : Ui.PANEL_LIGHT);
-            graphics.renderOutline(getX(), getY(), width, height, active ? Ui.GOLD : 0xFF4A4458);
-            graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(),
-                    getX() + width / 2, getY() + (height - 8) / 2, active ? Ui.TEXT : 0xFF6E687C);
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
-            defaultButtonNarrationText(output);
-        }
     }
 }

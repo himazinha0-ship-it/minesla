@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/crate_of_bread"},"facing=east":{"model":"minesla:block/decor/crate_of_bread","y":90},"facing=south":{"model":"minesla:block/decor/crate_of_bread","y":180},"facing=west":{"model":"minesla:block/decor/crate_of_bread","y":270}}}

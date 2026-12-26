@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WAW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:black_wool"
+    },
+    "A": {
+      "item": "minecraft:blackstone"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_runner",
+    "count": 6
+  }
+}

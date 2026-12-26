@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AFA",
+    "PPP"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:blackstone"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "P": {
+      "item": "minecraft:crimson_planks"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_flower_box",
+    "count": 2
+  }
+}

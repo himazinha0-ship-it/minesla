@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RAR",
+    "RXR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:quartz_bricks"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "X": {
+      "item": "minecraft:campfire"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_fireplace",
+    "count": 1
+  }
+}

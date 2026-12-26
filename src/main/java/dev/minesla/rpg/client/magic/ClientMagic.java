@@ -78,7 +78,7 @@ public final class ClientMagic {
         if (event.getEntity() == Minecraft.getInstance().player && event.getHand() == InteractionHand.MAIN_HAND
                 && event.getItemStack().getItem() instanceof StaffItem staff) {
             Spell spell = staff.selected(event.getItemStack());
-            if (!MagicService.canCast(event.getEntity(), spell) && ManaStatus.current(event.getEntity()) < spell.cost()) {
+            if (!MagicService.canCast(event.getEntity(), spell) && ManaStatus.current(event.getEntity()) < ManaStatus.cost(event.getEntity(), spell)) {
                 MagicHud.flashMana();
             }
         }
@@ -95,7 +95,7 @@ public final class ClientMagic {
     }
 
     public static void onBeam(BeamPayload payload) {
-        int life = payload.style() == BeamPayload.RAY ? 6 : payload.style() == BeamPayload.BOLT ? 7 : 10;
+        int life = payload.style() == BeamPayload.RAY ? 6 : payload.style() == BeamPayload.BREATH ? 5 : payload.style() == BeamPayload.BOLT ? 7 : 10;
         BEAMS.add(new Beam(payload, now(0), life, RandomSource.create().nextLong()));
         if (payload.style() == BeamPayload.STRIKE) {
             ClientCombat.shakeAt(payload.to(), 0.6F);
@@ -123,6 +123,10 @@ public final class ClientMagic {
             School school = beam.shape.school();
             switch (beam.shape.style()) {
                 case BeamPayload.RAY -> glow.ribbon(from, to, Vec3.ZERO, 0.16F + 0.1F * fade, school.color(), school.light(), fade);
+                case BeamPayload.BREATH -> {
+                    glow.ribbon(from, to, Vec3.ZERO, 0.9F, 0x6A18C8, school.color(), 0.5F * fade);
+                    glow.ribbon(from, to, Vec3.ZERO, 0.4F, school.color(), 0xFFFFFF, fade);
+                }
                 case BeamPayload.BOLT -> zigzag(glow, from, to, 0.09F, 0.35, fade, school, RandomSource.create(beam.seed), 1);
                 default -> zigzag(glow, from, to, 0.34F, 1.1, fade, school, RandomSource.create(beam.seed), 3);
             }

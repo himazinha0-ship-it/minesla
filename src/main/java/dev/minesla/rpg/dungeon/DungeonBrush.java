@@ -4,12 +4,12 @@ import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
@@ -25,6 +25,8 @@ final class DungeonBrush {
     private final BlockPos center;
     private final DungeonTheme theme;
     private final long seed;
+    /** Falso nas salas sem luta, que têm os mesmos móveis das outras, mas quase nunca um baú. */
+    boolean hasChests = true;
 
     DungeonBrush(WorldGenLevel level, BoundingBox box, BlockPos center, DungeonTheme theme, long seed) {
         this.level = level;
@@ -51,6 +53,12 @@ final class DungeonBrush {
                 level.scheduleTick(pos, state.getFluidState().getType(), 0);
             }
         }
+    }
+
+    /** O bloco que existe ali agora. Fora do pedaço que está sendo construído, é sempre ar. */
+    BlockState at(int x, int y, int z) {
+        BlockPos pos = center.offset(x, y, z);
+        return box.isInside(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
     }
 
     void set(int x, int y, int z, Block block) {
@@ -130,9 +138,23 @@ final class DungeonBrush {
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         long lootSeed = random.nextLong();
         BlockPos pos = center.offset(x, y, z);
-        if (box.isInside(pos)) {
-            set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
+        if (hasChests && box.isInside(pos)) {
+            set(x, y, z, DungeonChestBlock.of(theme, facing, false));
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(lootSeed), pos, theme.loot(treasure));
+        }
+    }
+
+    /** O baú da sala do boss: fica trancado, porque o que há nele aparece na tela depois da fuga. */
+    void lockedChest(int x, int y, int z) {
+        BlockPos pos = center.offset(x, y, z);
+        if (box.isInside(pos)) {
+            set(x, y, z, DungeonChestBlock.of(theme, Direction.WEST, true));
+            if (level.getBlockEntity(pos) instanceof DungeonChestBlock.Box chest) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString("Lock", "minesla:" + seed);
+                tag.putString("CustomName", "{\"translate\":\"container.minesla.boss_chest\"}");
+                chest.loadWithComponents(tag, level.registryAccess());
+            }
         }
     }
 

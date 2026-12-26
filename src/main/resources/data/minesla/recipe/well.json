@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "S S",
+    "XVX"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "minecraft:cobblestone"
+    },
+    "V": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "result": {
+    "id": "minesla:well",
+    "count": 1
+  }
+}

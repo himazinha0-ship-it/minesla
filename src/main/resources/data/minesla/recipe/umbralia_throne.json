@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "P": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "W": {
+      "item": "minecraft:purple_wool"
+    },
+    "R": {
+      "item": "minecraft:polished_deepslate"
+    }
+  },
+  "result": {
+    "id": "minesla:umbralia_throne",
+    "count": 1
+  }
+}

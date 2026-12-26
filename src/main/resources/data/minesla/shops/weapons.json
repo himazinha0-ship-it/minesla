@@ -1,0 +1,150 @@
+{
+  "sells": [
+    {
+      "item": "minesla:frostfang",
+      "count": 1,
+      "price": 400,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:glacier_halberd",
+      "count": 1,
+      "price": 520,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "price": 45,
+      "limit": 3
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 40,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "price": 60,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 16,
+      "price": 14,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1,
+      "price": 35,
+      "limit": 2
+    },
+    {
+      "item": "minesla:mithril_sword",
+      "count": 1,
+      "price": 220,
+      "limit": 1
+    },
+    {
+      "item": "minesla:mithril_battle_axe",
+      "count": 1,
+      "price": 240,
+      "limit": 1
+    },
+    {
+      "item": "minesla:stormneedle",
+      "count": 1,
+      "price": 410,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:lightning_spear",
+      "count": 1,
+      "price": 500,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:solar_scimitar",
+      "count": 1,
+      "price": 420,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:ember_glaive",
+      "count": 1,
+      "price": 540,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:umbral_scythe",
+      "count": 1,
+      "price": 520,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:nightfang",
+      "count": 1,
+      "price": 400,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:forge_hammer",
+      "count": 1,
+      "price": 560,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cinder_blade",
+      "count": 1,
+      "price": 430,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:eclipse_scythe",
+      "count": 1,
+      "price": 580,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:astral_rapier",
+      "count": 1,
+      "price": 450,
+      "limit": 1,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minesla:mithril_ingot",
+      "count": 1,
+      "price": 12,
+      "limit": 32
+    },
+    {
+      "item": "minesla:orichalcum_ingot",
+      "count": 1,
+      "price": 30,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " X ",
+    "PPP"
+  ],
+  "key": {
+    "X": {
+      "item": "minesla:silver_cheese"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "minesla:cheese_board",
+    "count": 1
+  }
+}

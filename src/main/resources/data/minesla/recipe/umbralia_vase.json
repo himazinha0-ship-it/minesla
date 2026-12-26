@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RFR",
+    " A "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:polished_deepslate"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "minesla:umbralia_vase",
+    "count": 2
+  }
+}

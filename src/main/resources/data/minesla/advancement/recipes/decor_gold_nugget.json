@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:gold_nugget"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:solaria_chair",
+      "minesla:solaria_stool",
+      "minesla:solaria_bench",
+      "minesla:solaria_armchair",
+      "minesla:solaria_table",
+      "minesla:solaria_counter",
+      "minesla:solaria_counter_gate",
+      "minesla:solaria_bookcase",
+      "minesla:solaria_runner",
+      "minesla:solaria_standard",
+      "minesla:solaria_chandelier",
+      "minesla:solaria_candelabra",
+      "minesla:solaria_vase",
+      "minesla:solaria_fence",
+      "minesla:price_sign",
+      "minesla:coin_pile"
+    ]
+  }
+}

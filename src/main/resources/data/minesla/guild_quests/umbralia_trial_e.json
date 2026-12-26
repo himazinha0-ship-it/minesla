@@ -1,0 +1,12 @@
+{
+  "country": "umbralia",
+  "rank": "E",
+  "type": "trial",
+  "minutes": 5,
+  "foes": [
+    {
+      "entity": "minesla:fungal_zombie",
+      "count": 6
+    }
+  ]
+}

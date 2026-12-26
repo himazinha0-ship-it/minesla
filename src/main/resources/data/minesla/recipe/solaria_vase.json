@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RFR",
+    " A "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:cut_sandstone"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "A": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_vase",
+    "count": 2
+  }
+}

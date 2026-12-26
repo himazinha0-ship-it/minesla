@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/cheese_board"},"facing=east":{"model":"minesla:block/decor/cheese_board","y":90},"facing=south":{"model":"minesla:block/decor/cheese_board","y":180},"facing=west":{"model":"minesla:block/decor/cheese_board","y":270}}}

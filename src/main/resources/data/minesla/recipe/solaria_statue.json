@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:gold_nugget"
+    },
+    "R": {
+      "item": "minecraft:cut_sandstone"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_statue",
+    "count": 1
+  }
+}

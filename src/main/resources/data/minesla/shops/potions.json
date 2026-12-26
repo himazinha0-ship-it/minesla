@@ -1,0 +1,80 @@
+{
+  "sells": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 4,
+      "price": 5,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:experience_bottle",
+      "count": 1,
+      "price": 15,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1,
+      "price": 90,
+      "limit": 3
+    },
+    {
+      "item": "minecraft:milk_bucket",
+      "count": 1,
+      "price": 20,
+      "limit": 4
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 1,
+      "price": 10,
+      "limit": 8
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "count": 1,
+      "price": 120,
+      "limit": 3,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:nether_wart",
+      "count": 8,
+      "price": 10,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 2,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 8,
+      "price": 8,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1,
+      "price": 25,
+      "limit": 8
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 4,
+      "price": 4,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:glow_ink_sac",
+      "count": 2,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
+    }
+  ]
+}

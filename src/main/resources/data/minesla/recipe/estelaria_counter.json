@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "PAP",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:quartz_pillar"
+    },
+    "P": {
+      "item": "minecraft:birch_planks"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_counter",
+    "count": 4
+  }
+}

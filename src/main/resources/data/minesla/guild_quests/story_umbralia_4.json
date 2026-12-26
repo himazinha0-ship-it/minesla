@@ -1,0 +1,22 @@
+{
+  "country": "umbralia",
+  "rank": "C",
+  "coins": 350,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:marsh_witch",
+      "count": 2
+    },
+    {
+      "entity": "minesla:bandit",
+      "count": 5
+    },
+    {
+      "entity": "minesla:bandit",
+      "count": 1,
+      "boost": 3
+    }
+  ],
+  "story": 4
+}

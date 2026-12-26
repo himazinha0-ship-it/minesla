@@ -1,10 +1,33 @@
 package dev.minesla.rpg;
 
+import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.CombatEvents;
+import dev.minesla.rpg.combat.Criticals;
+import dev.minesla.rpg.combat.DamageReport;
+import dev.minesla.rpg.combat.DuelRules;
+import dev.minesla.rpg.command.MineslaCommands;
+import dev.minesla.rpg.decor.DecorBlocks;
+import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.dungeon.Arenas;
+import dev.minesla.rpg.dungeon.quest.Escape;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
+import dev.minesla.rpg.enchant.EnchantBooks;
+import dev.minesla.rpg.enchant.EnchantCombat;
+import dev.minesla.rpg.enchant.EnchantSurvival;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
-import dev.minesla.rpg.command.MineslaCommands;
+import dev.minesla.rpg.gear.SetPowerEvents;
+import dev.minesla.rpg.finale.LastBattle;
+import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.adventure.Adventures;
+import dev.minesla.rpg.kingdom.atlas.AtlasService;
+import dev.minesla.rpg.kingdom.court.RoyalScenes;
+import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.gateway.GateScenes;
+import dev.minesla.rpg.kingdom.gateway.Watch;
+import dev.minesla.rpg.kingdom.guild.Challenge;
+import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -31,15 +54,19 @@ public final class Minesla {
     public static final String MOD_ID = "minesla";
 
     public Minesla(IEventBus modBus, ModContainer container) {
+        ModAttributes.liftHealthLimit();
         ModAttributes.register(modBus);
         ModAttachments.register(modBus);
         ModComponents.register(modBus);
         ModBlocks.register(modBus);
+        DecorBlocks.register(modBus);
+        DungeonChestBlock.register(modBus);
         ModItems.register(modBus);
         ModMenus.register(modBus);
         ModEntities.register(modBus);
         ModEffects.register(modBus);
         ModStructures.register(modBus);
+        EnchantBooks.register(modBus);
         ModGameRules.register();
         modBus.addListener(ModDataMaps::register);
         modBus.addListener(ModNetwork::register);
@@ -48,9 +75,30 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(StatEvents.class);
         NeoForge.EVENT_BUS.register(SpeedService.class);
         NeoForge.EVENT_BUS.register(CombatEvents.class);
+        NeoForge.EVENT_BUS.register(Criticals.class);
+        NeoForge.EVENT_BUS.register(SetPowers.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
+        NeoForge.EVENT_BUS.register(SetPowerEvents.class);
+        NeoForge.EVENT_BUS.register(EnchantCombat.class);
+        NeoForge.EVENT_BUS.register(EnchantSurvival.class);
+        NeoForge.EVENT_BUS.register(DuelRules.class);
+        NeoForge.EVENT_BUS.register(DamageReport.class);
+        NeoForge.EVENT_BUS.register(DecorBlocks.class);
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
+        NeoForge.EVENT_BUS.register(KingdomEvents.class);
+        NeoForge.EVENT_BUS.register(QuestScenes.class);
+        NeoForge.EVENT_BUS.register(Challenge.class);
+        NeoForge.EVENT_BUS.register(Reputation.class);
+        NeoForge.EVENT_BUS.register(Adventures.class);
+        NeoForge.EVENT_BUS.register(RoyalScenes.class);
+        NeoForge.EVENT_BUS.register(Watch.class);
+        NeoForge.EVENT_BUS.register(GateScenes.class);
+        NeoForge.EVENT_BUS.register(Travel.class);
+        NeoForge.EVENT_BUS.register(QuestDungeons.class);
+        NeoForge.EVENT_BUS.register(Escape.class);
+        NeoForge.EVENT_BUS.register(LastBattle.class);
+        NeoForge.EVENT_BUS.register(AtlasService.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

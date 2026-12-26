@@ -3,6 +3,7 @@ package dev.minesla.rpg.boss;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.TerrainBreaker;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.entity.BossShot;
 import dev.minesla.rpg.entity.Hazard;
 import dev.minesla.rpg.magic.MagicService;
@@ -67,12 +68,18 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private static final int ROAR_TICKS = 40;
     private static final int DEATH_TICKS = 50;
     private static final double SIGHT = 48;
-    /** Um jogador no nível máximo bate cerca de 6 vezes mais forte, e o boss divide o dano na mesma medida. */
-    private static final float TOUGHNESS_AT_MAX_LEVEL = 5;
-    private static final float DAMAGE_AT_MAX_LEVEL = 3;
+    /** Pontos, rank, títulos e armadura se multiplicam, e o boss divide o dano para a luta não acabar em poucos golpes. */
+    private static final float TOUGHNESS_AT_MAX_LEVEL = 7;
+    /**
+     * Cinco lendários bons quase triplicam o dano, e uma arma toda encantada soma mais metade. Só pesa perto do nível máximo, onde eles
+     * aparecem: no 180, são menos de 20% a mais de luta.
+     */
+    private static final float ARTIFACT_TOUGHNESS = 20;
+    private static final double ARTIFACT_CURVE = 6;
+    /** O dano cresce mais depressa que o nível, porque a Defesa, a armadura e a vida do jogador se multiplicam entre si. */
+    private static final float DAMAGE_AT_MAX_LEVEL = 25;
+    private static final double DAMAGE_CURVE = 1.5;
     private static final float TOUGHNESS_PER_EXTRA_PLAYER = 0.5F;
-    /** Nenhum golpe tira mais que esta parte da vida. */
-    private static final float HIT_CAP = 0.08F;
 
     private final BossKind kind;
     private final ServerBossEvent bar;
@@ -150,7 +157,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     }
 
     /** Jogadores que estão participando da luta. */
-    List<ServerPlayer> fighters() {
+    public List<ServerPlayer> fighters() {
         return ((ServerLevel) level()).getPlayers(player -> player.isAlive() && player.canBeSeenAsEnemy()
                 && (arena == null ? player.distanceTo(this) < SIGHT : inArena(player.position())));
     }
@@ -285,7 +292,11 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     protected void approach(LivingEntity target) {
         turnTo(target.position(), 12);
         double distance = distanceTo(target) - getBbWidth() / 2;
-        double wanted = kind == BossKind.CORRUPTED_ARCHMAGE ? 9 : 2.6;
+        double wanted = switch (kind) {
+            case CORRUPTED_ARCHMAGE -> 9;
+            case ABYSSAL_PRIEST -> 6;
+            default -> 2.6;
+        };
         if (distance > wanted) {
             Vec3 before = new Vec3(xo, yo, zo);
             getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), phase() == 2 || rage > 0 ? 1.25 : 1);
@@ -379,13 +390,18 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         }
     }
 
+    /** @param level de 0 a 1, como em {@link Foes#levelOf} */
+    public static float damageScale(float level) {
+        return 1 + DAMAGE_AT_MAX_LEVEL * (float) Math.pow(level, DAMAGE_CURVE);
+    }
+
     /** Aplica o dano ajustado ao nível do alvo. */
     @Override
     public boolean strike(Entity direct, LivingEntity target, float amount) {
         if (!inArena(target.position())) {
             return false;
         }
-        float scaled = target instanceof Player player ? amount * (1 + DAMAGE_AT_MAX_LEVEL * Foes.levelOf(player)) : amount;
+        float scaled = target instanceof Player player ? amount * damageScale(Foes.levelOf(player)) : amount;
         DamageSource source = direct == this ? damageSources().mobAttack(this)
                 : new DamageSource(registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                         .getHolderOrThrow(MagicService.SPELL_DAMAGE), direct, this);
@@ -454,8 +470,17 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         // Venenos não dizem de quem vieram: valem pelo jogador mais forte da luta.
         float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
                 : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level);
-        return super.hurt(source, Math.min(amount / toughness, getMaxHealth() * HIT_CAP));
+        return super.hurt(source, amount / toughness(level, fighters.size()));
+    }
+
+    /**
+     * Por quanto o dano recebido é dividido.
+     *
+     * @param level de 0 a 1, como em {@link Foes#levelOf}
+     */
+    public static float toughness(float level, int fighters) {
+        return (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level
+                + ARTIFACT_TOUGHNESS * (float) Math.pow(level, ARTIFACT_CURVE));
     }
 
     @Override
@@ -479,6 +504,14 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             if (altar != null && level.getBlockEntity(altar) instanceof AltarBlockEntity block) {
                 block.bossDefeated();
             }
+        }
+    }
+
+    /** Nas dungeons de missão nada cai no chão: o saque aparece na tela depois da fuga. */
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        if (altar == null || !kind.isQuest() || !QuestDungeons.victory(level, this, altar, source)) {
+            super.dropAllDeathLoot(level, source);
         }
     }
 
@@ -573,6 +606,16 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             case ASH_PRIESTESS -> SoundEvents.BLAZE_HURT;
             case VOID_GUARDIAN -> SoundEvents.WARDEN_HURT;
             case ASTRAL_SERPENT -> SoundEvents.ENDER_DRAGON_HURT;
+            case RUSTED_FOREMAN, IRON_GENERAL, ETERNAL_CLOCKMAKER -> SoundEvents.IRON_GOLEM_HURT;
+            case GOBLIN_KING -> SoundEvents.PIGLIN_BRUTE_HURT;
+            case FUNGAL_MATRON -> SoundEvents.WITCH_HURT;
+            case HEADLESS_EXECUTIONER -> SoundEvents.ZOMBIE_VILLAGER_HURT;
+            case FROST_KNIGHT -> SoundEvents.STRAY_HURT;
+            case SILK_WEAVER -> SoundEvents.SPIDER_HURT;
+            case ABYSSAL_PRIEST -> SoundEvents.ELDER_GUARDIAN_HURT_LAND;
+            case THUNDER_HERALD -> SoundEvents.BREEZE_HURT;
+            case CRIMSON_COUNT -> SoundEvents.EVOKER_HURT;
+            case ECLIPSE_SERAPH -> SoundEvents.WARDEN_HURT;
         };
     }
 
@@ -592,7 +635,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             if (boss.entityData.get(INTRO)) {
                 return state.setAndContinue(RawAnimation.begin().thenPlay("spawn"));
             }
-            String loop = boss.kind == BossKind.CORRUPTED_ARCHMAGE ? "float"
+            String loop = boss.kind.floats() ? "float"
                     : boss.walkAnimation.speed() > 0.08F ? "walk" : "idle";
             return state.setAndContinue(RawAnimation.begin().thenLoop(loop));
         });

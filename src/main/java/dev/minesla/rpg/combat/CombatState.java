@@ -16,7 +16,27 @@ public final class CombatState {
     int offhandAttackAt = NEVER;
     /** Verdadeiro enquanto o golpe da mão secundária está sendo aplicado. */
     boolean offhandAttacking;
+    /** O próximo acerto será crítico. */
+    boolean forcedCritical;
+    /** Se o último acerto foi crítico. */
+    boolean critical;
     @Nullable SkillCast cast;
+    /** A repetição de uma magia, do encantamento Eco. */
+    @Nullable SkillCast echo;
+    int echoAt;
+
+    private int hits;
+    private int spells;
+
+    /** @return se este é o terceiro golpe seguido */
+    public boolean countHit() {
+        return ++hits % 3 == 0;
+    }
+
+    /** @return se esta é a terceira magia seguida */
+    public boolean countSpell() {
+        return ++spells % 3 == 0;
+    }
 
     boolean busy(Player player) {
         return player.tickCount < busyUntil;

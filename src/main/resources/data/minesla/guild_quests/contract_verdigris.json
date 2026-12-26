@@ -1,0 +1,15 @@
+{
+  "country": "trovalia",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:broken_copper_golem",
+      "count": 1,
+      "boost": 4
+    }
+  ],
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

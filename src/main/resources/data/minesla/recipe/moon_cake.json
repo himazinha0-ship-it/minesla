@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "WEW"
+  ],
+  "key": {
+    "F": {
+      "item": "minesla:star_fruit"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    },
+    "E": {
+      "item": "minecraft:egg"
+    }
+  },
+  "result": {
+    "id": "minesla:moon_cake",
+    "count": 2
+  }
+}

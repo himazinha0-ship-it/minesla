@@ -1,0 +1,15 @@
+{
+  "country": "solaria",
+  "rank": "D",
+  "type": "rescue",
+  "foes": [
+    {
+      "entity": "minesla:mummified_zombie",
+      "count": 2
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 2
+    }
+  ]
+}

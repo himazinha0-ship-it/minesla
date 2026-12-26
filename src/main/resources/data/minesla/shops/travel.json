@@ -1,0 +1,149 @@
+{
+  "sells": [
+    {
+      "item": "minesla:traveler_atlas",
+      "count": 1,
+      "price": 60,
+      "limit": 1
+    },
+    {
+      "item": "minesla:leather_backpack",
+      "count": 1,
+      "price": 120,
+      "limit": 1
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1,
+      "price": 20,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1,
+      "price": 25,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:saddle",
+      "count": 1,
+      "price": 60,
+      "limit": 1
+    },
+    {
+      "item": "minecraft:lead",
+      "count": 1,
+      "price": 10,
+      "limit": 4
+    },
+    {
+      "item": "minecraft:spruce_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:white_bed",
+      "count": 1,
+      "price": 18,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 16,
+      "price": 8,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:birch_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:acacia_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:dark_oak_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:respawn_anchor",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 4,
+      "price": 28,
+      "limit": 8,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus_on_a_stick",
+      "count": 1,
+      "price": 30,
+      "limit": 2,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1,
+      "price": 3200,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 8,
+      "price": 24,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:wind_charge",
+      "count": 8,
+      "price": 26,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:ender_chest",
+      "count": 1,
+      "price": 160,
+      "limit": 1,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:paper",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1,
+      "price": 8,
+      "limit": 8
+    }
+  ]
+}

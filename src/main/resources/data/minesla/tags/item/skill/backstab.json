@@ -1,5 +1,8 @@
 {
   "values": [
-    "#minesla:weapon/dagger"
+    "#minesla:weapon/dagger",
+    "minesla:widow_fang",
+    "minesla:last_secret",
+    "minesla:nightfang"
   ]
 }

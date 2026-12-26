@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AFA",
+    "PPP"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "P": {
+      "item": "minecraft:birch_planks"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_flower_box",
+    "count": 2
+  }
+}

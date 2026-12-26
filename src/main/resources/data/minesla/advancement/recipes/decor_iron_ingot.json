@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:nevaria_wall_lantern",
+      "minesla:trovalia_wall_lantern",
+      "minesla:solaria_wall_lantern",
+      "minesla:umbralia_wall_lantern",
+      "minesla:cindaria_wall_lantern",
+      "minesla:estelaria_wall_lantern",
+      "minesla:cart"
+    ]
+  }
+}
