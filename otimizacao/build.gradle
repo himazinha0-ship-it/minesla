@@ -16,7 +16,9 @@ sourceSets {
     // Medições: um mod separado que nunca entra no .jar distribuído.
     medidas {
         compileClasspath += main.output
-        runtimeClasspath += main.output
+        if (!project.hasProperty('semMod')) {
+            runtimeClasspath += main.output
+        }
     }
 }
 
@@ -48,7 +50,14 @@ neoForge {
         medir {
             client()
             gameDirectory = file(project.findProperty('pasta') ?: 'runs/medir')
-            jvmArguments.addAll('-Xmx2G')
+            // Sem -Pzgc, as mesmas opções que o launcher do Minecraft usa por padrão.
+            jvmArguments.add("-Xmx${project.findProperty('ram') ?: '2G'}")
+            if (project.hasProperty('zgc')) {
+                jvmArguments.addAll('-XX:+UseZGC', '-XX:+ZGenerational')
+            } else {
+                jvmArguments.addAll('-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:G1NewSizePercent=20',
+                        '-XX:G1ReservePercent=20', '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M')
+            }
             if (project.hasProperty('jfr')) {
                 jvmArguments.addAll("-XX:StartFlightRecording=filename=${file(project.findProperty('jfr'))},settings=profile", '-XX:FlightRecorderOptions=stackdepth=128')
             }
@@ -59,6 +68,10 @@ neoForge {
             systemProperty 'minesla_leve.medir', project.findProperty('roteiro') ?: 'quadros'
             systemProperty 'minesla_leve.semMemoria', project.hasProperty('semMemoria').toString()
             programArguments.addAll('--width', '640', '--height', '360')
+            // Com -PsemMod, o mod não pode nem estar no caminho das classes: o NeoForge o acharia ali.
+            if (project.hasProperty('semMod')) {
+                sourceSet = sourceSets.medidas
+            }
             loadedMods = project.hasProperty('semMod') ? [mods.minesla_leve_medidas] : [mods.minesla_leve, mods.minesla_leve_medidas]
         }
     }

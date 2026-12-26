@@ -102,6 +102,7 @@ final class Roteiro {
         }
         if (jogo.player != null) {
             Cenas.Particulas.tick(jogo);
+            Cenas.voar(jogo);
         }
         if (jogo.player == null || jogo.getOverlay() != null || espera-- > 0 || PASSOS.isEmpty()) {
             return;

@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
+import net.neoforged.fml.ModList;
 
 /** Cenas iguais em toda execução. Cada uma é medida com a melhoria desligada e ligada, em rodadas alternadas. */
 final class Cenas {
@@ -67,6 +68,9 @@ final class Cenas {
             }
             passo(0, Conferencia::relatorio);
         }
+        if (roteiro.equals("quedas")) {
+            quedas();
+        }
         if (roteiro.equals("telas")) {
             Telas.montar();
         }
@@ -82,6 +86,49 @@ final class Cenas {
                     });
                 }
             }
+        }
+    }
+
+    /** Como se joga: FPS limitado a 60, um voo de 1 minuto por terreno que ainda não existe e depois 300 mobs por perto. */
+    private static void quedas() {
+        passo(0, () -> {
+            Minecraft.getInstance().options.framerateLimit().set(60);
+            if (ModList.get().isLoaded("minesla_leve")) {
+                Ajuste.LIGADO.aplicar();
+            }
+        });
+        comando(1, "gamemode spectator");
+        comando(1, "tp @s -402 140 -61 -90 20");
+        passo(200, () -> {
+            Tempos.etapa("voo por terreno novo");
+            voando = true;
+        });
+        passo(1200, () -> {
+            voando = false;
+            Tempos.etapa(null);
+            System.out.println("[conta] voou ate x " + Minecraft.getInstance().player.getX());
+        });
+        comando(1, "gamemode creative");
+        comando(1, "tp @s -400 200 -60 0 10");
+        comando(100, "gamerule maxEntityCramming 0");
+        comando(1, "fill -430 199 -70 -370 199 -10 grass_block");
+        comando(1, "time set midnight");
+        String[] tipos = {"zombie", "cow", "sheep", "skeleton", "pig", "villager"};
+        for (int i = 0; i < 300; i++) {
+            comando(i % 10 == 0 ? 1 : 0, "summon " + tipos[i % 6] + " " + (-428 + i % 30 * 1.9) + " 200 " + (-55 + i / 30 * 4)
+                    + " {Silent:1b,PersistenceRequired:1b}");
+        }
+        passo(100, () -> Tempos.etapa("300 mobs por perto"));
+        passo(300, () -> Tempos.etapa(null));
+        passo(5, () -> Roteiro.memoria("no fim"));
+    }
+
+    private static boolean voando;
+
+    /** 12 blocos por segundo, um pouco mais rápido que a cavalo. */
+    static void voar(Minecraft jogo) {
+        if (voando) {
+            jogo.player.setPos(jogo.player.getX() + 0.6, 140, -61);
         }
     }
 

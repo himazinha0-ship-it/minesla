@@ -9,7 +9,9 @@ O nome é provisório. Textos para o jogador e documentação são em português
 - `./gradlew build`: compila. O jar sai em `build/libs/`.
 - `./gradlew runMedir`: abre o jogo, monta cenas de semente fixa, mede com as melhorias desligadas e ligadas e fecha.
   Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente. As linhas `[medida]`, `[conta]` e `[memoria]` trazem o resultado.
-  - `-Proteiro=quadros` (padrão), `perfis`, `folhas`, `memoria`, `telas` (fotos das telas) ou `conferir` (compara a imagem com e sem o mod).
+  - `-Proteiro=quadros` (padrão), `perfis`, `folhas`, `memoria`, `telas` (fotos das telas), `conferir` (compara a imagem com e sem o mod)
+    ou `quedas` (voa por terreno novo a 60 FPS e conta os quadros lentos e as pausas de limpeza de memória, nas linhas `[quedas]`).
+  - `-Pram=6G` muda a memória do jogo (padrão 2 GB); `-Pzgc` troca a limpeza de memória padrão do launcher (G1) pela ZGC.
   - `-PsemDesenho` tira o desenho por software da conta, e sobra só o custo do processador. Exige `earlyWindowControl = false` em
     `config/fml.toml` da pasta do jogo.
   - `-PsemMod` roda sem o mod; `-PsemMemoria` desliga só a economia de memória; `-Pjfr=arquivo.jfr` grava um perfil do Java.
@@ -30,3 +32,8 @@ O nome é provisório. Textos para o jogador e documentação são em português
 - **Perfis** mudam opções de vídeo do próprio jogo, e só quando o jogador clica.
 - `Ajustes` guarda uma cópia das opções em campos estáticos, porque são lidas a cada quadro.
 - `src/medidas` é um mod separado que não entra no jar.
+- **Quedas de FPS** (roteiro `quedas`, 6 GB, Leve + Sodium + Lithium + FerriteCore + RPG 0.5.0, duas vezes cada): com a G1, 58 e 55 quadros
+  acima de 25 ms em um minuto e pausas de até 37 ms; com a ZGC, 14 e 8, e pausas de até 1 ms. É opção do Java no launcher, um mod não a muda.
+  O preço é mais memória (380 para 620 MB em uso) e ticks mais lentos com 300 mobs (9 para 12 ms, o limite é 50).
+- O Lithium baixou o tick com 300 mobs de 12,8 para 9,2 ms. O FerriteCore baixou a memória de 423 para 373 a 385 MB. Nenhum dos dois mudou
+  o número de quadros lentos.
