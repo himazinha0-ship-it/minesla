@@ -877,6 +877,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Duas | 20,5 | 1,35 | +2 | Vazionita |
 | Fragmento do Vazio | Uma | 20,5 | 1,4 | +0,5 | Vazionita |
 | Presa Astral | Uma | 14 | 2,6 | -0,25 | Astralita |
+| Crepúsculo do Dragão | Duas | 38 | 1,2 | +1,5 | Vazionita |
 
 | Arma | Habilidade | Energia | Recarga | Efeito |
 | --- | --- | --- | --- | --- |
@@ -889,6 +890,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Além do Horizonte | 45 | 9 s | 170% e leva você até onde a lança cair |
 | Fragmento do Vazio | Rasgo no Ar | 50 | 11 s | 120% e uma fenda que suga por 3 s |
 | Presa Astral | Bote Estelar | 40 | 6 s | Seis golpes de 45% e veneno de luz por 5 s |
+| Crepúsculo do Dragão | Sopro do Vazio | 60 | 13 s | Um sopro de 20 blocos que segue a mira e atravessa todos, com 6 acertos de 62% |
 
 O Olho do Arquimago também é um cajado do Vazio com as 6 magias e 300% de poder, mais que qualquer cajado feito. As Presas Astrais vêm em par: use uma em cada mão.
 
@@ -1090,6 +1092,7 @@ Você guarda todos os títulos que ganhar e usa **até 2 ao mesmo tempo**. Os b�
 | Inimigo Público | Ser procurado em 3 reinos | +30% de Destreza |
 | Protetor das Caravanas | Salvar 10 caravanas | +30% de Vigor |
 | Senhor das Dungeons | Vencer os 6 bosses | +45% em todos os status, menos Defesa, e +2 corações |
+| Herói dos Seis Reinos | Vencer o [Dragão do Vazio](#a-batalha-final) | +30% em todos os status, menos Defesa, e +4 corações |
 
 Quem fica procurado em um reino perde os títulos dele. **Inimigo Público** é diferente: depois de ganho, fica para sempre, mesmo que todos perdoem você.
 
@@ -1188,6 +1191,53 @@ A partir do dia 14, a cada 7 dias do jogo há 15% de chance de dois vizinhos bri
 - **Paz:** quem é Lorde de um dos dois pode pedir ao governante uma carta de paz e levá-la ao outro trono. Paga 500 Coroas e 60 de reputação em cada país.
 
 Quem luta do lado vencedor ganha 600 Coroas e 40 de reputação; do lado que perdeu, 200 e 25. Cada soldado inimigo vencido vale mais 15 Coroas, até 30. O vencedor fica com a bandeira do posto e cobra 10% menos por 10 dias; quem perdeu cobra 10% mais e oferece missões de reconstrução.
+
+### Festivais
+
+A cada 10 dias do jogo, um dos seis reinos passa o dia em festa, em rodízio: Nevária, Trovália, Solária, Umbrália, Cindária e Estelária. O primeiro é no dia 10. O chat avisa quando começa, e o Atlas marca o próximo. Um reino em guerra não festeja.
+
+A festa fica na praça central da capital, com barracas, banda, moradores dançando e o **mestre da festa**, que explica o jogo do dia. Os preços daquele reino caem uns 15%, dentro do limite de sempre.
+
+| Reino | Comida da festa (10 minutos) | Jogo | Prêmio |
+| --- | --- | --- | --- |
+| Nevária | Fondue do Inverno: +15% de resistência | Acertar 8 bonecos com bolas de neve em 45 s | Globo de Neve |
+| Trovália | Rosca Relâmpago: +15% de energia | Bater no gongo quando a faísca passar da faixa dourada, 5 vezes em 40 s | Catavento do Trovão |
+| Solária | Bolo do Sol: +15% de dano | Atravessar 14 argolas, na ordem, em 45 s | Relógio de Sol |
+| Umbrália | Maçã Enfeitiçada: +15% de mana | Apanhar 12 vaga-lumes em 45 s | Pote de Vaga-lumes |
+| Cindária | Bolo Vulcão: menos 45% de dano de fogo e lava | Ficar 30 s no círculo, com no máximo 2 brasas tocando em você | Vulcão em Miniatura |
+| Estelária | Taça da Galáxia: queda lenta | Repetir a ordem das estrelas por 4 rodadas | Esfera das Estrelas |
+
+Toda comida de festa também cura por 10 segundos. O prêmio é um bloco decorativo, mais 150 Coroas e 10 de reputação, uma vez por festival. Depois disso, dá para jogar de novo por diversão.
+
+### A batalha final
+
+O último desafio do mod é o **Dragão do Vazio**. Nenhum reino o vence sozinho, então primeiro você junta os seis governantes.
+
+1. Fale com o **Rei Orin**, em Estelária, e pergunte sobre a escuridão.
+2. Fale com a **Rainha Rubra**, em Cindária.
+3. Fale com **Isolda, Bastião, Azir e Morgana**, na ordem que quiser.
+4. Volte a Orin.
+
+Cada um só aceita se você for **Amigo** do reino dele (100 de reputação) e se ele não estiver em guerra. Quem ainda não conhece você oferece uma missão ali mesmo. Se houver guerra, enquanto você junta os reis pode pedir a carta de paz mesmo sem ser Lorde. Depois que os seis aceitam, nenhuma guerra nova começa até o dragão cair. O Atlas marca, em roxo, as capitais que faltam.
+
+Quando Orin abre o portal, todos os jogadores a até 24 blocos dele vão juntos. **Prepare-se antes:** é a luta mais difícil do mod, pensada para nível alto, com as melhores armas e armaduras.
+
+O dragão tem 14.000 de vida e quatro etapas, cada uma com golpes novos. Ele alterna entre voar e pousar. A mordida, a patada e a cauda podem ser aparadas.
+
+| Governante | Como ajuda na arena |
+| --- | --- |
+| Isolda | Escudos de gelo contra sopros e explosões. Quando ela avisar, corra para um deles: só o escudo salva do maior golpe da última etapa |
+| Bastião | Um raio derruba o dragão se ele voar por muito tempo |
+| Azir | Queima o dragão no chão, e ele recebe 25% mais dano por 15 s |
+| Morgana | Um círculo que cura e limpa efeitos ruins, quando alguém está com pouca vida |
+| Rubra | Um chamado que dá +25% de dano por 15 s |
+| Orin | Dois portais curtos, para chegar às costas do dragão. Também devolve quem cai da ilha, com 15% da vida a menos |
+
+Lutam ainda 60 soldados, 10 de cada reino, 2 de cada por vez. Eles podem morrer; os reis só se ajoelham por um tempo.
+
+**Se você cair,** não perde itens nem XP. Quando todos caem, a batalha acaba, e dá para tentar de novo no dia seguinte do jogo.
+
+**A primeira vitória** dá o [Crepúsculo do Dragão](#armas-dos-bosses), o título Herói dos Seis Reinos, 5.000 Coroas, 20.000 de XP, 60 de reputação em cada reino e artefatos de rank S. As seguintes, uma por dia, dão 1.500 Coroas, 6.000 de XP, 10 de reputação e artefatos. O Herói também entra em Estelária sem outros títulos, a menos que seja procurado lá.
 
 ### Quadro de notícias
 
@@ -1485,6 +1535,13 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla guerra comecar <0 a 3>` | Começa uma guerra por aquele posto |
 | `/minesla guerra batalha` | Faz a próxima batalha começar agora |
 | `/minesla guerra parar` | Acaba com a guerra, sem vencedor |
+| `/minesla festival <reino>` | Marca o festival daquele reino para hoje e leva você até lá |
+| `/minesla batalha unir` | Faz os seis governantes aceitarem |
+| `/minesla batalha trono` | Leva você até o trono de Orin |
+| `/minesla batalha arena` | Começa a batalha final na hora, só com você |
+| `/minesla batalha etapa <1 a 4>` | Pula para uma etapa da luta |
+| `/minesla batalha vencer` | Derruba o dragão |
+| `/minesla batalha parar` | Acaba com a batalha e traz todos de volta |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).

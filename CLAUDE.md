@@ -7,7 +7,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 
 - `./gradlew build`: compila. O jar sai em `build/libs/`.
 - `./gradlew runClient`: abre o jogo com o mod.
-- `./gradlew runGameTestServer`: roda os testes automáticos dentro do jogo e fecha.
+- `./gradlew runGameTestServer`: roda os testes automáticos dentro do jogo e fecha. `"-Ptestes=<regex>"` roda só os que combinam com o nome.
 - `./gradlew runSmokeClient`: abre o jogo, cria um mundo, passa pelas telas e salva imagens em
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
@@ -17,6 +17,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
   `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália; `estelaria` (e `:mobs`, `:golpes`, `:itens`), os de Estelária.
   `-Proteiro=cindaria` (ou `:fila`, `:lava`, `:golpes`, `:itens`), os de Cindária.
+  `-Proteiro=batalha:golpes` (ou `:cenas`, `:luta`, `:arma`), a batalha final; `reino:festival` (ou `:jogos`, `:<país>`), os festivais.
   `-Proteiro=missao` (ou `missao:<tema>`, `missao:fuga:<tema>`), as dungeons das missões; `bosses:missao`, os 12 bosses e armas delas.
   `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses; `dano`, os números de dano e o texto dos conjuntos. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons` (ou `dungeons:infernal_forge`), as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
@@ -196,6 +197,15 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Guerras:** `Wars` decide tudo no servidor, com ou sem jogador; `Battle` só existe com alguém a 96 blocos do posto e não é salva. `Market.setMood` muda os preços de um país por
   alguns dias, sempre dentro dos ±30%. `BorderData.setTruce` impede guerras novas e deixa qualquer um negociar a paz (para a batalha final).
   `-Proteiro=reino:postos`, `reino:caravanas` e `reino:guerra` mostram; `/minesla posto`, `caravana` e `guerra` levam até lá.
+- **Festivais (fase 12):** a data é uma conta do dia (`Festival.scheduled`), sem nada salvo. `Fair` monta a praça com criaturas e peças que nunca são salvas, e um jogo
+  (`Game`) por vez. Prêmio e reputação, uma vez por festival. O desconto passa por `Market`, dentro dos ±30%. Textos, comidas e prêmios em `tools/festivais.py`.
+- **Batalha final (fase 12):** `Alliance` guarda quem aceitou como feitos em `Fame`; com os seis, `setTruce` impede guerras novas. `LastBattle` manda em tudo e nunca é salva: a arena é a
+  dimensão `minesla:void_arena`, `Arena` a constrói e quem estiver lá sem batalha volta para casa. O dano aos soldados é `AGAINST_ALLIES`; os números de nível alto passam por
+  `VoidDragon.late`. O maior golpe (`COLLAPSE`) só sai quando Isolda pode erguer os escudos. Textos em `tools/batalha_final.py`, modelo em `dragao_vazio.py`.
+- **Câmera das cenas:** `CameraMixin` entra no fim de `Camera.setup`, porque o evento do NeoForge roda antes de a posição ser definida. Toda cena usa `Cinema`.
+- **Dimensão extra:** `WorldDimensionsMixin` evita que ela sozinha mostre o aviso de mundo experimental.
+- **Ir longe sem travar:** use `Arrival.go`, que carrega os chunks antes de levar o jogador; teleportar direto para terreno novo prende o servidor por segundos. A lista de moradores
+  de uma capital custa cerca de 1 s, então `Residents.prepare` a calcula em outra thread quando alguém chega a 900 blocos.
 - **Nether e End já visitados** ficam como estavam (`OldDimensions`), porque a cidade nasceria cortada.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.

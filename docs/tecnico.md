@@ -21,12 +21,12 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 | `./gradlew build` | Compila. O `.jar` sai em `build/libs/` |
 | `./gradlew runClient` | Abre o jogo com o mod |
 | `./gradlew runServer` | Abre um servidor com o mod |
-| `./gradlew runGameTestServer` | Roda os testes automáticos dentro do jogo e fecha |
+| `./gradlew runGameTestServer` | Roda os testes automáticos dentro do jogo e fecha. Com `"-Ptestes=<regex>"`, só os testes com aqueles nomes |
 | `./gradlew runSmokeClient -Proteiro=status` | Abre o jogo, segue um roteiro, salva imagens e fecha |
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `decoracao` (ou `decoracao:reinos`, `:comuns`, `:uso` e `:baus`, os baús das dungeons), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios`, `:postos`, `:caravanas`, `:guerra`, `:festival`, `:moveis` (móveis e fregueses nas cidades), `:casas` (uma casa de cada bairro), `:placas` (placas das ruas e Atlas de perto), `:guilda`, `:castelo` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `batalha:golpes`, `batalha:cenas`, `batalha:luta` e `batalha:arma` (a batalha final), `reino:festival` (ou `reino:festival:jogos`, `reino:festival:<país>`), `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `decoracao` (ou `decoracao:reinos`, `:comuns`, `:uso` e `:baus`, os baús das dungeons), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios`, `:postos`, `:caravanas`, `:guerra`, `:festival`, `:moveis` (móveis e fregueses nas cidades), `:casas` (uma casa de cada bairro), `:placas` (placas das ruas e Atlas de perto), `:guilda`, `:castelo` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -55,6 +55,8 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.trade` | Lojas, serviços, preços vivos, banco e moedas | `Shop`, `Services`, `Market`, `Bank`, `CrownItem` |
 | `kingdom.gateway` | A guarda e a cena do portão de Estelária, os portais e as saídas | `Watch`, `GateScenes`, `Gateways`, `StarGateBlock` |
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
+| `kingdom/festival` | Festivais: calendário, montagem da praça, jogos e conversas | `Festival`, `Fair`, `Games`, `FestivalTalk` |
+| `finale` | Batalha final: aliança dos reis, arena, dragão, golpes, ajuda dos reis e cenas | `Alliance`, `LastBattle`, `VoidDragon`, `DragonAttacks`, `Council`, `Arena` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `EstelariaAttacks`, `WildSpawns`, `EstelariaSpawns`, `Sky` |
 | `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
@@ -104,6 +106,8 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
+| `festivais.py` | Textos, comidas e prêmios dos festivais, lidos pelos outros geradores |
+| `batalha_final.py`, `dragao_vazio.py` | Textos da batalha final; modelo e animações do Dragão do Vazio e a arma dele, feitos por `gerar_chefes.py` |
 | `fronteiras.py` | Textos dos postos, caravanas e guerras e as 8 missões de guerra, lidos por `gerar_reinos.py`; rodado sozinho, faz a carroça |
 | `gerar_moradores.py` | Aparências dos moradores, aventureiros e procurados, e a carruagem |
 | `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |

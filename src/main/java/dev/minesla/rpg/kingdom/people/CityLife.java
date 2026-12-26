@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * anda nem pensa: só existe {@link Resident#where}, consultado uma vez por segundo e apenas nas cidades com alguém dentro.
  */
 public final class CityLife {
+    /** A esta distância os moradores são sorteados, fora da thread do servidor, para estarem prontos na chegada. */
+    private static final int SOON = 900;
     private static final int NEAR = 56;
     private static final int FAR = 76;
     /** Quem tem lugar fixo aparece de mais longe, porque é procurado. */
@@ -78,6 +80,9 @@ public final class CityLife {
         Set<String> wanted = new HashSet<>();
         for (ServerPlayer player : players) {
             for (Site site : sites) {
+                if (site.distance(player.getBlockX(), player.getBlockZ()) < SOON) {
+                    Residents.prepare(site);
+                }
                 if (site.distance(player.getBlockX(), player.getBlockZ()) < NEAR
                         || site.country() == Country.ESTELARIA && Isles.isEntrance(player.getBlockX(), player.getBlockZ())) {
                     populate(level, player, site, wanted);

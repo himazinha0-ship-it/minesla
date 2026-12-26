@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
@@ -74,6 +75,7 @@ public final class KingdomEvents {
         Festival.clear();
         LastBattle.clear();
         Residents.clear();
+        Arrival.clear();
         CityPlan.clear();
     }
 
@@ -107,6 +109,7 @@ public final class KingdomEvents {
             Adventures.tick(level);
             Borders.tick(level);
             LastBattle.tick(level.getServer());
+            Arrival.tick();
             level.players().forEach(Storms::tick);
         }
     }

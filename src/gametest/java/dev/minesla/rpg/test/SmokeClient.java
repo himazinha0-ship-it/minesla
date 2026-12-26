@@ -1,5 +1,6 @@
 package dev.minesla.rpg.test;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
@@ -1144,6 +1145,7 @@ final class SmokeClient {
 
     /** Espera o mundo em volta carregar e ser desenhado, até um minuto. */
     static void settle() {
+        until(() -> !Arrival.isPending(Minecraft.getInstance().player));
         step(20, () -> settle(System.nanoTime(), 0));
     }
 

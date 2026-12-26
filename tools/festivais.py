@@ -213,6 +213,7 @@ FEASTS = {
 
 TEXT = {
     "news.minesla.festival": ("Hoje é dia de festa em %1$s! Comidas, música, jogos e preços menores na capital.", "Today is a feast day in %1$s! Food, music, games and lower prices in the capital."),
+    "message.minesla.arrival": ("Abrindo caminho até lá…", "Clearing the way there…"),
     "message.minesla.festival": ("Hoje é dia de festival em %s! A praça central da capital está em festa.", "Today is festival day in %s! The capital's central square is celebrating."),
     "marker.minesla.festival": ("Próximo festival: %1$s, em %2$s dias", "Next festival: %1$s, in %2$s days"), "marker.minesla.festival.today": ("Festival de hoje: %1$s", "Today's festival: %1$s"),
     "entity.minesla.token": ("Peça do festival", "Festival piece"),

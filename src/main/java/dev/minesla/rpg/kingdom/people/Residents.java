@@ -9,9 +9,12 @@ import dev.minesla.rpg.kingdom.world.Isles;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -32,6 +35,7 @@ public final class Residents {
     private static final int[][] GATE_POSTS = {{-4, 56}, {4, 56}, {-4, 40}, {4, 40}, {-5, 6}, {5, 6}, {-5, 18}, {5, 18}};
 
     private static final Map<Site, List<Resident>> LISTS = new ConcurrentHashMap<>();
+    private static final Set<Site> PREPARING = ConcurrentHashMap.newKeySet();
 
     private Residents() {}
 
@@ -39,7 +43,15 @@ public final class Residents {
         return LISTS.computeIfAbsent(site, Residents::settle);
     }
 
+    /** Faz a lista em segundo plano, se ainda não existe. A da capital leva mais de meio segundo com a planta. */
+    public static void prepare(Site site) {
+        if (!LISTS.containsKey(site) && PREPARING.add(site)) {
+            Util.backgroundExecutor().execute(() -> of(site));
+        }
+    }
+
     public static void clear() {
+        PREPARING.clear();
         LISTS.clear();
     }
 
@@ -47,16 +59,19 @@ public final class Residents {
         CityPlan plan = CityPlan.of(site);
         RandomSource random = RandomSource.create(site.seed() + 77);
         List<Resident> people = new ArrayList<>();
+        // Milhares de contas repetem as mesmas portas: cada uma é medida uma vez só.
+        Map<Lot, BlockPos> doors = new IdentityHashMap<>();
+        plan.lots().forEach(lot -> doors.put(lot, front(plan, lot)));
         List<Lot> homes = plan.lots().stream().filter(lot -> lot.landmark() == null && lot.shop() == null).toList();
         for (Lot lot : plan.lots()) {
             if (lot.shop() != null) {
                 BlockPos behind = lot.at(plan, lot.width() / 2, 1, 6);
-                add(people, site, random, Job.SHOPKEEPER, front(plan, lot), behind, lot, -1);
+                add(people, site, random, Job.SHOPKEEPER, doors.get(lot), behind, lot, -1);
             } else if (lot.landmark() == Landmark.GUILD || lot.landmark() == Landmark.GUILD_HQ) {
                 BlockPos behind = lot.at(plan, (lot.width() - 1) / 2, 1, lot.depth() - 5);
-                add(people, site, random, Job.CLERK, front(plan, lot), behind, lot, -1);
+                add(people, site, random, Job.CLERK, doors.get(lot), behind, lot, -1);
             } else if (lot.landmark() == Landmark.BANK) {
-                add(people, site, random, Job.BANKER, front(plan, lot), lot.at(plan, lot.width() / 2, 1, Landmarks.BANK_KEEPER_B), lot, -1);
+                add(people, site, random, Job.BANKER, doors.get(lot), lot.at(plan, lot.width() / 2, 1, Landmarks.BANK_KEEPER_B), lot, -1);
             }
         }
         for (CityPlan.Stop stop : plan.stops()) {
@@ -83,10 +98,10 @@ public final class Residents {
                 }
             }
             Lot place = workplace(plan, job);
-            BlockPos work = place == null || random.nextInt(3) > 0 ? hubs.get(random.nextInt(hubs.size())) : front(plan, place);
-            List<Lot> close = homes.stream().filter(lot -> front(plan, lot).closerThan(work, WALK)).toList();
-            Lot home = close.isEmpty() ? homes.stream().min(Comparator.comparingDouble(lot -> front(plan, lot).distSqr(work))).orElseThrow() : close.get(random.nextInt(close.size()));
-            add(people, site, random, job, front(plan, home), work, home, -1);
+            BlockPos work = place == null || random.nextInt(3) > 0 ? hubs.get(random.nextInt(hubs.size())) : doors.get(place);
+            List<Lot> close = homes.stream().filter(lot -> doors.get(lot).closerThan(work, WALK)).toList();
+            Lot home = close.isEmpty() ? homes.stream().min(Comparator.comparingDouble(lot -> doors.get(lot).distSqr(work))).orElseThrow() : close.get(random.nextInt(close.size()));
+            add(people, site, random, job, doors.get(home), work, home, -1);
         }
         int guards = site.isCapital() ? CAPITAL_GUARDS : TOWN_GUARDS;
         List<BlockPos> streets = plan.streetPoints();

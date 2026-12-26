@@ -1,5 +1,6 @@
 package dev.minesla.rpg.command;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -210,7 +211,7 @@ public final class MineslaCommands {
         Site site = sites.get(value(context));
         CityPlan.Stop stop = CityPlan.of(site).stops().getFirst();
         Vec3 at = stop.pos().getBottomCenter().add(Vec3.atLowerCornerOf(stop.facing().getClockWise().getNormal()).scale(5));
-        player.teleportTo(player.server.getLevel(site.country().dimension), at.x, at.y, at.z, stop.facing().getCounterClockWise().toYRot(), 0);
+        Arrival.go(player, player.server.getLevel(site.country().dimension), at, stop.facing().getCounterClockWise().toYRot(), site);
         return 1;
     }
 
@@ -223,7 +224,7 @@ public final class MineslaCommands {
         }
         Outpost post = posts.get(value(context));
         Vec3 at = post.doorstep(post.first()).getBottomCenter();
-        player.teleportTo(player.server.overworld(), at.x, at.y, at.z, post.turn().rotate(Direction.SOUTH).toYRot(), 0);
+        Arrival.go(player, player.server.overworld(), at, post.turn().rotate(Direction.SOUTH).toYRot(), null);
         return 1;
     }
 

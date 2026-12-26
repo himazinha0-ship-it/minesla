@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.festival;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.kingdom.adventure.AdventureData;
 import dev.minesla.rpg.kingdom.border.BorderData;
 import dev.minesla.rpg.kingdom.border.War;
@@ -90,7 +91,7 @@ public final class Festival {
             return false;
         }
         BlockPos at = CityPlan.of(site).floor(site.x() + 2, site.z() - 5).above();
-        player.teleportTo(player.server.getLevel(country.dimension), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        Arrival.go(player, player.server.getLevel(country.dimension), at.getBottomCenter(), 0, site);
         return true;
     }
 

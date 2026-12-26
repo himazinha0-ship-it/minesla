@@ -1,5 +1,6 @@
 package dev.minesla.rpg.finale;
 
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.AdventureData;
@@ -186,7 +187,7 @@ public final class Alliance {
             return false;
         }
         BlockPos at = ruler.work().relative(ruler.facing(), 6).below();
-        player.teleportTo(player.server.getLevel(site.country().dimension), at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, ruler.facing().getOpposite().toYRot(), 0);
+        Arrival.go(player, player.server.getLevel(site.country().dimension), at.getBottomCenter().add(0, 0.1, 0), ruler.facing().getOpposite().toYRot(), site);
         return true;
     }
 
