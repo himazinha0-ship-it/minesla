@@ -6,6 +6,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ClientConfig {
     public static final ModConfigSpec.DoubleValue CAMERA_SHAKE;
     public static final ModConfigSpec.BooleanValue FIRST_PERSON_SWINGS;
+    public static final ModConfigSpec.BooleanValue SINGLE_HEART_ROW;
+    static final ModConfigSpec.BooleanValue HEALTH_NUMBERS;
     static final ModConfigSpec SPEC;
 
     static {
@@ -16,6 +18,12 @@ public final class ClientConfig {
         FIRST_PERSON_SWINGS = builder
                 .comment("Mostra os bracos do proprio corpo nos golpes em primeira pessoa. Desligado, a mao balanca como no jogo original.")
                 .define("golpesEmPrimeiraPessoa", true);
+        SINGLE_HEART_ROW = builder
+                .comment("Mostra a vida em uma fileira so de coracoes, que muda de cor a cada 10. Desligado, as fileiras empilham como no jogo original.")
+                .define("coracoesEmUmaFileira", true);
+        HEALTH_NUMBERS = builder
+                .comment("Mostra a vida dos mobs e bosses em numeros.")
+                .define("vidaDosMobs", true);
         SPEC = builder.build();
     }
 

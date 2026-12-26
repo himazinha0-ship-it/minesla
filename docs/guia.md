@@ -47,6 +47,18 @@ Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilid
 
 ![Energia, mana e magia escolhida ao lado da barra de itens](imagens/hud.jpg)
 
+### Vida
+
+- **A sua:** é sempre uma fileira de 10 corações. A cada 10 corações a mais, a mesma fileira é coberta por outra cor: vermelho, laranja, verde, azul, roxo, rosa, turquesa e branco. Ao perder vida, a cor de cima vai embora e aparece a de baixo. Acima de 80 corações, as cores recomeçam no laranja.
+- **Corações extras**, como os da maçã dourada, aparecem em dourado na mesma fileira, depois da sua vida.
+- **Veneno, decomposição e congelamento** mudam só a cor de cima.
+- **Mobs, bandidos e outros personagens:** uma barra com números, como 45/120, aparece em cima de quem está ferido ou na sua mira, até 24 blocos. Quem está escondido não aparece, e moradores só mostram a barra se estiverem feridos.
+- **Bosses:** os números ficam na barra no alto da tela.
+
+![A fileira de corações e a vida dos mobs em números](imagens/vida.jpg)
+
+As duas mudanças podem ser desligadas em [Configuração](#configuração).
+
 ## Níveis e atributos
 
 O nível máximo é 300 e cada nível dá 2 pontos. São 598 pontos para 900 vagas, então não dá para encher tudo. Morrer não tira nível nem pontos.
@@ -964,6 +976,8 @@ A **Armadura da Guarda de Umbrália** dá 18 de proteção. Cada peça soma +38 
 | --- | --- | --- |
 | Tremor da câmera | `config/minesla-client.toml`, em `tremorDaCamera` | 0 desliga, 1 é o normal, até 2 |
 | Braços nos golpes em primeira pessoa | `config/minesla-client.toml`, em `golpesEmPrimeiraPessoa` | `true` ou `false` |
+| Corações em uma fileira só | `config/minesla-client.toml`, em `coracoesEmUmaFileira` | `true` ou `false` |
+| Vida dos mobs e bosses em números | `config/minesla-client.toml`, em `vidaDosMobs` | `true` ou `false` |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
 | Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
 | Moradores ativos perto de você | `config/minesla-server.toml`, em `moradoresPorPerto` | O normal é 28; menos alivia o computador |

@@ -69,6 +69,8 @@ public final class MineslaClient {
         modBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.BACKPACK.get(), BackpackScreen::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
+            event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health_start"), HealthBars::beginBossBars);
+            event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health"), HealthBars::drawBossNumbers);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("magic"), new MagicHud());
         });
@@ -91,6 +93,7 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
             openRequestedScreens();
+            HealthBars.tick();
             SpeedKey.tick();
             ClientCombat.tick();
             CombatAnimations.tick();
@@ -109,6 +112,8 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
+        NeoForge.EVENT_BUS.addListener(HealthBars::draw);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, HealthBars::onBossBar);
         // Antes da troca de magia, que também usa a roda do mouse.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpeedKey::onScroll);
         NeoForge.EVENT_BUS.addListener(SpeedKey::onFov);
