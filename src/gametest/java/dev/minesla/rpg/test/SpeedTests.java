@@ -46,7 +46,7 @@ public final class SpeedTests {
             for (int tick = 1; tick < 200; tick++) {
                 later(helper, tick, () -> player.connection.chunkSender.onChunkBatchReceivedByClient(64));
             }
-            later(helper, 60, () -> test.accept(player));
+            later(helper, 120, () -> test.accept(player));
         }));
     }
 

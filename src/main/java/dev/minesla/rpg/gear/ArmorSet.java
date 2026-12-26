@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
-/** Bônus de vestir as quatro peças do mesmo minério e do mesmo foco. */
+/** Bônus de vestir as quatro peças do mesmo conjunto. */
 public final class ArmorSet {
     private static final ResourceLocation BONUS_ID = Minesla.id("set_bonus");
     private static final EquipmentSlot[] SLOTS =
@@ -58,7 +58,16 @@ public final class ArmorSet {
         }
     }
 
-    private static Bonus add(Holder<Attribute> attribute, double amount) {
+    private static void remove(LivingEntity entity, List<Bonus> bonuses) {
+        for (Bonus bonus : bonuses) {
+            AttributeInstance instance = entity.getAttribute(bonus.attribute);
+            if (instance != null) {
+                instance.removeModifier(BONUS_ID);
+            }
+        }
+    }
+
+    static Bonus add(Holder<Attribute> attribute, double amount) {
         return new Bonus(attribute, new AttributeModifier(BONUS_ID, amount, Operation.ADD_VALUE));
     }
 
@@ -67,11 +76,11 @@ public final class ArmorSet {
     }
 
     /** A peça do peito, se as quatro formam um conjunto completo. */
-    public static @Nullable ArmorPieceItem worn(LivingEntity entity) {
-        ArmorPieceItem first = null;
+    public static @Nullable SetArmorItem worn(LivingEntity entity) {
+        SetArmorItem first = null;
         for (EquipmentSlot slot : SLOTS) {
-            if (!(entity.getItemBySlot(slot).getItem() instanceof ArmorPieceItem piece)
-                    || first != null && (piece.ore() != first.ore() || piece.focus() != first.focus())) {
+            if (!(entity.getItemBySlot(slot).getItem() instanceof SetArmorItem piece)
+                    || first != null && !piece.model().equals(first.model())) {
                 return null;
             }
             first = piece;
@@ -83,17 +92,15 @@ public final class ArmorSet {
     public static void update(LivingEntity entity) {
         for (OreMaterial material : OreMaterial.values()) {
             for (GearFocus focus : GearFocus.values()) {
-                for (Bonus bonus : bonus(material, focus)) {
-                    AttributeInstance instance = entity.getAttribute(bonus.attribute);
-                    if (instance != null) {
-                        instance.removeModifier(BONUS_ID);
-                    }
-                }
+                remove(entity, bonus(material, focus));
             }
         }
-        ArmorPieceItem worn = worn(entity);
+        for (KingdomSet set : KingdomSet.values()) {
+            remove(entity, set.bonus());
+        }
+        SetArmorItem worn = worn(entity);
         if (worn != null) {
-            for (Bonus bonus : bonus(worn.ore(), worn.focus())) {
+            for (Bonus bonus : worn.setBonus()) {
                 AttributeInstance instance = entity.getAttribute(bonus.attribute);
                 if (instance != null) {
                     instance.addPermanentModifier(bonus.modifier);

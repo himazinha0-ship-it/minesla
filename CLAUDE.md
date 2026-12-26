@@ -12,7 +12,8 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   `runs/smoke/screenshots`. Sem monitor, use `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
   `-Proteiro=mobs` (ou `mobs:arcane_tower`) mostra os golpes dos mobs; `-Proteiro=salas`, uma sala trancada de cada dungeon em um mundo
-  normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo.
+  normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo;
+  `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -24,6 +25,7 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   materiais e nomes estão em `tools/conteudo.py`; o motor de modelos, em `tools/modelagem.py`.
 - `python3 tools/gerar_chefes.py`: modelos e animações dos bosses e modelos das armas deles.
 - `python3 tools/gerar_mobs.py`: modelos, animações e ovos dos mobs das dungeons.
+- `python3 tools/gerar_bichos.py`: modelos, animações e ovos dos animais e monstros dos reinos.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -99,6 +101,10 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   `minesla_atlas/<id do mundo>` (`AtlasTiles`: 1 pixel vale 4, 16, 64 ou 256 blocos). O servidor só manda o id do mundo e as cidades, sem
   sementes, porque a conta de `Hash.mix` pode ser desfeita. Lugares visitados ficam em `Discoveries`, conferidos a cada 2 s por
   `AtlasService`. Missões e caçadas põem alvos com `AtlasMarkers.set(id, lista)`. `-Proteiro=atlas` tira as imagens da tela.
+- **Bichos dos reinos:** cada um é uma linha em `WildKind`, golpes em `WildAttacks`, modelo em `gerar_bichos.py`, saque e textos em `WILD` de
+  `gerar_dados.py` e biomas em `gerar_reinos.py`. `WildAnimal` se reproduz; `WildMonster` é hostil e escala com o nível. Os alvos são só quem ele
+  persegue e jogadores. Os objetivos da IA são criados no construtor, porque `registerGoals` roda antes de `kind` existir.
+- **Itens dos reinos:** `KingdomWeaponItem` e `KingdomSet` não têm receita, porque são vendidos. O Aconchego das comidas nunca passa de +15% de resistência.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).

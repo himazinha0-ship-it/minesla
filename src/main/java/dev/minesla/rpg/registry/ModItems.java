@@ -6,25 +6,35 @@ import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.GearFocus;
+import dev.minesla.rpg.gear.KingdomArmorItem;
+import dev.minesla.rpg.gear.KingdomSet;
+import dev.minesla.rpg.gear.KingdomWeaponItem;
 import dev.minesla.rpg.gear.OreMaterial;
+import dev.minesla.rpg.gear.SetArmorItem;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
+import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
+import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.magic.School;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
@@ -45,6 +55,9 @@ public final class ModItems {
 
     public static final DeferredItem<OblivionOrbItem> OBLIVION_ORB = ITEMS.registerItem("oblivion_orb",
             OblivionOrbItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
+
+    private static final List<ArmorItem.Type> ARMOR_PIECES =
+            List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
 
     /** Barra de cada metal e o próprio cristal. */
     private static final Map<OreMaterial, DeferredItem<Item>> MATERIALS = new EnumMap<>(OreMaterial.class);
@@ -84,8 +97,7 @@ public final class ModItems {
             for (GearFocus focus : GearFocus.values()) {
                 DeferredHolder<ArmorMaterial, ArmorMaterial> armor =
                         ARMOR.register(ore.id() + "_" + focus.id(), () -> ore.armor(focus));
-                for (ArmorItem.Type type : new ArmorItem.Type[] {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
-                        ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
+                for (ArmorItem.Type type : ARMOR_PIECES) {
                     ITEMS.registerItem(ore.id() + "_" + focus.id() + "_" + type.getName(),
                             properties -> new ArmorPieceItem(ore, focus, armor, type, properties), material(ore, true));
                 }
@@ -116,6 +128,30 @@ public final class ModItems {
                 new Item.Properties().rarity(Rarity.RARE).fireResistant());
     }
 
+    static {
+        ITEMS.registerItem("frostfang", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 7.75F, 1.6F, 0, true, ModItems::frost, properties));
+        ITEMS.registerItem("glacier_halberd", properties ->
+                new KingdomWeaponItem(Items.BLUE_ICE, 11.5F, 1.05F, 1.5F, true, ModItems::frost, properties));
+        for (KingdomSet set : KingdomSet.values()) {
+            DeferredHolder<ArmorMaterial, ArmorMaterial> armor = ARMOR.register(set.id(), set::armor);
+            for (ArmorItem.Type type : ARMOR_PIECES) {
+                ITEMS.registerItem(set.id() + "_" + type.getName(), properties -> new KingdomArmorItem(set, armor, type, properties),
+                        new Item.Properties().rarity(Rarity.RARE));
+            }
+        }
+        ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
+        ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
+        ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
+        for (WildKind kind : WildKind.values()) {
+            ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
+                    new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
+        }
+    }
+
+    private static MobEffectInstance frost() {
+        return new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true, true);
+    }
+
     private static void boss(String name, OreMaterial repair, float damage, float speed, float reach, boolean sweeps) {
         ITEMS.registerItem(name, properties -> new BossWeaponItem(repair, damage, speed, reach, sweeps, properties));
     }
@@ -141,7 +177,8 @@ public final class ModItems {
             return switch (item) {
                 case WeaponItem weapon -> WEAPONS;
                 case BossWeaponItem weapon -> WEAPONS;
-                case ArmorPieceItem piece -> ARMOR;
+                case KingdomWeaponItem weapon -> WEAPONS;
+                case SetArmorItem piece -> ARMOR;
                 case StaffItem staff -> MAGIC;
                 case DiggerItem tool -> UTILITY;
                 case BackpackItem backpack -> UTILITY;

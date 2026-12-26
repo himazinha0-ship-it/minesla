@@ -58,7 +58,7 @@ def biomes():
         spawners = {kind: [] for kind in ("monster", "creature", "ambient", "axolotls", "underground_water_creature", "water_creature",
                                           "water_ambient", "misc")}
         if not city:
-            rare = {"snow_troll": (4, 1, 1), "cave_bear": (28, 1, 2)}
+            rare = {"snow_troll": (4, 1, 1), "cave_bear": (28, 1, 2), "ice_wolf": (60, 3, 5)}
             spawners["monster"] = [spawner(*entry) for entry in VANILLA_MONSTERS] + [
                 spawner(MOD + mob, *rare.get(mob, (90, 2, 3))) for mob in hostile]
             spawners["creature"] = [spawner(MOD + mob, 14, 2, 4) for mob in animals] + [
@@ -131,7 +131,7 @@ def tags():
 # Uma loja: o que vende e o que compra, em (item, quantidade, Coroas, trocas por dia[, país]).
 SHOPS = {
     "weapons": ([(MOD + "frostfang", 1, 400, 1, "nevaria"), (MOD + "glacier_halberd", 1, 520, 1, "nevaria"), ("iron_sword", 1, 45, 3), ("bow", 1, 40, 2),
-                 ("crossbow", 1, 60, 2), ("arrow", 16, 14, 16), ("shield", 1, 35, 2), (MOD + "mithril_sword", 1, 220, 1), (MOD + "mithril_battleaxe", 1, 240, 1)],
+                 ("crossbow", 1, 60, 2), ("arrow", 16, 14, 16), ("shield", 1, 35, 2), (MOD + "mithril_sword", 1, 220, 1), (MOD + "mithril_battle_axe", 1, 240, 1)],
                 [(MOD + "mithril_ingot", 1, 12, 32), (MOD + "orichalcum_ingot", 1, 30, 16), ("iron_ingot", 4, 6, 24)]),
     "armor": ([(MOD + f"nevaria_guard_{piece}", 1, price, 1, "nevaria") for piece, price in (("helmet", 240), ("chestplate", 400), ("leggings", 340), ("boots", 220))]
               + [("iron_helmet", 1, 50, 2), ("iron_chestplate", 1, 80, 2), ("iron_leggings", 1, 70, 2), ("iron_boots", 1, 45, 2)],

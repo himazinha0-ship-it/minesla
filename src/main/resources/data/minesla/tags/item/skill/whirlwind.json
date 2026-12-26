@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:swords",
-    "#minesla:weapon/sword"
+    "#minesla:weapon/sword",
+    "minesla:frostfang"
   ]
 }

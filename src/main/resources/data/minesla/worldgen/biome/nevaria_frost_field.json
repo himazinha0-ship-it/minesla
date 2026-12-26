@@ -131,9 +131,39 @@
         "weight": 40,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:frozen_zombie",
+        "weight": 90,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:ice_wolf",
+        "weight": 60,
+        "minCount": 3,
+        "maxCount": 5
       }
     ],
     "creature": [
+      {
+        "type": "minesla:musk_ox",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:penguin",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:giant_hare",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

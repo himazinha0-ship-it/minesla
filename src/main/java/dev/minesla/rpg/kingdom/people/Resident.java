@@ -21,11 +21,20 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         int stop) {
     private static final int DAY = 24000;
     /** Blocos por tick de quem anda sem pressa. */
-    private static final double PACE = 0.11;
+    private static final double PACE = 0.16;
     private static final int ERRAND = 900;
 
     public String key() {
         return site.key() + ":" + id;
+    }
+
+    private int step() {
+        return job == Job.GUARD ? 1500 : ERRAND;
+    }
+
+    /** Há quanto tempo ele decidiu para onde ir. Cada um decide em um momento diferente, e só então olha as horas. */
+    private long since(long time) {
+        return Math.floorMod(time + (long) (Hash.unit(site.seed(), id, 5) * step()), (long) step());
     }
 
     /** O lugar para onde ele quer ir naquela hora, ou {@code null} se é para estar em casa. */
@@ -37,18 +46,19 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         if (job == Job.SHOPKEEPER) {
             return clock > 500 && clock < 15000 ? work : null;
         }
+        long decided = time - since(time);
+        long mine = Math.floorMod(decided, (long) DAY);
         if (job == Job.GUARD) {
             // Metade da guarda de dia e metade de noite, em voltas de quatro pontos.
-            boolean night = clock >= 12500 && clock < 23500;
-            return night == (id % 2 == 0) ? around(work, 38, time / 1500) : null;
+            boolean night = mine >= 12500 && mine < 23500;
+            return night == (id % 2 == 0) ? around(work, 38, decided) : null;
         }
-        long mine = Math.floorMod(time + (long) (Hash.unit(site.seed(), id, 5) * 1800) - 900, (long) DAY);
-        if (mine < 1000 || mine > 16500) {
+        if (mine < 500 || mine > 15500) {
             return null;
         }
         boolean rest = mine > 6000 && mine < 8000 || mine > 12000;
-        BlockPos center = !rest ? work : Hash.unit(site.seed() + 9, id, time / 6000) < 0.6 ? site.center() : home;
-        return around(center, rest ? 40 : 26, time / ERRAND);
+        BlockPos center = !rest || Hash.unit(site.seed() + 9, id, decided / DAY) < 0.6 ? work : home;
+        return around(center, rest ? 30 : 22, decided);
     }
 
     private BlockPos around(BlockPos center, int spread, long turn) {
@@ -63,8 +73,7 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         if (job.isFixed()) {
             return goal;
         }
-        int step = job == Job.GUARD ? 1500 : ERRAND;
-        long since = Math.floorMod(time, (long) step);
+        long since = since(time);
         BlockPos before = goal(time - since - 1);
         if (before == null && goal == null) {
             return null;

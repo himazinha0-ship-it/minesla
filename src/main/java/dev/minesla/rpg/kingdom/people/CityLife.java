@@ -24,10 +24,10 @@ import net.minecraft.world.phys.Vec3;
  * anda nem pensa: só existe {@link Resident#where}, consultado uma vez por segundo e apenas nas cidades com alguém dentro.
  */
 public final class CityLife {
-    private static final int NEAR = 44;
-    private static final int FAR = 64;
+    private static final int NEAR = 56;
+    private static final int FAR = 76;
     /** Quem tem lugar fixo aparece de mais longe, porque é procurado. */
-    private static final int FIXED_NEAR = 52;
+    private static final int FIXED_NEAR = 60;
     private static final int PER_PASS = 6;
 
     private static final Map<String, Citizen> ACTIVE = new HashMap<>();

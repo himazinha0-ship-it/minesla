@@ -34,6 +34,10 @@ public record Discoveries(Set<City> cities, Set<Quarter> quarters, Set<Dungeon> 
         public static City of(Site site) {
             return new City(site.country(), site.index());
         }
+
+        public String key() {
+            return "city.minesla." + (country == null ? "unknown" : country.id()) + "." + index;
+        }
     }
 
     /** Um bairro da capital daquele país. */

@@ -12,7 +12,6 @@ import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -64,17 +63,6 @@ public final class KingdomEvents {
             CityLife.tick(level);
             QuestScenes.tick(level);
             Travel.tick(level);
-            if (level.getGameTime() % 40 == 5) {
-                level.players().forEach(KingdomEvents::arrive);
-            }
-        }
-    }
-
-    private static void arrive(ServerPlayer player) {
-        for (Site site : KingdomMap.sites(player.serverLevel())) {
-            if (site.distance(player.getBlockX(), player.getBlockZ()) == 0) {
-                Journey.change(player, before -> before.visit(site.key()));
-            }
         }
     }
 

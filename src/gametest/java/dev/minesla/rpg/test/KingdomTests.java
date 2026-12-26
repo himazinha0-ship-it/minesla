@@ -1,0 +1,350 @@
+package dev.minesla.rpg.test;
+
+import static dev.minesla.rpg.test.BossTests.later;
+import static dev.minesla.rpg.test.BossTests.whenTicking;
+import static dev.minesla.rpg.test.StatTests.finish;
+import static dev.minesla.rpg.test.StatTests.near;
+import static dev.minesla.rpg.test.StatTests.player;
+
+import com.mojang.serialization.JsonOps;
+import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.city.ShopKind;
+import dev.minesla.rpg.kingdom.guild.Guild;
+import dev.minesla.rpg.kingdom.guild.GuildRank;
+import dev.minesla.rpg.kingdom.guild.Quest;
+import dev.minesla.rpg.kingdom.guild.QuestDef;
+import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.kingdom.people.Citizen;
+import dev.minesla.rpg.kingdom.people.Job;
+import dev.minesla.rpg.kingdom.people.Lost;
+import dev.minesla.rpg.kingdom.people.Resident;
+import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.trade.Shop;
+import dev.minesla.rpg.kingdom.trade.ShopStock;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.stats.PlayerStats;
+import dev.minesla.rpg.stats.Stat;
+import dev.minesla.rpg.stats.StatService;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("minesla_tests")
+@PrefixGameTestTemplate(false)
+public final class KingdomTests {
+    private static final String PLATFORM = "platform";
+    private static final Site CAPITAL = new Site(Country.NEVARIA, 0, 0, 70, -5000, 11);
+    private static final Site TOWN = new Site(Country.NEVARIA, 2, 3000, 70, -6000, 12);
+    private static final int NOON = 5000;
+    private static final int MIDNIGHT = 18000;
+
+    private static Resident first(Site site, Job job) {
+        return Residents.of(site).stream().filter(person -> person.job() == job).findFirst().orElseThrow();
+    }
+
+    private static Resident keeper(ShopKind kind) {
+        return Residents.of(CAPITAL).stream().filter(person -> person.shop() == kind).findFirst().orElseThrow();
+    }
+
+    private static Citizen citizen(GameTestHelper helper, Resident resident) {
+        Citizen citizen = ModEntities.CITIZEN.get().create(helper.getLevel());
+        citizen.become(resident);
+        return citizen;
+    }
+
+    /** Uma missão com o objetivo bem no lugar do teste. */
+    private static Quest here(GameTestHelper helper, String id) {
+        QuestDef def = QuestDef.get(id);
+        BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
+        int needed = switch (def.type()) {
+            case CAMP, TRIAL -> def.foes().stream().mapToInt(QuestDef.Foe::count).sum();
+            default -> 1;
+        };
+        return new Quest(id, def.type(), def.rank().ordinal(), first(CAPITAL, Job.CLERK).key(), true, at.getX(), at.getZ(), CAPITAL.key(), 0,
+                needed, 10, 100, 0);
+    }
+
+    private static int amount(ServerPlayer player, Item item) {
+        return player.getInventory().countItem(item);
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void citiesHaveEverythingPromised(GameTestHelper helper) {
+        for (Site site : List.of(CAPITAL, TOWN)) {
+            List<Resident> people = Residents.of(site);
+            Map<Job, Long> jobs = people.stream().collect(Collectors.groupingBy(Resident::job, Collectors.counting()));
+            boolean capital = site.isCapital();
+            near(helper, people.size(), capital ? 500 : 75, "pessoas em " + site.key());
+            near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
+            near(helper, jobs.get(Job.SHOPKEEPER), capital ? 40 : 8, "lojas em " + site.key());
+            near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());
+            helper.assertTrue(jobs.size() == Job.values().length, "todas as profissoes em " + site.key() + ": " + jobs);
+            near(helper, people.stream().map(Resident::key).distinct().count(), people.size(), "ninguem repetido");
+        }
+        helper.assertTrue(Arrays.stream(ShopKind.values()).allMatch(kind -> Residents.of(CAPITAL).stream().anyMatch(person -> person.shop() == kind)),
+                "a capital tem todos os tipos de loja");
+        helper.succeed();
+    }
+
+    /** A rotina é uma conta: mesma resposta sempre, sem saltos, com gente na praça de dia e quase ninguém à noite. */
+    @GameTest(template = PLATFORM)
+    public static void routineMakesSense(GameTestHelper helper) {
+        List<Resident> people = Residents.of(CAPITAL);
+        int jumps = 0;
+        for (Resident person : people) {
+            BlockPos before = null;
+            for (long time = 24000; time < 48000; time += 100) {
+                BlockPos at = person.where(time);
+                helper.assertTrue(java.util.Objects.equals(at, person.where(time)), "mesma hora, mesmo lugar");
+                if (at != null && before != null && Math.sqrt(at.distSqr(before)) > 60) {
+                    jumps++;
+                }
+                before = at;
+            }
+        }
+        helper.assertTrue(jumps < people.size() / 20, "saltos demais na rotina: " + jumps);
+        BlockPos center = CAPITAL.center();
+        long square = people.stream().map(person -> person.where(NOON)).filter(at -> at != null && Math.sqrt(at.distSqr(center)) < 56).count();
+        helper.assertTrue(square >= 25, "pouca gente na praca: " + square);
+        long night = people.stream().filter(person -> person.job() != Job.GUARD && !person.job().isFixed() && person.where(MIDNIGHT) != null).count();
+        near(helper, night, 0, "moradores na rua de madrugada");
+        long guards = people.stream().filter(person -> person.job() == Job.GUARD && person.where(MIDNIGHT) != null).count();
+        near(helper, guards, 50, "guardas de madrugada");
+        helper.assertTrue(keeper(ShopKind.FOOD).where(MIDNIGHT) == null && keeper(ShopKind.FOOD).where(NOON) != null, "loja so abre de dia");
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void journeyRoundTrip(GameTestHelper helper) {
+        Journey journey = Journey.NEW.withCoins(500).withPoints(40).withRank(GuildRank.D).with(here(helper, "camp")).counted("x", 3, 7);
+        Journey copy = Journey.CODEC.parse(JsonOps.INSTANCE, Journey.CODEC.encodeStart(JsonOps.INSTANCE, journey).getOrThrow()).getOrThrow();
+        helper.assertTrue(copy.equals(journey), "salvar e carregar muda a jornada");
+        near(helper, journey.count("x", 7), 3, "contagem do dia");
+        near(helper, journey.count("x", 8), 0, "contagem do dia seguinte");
+        near(helper, journey.withCoins(-9999).coins(), 0, "Coroas nunca ficam negativas");
+        near(helper, journey.withCoins(Integer.MAX_VALUE).coins(), Journey.MAX_COINS, "teto de Coroas");
+        helper.succeed();
+    }
+
+    /** Nenhum preço aponta para um item que não existe, e nada pode ser comprado e revendido com lucro. */
+    @GameTest(template = PLATFORM)
+    public static void shopDataIsSound(GameTestHelper helper) {
+        Language language = Language.getInstance();
+        for (ShopKind kind : ShopKind.values()) {
+            ShopStock stock = ShopStock.of(kind);
+            helper.assertTrue(!stock.sells().isEmpty(), "loja vazia: " + kind);
+            for (ShopStock.Line line : java.util.stream.Stream.concat(stock.sells().stream(), stock.buys().stream()).toList()) {
+                helper.assertTrue(BuiltInRegistries.ITEM.containsKey(line.item()), kind + " usa um item que nao existe: " + line.item());
+            }
+            for (ShopStock.Line sold : stock.sells()) {
+                for (ShopKind other : ShopKind.values()) {
+                    for (ShopStock.Line bought : ShopStock.of(other).buys()) {
+                        helper.assertTrue(!sold.item().equals(bought.item())
+                                || (double) bought.price() / bought.count() < (double) sold.price() / sold.count(), "lucro sem fim com " + sold.item());
+                    }
+                }
+            }
+        }
+        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL).count(), 18, "missoes");
+        QuestDef.all().forEach((id, def) -> {
+            helper.assertTrue(language.has("quest.minesla." + id) && language.has("quest.minesla." + id + ".desc"), "missao sem texto: " + id);
+            for (QuestDef.Foe foe : def.foes()) {
+                helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(foe.entity()), "criatura que nao existe: " + foe.entity());
+            }
+            boolean tag = def.target().startsWith("#");
+            if (def.type() == QuestType.HUNT && !tag) {
+                helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(net.minecraft.resources.ResourceLocation.parse(def.target())), "alvo: " + id);
+            }
+            if (def.type() == QuestType.DELIVER && !tag) {
+                helper.assertTrue(BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(def.target())), "entrega: " + id);
+            }
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void shopsRespectMoneyAndLimits(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Citizen keeper = citizen(helper, keeper(ShopKind.FOOD));
+        ShopStock stock = ShopStock.of(ShopKind.FOOD);
+        ShopStock.Line line = stock.sells().getFirst();
+        Item item = BuiltInRegistries.ITEM.get(line.item());
+        Shop.trade(player, keeper, "buy", "0", 1);
+        near(helper, amount(player, item), 0, "sem dinheiro nao compra");
+        Journey.change(player, before -> before.withCoins(line.price() * 2L));
+        Shop.trade(player, keeper, "buy", "0", 64);
+        near(helper, amount(player, item), Math.min(2, line.limit()) * line.count(), "compra so o que o dinheiro paga");
+        near(helper, Journey.get(player).coins(), line.price() * (2 - Math.min(2, line.limit())), "Coroas depois da compra");
+        Journey.change(player, before -> before.withCoins(1_000_000));
+        for (int i = 0; i < 5; i++) {
+            Shop.trade(player, keeper, "buy", "0", 64);
+        }
+        near(helper, 1_000_000 - Journey.get(player).coins(), (line.limit() - 2) * line.price(), "limite do dia");
+        player.getInventory().clearContent();
+        ShopStock.Line sale = stock.buys().getFirst();
+        Item sold = BuiltInRegistries.ITEM.get(sale.item());
+        int had = Journey.get(player).coins();
+        player.getInventory().add(new ItemStack(sold, Math.min(sold.getDefaultMaxStackSize(), sale.count())));
+        Shop.trade(player, keeper, "sell", "0", 64);
+        near(helper, Journey.get(player).coins() - had, sale.price(), "venda");
+        near(helper, amount(player, sold), 0, "item entregue");
+        for (String bad : List.of("-1", "999", "x", "")) {
+            Shop.trade(player, keeper, "buy", bad, 1);
+            Shop.trade(player, keeper, "roubar", "0", 1);
+        }
+        near(helper, Journey.get(player).coins() - had, sale.price(), "pedidos invalidos nao mudam nada");
+        finish(helper, player);
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void guildPaysForDeliveries(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Resident clerk = first(CAPITAL, Job.CLERK);
+        List<Quest> offers = Guild.offers(player, clerk);
+        near(helper, offers.size(), Guild.OFFERS, "missoes por dia");
+        helper.assertTrue(offers.equals(Guild.offers(player, clerk)), "reabrir o balcao nao troca as missoes");
+        helper.assertTrue(offers.stream().allMatch(quest -> quest.rank() == 0), "rank F so recebe missoes F");
+        Guild.accept(player, clerk, offers.getFirst().id());
+        near(helper, Journey.get(player).quests().size(), 1, "missao aceita");
+        near(helper, Guild.offers(player, clerk).size(), Guild.OFFERS - 1, "sai do mural");
+        Guild.abandon(player, offers.getFirst().id());
+        near(helper, Guild.offers(player, clerk).size(), Guild.OFFERS - 1, "desistir nao devolve ao mural no mesmo dia");
+
+        Quest wood = new Quest("firewood", QuestType.DELIVER, 0, clerk.key(), false, 0, 0, "", 0, 24, 10, 60, 0);
+        for (int i = 0; i < Guild.REWARDS_PER_DAY + 1; i++) {
+            Journey.change(player, before -> before.with(wood));
+            Guild.claim(player, clerk, wood.id());
+            near(helper, Journey.get(player).coins(), i * 60, "sem os itens nao paga");
+            player.getInventory().add(new ItemStack(Items.SPRUCE_LOG, 30));
+            Guild.claim(player, clerk, wood.id());
+            if (i < Guild.REWARDS_PER_DAY) {
+                near(helper, amount(player, Items.SPRUCE_LOG), 6, "toras que sobram");
+                near(helper, Journey.get(player).points(), (i + 1) * 10, "pontos");
+                player.getInventory().clearContent();
+            }
+        }
+        near(helper, Journey.get(player).coins(), Guild.REWARDS_PER_DAY * 60, "limite de premios por dia");
+        near(helper, amount(player, Items.SPRUCE_LOG), 30, "o limite nao come os itens");
+        finish(helper, player);
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void huntsCountKills(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Quest hunt = new Quest("undead", QuestType.HUNT, 0, first(CAPITAL, Job.CLERK).key(), false, 0, 0, "", 0, 2, 10, 60, 0);
+        Journey.change(player, before -> before.with(hunt));
+        for (int i = 1; i <= 3; i++) {
+            LivingEntity zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 3, 1, 3);
+            zombie.hurt(helper.getLevel().damageSources().playerAttack(player), 1000);
+            near(helper, Journey.get(player).quests().getFirst().progress(), Math.min(i, 2), "mortos-vivos vencidos");
+        }
+        Guild.claim(player, first(TOWN, Job.CLERK), "undead");
+        near(helper, Journey.get(player).coins(), 60, "entrega em outra guilda do reino");
+        finish(helper, player);
+    }
+
+    /** Vence quem apareceu na cena, um por vez. */
+    private static void beat(GameTestHelper helper, ServerPlayer player, int left, Runnable then) {
+        List<LivingEntity> foes = helper.getLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(40),
+                entity -> entity.getTags().contains("minesla_quest") && !(entity instanceof Lost) && entity.isAlive());
+        if (foes.isEmpty() || left == 0) {
+            then.run();
+            return;
+        }
+        foes.getFirst().hurt(helper.getLevel().damageSources().playerAttack(player), 100_000);
+        if (foes.getFirst().isAlive()) {
+            foes.getFirst().kill();
+        }
+        later(helper, 1, () -> beat(helper, player, left - 1, then));
+    }
+
+    private static void staged(GameTestHelper helper, String id, java.util.function.Consumer<ServerPlayer> after) {
+        whenTicking(helper, () -> {
+            ServerPlayer player = player(helper);
+            player.setInvulnerable(true);
+            Journey.change(player, before -> before.withPoints(5000).with(here(helper, id)));
+            later(helper, 45, () -> beat(helper, player, 40, () -> after.accept(player)));
+        });
+    }
+
+    @GameTest(template = PLATFORM, timeoutTicks = 400, batch = "cena_acampamento")
+    public static void campQuestCanBeWon(GameTestHelper helper) {
+        staged(helper, "camp", player -> {
+            helper.assertTrue(Journey.get(player).quests().getFirst().isDone(), "acampamento vencido");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(template = PLATFORM, timeoutTicks = 400, batch = "cena_teste")
+    public static void trialRaisesRank(GameTestHelper helper) {
+        staged(helper, "trial_e", player -> {
+            helper.assertTrue(Journey.get(player).quests().getFirst().isDone(), "teste vencido");
+            double before = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            Guild.claim(player, first(CAPITAL, Job.CLERK), "trial_e");
+            helper.assertTrue(Journey.get(player).guildRank() == GuildRank.E, "sobe para E");
+            near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.03, "bonus do rank na Forca");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(template = PLATFORM, timeoutTicks = 400, batch = "cena_perdido")
+    public static void lostPersonThanksOnlyWhenSafe(GameTestHelper helper) {
+        whenTicking(helper, () -> {
+            ServerPlayer player = player(helper);
+            player.setInvulnerable(true);
+            Journey.change(player, before -> before.with(here(helper, "rescue")));
+            later(helper, 45, () -> {
+                Lost lost = helper.getLevel().getEntitiesOfClass(Lost.class, player.getBoundingBox().inflate(30)).getFirst();
+                dev.minesla.rpg.kingdom.guild.QuestScenes.askLost(player, lost);
+                helper.assertTrue(!Journey.get(player).quests().getFirst().isDone(), "ainda ha perigo");
+                beat(helper, player, 40, () -> {
+                    dev.minesla.rpg.kingdom.guild.QuestScenes.askLost(player, lost);
+                    helper.assertTrue(Journey.get(player).quests().getFirst().isDone(), "resgate feito");
+                    finish(helper, player);
+                });
+            });
+        });
+    }
+
+    /** O bônus do rank entra dentro do teto de +500%. */
+    @GameTest(template = PLATFORM)
+    public static void rankBonusStaysUnderTheCap(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        StatService.set(player, PlayerStats.NEW.withLevel(300).spend(Map.of(Stat.STRENGTH, 150)));
+        double best = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        Journey.change(player, before -> before.withRank(GuildRank.S));
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), best, "Forca no maximo nao passa do teto");
+        near(helper, player.getMaxHealth(), 18, "quatro coracoes a mais");
+        finish(helper, player);
+    }
+
+    /** As paradas e o portão da estação ficam em lugares diferentes, dentro da cidade. */
+    @GameTest(template = PLATFORM)
+    public static void carriageStopsAreInsideTheCity(GameTestHelper helper) {
+        for (Site site : List.of(CAPITAL, TOWN)) {
+            List<CityPlan.Stop> stops = CityPlan.of(site).stops();
+            near(helper, stops.size(), site.isCapital() ? 6 : 1, "paradas em " + site.key());
+            for (CityPlan.Stop stop : stops) {
+                helper.assertTrue(site.distance(stop.pos().getX(), stop.pos().getZ()) == 0, "parada fora da cidade: " + stop);
+            }
+        }
+        helper.succeed();
+    }
+}

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Gera os 18 conjuntos de armadura: geometria do GeckoLib, textura e ícone 3D de cada peça.
+"""Gera os 18 conjuntos dos minérios e os dos reinos: geometria do GeckoLib, textura e ícone 3D de cada peça.
 
 Uso: python3 tools/gerar_armaduras.py. Medidas em pixels, com o jogador de frente para -z: cabeça de y 24 a 32,
 tronco de 12 a 24 e pernas de 0 a 12. Os conjuntos de guerra são placas; os arcanos, tecido com metal e cristal.
 """
 from modelagem import Model, object_display
-from conteudo import LEATHER, ORES
+from conteudo import FUR, LEATHER, NEVARIA, ORES
 
 BONES = {
     "armorHead": (None, (0, 24, 0)), "armorBody": (None, (0, 24, 0)),
@@ -268,6 +268,44 @@ ARCANE_DETAILS = {"mithril": mithril_arcane, "orichalcum": orichalcum_arcane, "s
                   "mana_crystal": mana_arcane, "ember_crystal": ember_arcane, "star_crystal": star_arcane}
 
 
+def nevaria_guard():
+    """A guarda de Nevária: aço claro, gola e punhos de pele, tabardo azul."""
+    m = Model()
+    steel, blue, glow, cloth = NEVARIA.main, NEVARIA.accent, NEVARIA.glow, NEVARIA.cloth
+    # Elmo cônico com nasal, aba de pele e penacho azul.
+    m.box((-4.7, 28.6, -4.8), (4.7, 32.6, 4.8), steel, bone=HEAD).box((-3.6, 32.4, -3.6), (3.6, 34.4, 3.6), steel, bone=HEAD).box((-2, 34.2, -2), (2, 35.8, 2), steel, bone=HEAD)
+    m.box((-4.7, 24, 3.4), (4.7, 28.8, 4.8), steel, bone=HEAD)
+    pair(m, (-4.9, 23.6, -3.2), (-4, 28.8, 3.6), steel)
+    m.box((-5.4, 27.8, -5.5), (5.4, 29.8, 5.5), FUR, bone=HEAD).box((-0.7, 25, -5.5), (0.7, 30, -4.6), steel, bone=HEAD)
+    m.box((-0.9, 30.2, -5.3), (0.9, 32, -4.5), glow, ("z", 45), bone=HEAD).box((-0.7, 35, -1.4), (0.7, 38.6, 4.4), blue, ("x", -22.5), bone=HEAD).box((-0.6, 33.4, 3.4), (0.6, 37, 7), blue, ("x", -45), bone=HEAD)
+    # Couraça com tabardo e um floco de neve no peito.
+    m.box((-4.8, 13, -3), (4.8, 24.3, 3), steel, bone=BODY).box((-3.2, 12, -3.5), (3.2, 23, -2.9), cloth, bone=BODY).box((-3.2, 12, 2.9), (3.2, 23, 3.5), cloth, bone=BODY)
+    m.box((-0.5, 17.4, -3.9), (0.5, 22.2, -3.3), FUR, bone=BODY)
+    for turn in (45, -45):
+        m.box((-0.45, 17.6, -3.9), (0.45, 22, -3.3), FUR, ("z", turn), bone=BODY)
+    m.box((-0.8, 19, -4.1), (0.8, 20.6, -3.4), glow, ("z", 45), bone=BODY)
+    m.box((-5, 13.4, -3.8), (5, 15.2, 3.8), LEATHER, bone=BODY).box((-1.2, 13.2, -4.2), (1.2, 15.4, -3.6), steel, bone=BODY)
+    m.box((-6, 22.8, -4), (6, 25.6, 4), FUR, bone=BODY).box((-5, 21.6, 1.6), (5, 24.6, 5), FUR, bone=BODY)
+    # Ombreiras redondas sobre pele, cota azul e manoplas.
+    both(m, (-9.2, 22.4, -3.4), (-3.7, 25.8, 3.4), steel, ARMS)
+    both(m, (-9.7, 20.8, -3.7), (-3.6, 22.8, 3.7), FUR, ARMS)
+    both(m, (-8.5, 17, -2.5), (-3.6, 21, 2.5), cloth, ARMS)
+    both(m, (-8.8, 11.8, -2.8), (-3.5, 16.4, 2.8), steel, ARMS)
+    both(m, (-9, 15.8, -3.1), (-3.4, 17.6, 3.1), FUR, ARMS)
+    # Pernas com saia do tabardo e grevas; botas de pele.
+    both(m, (-4.4, 6.2, -2.6), (0.1, 12.6, 2.6), cloth, LEGS)
+    both(m, (-5, 7.6, -3.1), (-2.6, 12.8, 3.1), steel, LEGS)
+    both(m, (-3.1, 5.4, -3.5), (0.05, 12.6, -2.7), blue, LEGS)
+    both(m, (-3.8, 5, -3.1), (-0.6, 7, -2.4), steel, LEGS)
+    both(m, (-4.5, -0.2, -2.7), (0.15, 5, 2.7), steel, BOOTS)
+    both(m, (-4.3, -0.2, -4.1), (-0.05, 2, -2.6), LEATHER, BOOTS)
+    both(m, (-4.9, 4, -3.1), (0.3, 6.2, 3.1), FUR, BOOTS)
+    return m
+
+
+KINGDOM_SETS = (nevaria_guard,)
+
+
 def icon(model, bones):
     """As mesmas caixas da peça vestida, centralizadas para o inventário."""
     part = Model()
@@ -281,11 +319,16 @@ def icon(model, bones):
     return moved
 
 
+def write_set(model, name):
+    model.write_geo(f"armor/{name}", BONES)
+    for piece, bones in PIECES.items():
+        shape = icon(model, bones)
+        shape.write_item(f"{name}_{piece}", object_display(shape, 14.5))
+
+
 if __name__ == "__main__":
     for ore in ORES:
-        for focus, build in (("war", war), ("arcane", arcane)):
-            model = build(ore)
-            model.write_geo(f"armor/{ore.id}_{focus}", BONES)
-            for piece, bones in PIECES.items():
-                shape = icon(model, bones)
-                shape.write_item(f"{ore.id}_{focus}_{piece}", object_display(shape, 14.5))
+        write_set(war(ore), f"{ore.id}_war")
+        write_set(arcane(ore), f"{ore.id}_arcane")
+    for build in KINGDOM_SETS:
+        write_set(build(), build.__name__)

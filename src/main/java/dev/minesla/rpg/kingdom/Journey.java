@@ -23,17 +23,16 @@ import net.minecraft.world.entity.player.Player;
  * @param day   dia a que {@code today} se refere
  * @param today contagens que zeram a cada dia: missões pegas, prêmios, compras e vendas
  */
-public record Journey(int coins, int points, int rank, List<Quest> quests, List<String> visited, long day, Map<String, Integer> today) {
+public record Journey(int coins, int points, int rank, List<Quest> quests, long day, Map<String, Integer> today) {
     public static final int MAX_QUESTS = 5;
     public static final int MAX_COINS = 99_999_999;
-    public static final Journey NEW = new Journey(0, 0, 0, List.of(), List.of(), 0, Map.of());
+    public static final Journey NEW = new Journey(0, 0, 0, List.of(), 0, Map.of());
 
     public static final Codec<Journey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, MAX_COINS).optionalFieldOf("coins", 0).forGetter(Journey::coins),
             Codec.INT.optionalFieldOf("points", 0).forGetter(Journey::points),
             Codec.intRange(0, GuildRank.values().length - 1).optionalFieldOf("rank", 0).forGetter(Journey::rank),
             Quest.CODEC.listOf().optionalFieldOf("quests", List.of()).forGetter(Journey::quests),
-            Codec.STRING.listOf().optionalFieldOf("visited", List.of()).forGetter(Journey::visited),
             Codec.LONG.optionalFieldOf("day", 0L).forGetter(Journey::day),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("today", Map.of()).forGetter(Journey::today)
     ).apply(instance, Journey::new));
@@ -41,7 +40,6 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, List<
 
     public Journey {
         quests = List.copyOf(quests);
-        visited = List.copyOf(visited);
         today = Map.copyOf(today);
     }
 
@@ -70,19 +68,19 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, List<
     }
 
     public Journey withCoins(long amount) {
-        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, visited, day, today);
+        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, day, today);
     }
 
     public Journey withPoints(int amount) {
-        return new Journey(coins, points + amount, rank, quests, visited, day, today);
+        return new Journey(coins, points + amount, rank, quests, day, today);
     }
 
     public Journey withRank(GuildRank reached) {
-        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, visited, day, today);
+        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, day, today);
     }
 
     public Journey withQuests(List<Quest> list) {
-        return new Journey(coins, points, rank, list, visited, day, today);
+        return new Journey(coins, points, rank, list, day, today);
     }
 
     public Journey with(Quest quest) {
@@ -106,15 +104,6 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, List<
         return withQuests(list);
     }
 
-    public Journey visit(String place) {
-        if (visited.contains(place)) {
-            return this;
-        }
-        List<String> list = new ArrayList<>(visited);
-        list.add(place);
-        return new Journey(coins, points, rank, quests, list, day, today);
-    }
-
     public int count(String what, long now) {
         return day == now ? today.getOrDefault(what, 0) : 0;
     }
@@ -122,6 +111,6 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, List<
     public Journey counted(String what, int amount, long now) {
         Map<String, Integer> counts = day == now ? new HashMap<>(today) : new HashMap<>();
         counts.merge(what, amount, Integer::sum);
-        return new Journey(coins, points, rank, quests, visited, now, counts);
+        return new Journey(coins, points, rank, quests, now, counts);
     }
 }
