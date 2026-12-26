@@ -1,8 +1,8 @@
 package dev.minesla.rpg.gear;
 
 import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.core.Holder;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorMaterial;
 
 /** Uma peça feita de um dos nove minérios, de guerra ou arcana. */
@@ -30,12 +30,12 @@ public final class ArmorPieceItem extends SetArmorItem {
     }
 
     @Override
-    public List<ArmorSet.Bonus> setBonus() {
-        return ArmorSet.bonus(ore, focus);
+    public ArmorSet.Tiers tiers() {
+        return ArmorSet.tiers(ore, focus);
     }
 
     @Override
-    void pieceBonus(String slot, Consumer<ArmorSet.Bonus> output) {
-        ArmorSet.pieceBonus(ore, focus, slot, output);
+    List<ArmorSet.Bonus> piece(EquipmentSlot slot) {
+        return ArmorSet.piece(focus, ore.rank(), slot);
     }
 }

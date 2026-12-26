@@ -20,6 +20,7 @@ import dev.minesla.rpg.mob.MobKind;
 import dev.minesla.rpg.network.SpeedInputPayload;
 import dev.minesla.rpg.network.SpendPointsPayload;
 import dev.minesla.rpg.stats.SpeedService;
+import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.stats.Stat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -99,6 +100,8 @@ final class SmokeClient {
             speedScript();
         } else if (script.equals("barras")) {
             barScript();
+        } else if (script.equals("dano")) {
+            damageScript();
         } else if (script.equals("salas")) {
             roomScript();
         } else if (script.equals("mochilas")) {
@@ -608,7 +611,7 @@ final class SmokeClient {
         command(1, "gamemode survival");
         command(1, "gamerule naturalRegeneration false");
         command(1, "item replace entity @s armor.chest with diamond_chestplate");
-        int[][] lives = {{10, 10, 0}, {10, 5, 8}, {20, 20, 0}, {26, 23, 0}, {26, 23, 8}, {60, 47, 0}, {130, 130, 0}, {130, 101, 0}, {130, 101, 30}, {180, 180, 0}};
+        int[][] lives = {{10, 10, 0}, {10, 5, 8}, {20, 20, 0}, {26, 23, 0}, {26, 23, 8}, {60, 47, 0}, {130, 130, 0}, {130, 101, 0}, {130, 101, 30}, {180, 180, 0}, {250, 187, 0}, {625, 480, 0}};
         for (int[] life : lives) {
             hearts(life[0], life[1], life[2]);
             shot(30, "vida-" + life[1] + "-de-" + life[0] + (life[2] > 0 ? "-mais-" + life[2] : ""));
@@ -644,6 +647,81 @@ final class SmokeClient {
         command(1, "summon wither 5.5 -60 8 {NoAI:1b}");
         command(20, "data merge entity @e[type=minesla:corrupted_archmage,limit=1] {Health:187.4f}");
         shot(20, "bosses");
+    }
+
+    /** Os números de dano, a soma no canto e o texto das armaduras com 1, 2 e 4 peças. */
+    private static void damageScript() {
+        step(1, () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720));
+        prepareStudio();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 100");
+        step(5, () -> PacketDistributor.sendToServer(new SpendPointsPayload(Map.of(Stat.STRENGTH, 90, Stat.DEXTERITY, 60))));
+        command(1, "item replace entity @s weapon.mainhand with minesla:voidite_sword");
+        command(1, "item replace entity @s armor.head with minesla:voidite_war_helmet");
+        tooltip("armadura-1-peca");
+        command(1, "item replace entity @s armor.chest with minesla:voidite_war_chestplate");
+        tooltip("armadura-2-pecas");
+        command(1, "item replace entity @s armor.legs with minesla:voidite_war_leggings");
+        command(1, "item replace entity @s armor.feet with minesla:voidite_war_boots");
+        tooltip("armadura-4-pecas");
+        command(1, "tp @s 0.5 -60 0.5 0 5");
+        command(1, "effect give @s minecraft:regeneration infinite 1 true");
+        for (int i = -1; i <= 1; i++) {
+            command(1, "summon husk " + (0.5 + i * 1.4) + " -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Health:900f,attributes:[{id:\"minecraft:generic.max_health\",base:900}]}");
+        }
+        for (int i = 0; i < 7; i++) {
+            strike(14);
+            shot(3, "dano-golpe-" + i);
+        }
+        command(1, "effect give @s minecraft:strength 60 0");
+        command(1, "effect give @s minecraft:slowness 60 0");
+        strike(14);
+        shot(3, "dano-com-efeitos");
+        shot(30, "dano-parado");
+        shot(40, "dano-sumiu");
+        command(1, "item replace entity @s weapon.mainhand with minesla:archmage_fire_staff");
+        command(1, "effect clear @s");
+        step(30, () -> onServer(player -> MagicService.cast(player, Spell.FIREBALL, 2.6F)));
+        for (int i = 0; i < 5; i++) {
+            shot(4, "dano-magia-" + i);
+        }
+    }
+
+    private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    /** Um golpe em quem está na frente, pelo mesmo caminho do clique. */
+    private static void strike(int waitTicks) {
+        step(waitTicks, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, minecraft.player.getBoundingBox().inflate(4)).stream()
+                    .min(java.util.Comparator.comparingDouble(husk -> Math.abs(husk.getX() - 0.5)))
+                    .ifPresent(husk -> minecraft.gameMode.attack(minecraft.player, husk));
+        });
+    }
+
+    /** O inventário aberto com o mouse sobre o elmo. */
+    private static void tooltip(String name) {
+        step(10, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+            double scale = minecraft.getWindow().getGuiScale();
+            double x = (minecraft.getWindow().getGuiScaledWidth() - 176) / 2 + 16;
+            double y = (minecraft.getWindow().getGuiScaledHeight() - 166) / 2 + 16;
+            try {
+                for (Map.Entry<String, Double> at : Map.of("xpos", x * scale, "ypos", y * scale).entrySet()) {
+                    Field field = MouseHandler.class.getDeclaredField(at.getKey());
+                    field.setAccessible(true);
+                    field.set(minecraft.mouseHandler, at.getValue());
+                }
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
+        shot(6, name);
+        step(1, () -> Minecraft.getInstance().setScreen(null));
     }
 
     private static void hearts(int max, int health, int absorption) {

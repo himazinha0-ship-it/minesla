@@ -128,7 +128,7 @@ public final class Adventurer extends Fighter {
     /** A armadura já segura boa parte do dano. */
     @Override
     protected float toughness() {
-        return 2;
+        return 8;
     }
 
     @Override

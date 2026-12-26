@@ -315,7 +315,7 @@ public final class AdventureTests {
     }
 
     /** De perto, um aventureiro caça de verdade o que ameaça a estrada. */
-    @GameTest(template = PLATFORM, batch = "adventures4", timeoutTicks = 500)
+    @GameTest(template = PLATFORM, batch = "adventures4", timeoutTicks = 4000)
     public static void adventurersFight(GameTestHelper helper) {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
             BossTests.floor(helper, 6);
@@ -458,7 +458,7 @@ public final class AdventureTests {
     }
 
     /** Ferido e com uma poção, ele recua e bebe. */
-    @GameTest(template = PLATFORM, batch = "adventures7", timeoutTicks = 500)
+    @GameTest(template = PLATFORM, batch = "adventures7", timeoutTicks = 4000)
     public static void heroesDrinkWhenHurt(GameTestHelper helper) {
         BossTests.whenTicking(helper, () -> meet(helper, player -> {
             BossTests.floor(helper, 6);

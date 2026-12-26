@@ -22,7 +22,7 @@ public enum Title implements StringRepresentable {
     UMBRALIA_LORD(Country.UMBRALIA, Standing.LORD, 50),
     BOUNTY_HUNTER(30, 0, Stat.STRENGTH),
     PUBLIC_ENEMY(30, 0, Stat.DEXTERITY),
-    DUNGEON_LORD(15, 2, Stat.STRENGTH, Stat.DEFENSE, Stat.DEXTERITY, Stat.MAGIC, Stat.VIGOR);
+    DUNGEON_LORD(15, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.MAGIC, Stat.VIGOR);
 
     public static final Codec<Title> CODEC = StringRepresentable.fromEnum(Title::values);
     /** Contratos cumpridos para {@link #BOUNTY_HUNTER}. */
@@ -36,6 +36,7 @@ public enum Title implements StringRepresentable {
     /** Quanto multiplica o valor final de cada um de {@link #stats}, em %. */
     public final int percent;
     public final int hearts;
+    /** Nunca a Defesa (pedido do Ever): ela já se multiplica com o rank e com o corte da armadura. */
     public final Set<Stat> stats;
 
     Title(Country country, Standing standing, int percent) {
@@ -43,7 +44,7 @@ public enum Title implements StringRepresentable {
         this.standing = standing;
         this.percent = percent;
         this.hearts = 0;
-        this.stats = EnumSet.allOf(Stat.class);
+        this.stats = EnumSet.complementOf(EnumSet.of(Stat.DEFENSE));
     }
 
     Title(int percent, int hearts, Stat... stats) {

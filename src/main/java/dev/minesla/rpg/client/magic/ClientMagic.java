@@ -78,7 +78,7 @@ public final class ClientMagic {
         if (event.getEntity() == Minecraft.getInstance().player && event.getHand() == InteractionHand.MAIN_HAND
                 && event.getItemStack().getItem() instanceof StaffItem staff) {
             Spell spell = staff.selected(event.getItemStack());
-            if (!MagicService.canCast(event.getEntity(), spell) && ManaStatus.current(event.getEntity()) < spell.cost()) {
+            if (!MagicService.canCast(event.getEntity(), spell) && ManaStatus.current(event.getEntity()) < ManaStatus.cost(event.getEntity(), spell)) {
                 MagicHud.flashMana();
             }
         }

@@ -58,8 +58,8 @@ import org.jetbrains.annotations.Nullable;
 public abstract class Fighter extends Person implements Foes.Striker {
     /** No nível 300, o dano recebido de jogadores é dividido por 1 + isto. */
     private static final float TOUGHNESS_AT_MAX_LEVEL = 4;
-    private static final int HEALTH = 50;
-    private static final float HEALTH_PER_LEVEL = 0.9F;
+    private static final int HEALTH = 40;
+    private static final float HEALTH_PER_LEVEL = 2;
     private static final int DAMAGE = 5;
     private static final float DAMAGE_PER_LEVEL = 0.06F;
 

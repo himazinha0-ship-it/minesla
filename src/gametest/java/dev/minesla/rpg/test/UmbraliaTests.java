@@ -187,11 +187,12 @@ public final class UmbraliaTests {
         }
         player.doTick();
         near(helper, player.getAttributeValue(Attributes.ARMOR), 18, "armadura");
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 4 * 38 + 80, "mana");
-        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 4 * 0.08 + 0.15, "poder magico");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 80 + 48 * 2 + 100, "mana");
+        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 0.09 + 0.14, "poder magico");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         player.doTick();
-        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 3 * 38, "sem o conjunto");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) - mana, 80 + 48 * 2 + 100, "duas pecas ainda valem");
+        near(helper, player.getAttributeValue(ModAttributes.SPELL_POWER) - power, 0, "sem o elmo e o conjunto");
         finish(helper, player);
     }
 }
