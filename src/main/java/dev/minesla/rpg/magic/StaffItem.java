@@ -49,6 +49,16 @@ public final class StaffItem extends Item {
         this.power = power;
     }
 
+    /** O cajado em uso: o da mão principal ou, sem ele, o da outra. Vazio se não há nenhum. */
+    public static ItemStack held(Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.getItemInHand(hand).getItem() instanceof StaffItem) {
+                return player.getItemInHand(hand);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     public School school() {
         return school;
     }

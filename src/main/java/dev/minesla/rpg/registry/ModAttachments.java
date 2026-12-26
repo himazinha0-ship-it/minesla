@@ -5,6 +5,7 @@ import dev.minesla.rpg.artifact.ArtifactState;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
+import dev.minesla.rpg.enchant.EnchantState;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.atlas.Discoveries;
 import dev.minesla.rpg.magic.ManaStatus;
@@ -113,6 +114,21 @@ public final class ModAttachments {
     /** Uso interno do servidor. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ArtifactState>> ARTIFACT_STATE =
             ATTACHMENTS.register("artifact_state", () -> AttachmentType.builder(ArtifactState::new).build());
+
+    /** Uso interno do servidor. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<EnchantState>> ENCHANT_STATE =
+            ATTACHMENTS.register("enchant_state", () -> AttachmentType.builder(EnchantState::new).build());
+
+    /** O dia do jogo em que a Fênix salvou o jogador pela última vez. Só o servidor usa. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> PHOENIX_DAY =
+            ATTACHMENTS.register("phoenix_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).copyOnDeath().build());
+
+    /** Itens com Alma Gêmea, entre a morte e o renascimento. Salvo, porque dá para sair do jogo na tela de morte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<ItemStack>>> SOULBOUND =
+            ATTACHMENTS.register("soulbound", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
 
     private ModAttachments() {}
 

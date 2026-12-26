@@ -58,6 +58,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `SolariaAttacks`, `UmbraliaAttacks`, `EstelariaAttacks`, `WildSpawns`, `EstelariaSpawns`, `Sky` |
 | `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
 | `artifact` | Artefatos: sorteio, níveis, conjuntos e a tela. O crítico fica em `combat.Criticals` | `Artifact`, `Artifacts`, `ArtifactSet`, `SetPowers`, `ArtifactMenu` |
+| `enchant` | Os 30 encantamentos: números, efeitos na luta e na sobrevivência e de onde vêm os livros | `Enchant`, `EnchantCombat`, `EnchantSurvival`, `EnchantBooks` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
@@ -88,6 +89,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_armaduras.py` | Modelos e texturas das armaduras |
 | `gerar_icones.py` | Ícones de habilidades e magias |
 | `artefatos.py` | Ícones, modelos e textos dos artefatos |
+| `encantamentos.py` | Dados, tags e textos dos encantamentos |
 | `gerar_texturas.py` | Outras texturas |
 | `gerar_moradores.py` (`accessories`) | O tecido, metal, couro e pelo dos acessórios 3D; as peças e quem as usa estão em `Attire.java` |
 | `gerar_animacoes.py` | Animações do jogador |
@@ -139,6 +141,14 @@ O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `
 3. Crie a tag `data/minesla/tags/item/skill/<nome>.json` com as armas que a usam.
 4. Faça a animação em `gerar_animacoes.py`, o ícone em `gerar_icones.py` e os textos `skill.minesla.<nome>`.
 
+### Criar um encantamento
+
+1. Acrescente o nome, os níveis e o valor por nível em `Enchant`.
+2. Acrescente a linha em `tools/encantamentos.py`, com o grupo de itens e o texto, e rode o script.
+3. Escreva o efeito em `EnchantCombat` ou `EnchantSurvival` e um teste em `EnchantTests`.
+
+Os livros entram no saque sozinhos: `EnchantBooks` sorteia entre todos.
+
 ### Criar um golpe de boss
 
 1. Adicione o golpe à lista do boss em `BossMoves`: animação, duração, tick em que ele para de mirar, recarga, distância mínima e máxima e etapa da luta.
@@ -165,6 +175,7 @@ O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `
 - **Usar outra arma em dupla:** coloque o item na tag `minesla:one_handed`.
 - **Proteger blocos das habilidades e magias:** use a tag de blocos `minesla:skill_immune`.
 - **Dar XP de RPG a um bloco:** use o data map `minesla:mining_xp`.
+- **Aceitar os encantamentos do mod em outro item:** use as tags `minesla:enchantable/<grupo>`, como `weapon`, `staff` e `armor`.
 - **Atributos do mod:** `minesla:resistance`, `minesla:max_mana`, `minesla:spell_power`, `minesla:mana_regen` e `minesla:max_energy`.
 - **Proteção de terreno:** as habilidades disparam o evento normal de quebra de bloco, então respeitam mods de proteção.
 

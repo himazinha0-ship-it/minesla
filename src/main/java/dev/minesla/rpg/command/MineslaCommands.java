@@ -9,6 +9,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.minesla.rpg.artifact.Artifacts;
+import dev.minesla.rpg.enchant.Enchant;
+import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
@@ -35,7 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|reputacao|cidade|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -55,6 +57,7 @@ public final class MineslaCommands {
                 .then(literal("rank").then(players().then(amount(0, GuildRank.values().length - 1)
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
                 .then(literal("artefatos").then(players().then(amount(0, GuildRank.values().length - 1).executes(MineslaCommands::artifacts))))
+                .then(literal("livros").then(players().executes(MineslaCommands::books)))
                 .then(reputation())
                 .then(literal("cidade").then(amount(0, 25).executes(MineslaCommands::visit)))
                 .then(recreate())
@@ -132,6 +135,17 @@ public final class MineslaCommands {
                     player.drop(stack, false);
                 }
             });
+        }
+        return players.size();
+    }
+
+    /** {@code livros <jogadores>}: os 30 encantamentos do mod, no nível máximo. */
+    private static int books(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "jogadores");
+        for (ServerPlayer player : players) {
+            for (Enchant enchant : Enchant.values()) {
+                player.getInventory().placeItemBackInInventory(EnchantBooks.book(player.registryAccess(), enchant, enchant.maxLevel));
+            }
         }
         return players.size();
     }

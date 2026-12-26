@@ -47,20 +47,35 @@ public final class SpellZone extends Entity {
 
     private static final EntityDataAccessor<Integer> SPELL =
             SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> AREA =
+            SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.FLOAT);
 
     private final Set<LivingEntity> hit = new HashSet<>();
     private ServerPlayer owner;
     private float power = 1;
+    /** Quebra e queima o terreno. */
+    private boolean breaks = true;
 
     public SpellZone(EntityType<? extends SpellZone> type, Level level) {
         super(type, level);
         noPhysics = true;
     }
 
-    public static void spawn(ServerPlayer owner, Spell spell, Vec3 at, float yaw, float power) {
+    public static void spawn(ServerPlayer owner, Spell spell, Vec3 at, float yaw, float power, float area) {
+        create(owner, spell, at, yaw, power, area, true);
+    }
+
+    /** Um meteoro que fere, mas não estraga o terreno. */
+    public static void harmlessMeteor(ServerPlayer owner, Vec3 at, float power, float area) {
+        create(owner, Spell.METEOR, at, 0, power, area, false);
+    }
+
+    private static void create(ServerPlayer owner, Spell spell, Vec3 at, float yaw, float power, float area, boolean breaks) {
         SpellZone zone = new SpellZone(ModEntities.SPELL_ZONE.get(), owner.level());
         zone.owner = owner;
         zone.power = power;
+        zone.breaks = breaks;
+        zone.entityData.set(AREA, area);
         zone.entityData.set(SPELL, spell.ordinal());
         zone.moveTo(at.x, at.y, at.z, yaw, 0);
         owner.level().addFreshEntity(zone);
@@ -86,6 +101,23 @@ public final class SpellZone extends Entity {
 
     /** Raio da área no chão, para o efeito e para o desenho. */
     public double radius() {
+        return baseRadius() * area();
+    }
+
+    /** Quanto a área foi aumentada; 1 é o normal. */
+    public float area() {
+        return entityData.get(AREA);
+    }
+
+    public double wallHalf() {
+        return WALL_HALF * area();
+    }
+
+    public double riftLength() {
+        return RIFT_LENGTH * area();
+    }
+
+    private double baseRadius() {
         return switch (spell()) {
             case ERUPTION -> 4;
             case METEOR -> 6;
@@ -139,7 +171,7 @@ public final class SpellZone extends Entity {
         Vec3 side = facing().yRot((float) Math.PI / 2);
         if (tickCount == 1) {
             sound(SoundEvents.FIRECHARGE_USE, 1.2F, 0.7F);
-            for (double along = -WALL_HALF; along <= WALL_HALF; along++) {
+            for (double along = -wallHalf(); along <= wallHalf(); along++) {
                 TerrainBreaker.ignite(owner, BlockPos.containing(position().add(side.scale(along))), 0.5, 1);
             }
         }
@@ -147,13 +179,13 @@ public final class SpellZone extends Entity {
             sound(SoundEvents.FIRE_AMBIENT, 1.2F, 0.8F);
         }
         for (int i = 0; i < 6; i++) {
-            Vec3 at = position().add(side.scale((random.nextDouble() * 2 - 1) * WALL_HALF));
+            Vec3 at = position().add(side.scale((random.nextDouble() * 2 - 1) * wallHalf()));
             particles(ParticleTypes.FLAME, at.add(0, random.nextDouble() * 2.5, 0), 1, 0.1, 0.03);
         }
         if (tickCount % 8 == 0) {
-            for (LivingEntity target : around(WALL_HALF + 1, 3.5)) {
+            for (LivingEntity target : around(wallHalf() + 1, 3.5)) {
                 Vec3 offset = target.position().subtract(position());
-                if (Math.abs(offset.dot(facing())) < 0.9 + target.getBbWidth() / 2 && Math.abs(offset.dot(side)) < WALL_HALF + 0.5) {
+                if (Math.abs(offset.dot(facing())) < 0.9 + target.getBbWidth() / 2 && Math.abs(offset.dot(side)) < wallHalf() + 0.5) {
                     MagicService.hurt(owner, this, target, 4 * power);
                     target.igniteForSeconds(4);
                 }
@@ -166,7 +198,7 @@ public final class SpellZone extends Entity {
             particles(ParticleTypes.LAVA, position(), 2, 1.2, 0);
             return;
         }
-        double radius = 2 + tickCount / 11.0 * 0.8;
+        double radius = (2 + tickCount / 11.0 * 0.8) * area();
         for (LivingEntity target : around(radius, 5)) {
             if (MagicService.hurt(owner, this, target, 12 * power)) {
                 SkillCast.pushAway(position(), target, 0.15, 0.75);
@@ -190,9 +222,11 @@ public final class SpellZone extends Entity {
             return;
         }
         blast(45, 0.9, 0.7, target -> target.igniteForSeconds(8));
-        TerrainBreaker.burst(owner, position(), 3.6);
-        ground(3, 6.5);
-        TerrainBreaker.ignite(owner, blockPosition(), 6, 0.35);
+        if (breaks) {
+            TerrainBreaker.burst(owner, position(), 3.6);
+            ground(3, 6.5);
+            TerrainBreaker.ignite(owner, blockPosition(), 6, 0.35);
+        }
         particles(ParticleTypes.EXPLOSION_EMITTER, position().add(0, 1, 0), 1, 0, 0);
         particles(ParticleTypes.LAVA, position().add(0, 1, 0), 80, 1.5, 0.5);
         particles(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 40, 2.5, 0.08);
@@ -260,9 +294,9 @@ public final class SpellZone extends Entity {
 
     private void avalanche() {
         Vec3 side = facing().yRot((float) Math.PI / 2);
-        for (LivingEntity target : around(5, 4)) {
+        for (LivingEntity target : around(5 * area(), 4)) {
             Vec3 offset = target.position().subtract(position());
-            if (Math.abs(offset.dot(facing())) < 1.8 && Math.abs(offset.dot(side)) < 4) {
+            if (Math.abs(offset.dot(facing())) < 1.8 && Math.abs(offset.dot(side)) < 4 * area()) {
                 if (hit.add(target)) {
                     MagicService.hurt(owner, this, target, 30 * power);
                     SpellProjectile.chill(target);
@@ -271,7 +305,7 @@ public final class SpellZone extends Entity {
             }
         }
         for (int i = 0; i < 5; i++) {
-            Vec3 at = position().add(side.scale(random.nextDouble() * 8 - 4)).add(0, random.nextDouble() * 2, 0);
+            Vec3 at = position().add(side.scale((random.nextDouble() * 8 - 4) * area())).add(0, random.nextDouble() * 2, 0);
             particles(ParticleTypes.CLOUD, at, 1, 0.3, 0.05);
             particles(ParticleTypes.SNOWFLAKE, at, 2, 0.4, 0.1);
         }
@@ -320,7 +354,7 @@ public final class SpellZone extends Entity {
         BlockPos ground = TerrainBreaker.groundBelow(level(), at);
         beam(at.add(0, 14, 0), at, BeamPayload.STRIKE);
         for (LivingEntity target : targets) {
-            if (target.position().distanceTo(at) < 2.5) {
+            if (target.position().distanceTo(at) < 2.5 * area()) {
                 MagicService.hurt(owner, this, target, 16 * power);
             }
         }
@@ -359,24 +393,24 @@ public final class SpellZone extends Entity {
         if (tickCount == 1) {
             sound(SoundEvents.WARDEN_SONIC_BOOM, 0.7F, 0.6F);
         }
-        if (tickCount <= 12) {
+        if (tickCount <= riftLength()) {
             Vec3 at = position().add(facing().scale(tickCount));
             BlockPos ground = TerrainBreaker.groundBelow(level(), at);
             if (ground != null) {
                 TerrainBreaker.crater(owner, ground, 0.9, 2);
             }
         }
-        double open = Math.min(RIFT_LENGTH, tickCount);
-        for (LivingEntity target : around(RIFT_LENGTH + 4, 5)) {
+        double open = Math.min(riftLength(), tickCount);
+        for (LivingEntity target : around(riftLength() + 4, 5)) {
             double along = target.position().subtract(position()).dot(facing());
             Vec3 closest = position().add(facing().scale(Math.clamp(along, 0, open)));
             Vec3 toRift = closest.subtract(target.position());
             double distance = toRift.horizontalDistance();
-            if (distance > 4.5) {
+            if (distance > 4.5 * area()) {
                 continue;
             }
             pull(target, toRift, 0.09);
-            if (tickCount % 8 == 0 && distance < 1.6 + target.getBbWidth() / 2) {
+            if (tickCount % 8 == 0 && distance < 1.6 * area() + target.getBbWidth() / 2) {
                 MagicService.hurt(owner, this, target, 9 * power);
             }
         }
@@ -393,7 +427,7 @@ public final class SpellZone extends Entity {
         for (LivingEntity target : around(radius(), 8)) {
             Vec3 toCenter = center.subtract(target.getBoundingBox().getCenter());
             pull(target, toCenter, 0.16);
-            if (tickCount % 8 == 0 && toCenter.length() < 4) {
+            if (tickCount % 8 == 0 && toCenter.length() < 4 * area()) {
                 MagicService.hurt(owner, this, target, 9 * power);
             }
         }
@@ -407,7 +441,7 @@ public final class SpellZone extends Entity {
             }
         }
         if (tickCount == life()) {
-            for (LivingEntity target : around(7, 8)) {
+            for (LivingEntity target : around(7 * area(), 8)) {
                 if (MagicService.hurt(owner, this, target, 40 * power)) {
                     SkillCast.pushAway(center, target, 1.4, 0.6);
                 }
@@ -486,6 +520,7 @@ public final class SpellZone extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SPELL, 0);
+        builder.define(AREA, 1F);
     }
 
     @Override

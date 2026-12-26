@@ -2,7 +2,9 @@ package dev.minesla.rpg.gear;
 
 import dev.minesla.rpg.combat.CombatService;
 import dev.minesla.rpg.combat.Criticals;
+import dev.minesla.rpg.enchant.EnchantSurvival;
 import dev.minesla.rpg.gear.SetPower.Kind;
+import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.registry.ModAttributes;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,7 +54,7 @@ public final class SetPowerEvents {
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
-        event.setNewDamage(event.getNewDamage() * damageLeft(victim));
+        event.setNewDamage(event.getNewDamage() * damageLeft(victim, isMagic(event.getSource())));
         if (victim instanceof ServerPlayer player) {
             float paid = Math.min(event.getNewDamage() * SetPower.strength(player, Kind.MANA_SHIELD), ManaStatus.current(player));
             if (paid > 0) {
@@ -64,10 +66,22 @@ public final class SetPowerEvents {
 
     /** A parte do dano que sobra depois dos cortes da armadura; nunca menos que {@link #ALWAYS_LEFT}. */
     public static float damageLeft(LivingEntity entity) {
+        return damageLeft(entity, false);
+    }
+
+    private static boolean isMagic(DamageSource source) {
+        return source.is(MagicService.SPELL_DAMAGE) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC);
+    }
+
+    /** @param magic se a Resistência Arcana também conta */
+    public static float damageLeft(LivingEntity entity, boolean magic) {
         AttributeInstance cut = entity.getAttribute(ModAttributes.DAMAGE_CUT);
         float left = cut == null ? 1 : 1 - (float) cut.getValue();
         if (entity.getHealth() < entity.getMaxHealth() * LOW) {
             left *= 1 - SetPower.strength(entity, Kind.LAST_STAND);
+        }
+        if (magic) {
+            left *= EnchantSurvival.magicLeft(entity);
         }
         return Math.max(ALWAYS_LEFT, left);
     }

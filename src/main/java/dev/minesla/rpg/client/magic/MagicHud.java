@@ -69,7 +69,7 @@ public final class MagicHud implements LayeredDraw.Layer {
         graphics.fill(x, y, x + BOX, y + BOX, Ui.PANEL);
         graphics.blit(spell.icon(), x + 2, y + 2, 0, 0, 16, 16, 16, 16);
         if (!ready) {
-            int covered = cooldown == 0 ? 16 : Mth.ceil(16.0F * cooldown / ManaStatus.fullCooldown(player, spell));
+            int covered = cooldown == 0 ? 16 : Math.min(16, Mth.ceil(16.0F * cooldown / ManaStatus.fullCooldown(player, spell)));
             graphics.fill(x + 2, y + 18 - covered, x + 18, y + 18, 0xB0000000);
         }
         graphics.renderOutline(x, y, BOX, BOX, ready ? 0xFF000000 | spell.school().color() : Ui.PANEL_LIGHT);

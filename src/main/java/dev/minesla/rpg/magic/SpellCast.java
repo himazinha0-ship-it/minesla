@@ -12,13 +12,16 @@ public final class SpellCast extends SkillCast {
     final Spell spell;
     /** Poder total: atributo Magia, armadura e cajado. Multiplica o dano. */
     final float power;
+    /** Quanto a Amplitude aumenta a área; 1 é o normal. */
+    final float area;
     /** Alvos já atingidos, para as magias que atravessam. */
     final Set<LivingEntity> hit = new HashSet<>();
     Vec3 direction = Vec3.ZERO;
 
-    SpellCast(Spell spell, float power) {
+    SpellCast(Spell spell, float power, float area) {
         this.spell = spell;
         this.power = power;
+        this.area = area;
     }
 
     @Override

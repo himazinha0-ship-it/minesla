@@ -9,6 +9,9 @@ import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
+import dev.minesla.rpg.enchant.EnchantBooks;
+import dev.minesla.rpg.enchant.EnchantCombat;
+import dev.minesla.rpg.enchant.EnchantSurvival;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.gear.SetPowerEvents;
@@ -58,6 +61,7 @@ public final class Minesla {
         ModEntities.register(modBus);
         ModEffects.register(modBus);
         ModStructures.register(modBus);
+        EnchantBooks.register(modBus);
         ModGameRules.register();
         modBus.addListener(ModDataMaps::register);
         modBus.addListener(ModNetwork::register);
@@ -70,6 +74,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(SetPowers.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
         NeoForge.EVENT_BUS.register(SetPowerEvents.class);
+        NeoForge.EVENT_BUS.register(EnchantCombat.class);
+        NeoForge.EVENT_BUS.register(EnchantSurvival.class);
         NeoForge.EVENT_BUS.register(DuelRules.class);
         NeoForge.EVENT_BUS.register(DamageReport.class);
         NeoForge.EVENT_BUS.register(Arenas.class);

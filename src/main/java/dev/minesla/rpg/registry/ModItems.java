@@ -5,6 +5,8 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.artifact.ArtifactSet;
 import dev.minesla.rpg.artifact.ArtifactSlot;
 import dev.minesla.rpg.backpack.BackpackItem;
+import dev.minesla.rpg.enchant.Enchant;
+import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
@@ -303,8 +305,16 @@ public final class ModItems {
                 CreativeModeTab.Builder builder = CreativeModeTab.builder()
                         .title(Component.translatable("itemGroup.minesla." + tab.id))
                         .icon(() -> BuiltInRegistries.ITEM.get(Minesla.id(tab.icon)).getDefaultInstance())
-                        .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get)
-                                .filter(item -> Tab.of(item) == tab).forEach(output::accept));
+                        .displayItems((parameters, output) -> {
+                            ITEMS.getEntries().stream().map(DeferredHolder::get).filter(item -> Tab.of(item) == tab).forEach(output::accept);
+                            if (tab == Tab.MAGIC) {
+                                for (Enchant enchant : Enchant.values()) {
+                                    // O jogo já põe os livros na busca.
+                                    output.accept(EnchantBooks.book(parameters.holders(), enchant, enchant.maxLevel),
+                                            CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                                }
+                            }
+                        });
                 return (before == null ? builder : builder.withTabsBefore(before)).build();
             }).getId();
         }

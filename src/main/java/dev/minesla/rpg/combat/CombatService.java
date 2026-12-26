@@ -2,6 +2,8 @@ package dev.minesla.rpg.combat;
 
 import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.skill.SkillCast;
+import dev.minesla.rpg.enchant.Enchant;
+import dev.minesla.rpg.enchant.EnchantCombat;
 import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.CombatActionPayload;
 import dev.minesla.rpg.registry.ModAttachments;
@@ -55,6 +57,11 @@ public final class CombatService {
         return cost * (1 - SetPower.strength(player, SetPower.Kind.ENDURANCE));
     }
 
+    /** O preço do roll com o Passo Leve, antes do buff da armadura. */
+    public static float rollCost(Player player) {
+        return ROLL_COST * (1 - Enchant.LIGHT_STEP.share(Enchant.LIGHT_STEP.worn(player)));
+    }
+
     public static boolean canRoll(Player player) {
         return canAct(player) && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying;
     }
@@ -72,16 +79,38 @@ public final class CombatService {
     /** @param yaw direção do roll, em graus */
     public static void roll(ServerPlayer player, float yaw) {
         CombatState state = state(player);
-        if (!Float.isFinite(yaw) || state.busy(player) || !canRoll(player) || !pay(player, ROLL_COST)) {
+        if (!Float.isFinite(yaw) || state.busy(player) || !canRoll(player) || !pay(player, rollCost(player))) {
             return;
         }
         state.rollStart = player.tickCount;
         state.busyUntil = player.tickCount + ROLL_TICKS;
         player.stopUsingItem();
+        if (Enchant.VOID_STEP.worn(player) > 0 && voidStep(player, yaw)) {
+            return;
+        }
         broadcast(player, CombatAction.ROLL, Mth.wrapDegrees(yaw));
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 0.6F);
         player.serverLevel().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(),
                 6, 0.25, 0.05, 0.25, 0.02);
+    }
+
+    /** O roll com o Passo do Vazio: some e aparece adiante. Não atravessa paredes; sem espaço, o roll é o normal. */
+    private static boolean voidStep(ServerPlayer player, float yaw) {
+        Vec3 from = player.position();
+        Vec3 way = Vec3.directionFromRotation(0, yaw);
+        for (double distance = Enchant.VOID_STEP.value(1); distance >= 1; distance -= 0.5) {
+            Vec3 to = SkillCast.standingRoom(player, from.add(way.scale(distance)));
+            if (to != null) {
+                SkillCast.particles(player, ParticleTypes.REVERSE_PORTAL, from.add(0, 1, 0), 40, 0.3, 0.1);
+                player.teleportTo(to.x, to.y, to.z);
+                player.fallDistance = 0;
+                SkillCast.particles(player, ParticleTypes.REVERSE_PORTAL, to.add(0, 1, 0), 40, 0.3, 0.1);
+                broadcast(player, CombatAction.VOID_STEP, Mth.wrapDegrees(yaw));
+                sound(player, SoundEvents.PLAYER_TELEPORT, 0.6F, 1.5F);
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void parry(ServerPlayer player) {
@@ -123,6 +152,13 @@ public final class CombatService {
         return true;
     }
 
+    /** Repete uma magia daqui a alguns ticks, sem prender o jogador. */
+    public static void echo(ServerPlayer player, int delay, SkillCast cast) {
+        CombatState state = state(player);
+        state.echo = cast;
+        state.echoAt = player.tickCount + delay;
+    }
+
     /** Golpe defendido na hora certa: devolve a energia, solta o jogador para revidar e atordoa quem bateu. */
     static void parrySucceeded(ServerPlayer player, @Nullable LivingEntity attacker) {
         CombatState state = state(player);
@@ -137,6 +173,7 @@ public final class CombatService {
             return;
         }
         state.parryRewarded = true;
+        EnchantCombat.onParry(player);
         state.busyUntil = player.tickCount;
         CombatStatus.refund(player, costFor(player, PARRY_COST));
         player.heal(player.getMaxHealth() * SetPower.strength(player, SetPower.Kind.PARRY_HEAL));

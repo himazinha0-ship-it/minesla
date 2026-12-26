@@ -237,7 +237,7 @@ A tabela mostra o dano sem atributos nem encantamentos. Para comparar, a espada 
 | Lança | Duas | 1,4 | +1,75 | Maior alcance |
 | Foice | Duas | 1,15 | +0,75 | Acerta também quem está ao lado |
 
-As armas aceitam os encantamentos de espada. Conserte na bigorna com a barra do mesmo metal.
+As armas aceitam os encantamentos de espada e os [do mod](#encantamentos). Conserte na bigorna com a barra do mesmo metal.
 
 | Metal | Durabilidade | Velocidade das ferramentas |
 | --- | --- | --- |
@@ -474,6 +474,87 @@ Os bônus de 2 e de 4 peças somam. Dá para usar 4 de um e 1 solto, ou 2 e 2. N
 | Bosque Sagrado | +30% de regeneração de mana. | +15% de vida máxima, e você recupera 2% dela a cada 2 s. |
 | Eco do Vazio | +25% de energia máxima. | Usar uma habilidade ou magia dá +25% de dano por 6 s. |
 
+## Encantamentos
+
+O mod tem 30 encantamentos próprios, além dos do jogo. Eles só vêm em livros: não aparecem na mesa de encantamentos. Junte o livro com o item na bigorna, e dois livros iguais do mesmo nível viram um do nível seguinte. Eles podem ficar no mesmo item que os encantamentos do jogo.
+
+O livro mostra o que faz e onde vai. Em um item encantado, segure Shift para ver o efeito de cada um.
+
+### Armas
+
+Valem para as armas do mod, espadas, machados, arcos, bestas, tridentes e maças. Maestria pede uma arma com habilidade.
+
+| Encantamento | Níveis | Efeito |
+| --- | --- | --- |
+| Sangria | I a V | O golpe deixa o alvo sangrando por 4 s: 6/12/18/24/30% do dano da arma por segundo. |
+| Executor | I a V | +5/10/15/20/25% de dano em quem está com menos de 35% da vida. |
+| Primeiro Golpe | I a III | +20/40/60% de dano em quem está com a vida cheia. |
+| Caçador de Bosses | I a V | +3/6/9/12/15% de dano em bosses. |
+| Roubo de Vida | I a III | Cura 2/4/6% do dano causado, até 1,5% da sua vida por vez, 2 vezes por segundo. |
+| Fúria | I a V | Cada golpe seguido aumenta o dano, até +4/8/12/16/20% no décimo. Acaba depois de 3 s sem acertar. |
+| Quebra-Armadura | I a III | Ignora 10/20/30% da proteção da armadura do alvo. |
+| Fôlego | I a III | Acertar devolve 1/2/3% da energia máxima, até 4 vezes por segundo. |
+| Maestria | I a III | A habilidade da arma recarrega 8/16/24% mais rápido. |
+
+### Cajados
+
+| Encantamento | Níveis | Efeito |
+| --- | --- | --- |
+| Poder Arcano | I a V | +4/8/12/16/20% de dano mágico. |
+| Economia | I a V | Magias gastam 5/10/15/20/25% menos mana. |
+| Conjuração Rápida | I a III | Magias recarregam 7/14/21% mais rápido. |
+| Eco | I a III | 6/12/18% de chance de a magia sair de novo, com metade da força. Não vale para magias de movimento, escudo e feixe contínuo. |
+| Sifão | I a III | Vencer um inimigo com magia devolve 4/8/12% da mana máxima. |
+| Amplitude | I a III | Magias pegam uma área 10/20/30% maior. |
+
+### Armaduras
+
+Vitalidade, Reservatório e Resistência Arcana somam entre as peças: cada um no nível V nas quatro dá +20 corações, +100 de mana ou -40% de dano de magia. Nos outros, só conta a peça de maior nível. O corte de dano da armadura toda, com os bônus de conjunto, continua parando em 50%.
+
+| Encantamento | Níveis | Efeito |
+| --- | --- | --- |
+| Vitalidade | I a V | Mais vida máxima, em corações: +1/2/3/4/5. Soma entre as peças. |
+| Reservatório | I a V | +5/10/15/20/25 de mana máxima. Soma entre as peças. |
+| Resistência Arcana | I a V | -2/4/6/8/10% de dano de magia. Soma entre as peças, mas a armadura toda nunca corta mais de 50%. |
+| Contra-Ataque | I a III | +10/20/30% de dano por 3 s depois de um parry perfeito. |
+| Passo Leve | I a III | Rolar gasta 12/24/36% menos energia. |
+| Regeneração | I a III | Depois de 8 s sem lutar, recupera 1/2/3% da vida a cada 2 s. |
+| Último Suspiro | I a III | Com menos de 30% da vida, ganha um escudo de 10/20/30% da vida máxima por 8 s. Uma vez por minuto. |
+
+### Ferramentas e exploração
+
+Garimpeiro vai em picaretas, Mercenário em armas e cajados, e Aprendiz em qualquer um deles e em ferramentas.
+
+| Encantamento | Níveis | Efeito |
+| --- | --- | --- |
+| Garimpeiro | I a III | 10/20/30% de chance de os minérios do mod soltarem o dobro. |
+| Aprendiz | I a V | +5/10/15/20/25% de XP do mod com o item na mão. |
+| Mercenário | I a III | +10/20/30% de Coroas de quem as deixa cair. |
+
+### Únicos
+
+Têm um nível só, e cada item aceita apenas um deles.
+
+| Encantamento | Vai em | Efeito |
+| --- | --- | --- |
+| Fênix | Peitorais | Salva você da morte com 40% da vida, uma vez por dia do jogo. |
+| Ceifador | Armas | Vencer um inimigo solta uma onda com 60% do dano da arma em volta dele. |
+| Meteoro | Armas | A cada 10 golpes, cai um meteoro com 100% do dano da arma, no máximo um a cada 3 s. Não quebra blocos. |
+| Passo do Vazio | Botas | Rolar vira um teleporte de até 6 blocos. Não atravessa paredes. |
+| Alma Gêmea | Armas, cajados, ferramentas e armaduras | O item continua com você quando morre. |
+
+### Onde encontrar os livros
+
+| Lugar | Chance de um livro |
+| --- | --- |
+| Baú comum de uma dungeon | 15% a 30% |
+| Baú do tesouro de uma dungeon | 40% a 90% |
+| Missão da guilda entregue, do rank F ao S | 4%, 8%, 12%, 16%, 22%, 30% e 40% |
+| Boss de uma dungeon de missão rank A (só únicos) | 10% |
+| Boss de uma dungeon de missão rank S (só únicos) | 25% |
+
+Quanto mais difícil a dungeon ou a missão, maior a chance e melhor o nível do livro. Os únicos só vêm desses bosses. Nenhum encantamento mexe na chance ou no dano crítico, que são só dos [artefatos](#artefatos).
+
 ## Atlas do Viajante
 
 O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e um Cristal de Mana na bancada, em qualquer posição, e abra com o botão direito.
@@ -581,6 +662,7 @@ Muitas salas têm um baú. Nas dungeons de salas, os becos sem saída guardam o 
 | Arma ou armadura do mod, encantada | 20% | 80% |
 | Cajado | Não | 50% |
 | Orbe do Esquecimento | Não | 20% |
+| [Livro com encantamento do mod](#encantamentos) | 15% a 30% | 40% a 90% |
 
 O cajado do tesouro é de Aprendiz no Overworld, Adepto no Nether e Mestre no End.
 
@@ -609,7 +691,7 @@ Doze dungeons não existem no mundo: elas só aparecem para quem pega a missão 
 - **Quando o boss cai, a dungeon desmorona.** Uma cena mostra a sua fuga até o lado de fora. Segure Espaço para pular.
 - O saque do boss e o do baú da sala dele aparecem em uma tela de baú. O que estava no chão e nos baús que você abriu vai junto. Os baús que ninguém abriu se perdem.
 - O saque fica guardado: se fechar a tela, morrer ou sair do jogo, use o aviso no chat ou o comando `/saque`.
-- O saque também traz [artefatos](#artefatos), melhores quanto maior o rank da missão.
+- O saque também traz [artefatos](#artefatos), melhores quanto maior o rank da missão, e pode trazer [livros de encantamento](#encantamentos).
 - Em grupo, cada um que lutou recebe o próprio saque. A missão vale para quem a pegou.
 - Se desistir da missão, a dungeon afunda depois que todos saírem. Depois da vitória, ela não volta e o altar não reacende.
 - No Pacífico, ela não aparece.
@@ -1281,6 +1363,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla guilda <jogadores> <valor>` | Dá pontos de guilda |
 | `/minesla rank <jogadores> <0 a 6>` | Dá um rank, de F (0) a S (6) |
 | `/minesla artefatos <jogadores> <0 a 6>` | Dá os artefatos do baú de uma dungeon de missão, de F (0) a S (6) |
+| `/minesla livros <jogadores>` | Dá os 30 livros de encantamento do mod, no nível máximo |
 | `/minesla cidade <0 a 25>` | Leva você à estação de uma cidade: 0 a 5 em Nevária, 6 a 11 em Trovália, 12 a 17 em Solária, 18 a 23 em Umbrália, 24 em Cindária e 25 em Estelária |
 | `/minesla recriar <cindaria ou estelaria> confirmar` | Na próxima vez que o mundo abrir, guarda uma cópia do Nether ou do End inteiro e o cria de novo, com o reino. Tudo o que você construiu lá fica só na cópia |
 | `/minesla reputacao <reino> <jogadores> <valor>` | Soma ou tira reputação |

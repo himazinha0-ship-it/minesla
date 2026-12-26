@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.guild;
 
+import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Contracts;
 import dev.minesla.rpg.kingdom.city.CityPlan;
@@ -309,6 +310,7 @@ public final class Guild {
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.5F);
         player.sendSystemMessage(Component.translatable("message.minesla.quest_paid", quest.title(), coins, quest.points())
                 .withStyle(ChatFormatting.GOLD));
+        EnchantBooks.reward(player, quest.rank());
         QuestDef def = QuestDef.get(quest.id());
         if (def != null && def.contract()) {
             int done = Reputation.of(player).feat(CONTRACTS) + 1;
