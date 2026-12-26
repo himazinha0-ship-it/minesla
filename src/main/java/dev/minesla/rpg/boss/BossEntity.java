@@ -391,7 +391,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     }
 
     /** @param level de 0 a 1, como em {@link Foes#levelOf} */
-    static float damageScale(float level) {
+    public static float damageScale(float level) {
         return 1 + DAMAGE_AT_MAX_LEVEL * (float) Math.pow(level, DAMAGE_CURVE);
     }
 
@@ -470,9 +470,17 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         // Venenos não dizem de quem vieram: valem pelo jogador mais forte da luta.
         float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
                 : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        float toughness = (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters.size() - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level
+        return super.hurt(source, amount / toughness(level, fighters.size()));
+    }
+
+    /**
+     * Por quanto o dano recebido é dividido.
+     *
+     * @param level de 0 a 1, como em {@link Foes#levelOf}
+     */
+    public static float toughness(float level, int fighters) {
+        return (1 + TOUGHNESS_PER_EXTRA_PLAYER * Math.max(0, fighters - 1)) * (1 + TOUGHNESS_AT_MAX_LEVEL * level
                 + ARTIFACT_TOUGHNESS * (float) Math.pow(level, ARTIFACT_CURVE));
-        return super.hurt(source, amount / toughness);
     }
 
     @Override

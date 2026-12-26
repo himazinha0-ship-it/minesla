@@ -27,7 +27,8 @@ public enum Title implements StringRepresentable {
     BOUNTY_HUNTER(30, 0, Stat.STRENGTH),
     PUBLIC_ENEMY(30, 0, Stat.DEXTERITY),
     CARAVAN_GUARDIAN(30, 0, Stat.VIGOR),
-    DUNGEON_LORD(45, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR);
+    DUNGEON_LORD(45, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR),
+    HERO_OF_SIX(30, 4, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR);
 
     public static final Codec<Title> CODEC = StringRepresentable.fromEnum(Title::values);
     /** Quantos podem ser usados ao mesmo tempo. */

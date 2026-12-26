@@ -30,6 +30,16 @@ final class PersonModel extends PlayerModel<Person> {
         turn(rightArm, gesture.rightX, gesture.rightY, gesture.rightZ, weight);
         turn(leftArm, gesture.leftX, gesture.leftY, gesture.leftZ, weight);
         head.xRot = Mth.lerp(weight, head.xRot, gesture.head * Mth.DEG_TO_RAD);
+        if (gesture == Gesture.KNEEL) {
+            for (ModelPart part : new ModelPart[] {head, body, rightArm, leftArm, rightLeg, leftLeg}) {
+                part.y += 8 * weight;
+            }
+            turn(rightLeg, 72, 6, 0, weight);
+            turn(leftLeg, 72, -6, 0, weight);
+            jacket.copyFrom(body);
+            rightPants.copyFrom(rightLeg);
+            leftPants.copyFrom(leftLeg);
+        }
     }
 
     private static void turn(ModelPart part, float x, float y, float z, float weight) {

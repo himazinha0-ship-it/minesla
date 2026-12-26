@@ -180,7 +180,7 @@ public final class SlashEffects {
                     add(player, 1 + i * 2, 6, side * (25 + i * 9), 70 * side, -140 * side, 0.9F, 2.8F, 0.3F, i % 2 == 0 ? STORM : STEEL);
                 }
             }
-            case ROLL, PARRY, SWORD_WAVE, ARCANE_GAZE, ARCANE_BLADE, HORIZON, VOID_STEP -> { }
+            case ROLL, PARRY, SWORD_WAVE, ARCANE_GAZE, ARCANE_BLADE, HORIZON, DRAGON_BREATH, VOID_STEP -> { }
         }
     }
 

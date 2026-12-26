@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.adventure;
 
+import dev.minesla.rpg.finale.Alliance;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Journeyer.Task;
 import dev.minesla.rpg.kingdom.border.Borders;
@@ -87,6 +88,7 @@ final class Markers {
         }
         marks.addAll(Borders.marks(level, player));
         marks.addAll(Festival.marks(player));
+        marks.addAll(Alliance.marks(player));
         return marks;
     }
 

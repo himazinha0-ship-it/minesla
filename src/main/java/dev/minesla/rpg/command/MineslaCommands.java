@@ -11,6 +11,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
+import dev.minesla.rpg.finale.Alliance;
+import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
@@ -43,7 +45,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|batalha|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -79,6 +81,7 @@ public final class MineslaCommands {
                             return 1;
                         })))
                 .then(festival())
+                .then(finale())
                 .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
@@ -112,6 +115,22 @@ public final class MineslaCommands {
             }));
         }
         return all;
+    }
+
+    /** {@code batalha unir|trono|arena|etapa <n>|vencer|parar}: a história dos seis reis e a luta contra o Dragão do Vazio. */
+    private static LiteralArgumentBuilder<CommandSourceStack> finale() {
+        return literal("batalha")
+                .then(literal("unir").executes(context -> {
+                    for (Country country : Country.values()) {
+                        Alliance.accept(context.getSource().getPlayerOrException(), country);
+                    }
+                    return 1;
+                }))
+                .then(literal("trono").executes(context -> Alliance.visit(context.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(literal("arena").executes(context -> LastBattle.start(List.of(context.getSource().getPlayerOrException()), null) ? 1 : 0))
+                .then(literal("etapa").then(amount(1, 4).executes(context -> LastBattle.advance(value(context)) ? 1 : 0)))
+                .then(literal("vencer").executes(context -> LastBattle.advance(5) ? 1 : 0))
+                .then(literal("parar").executes(context -> LastBattle.stop() ? 1 : 0));
     }
 
     /** {@code reputacao <reino> <jogadores> <valor>}: soma ou tira. */

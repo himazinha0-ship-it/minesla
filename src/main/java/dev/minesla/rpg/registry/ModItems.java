@@ -150,6 +150,8 @@ public final class ModItems {
         boss("crimson_rapier", OreMaterial.SANGRITE, 16, 2.1F, 0.75F, false);
         boss("minute_hand", OreMaterial.ASTRALITE, 33, 1.1F, 1.75F, true);
         boss("eclipse_blade", OreMaterial.VOIDITE, 26, 1.5F, 1, true);
+        // O prêmio da batalha final.
+        boss("dragons_dusk", OreMaterial.VOIDITE, 38, 1.2F, 1.5F, true);
         // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
         ITEMS.registerItem("archmage_eye", properties -> new StaffItem(School.VOID, StaffItem.Tier.ARCHMAGE, 3.0F, properties),
                 new Item.Properties().rarity(Rarity.EPIC).fireResistant());
@@ -260,6 +262,10 @@ public final class ModItems {
 
     public static Item artifact(ArtifactSet set, ArtifactSlot slot) {
         return BuiltInRegistries.ITEM.get(Minesla.id(set.id() + "_" + slot.id()));
+    }
+
+    public static Item dragonsDusk() {
+        return BuiltInRegistries.ITEM.get(Minesla.id("dragons_dusk"));
     }
 
     private static Item.Properties epic() {

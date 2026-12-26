@@ -120,6 +120,8 @@ final class SmokeClient {
             DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {
             KingdomSmoke.script(script);
+        } else if (script.startsWith("batalha")) {
+            FinaleSmoke.script(script);
         } else if (script.startsWith("nevaria")) {
             NevariaSmoke.script(script);
         } else if (script.startsWith("trovalia")) {
@@ -1191,7 +1193,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha.*|atlas|missao.*");
     }
 
     private static void tick() {

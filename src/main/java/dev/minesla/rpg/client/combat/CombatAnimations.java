@@ -143,7 +143,7 @@ public final class CombatAnimations {
             case SWORD_WAVE, KINGS_RUIN -> List.of(Swing.CLEAVE, Swing.CLEAVE_BACK, Swing.SMASH);
             case IMPALE, HORIZON -> List.of(Swing.LUNGE, Swing.LUNGE, Swing.CLEAVE);
             case REAP, ASH_HARVEST -> List.of(Swing.SCYTHE, Swing.SCYTHE_BACK);
-            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT -> List.of(Swing.SLASH, Swing.BACKHAND, Swing.FINISH);
+            case WHIRLWIND, BLADE_RUSH, ARCANE_GAZE, ARCANE_BLADE, VOID_RIFT, DRAGON_BREATH -> List.of(Swing.SLASH, Swing.BACKHAND, Swing.FINISH);
         };
     }
 

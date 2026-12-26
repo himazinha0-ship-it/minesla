@@ -11,6 +11,7 @@ import itens_realeza as realeza
 import dados_solaria as solaria
 import dados_estelaria as estelaria
 import dados_cindaria as cindaria
+import batalha_final
 import dungeons_missao as missao
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
@@ -168,6 +169,7 @@ BOSS_DROPS = {
     "void_guardian": (["horizon_spear", "void_fragment"], "end"), "astral_serpent": (["astral_fang"], "end"),
 }
 BOSS_WEAPONS = [weapon for weapons, _ in (*BOSS_DROPS.values(), *missao.BOSS_DROPS.values()) for weapon in weapons]
+BOSS_WEAPONS.append(batalha_final.SKILL[0])
 BOTH_WEIGHT, ONE_WEIGHT = 35, 33
 
 # mob: (português, inglês, dimensão)
@@ -413,9 +415,9 @@ def structures():
         write({"structures": [{"structure": MOD + name, "weight": 1}],
                "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}},
               f"minesla/worldgen/structure_set/{name}.json")
-    tag("entity_type/bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.BOSS_DROPS)], namespace="c")
+    tag("entity_type/bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.BOSS_DROPS)], MOD + "void_dragon", namespace="c")
     # As missões de "vença um boss" não valem para os bosses de rank baixo.
-    tag("entity_type/strong_bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.STRONG)], "minecraft:wither", "minecraft:ender_dragon", namespace="minesla")
+    tag("entity_type/strong_bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.STRONG)], MOD + "void_dragon", "minecraft:wither", "minecraft:ender_dragon", namespace="minesla")
 
 
 # id: (tamanho do veio, veios por chunk, altura mínima, altura máxima, distribuição, XP de RPG)
@@ -463,6 +465,7 @@ SKILL_OF = {"sword": "whirlwind", "dagger": "backstab", "katana": "blade_rush", 
 BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcane_blade": "arcane_blade", "forge_heart": "forge_heart",
                "ash_reaper": "ash_harvest", "ritual_dagger": "ritual", "horizon_spear": "horizon", "void_fragment": "void_rift",
                "astral_fang": "astral_fangs"}
+BOSS_SKILLS |= dict([batalha_final.SKILL])
 # Armas dos reinos usam a habilidade da arma comum mais parecida.
 KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
 KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # Trovália
@@ -581,6 +584,7 @@ SKILLS |= {
     "ritual": ("Pacto de Sangue", "Gasta 15% da vida: +40% de dano por 12 s.", "Blood Pact", "Spends 15% health: +40% damage for 12 s."),
     "horizon": ("Além do Horizonte", "Arremessa a lança e leva você até onde ela cair.", "Beyond the Horizon", "Throws the spear and takes you where it lands."),
     "void_rift": ("Rasgo no Ar", "Abre uma fenda que suga os inimigos.", "Torn Air", "Opens a rift that sucks enemies in."),
+    batalha_final.SKILL[1]: batalha_final.SKILL_TEXT,
     "astral_fangs": ("Bote Estelar", "Seis golpes rápidos que envenenam com luz.", "Star Strike", "Six quick strikes that poison with light."),
 }
 # arma: nome e frase em português, nome e frase em inglês
@@ -593,6 +597,7 @@ BOSS_TEXT = {
     "ritual_dagger": ("Adaga do Ritual", "Cobra antes de dar.", "Ritual Dagger", "It charges before it gives."),
     "horizon_spear": ("Lança do Horizonte", "Está sempre um pouco mais adiante.", "Horizon Spear", "Always a little further ahead."),
     "void_fragment": ("Fragmento do Vazio", "A ponta quebrou, mas não caiu.", "Void Fragment", "The tip broke, but it never fell."),
+    batalha_final.SKILL[0]: batalha_final.WEAPON_TEXT,
     "astral_fang": ("Presa Astral", "Uma de um par. Use as duas.", "Astral Fang", "One of a pair. Use both."),
 }
 KINGDOM_TEXT = {

@@ -529,6 +529,15 @@ SKILLS |= {
         12: {"right_arm": (-32, -42, 0), "left_arm": (28, 0, -40), "body": (24, 38, 0), "rightItem": (50, 0, 0)},
         17: REST_ALL,
     }),
+    # A espada apontada para a frente com as duas mãos, e o corpo segurando o tranco do sopro.
+    "dragon_breath": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
+        6: {**two_handed(-150, -10, 0), "body": (-14, -12, 0), "body.pos": (0, 0, 2), "rightItem": (20, 0, 0), **STANCE},
+        9: {**two_handed(-90, -8, 0), "body": (12, -8, 0), "body.pos": (0, -3, -1), "rightItem": (88, 0, 0), **STANCE},
+        20: {**two_handed(-86, -8, 0), "body": (8, -10, 0), "body.pos": (0, -3, 1), "rightItem": (90, 0, 0)},
+        32: {**two_handed(-90, -8, 0), "body": (10, -8, 0), "body.pos": (0, -3, 0), "rightItem": (88, 0, 0)},
+        38: REST_ALL,
+    }),
     # Alterna as mãos, um golpe a cada dois ticks.
     "astral_fangs": animation({
         0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
@@ -543,6 +552,15 @@ SKILLS |= {
 DOWN = {"body": (6, 0, 0), "body.pos": (0, -8.8, 0), "right_leg": (74, 0, 3), "left_leg": (76, 0, -3), "head": (26, 0, 0)}
 SCENES = {
     # Estende o que tem na mão e recolhe.
+    # Comemora com o braço erguido, duas vezes.
+    "cheer": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "head": REST},
+        8: {"right_arm": (-172, 0, 14), "left_arm": (-20, 0, -24), "body": (-8, 0, 0), "head": (-16, 0, 0)},
+        18: {"right_arm": (-140, 0, 20), "left_arm": (-14, 0, -20), "body": (-4, 0, 0), "head": (-10, 0, 0)},
+        28: {"right_arm": (-174, 0, 10), "left_arm": (-22, 0, -26), "body": (-10, 0, 0), "head": (-18, 0, 0)},
+        70: {"right_arm": (-168, 0, 14), "left_arm": (-20, 0, -24), "body": (-8, 0, 0), "head": (-16, 0, 0)},
+        84: {"right_arm": REST, "left_arm": REST, "body": REST, "head": REST},
+    }),
     "give": animation({
         0: {"right_arm": REST, "body": REST, "head": REST, "rightItem": REST},
         6: {"right_arm": (-74, -10, 0), "body": (7, 0, 0), "head": (6, 0, 0)},

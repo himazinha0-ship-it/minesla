@@ -1,6 +1,8 @@
 package dev.minesla.rpg.kingdom.court;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.finale.Alliance;
+import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.KingdomData;
 import dev.minesla.rpg.kingdom.border.BorderTalk;
@@ -92,6 +94,7 @@ public final class Court {
         if (mayTakeEgg(player, country)) {
             dialogue.choice("egg", "", Component.translatable("court.minesla.egg"));
         }
+        Alliance.addChoice(player, country, dialogue);
         if (Wars.involves(player.serverLevel(), country)) {
             dialogue.choice("war", "", Component.translatable("border.minesla.war.ask"));
         }
@@ -110,7 +113,10 @@ public final class Court {
 
     public static void act(ServerPlayer player, Citizen ruler, String action, String detail) {
         Country country = ruler.resident().site().country();
-        if (Reputation.isWanted(player, country) || RoyalScenes.isWatching(player)) {
+        if (Reputation.isWanted(player, country) || RoyalScenes.isWatching(player) || LastBattle.isInParty(player)) {
+            return;
+        }
+        if (Alliance.act(player, ruler, country, action)) {
             return;
         }
         Standing standing = Reputation.standing(player, country);

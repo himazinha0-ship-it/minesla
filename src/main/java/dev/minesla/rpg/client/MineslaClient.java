@@ -21,6 +21,8 @@ import dev.minesla.rpg.client.enchant.EnchantTooltip;
 import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.gear.TemperTooltip;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
+import dev.minesla.rpg.client.finale.BoonRenderer;
+import dev.minesla.rpg.client.finale.VoidDragonRenderer;
 import dev.minesla.rpg.client.magic.ClientMagic;
 import dev.minesla.rpg.client.magic.MagicHud;
 import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
@@ -92,6 +94,8 @@ public final class MineslaClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
             event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), SpellZoneRenderer::new);
+            event.registerEntityRenderer(ModEntities.VOID_DRAGON.get(), VoidDragonRenderer::new);
+            event.registerEntityRenderer(ModEntities.BOON.get(), BoonRenderer::new);
             event.registerEntityRenderer(ModEntities.HAZARD.get(), HazardRenderer::new);
             event.registerEntityRenderer(ModEntities.WITCH_FLASK.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.BOSS_SHOT.get(), BossShotRenderer::new);

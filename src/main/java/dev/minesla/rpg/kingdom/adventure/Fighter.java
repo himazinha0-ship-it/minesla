@@ -431,7 +431,7 @@ public abstract class Fighter extends Person implements Foes.Striker {
     }
 
     /** Larga o golpe e a guarda. */
-    void standDown() {
+    protected void standDown() {
         guardTicks = 0;
         stopMove();
         setGesture(Gesture.NONE);

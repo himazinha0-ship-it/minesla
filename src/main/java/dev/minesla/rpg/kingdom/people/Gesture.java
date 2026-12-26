@@ -25,7 +25,9 @@ public enum Gesture {
     /** Puxando a corda do arco. */
     AIM(-90, -6, 0, -88, 36, 0, 0),
     /** Frasco na boca, na mão esquerda. */
-    DRINK(-10, 0, 4, -118, 34, 0, -16);
+    DRINK(-10, 0, 4, -118, 34, 0, -16),
+    /** De joelhos, sem forças. */
+    KNEEL(-34, -14, 0, -18, 10, 0, 32);
 
     public final float rightX;
     public final float rightY;

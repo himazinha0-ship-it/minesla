@@ -48,7 +48,9 @@ public final class Hazard extends Entity {
         CLOCK(2.3F, 14, false, 0xE8A83C, 0xFFF0C0),
         ECLIPSE(2.1F, 16, false, 0x7A3CD0, 0xFFE0A0),
         /** Pedra que cai do teto. */
-        DEBRIS(1.3F, 22, false, 0xB08A60, 0xFFE8C8);
+        DEBRIS(1.3F, 22, false, 0xB08A60, 0xFFE8C8),
+        /** O chão que o sopro do Dragão do Vazio deixa queimando. */
+        VOID_POOL(2.3F, 70, true, 0x8A2CE0, 0xF0B8FF);
 
         private final float radius;
         private final int life;
@@ -144,7 +146,7 @@ public final class Hazard extends Entity {
         if (kind().lasting) {
             particles(switch (kind()) {
                 case ASH -> ParticleTypes.WHITE_ASH;
-                case VOID_RIFT -> ParticleTypes.PORTAL;
+                case VOID_RIFT, VOID_POOL -> ParticleTypes.PORTAL;
                 case SPORES -> ParticleTypes.SPORE_BLOSSOM_AIR;
                 case WEB -> ParticleTypes.WHITE_ASH;
                 case BLOOD -> ParticleTypes.CRIMSON_SPORE;
@@ -176,7 +178,7 @@ public final class Hazard extends Entity {
                 case LIGHTNING -> SkillCast.pushAway(position(), target, 0.3, 0.3);
                 case BLOOD -> owner.heal(owner.getMaxHealth() * 0.004F);
                 case GEYSER -> SkillCast.pushAway(position(), target, 0.15, 0.95);
-                case VOID_RIFT, DEBRIS -> { }
+                case VOID_RIFT, DEBRIS, VOID_POOL -> { }
             }
         }
     }
@@ -212,6 +214,7 @@ public final class Hazard extends Entity {
             }
             case FISSURE -> sound(SoundEvents.LAVA_POP, 1.2F, 0.6F);
             case ASH -> sound(SoundEvents.FIRE_AMBIENT, 0.8F, 0.7F);
+            case VOID_POOL -> sound(SoundEvents.SOUL_ESCAPE.value(), 1.4F, 0.5F);
             case VOID_RIFT -> sound(SoundEvents.PORTAL_TRIGGER, 0.5F, 1.6F);
             case ICE_SPIKE -> {
                 particles(ParticleTypes.SNOWFLAKE, position().add(0, 0.8, 0), 14, 0.5, 0.1);

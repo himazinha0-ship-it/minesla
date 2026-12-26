@@ -3,6 +3,7 @@
 import aventureiros
 import dungeons_missao
 import corte
+import batalha_final
 import festivais
 import fronteiras
 import pais_cindaria
@@ -234,5 +235,6 @@ def texts():
     text.update(aventureiros.texts())
     text.update(fronteiras.texts())
     text.update(festivais.texts())
+    text.update(batalha_final.texts())
     text.update(dungeons_missao.texts())
     return text

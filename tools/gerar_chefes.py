@@ -8,6 +8,7 @@ Medidas em pixels (16 = 1 bloco), de frente para -z.
 import math
 
 import chefes_missao
+import dragao_vazio
 from conteudo import BONE, BY_ID, DARK, GOLD, LEATHER, SCHOOLS, SILVER
 from corpo_chefe import C, PUPIL, Rig, skull
 from modelagem import Material, Model, held_display, ramp, save_json
@@ -592,13 +593,15 @@ SERPENT = {
 }
 
 if __name__ == "__main__":
-    for name, build in {**WEAPONS, **chefes_missao.WEAPONS}.items():
+    for name, build in {**WEAPONS, **chefes_missao.WEAPONS, "dragons_dusk": dragao_vazio.dragons_dusk}.items():
         model, view = build()
         model.write_item(name, held_display(model, **view))
     for name, build in {**BOSSES, **chefes_missao.BOSSES}.items():
         model = build()
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")
+    dragon = dragao_vazio.void_dragon()
+    dragon.write_geo("entity/void_dragon", dragon.bones)
     for suffix in ("", "_off"):
         save_json({"parent": "minecraft:block/cube_column", "textures": {
             "end": f"minesla:block/boss_altar_top{suffix}", "side": f"minesla:block/boss_altar_side{suffix}"}},

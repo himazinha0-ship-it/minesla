@@ -9,6 +9,9 @@ import dev.minesla.rpg.decor.TrainingDummy;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.kingdom.adventure.Villain;
+import dev.minesla.rpg.finale.Boon;
+import dev.minesla.rpg.finale.Monarch;
+import dev.minesla.rpg.finale.VoidDragon;
 import dev.minesla.rpg.kingdom.border.Soldier;
 import dev.minesla.rpg.kingdom.border.Wagon;
 import dev.minesla.rpg.kingdom.festival.Token;
@@ -103,6 +106,15 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Soldier>> SOLDIER = TYPES.register("soldier",
             () -> person(Soldier::new, MobCategory.MISC).noSave().noSummon().build("soldier"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Monarch>> MONARCH = TYPES.register("monarch",
+            () -> person(Monarch::new, MobCategory.MISC).clientTrackingRange(8).fireImmune().noSave().noSummon().build("monarch"));
+    public static final DeferredHolder<EntityType<?>, EntityType<VoidDragon>> VOID_DRAGON = TYPES.register("void_dragon",
+            () -> EntityType.Builder.<VoidDragon>of(VoidDragon::new, MobCategory.MONSTER).sized(VoidDragon.WIDTH, VoidDragon.HEIGHT).fireImmune().noSave()
+                    .clientTrackingRange(16).updateInterval(1).build("void_dragon"));
+    /** A ajuda dos reis na arena. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Boon>> BOON = TYPES.register("boon",
+            () -> EntityType.Builder.<Boon>of(Boon::new, MobCategory.MISC).sized(1, 1).noSave().noSummon().fireImmune()
+                    .clientTrackingRange(10).updateInterval(1).build("boon"));
     public static final DeferredHolder<EntityType<?>, EntityType<Wagon>> WAGON = TYPES.register("wagon",
             () -> EntityType.Builder.<Wagon>of(Wagon::new, MobCategory.MISC).sized(2.2F, 2.4F).passengerAttachments(new Vec3(0, 1.05, 1.15)).noSave().noSummon()
                     .fireImmune().clientTrackingRange(7).updateInterval(1).build("wagon"));
@@ -171,6 +183,8 @@ public final class ModEntities {
             event.put(ADVENTURER.get(), Fighter.attributes().build());
             event.put(VILLAIN.get(), Fighter.attributes().build());
             event.put(SOLDIER.get(), Fighter.attributes().build());
+            event.put(MONARCH.get(), Fighter.attributes().build());
+            event.put(VOID_DRAGON.get(), VoidDragon.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
             WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
             event.put(WIND_HORSE.get(), WindHorse.attributes().build());

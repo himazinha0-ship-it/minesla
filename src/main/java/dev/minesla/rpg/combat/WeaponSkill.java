@@ -7,6 +7,7 @@ import dev.minesla.rpg.combat.skill.AshHarvestCast;
 import dev.minesla.rpg.combat.skill.AstralFangsCast;
 import dev.minesla.rpg.combat.skill.BackstabCast;
 import dev.minesla.rpg.combat.skill.BladeRushCast;
+import dev.minesla.rpg.combat.skill.DragonBreathCast;
 import dev.minesla.rpg.combat.skill.FissureCast;
 import dev.minesla.rpg.combat.skill.ForgeHeartCast;
 import dev.minesla.rpg.combat.skill.GroundSlamCast;
@@ -57,7 +58,8 @@ public enum WeaponSkill {
     RITUAL(20, 400, 14, RitualCast::new),
     HORIZON(45, 180, 14, HorizonCast::new),
     VOID_RIFT(50, 220, 16, VoidRiftCast::new),
-    ASTRAL_FANGS(40, 120, 16, AstralFangsCast::new);
+    ASTRAL_FANGS(40, 120, 16, AstralFangsCast::new),
+    DRAGON_BREATH(60, 260, 34, DragonBreathCast::new);
 
     private static final IntFunction<WeaponSkill> BY_ID =
             ByIdMap.continuous(WeaponSkill::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);

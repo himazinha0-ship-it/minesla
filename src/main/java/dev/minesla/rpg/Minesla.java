@@ -17,6 +17,7 @@ import dev.minesla.rpg.enchant.EnchantSurvival;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.gear.SetPowerEvents;
+import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
@@ -96,6 +97,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Travel.class);
         NeoForge.EVENT_BUS.register(QuestDungeons.class);
         NeoForge.EVENT_BUS.register(Escape.class);
+        NeoForge.EVENT_BUS.register(LastBattle.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }

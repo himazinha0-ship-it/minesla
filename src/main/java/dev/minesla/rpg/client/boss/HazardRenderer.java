@@ -166,7 +166,7 @@ public final class HazardRenderer extends EntityRenderer<Hazard> {
                 }
                 glow.ring(0.05F, 0, kind.radius() * (0.4F + progress), kind.light(), 0.8F * fade, 0);
             }
-            case BLOOD -> {
+            case BLOOD, VOID_POOL -> {
                 Glow glow = glow(pose, buffers);
                 glow.ring(0.01F, 0, kind.radius(), kind.color(), 0.85F * fade, 0.5F * fade);
                 for (int i = 0; i < 3; i++) {

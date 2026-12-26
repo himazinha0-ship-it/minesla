@@ -31,10 +31,12 @@ public final class Soldier extends Fighter {
     public enum Duty {
         ESCORT, GARRISON, COMMANDER, MERCHANT, VENDOR, MESSENGER, WARRIOR,
         /** Gente dos festivais. */
-        HOST, CHEF, MUSICIAN, REVELER;
+        HOST, CHEF, MUSICIAN, REVELER,
+        /** Da tropa que segue os reis contra o Dragão do Vazio. */
+        ALLY;
 
         boolean fights() {
-            return this == ESCORT || this == GARRISON || this == COMMANDER || this == WARRIOR;
+            return this == ESCORT || this == GARRISON || this == COMMANDER || this == WARRIOR || this == ALLY;
         }
     }
 
@@ -68,7 +70,7 @@ public final class Soldier extends Fighter {
         this.country = country;
         this.duty = duty;
         this.unit = unit;
-        Style style = duty == Duty.COMMANDER ? Style.GUARDIAN : STYLES[number % (duty == Duty.WARRIOR ? 4 : 3)];
+        Style style = duty == Duty.COMMANDER ? Style.GUARDIAN : STYLES[number % (duty == Duty.WARRIOR || duty == Duty.ALLY ? 4 : 3)];
         ItemStack weapon = !duty.fights() ? ItemStack.EMPTY : style == Style.ARCHER ? new ItemStack(Items.BOW) : new ItemStack(Arms.weapon(country, number));
         train(level, style, weapon, null);
         if (!duty.fights()) {
@@ -139,7 +141,7 @@ public final class Soldier extends Fighter {
         if (grudge > 0 && offender != null && level().getPlayerByUUID(offender) instanceof Player player && isFoe(player) && distanceToSqr(player) < 30 * 30) {
             return player;
         }
-        double reach = duty == Duty.WARRIOR ? 36 : 16;
+        double reach = duty == Duty.ALLY ? 42 : duty == Duty.WARRIOR ? 36 : 16;
         return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 8, reach), this::isFoe).stream()
                 .min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
@@ -173,8 +175,8 @@ public final class Soldier extends Fighter {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (duty != null && duty.ordinal() >= Duty.HOST.ordinal()) {
-            // Em festa, ninguém leva a mal um esbarrão.
+        if (duty != null && !duty.fights() && duty.ordinal() >= Duty.HOST.ordinal() || duty == Duty.ALLY && source.getEntity() instanceof Player) {
+            // Em festa, ninguém leva a mal um esbarrão. Contra o dragão, todos estão do mesmo lado.
             return false;
         }
         if (source.getEntity() instanceof Soldier other && other.duty == Duty.WARRIOR && duty == Duty.WARRIOR) {
@@ -192,6 +194,11 @@ public final class Soldier extends Fighter {
             offend(player);
         }
         return duty != null && duty.fights() && super.hurt(source, amount);
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return duty != Duty.ALLY;
     }
 
     private void offend(ServerPlayer player) {

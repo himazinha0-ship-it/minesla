@@ -52,6 +52,7 @@ public final class KingdomClient {
             event.registerEntityRenderer(ModEntities.ADVENTURER.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.VILLAIN.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.SOLDIER.get(), context -> cast(new PersonRenderer(context)));
+            event.registerEntityRenderer(ModEntities.MONARCH.get(), context -> cast(new PersonRenderer(context)));
             event.registerEntityRenderer(ModEntities.CARRIAGE.get(), CarriageRenderer::new);
             event.registerEntityRenderer(ModEntities.WAGON.get(), WagonRenderer::new);
             event.registerEntityRenderer(ModEntities.TOKEN.get(), TokenRenderer::new);

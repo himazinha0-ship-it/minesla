@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.border;
 
 import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.finale.Alliance;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
@@ -253,7 +254,7 @@ public final class Wars {
 
     static boolean canNegotiate(ServerPlayer player, War war) {
         boolean lord = Reputation.standing(player, war.first()).atLeast(Standing.LORD) || Reputation.standing(player, war.second()).atLeast(Standing.LORD);
-        return (lord || BorderData.of(player.serverLevel()).truce) && Guild.find(player, TRUCE).isEmpty();
+        return (lord || Alliance.isUniting(player) || BorderData.of(player.serverLevel()).truce) && Guild.find(player, TRUCE).isEmpty();
     }
 
     /** Entrega a carta: é para o rei do outro lado de onde o jogador está, ou para o mais distante dele. */

@@ -36,7 +36,7 @@ public final class Names {
 
     private Names() {}
 
-    static String ruler(Country country) {
+    public static String ruler(Country country) {
         return RULERS[country.ordinal()];
     }
 
