@@ -179,7 +179,8 @@ SKILLS |= {
     "astral_fangs": ("ice", lambda d, c, l, w: [poly("#d8d4ec", (1.6, 1.6), (6, 1.6), (7.4, 13.6), (3.4, 8)), poly("#d8d4ec", (14.4, 1.6), (10, 1.6), (8.6, 13.6), (12.6, 8)),
                                                 line(w, 0.9, (3, 3), (6.4, 11)), line(w, 0.9, (13, 3), (9.6, 11)), disc("#f0f8ff", 3, 13, 1), disc("#f0f8ff", 13.4, 12.6, 0.8), disc(c, 8, 4, 1)]),
 }
-EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"]}
+EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"],
+           "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)])}
 
 
 def render(palette, recipe, size=16, background=True):

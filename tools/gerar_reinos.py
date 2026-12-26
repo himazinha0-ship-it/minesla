@@ -58,7 +58,7 @@ def biomes():
         spawners = {kind: [] for kind in ("monster", "creature", "ambient", "axolotls", "underground_water_creature", "water_creature",
                                           "water_ambient", "misc")}
         if not city:
-            rare = {"snow_troll": (4, 1, 1), "cave_bear": (28, 1, 2)}
+            rare = {"snow_troll": (4, 1, 1), "cave_bear": (28, 1, 2), "ice_wolf": (60, 3, 5)}
             spawners["monster"] = [spawner(*entry) for entry in VANILLA_MONSTERS] + [
                 spawner(MOD + mob, *rare.get(mob, (90, 2, 3))) for mob in hostile]
             spawners["creature"] = [spawner(MOD + mob, 14, 2, 4) for mob in animals] + [

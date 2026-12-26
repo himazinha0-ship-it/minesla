@@ -9,12 +9,17 @@ import dev.minesla.rpg.kingdom.people.Carriage;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.Lost;
 import dev.minesla.rpg.kingdom.people.Person;
+import dev.minesla.rpg.kingdom.wild.WildAnimal;
+import dev.minesla.rpg.kingdom.wild.WildKind;
+import dev.minesla.rpg.kingdom.wild.WildMonster;
+import dev.minesla.rpg.kingdom.wild.WildSpawns;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.mob.MobKind;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -81,16 +86,37 @@ public final class ModEntities {
         return EntityType.Builder.of(factory, category).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(5);
     }
 
+    public static final Map<WildKind, DeferredHolder<EntityType<?>, EntityType<WildAnimal>>> WILD_ANIMALS = new EnumMap<>(WildKind.class);
+    public static final Map<WildKind, DeferredHolder<EntityType<?>, EntityType<WildMonster>>> WILD_MONSTERS = new EnumMap<>(WildKind.class);
+
+    static {
+        for (WildKind kind : WildKind.animals()) {
+            WILD_ANIMALS.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.<WildAnimal>of((type, level) ->
+                    new WildAnimal(type, level, kind), MobCategory.CREATURE).sized(kind.width(), kind.height()).clientTrackingRange(10).build(kind.id())));
+        }
+        for (WildKind kind : WildKind.monsters()) {
+            WILD_MONSTERS.put(kind, TYPES.register(kind.id(), () -> EntityType.Builder.<WildMonster>of((type, level) ->
+                    new WildMonster(type, level, kind), MobCategory.MONSTER).sized(kind.width(), kind.height()).clientTrackingRange(8).build(kind.id())));
+        }
+    }
+
+    public static EntityType<? extends Mob> wild(WildKind kind) {
+        return kind.temper().isAnimal() ? WILD_ANIMALS.get(kind).get() : WILD_MONSTERS.get(kind).get();
+    }
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
+        modBus.addListener(WildSpawns::register);
         modBus.addListener((EntityAttributeCreationEvent event) -> {
             BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build()));
             event.put(CITIZEN.get(), Citizen.attributes().build());
             event.put(LOST.get(), Lost.attributes().build());
             event.put(BANDIT.get(), Bandit.attributes().build());
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
+            WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
+            WILD_MONSTERS.forEach((kind, type) -> event.put(type.get(), WildMonster.attributes(kind).build()));
         });
     }
 }

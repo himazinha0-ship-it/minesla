@@ -134,9 +134,33 @@
         "weight": 40,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:frozen_zombie",
+        "weight": 90,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:ice_spider",
+        "weight": 90,
+        "minCount": 2,
+        "maxCount": 3
       }
     ],
     "creature": [
+      {
+        "type": "minesla:penguin",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:moose",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

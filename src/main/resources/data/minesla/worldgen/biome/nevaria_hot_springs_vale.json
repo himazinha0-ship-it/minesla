@@ -133,9 +133,33 @@
         "weight": 40,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "minesla:cave_bear",
+        "weight": 28,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "creature": [
+      {
+        "type": "minesla:musk_ox",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:giant_hare",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:moose",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,
