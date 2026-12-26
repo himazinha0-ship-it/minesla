@@ -1,4 +1,4 @@
-# Documentação técnica do Minesla RPG
+# Documentação técnica de Minesla: Swords, Legends & Arcana
 
 Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [guia do jogador](guia.md), e o motivo de cada decisão está no [CLAUDE.md](../CLAUDE.md).
 
@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `atlas`, `reino` (ou `reino:vida`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -43,6 +43,12 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `boss` | Os seis bosses e os golpes deles | `BossKind`, `BossMoves`, `BossEntity` |
 | `dungeon` | Geração das estruturas, salas trancadas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
+| `kingdom` | Progresso do jogador nos reinos, borda e proteção das cidades | `Journey`, `KingdomEvents` |
+| `kingdom.world` | Países, biomas, terreno, estradas e onde fica cada cidade | `KingdomMap`, `Country`, `Site` |
+| `kingdom.city` | A planta de cada cidade e a construção, chunk por chunk | `CityPlan`, `CityBuilder`, `Landmarks` |
+| `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
+| `kingdom.guild`, `kingdom.trade`, `kingdom.travel` | Missões e ranks, lojas e a viagem de carruagem | `Guild`, `QuestScenes`, `Shop`, `Travel` |
+| `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `WildSpawns` |
 | `kingdom.food` | Comidas dos reinos e o efeito Aconchego | `KingdomFoodItem` |
@@ -79,6 +85,9 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_animacoes.py` | Animações do jogador |
 | `gerar_mobs.py` | Modelos, animações e ovos dos mobs das dungeons |
 | `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |
+| `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
+| `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
+| `gerar_moradores.py` | Aparências dos moradores e a carruagem |
 | `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |
 
 ## Mudanças comuns
@@ -100,6 +109,10 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | Receitas, saques e frequência de minérios e dungeons | `tools/gerar_dados.py` |
 
 Depois de mudar um número, atualize também a tabela dele no guia.
+
+### Mudar preços e missões
+
+Preços e limites ficam em `SHOPS` e missões em `QUESTS`, em `tools/gerar_reinos.py`; os textos, em `textos_reinos.py`. O resultado são arquivos simples em `data/minesla/shops` e `data/minesla/guild_quests`, que um datapack pode trocar ou completar. `/reload` aplica na hora. Um teste impede que algo seja comprado e revendido com lucro.
 
 ### Criar uma habilidade de arma
 

@@ -17,7 +17,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +44,7 @@ public final class QuestScenes {
     private static final String TAG = "minesla_quest";
     private static final int NEAR = 44;
     private static final int FAR = 130;
+    private static final int CLEARING = 9;
 
     private static final class Scene {
         private final ServerPlayer owner;
@@ -146,6 +149,11 @@ public final class QuestScenes {
         if (def == null) {
             return;
         }
+        if (!def.foes().isEmpty() && level.getDifficulty() == Difficulty.PEACEFUL) {
+            Guild.note(player, Component.translatable("message.minesla.peaceful_quest"));
+            return;
+        }
+        clearing(level, spot);
         BlockPos ground = ground(level, quest.x(), quest.z());
         Scene opened = new Scene(player, quest.id(), ground);
         SCENES.put(key(player, quest.id()), opened);
@@ -195,9 +203,26 @@ public final class QuestScenes {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
     }
 
+    /** Abre uma clareira: só árvores saem, o chão fica como está. */
+    private static void clearing(ServerLevel level, BlockPos center) {
+        for (BlockPos column : BlockPos.betweenClosed(center.offset(-CLEARING, 0, -CLEARING), center.offset(CLEARING, 0, CLEARING))) {
+            if (column.distSqr(center) > CLEARING * CLEARING) {
+                continue;
+            }
+            BlockPos.MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below().mutable();
+            for (BlockState state = level.getBlockState(pos); state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.isAir()
+                    || state.is(Blocks.SNOW); state = level.getBlockState(pos.move(Direction.DOWN))) {
+                if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
     /** Duas barracas e uma fogueira. Só ocupa espaço vazio. */
     private static void camp(ServerLevel level, BlockPos center) {
-        if (level.getBlockState(center).is(Blocks.CAMPFIRE)) {
+        // Se a cena reabrir, a fogueira de antes está logo abaixo.
+        if (level.getBlockState(center).is(Blocks.CAMPFIRE) || level.getBlockState(center.below()).is(Blocks.CAMPFIRE)) {
             return;
         }
         level.setBlock(center, Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_ALL);

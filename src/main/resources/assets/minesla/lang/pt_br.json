@@ -702,5 +702,6 @@
   "dungeon.minesla.infernal_forge": "Forja Infernal",
   "dungeon.minesla.cathedral_of_ashes": "Catedral das Cinzas",
   "dungeon.minesla.void_sanctuary": "Santuário do Vazio",
-  "dungeon.minesla.broken_observatory": "Observatório Partido"
+  "dungeon.minesla.broken_observatory": "Observatório Partido",
+  "message.minesla.peaceful_quest": "No modo Pacífico ninguém aparece aqui. Mude a dificuldade."
 }

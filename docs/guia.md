@@ -1,6 +1,6 @@
-# Guia do Minesla RPG
+# Guia de Minesla: Swords, Legends & Arcana
 
-O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.6.0 do mod.
+Minesla: Swords, Legends & Arcana transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons e trabalha para o reino de Nevária. Este guia vale para a versão 0.7.0 do mod.
 
 ## Instalação
 
@@ -12,7 +12,7 @@ O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 
 
 O mod não precisa de nenhum outro arquivo: as bibliotecas de animação já vêm dentro dele. Em multiplayer, o servidor e todos os jogadores precisam do mod.
 
-Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo já existia, minérios e dungeons novos só aparecem em regiões que ninguém explorou ainda.
+Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo já existia, minérios, dungeons, biomas e cidades novos só aparecem em regiões que ninguém explorou ainda. Para ver Nevária inteira, com a borda do mundo, crie um mundo novo.
 
 ## Primeiros passos
 
@@ -21,7 +21,8 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 3. Com uma picareta de ferro, procure Mithril e Cristal de Mana nas cavernas.
 4. Faça um cajado de Aprendiz. Ele só usa graveto, ametista e um item comum.
 5. Com armas de Mithril e uma picareta de diamante ou Mithril, busque Oricalco e procure a Cripta Esquecida ou a Torre Arcana.
-6. Siga para o Nether e depois para o End. Cada dimensão tem minérios, dungeons e bosses mais fortes.
+6. Para o norte, a uns 5.000 blocos do centro, fica Nevária: guildas, lojas e missões a partir do rank F.
+7. Siga para o Nether e depois para o End. Cada dimensão tem minérios, dungeons e bosses mais fortes.
 
 ## Controles
 
@@ -36,9 +37,11 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
 | Velocidade extra | `J` | Um toque desliga ou liga; segurar e girar a roda do mouse muda o máximo, de 1x a 4x |
 | Abrir mochila | `B` | A da mão ou a primeira do inventário |
+| Diário de missões | `L` | As missões que você aceitou |
+| Pular a cena da carruagem | Segurar `Espaço` | Um pouco mais de um segundo |
 | Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
 
-As teclas podem ser trocadas em Opções > Controles, na categoria Minesla RPG.
+As teclas podem ser trocadas em Opções > Controles, na categoria do mod.
 
 Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado.
 
@@ -598,6 +601,60 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 
 O Olho do Arquimago também é um cajado do Vazio de nível Arquimago, com as 6 magias. As Presas Astrais vêm em par: use uma em cada mão.
 
+## Nevária, o reino do norte
+
+O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. O norte é de Nevária, um país frio em que quase sempre neva. Leste, sul e oeste serão de outros reinos, em próximas versões.
+
+A capital, **Coroa de Gelo**, fica a uns 5.000 blocos ao norte e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, muralha e castelo. Cinco cidades menores ficam em volta, cada uma com 8 lojas, uma guilda e um lugar só dela: Minafria, Porto Branco, Serra dos Pinhos, Termas de Bruma e Pouso do Caçador. O Atlas mostra onde está a capital desde o começo.
+
+São oito biomas próprios: Bosque Boreal, Tundra de Cristal, Vale das Termas, Taiga Azul, Picos Congelados, Campo de Geada, Charco Gelado e Floresta Ancestral.
+
+### Moradores
+
+São 700 moradores e 175 guardas, com nome, profissão e rotina: saem de manhã, trabalham, passam pela praça e voltam para casa à noite. As lojas abrem de dia; a guilda e a carruagem funcionam sempre. Clique com o botão direito para conversar.
+
+- Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
+- Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
+
+### Coroas e lojas
+
+A moeda se chama **Coroa**. O saldo aparece acima do inventário e não se perde ao morrer. Você ganha Coroas em missões e vendendo coisas; cada loja compra só o que combina com ela. Cada item tem um limite de trocas por dia, que volta ao amanhecer. Clique para trocar uma vez ou use Shift para trocar o máximo.
+
+| Loja | Destaques |
+| --- | --- |
+| Armas e Armaduras | Presa de Gelo (400), Alabarda da Geleira (520) e as peças da Guarda de Nevária (220 a 400) |
+| Comida e Padaria | Ensopado do Norte, Chá Quente e Pão de Mel |
+| Magia | Cristal de Mana (20), Núcleo Arcano (350) e Cajado de Gelo (180) |
+| Viagem | Atlas do Viajante (60), mochila de couro (120) e sela |
+| Joias | Compra e vende ouro, esmeraldas e diamantes |
+
+As outras vendem ferramentas, poções, blocos, produtos da fazenda e da caça.
+
+### Guilda dos Aventureiros
+
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 18 que existem. Você pode ter 5 abertas e receber 6 prêmios por dia no reino, e pode entregar em qualquer guilda dele. Os lugares aparecem no diário (`L`) e no Atlas.
+
+| Rank | Missões | Pontos por missão | Coroas |
+| --- | --- | --- | --- |
+| F | Couro, lenha, bagas, mortos-vivos e aranhas | 10 | 60 |
+| E | Encomendas na cidade e em outra cidade, cozinhar e caçar lobos | 20 | 100 a 160 |
+| D | Resgate, acampamento de bandidos, ursos e Mithril | 35 | 150 |
+| C | Tesouro enterrado, fortaleza de bandidos, troll e um boss do mundo normal | 60 a 90 | 250 a 400 |
+
+Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
+
+| Rank | Pontos | Bônus nos status | Corações | Coroas por missão |
+| --- | --- | --- | --- | --- |
+| E | 100 | +3% | 0 | +5% |
+| D | 300 | +6% | +1 | +10% |
+| C | 700 | +10% | +1 | +15% |
+
+Os ranks B, A e S já aparecem na tabela da guilda, mas os testes deles chegam nas próximas versões. O bônus respeita o máximo de +500% de cada status.
+
+### Carruagem
+
+Fale com o cocheiro da estação. Dentro da capital a viagem custa 5 Coroas; até outra cidade que você já visitou, 10 mais 1 a cada 40 blocos. A cena dura uns 10 segundos. Não dá para viajar em combate.
+
 ## Nevária: animais, monstros e itens
 
 ### Animais e monstros
@@ -631,7 +688,7 @@ Todas dão Aconchego, que aumenta a resistência em 5% por nível, até 15%. Com
 
 ### Armas e armadura da guarda
 
-Não têm receita. São mais fortes que as de Mithril e mais fracas que as de Sangrita.
+Não têm receita: são vendidas nas lojas de armas e de armaduras de Nevária. São mais fortes que as de Mithril e mais fracas que as de Sangrita.
 
 | Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
 | --- | --- | --- | --- | --- |
@@ -647,6 +704,8 @@ A **Armadura da Guarda de Nevária** dá 22 de proteção. Cada peça soma +4,5%
 | Tremor da câmera | `config/minesla-client.toml`, em `tremorDaCamera` | 0 desliga, 1 é o normal, até 2 |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
 | Quebra de blocos | `/gamerule mineslaSkillsBreakBlocks false` | `true` ou `false`; também aparece ao criar o mundo |
+| Moradores ativos perto de você | `config/minesla-server.toml`, em `moradoresPorPerto` | O normal é 28; menos alivia o computador |
+| Proteção das cidades | `config/minesla-server.toml`, em `protegerCidades` | `true` ou `false` |
 
 A pasta `config` fica dentro de `.minecraft`. Em um servidor, ela fica na pasta do servidor. O arquivo `minesla-server.toml` aparece depois que você abre um mundo pela primeira vez.
 
@@ -659,6 +718,10 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla xp <jogadores> <valor>` | Dá XP |
 | `/minesla pontos <jogadores> <valor>` | Dá pontos extras |
 | `/minesla nivel <jogadores> <valor>` | Define o nível, de 1 a 300 |
+| `/minesla coroas <jogadores> <valor>` | Dá Coroas |
+| `/minesla guilda <jogadores> <valor>` | Dá pontos de guilda |
+| `/minesla rank <jogadores> <0 a 6>` | Dá um rank, de F (0) a S (6) |
+| `/minesla cidade <0 a 5>` | Leva você à estação de uma cidade de Nevária; 0 é a capital |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em seis abas: materiais, armas, armaduras, cajados, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
@@ -676,6 +739,8 @@ Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo 
 | O botão direito não ataca com a segunda arma | As duas armas precisam ser de uma mão |
 | A magia não sai | Veja se há mana e se a recarga acabou |
 | A câmera treme demais | Diminua `tremorDaCamera` na configuração |
+| O lugar da missão está vazio | No modo Pacífico ninguém aparece. Mude a dificuldade |
+| A loja está sem ninguém | Ela abre só de dia |
 | A sala da dungeon não abre | Vença todos os inimigos das duas ondas. Depois de 15 s sem ferir ninguém, os que faltam brilham |
 | A sala do boss não abre | Vença o boss. Se todos morrerem, ela reabre em 3 s |
 | O jogo fecha ao aparar um golpe de boss | Era um erro da versão 0.4.0. Troque o mod pela versão 0.4.1 ou mais nova |

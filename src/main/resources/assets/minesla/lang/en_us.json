@@ -702,5 +702,6 @@
   "dungeon.minesla.infernal_forge": "Infernal Forge",
   "dungeon.minesla.cathedral_of_ashes": "Cathedral of Ashes",
   "dungeon.minesla.void_sanctuary": "Void Sanctuary",
-  "dungeon.minesla.broken_observatory": "Broken Observatory"
+  "dungeon.minesla.broken_observatory": "Broken Observatory",
+  "message.minesla.peaceful_quest": "In Peaceful mode nobody shows up here. Change the difficulty."
 }

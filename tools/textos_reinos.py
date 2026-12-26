@@ -68,6 +68,7 @@ TEXT = {
     # Avisos
     "message.minesla.too_many_quests": ("Você já tem %s missões abertas.", "You already have %s open quests."),
     "message.minesla.no_more_rewards": ("Este reino já pagou seus %s prêmios de hoje. Volte amanhã.", "This kingdom already paid your %s rewards for today. Come back tomorrow."),
+    "message.minesla.peaceful_quest": ("No modo Pacífico ninguém aparece aqui. Mude a dificuldade.", "In Peaceful mode nobody shows up here. Change the difficulty."),
     "message.minesla.missing_items": ("Ainda faltam itens.", "You are still missing items."),
     "message.minesla.quest_paid": ("%s: você recebeu %s Coroas e %s pontos de guilda.", "%s: you got %s Crowns and %s guild points."),
     "message.minesla.quest_done": ("Missão pronta: %s. Entregue em uma guilda do reino.", "Quest done: %s. Turn it in at a guild of the kingdom."),

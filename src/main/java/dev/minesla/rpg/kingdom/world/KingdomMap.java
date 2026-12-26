@@ -2,6 +2,8 @@ package dev.minesla.rpg.kingdom.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 
@@ -45,6 +48,8 @@ public final class KingdomMap {
     private final Holder<Biome>[] biomes;
     private final Holder<Biome>[] vanilla;
     private final List<Site> sites;
+    /** Lugares de missão já escolhidos, para reabrir o balcão não medir o terreno de novo. */
+    private final Map<String, BlockPos> spots = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
     private KingdomMap(long seed, HolderGetter<Biome> lookup, Climate.Sampler sampler) {
@@ -213,21 +218,49 @@ public final class KingdomMap {
         return best;
     }
 
-    /** Um ponto seco e fora de qualquer cidade, a uns {@code reach} blocos do centro de {@code site}. */
+    /** Um ponto seco, plano e fora de qualquer cidade, a uns {@code reach} blocos do centro de {@code site}. */
     public BlockPos wild(ServerLevel level, Site site, int reach, RandomSource random) {
+        long pick = random.nextLong();
+        return spots.computeIfAbsent(site.key() + "/" + reach + "/" + pick, key -> search(level, site, reach, RandomSource.create(pick)));
+    }
+
+    private BlockPos search(ServerLevel level, Site site, int reach, RandomSource random) {
         Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
-        BlockPos last = site.center();
-        for (int i = 0; i < 40; i++) {
+        BlockPos best = site.center();
+        double bestScore = Double.MAX_VALUE;
+        int measured = 0;
+        for (int i = 0; i < 90 && measured < 16 && bestScore > 2; i++) {
             double angle = random.nextDouble() * Math.PI * 2;
-            int x = site.x() + (int) (Math.cos(angle) * reach);
-            int z = site.z() + (int) (Math.sin(angle) * reach);
-            last = new BlockPos(x, 0, z);
+            double away = reach * (0.9 + random.nextDouble() * 0.6);
+            int x = site.x() + (int) (Math.cos(angle) * away);
+            int z = site.z() + (int) (Math.sin(angle) * away);
             boolean clear = sites.stream().allMatch(other -> other.distance(x, z) > Site.MARGIN + 30);
-            if (clear && height(sampler, x, z) > 66 && Country.at(x, z) == site.country()) {
-                return last;
+            if (clear && Country.at(x, z) == site.country() && height(sampler, x, z) > 64) {
+                measured++;
+                double score = roughness(level, x, z);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new BlockPos(x, 0, z);
+                }
             }
         }
-        return last;
+        return best;
+    }
+
+    /** Quanto o terreno sobe e desce em volta do ponto, em blocos. Água pesa muito. Mede sem gerar o pedaço. */
+    private static double roughness(ServerLevel level, int x, int z) {
+        var generator = level.getChunkSource().getGenerator();
+        var noise = level.getChunkSource().randomState();
+        int low = Integer.MAX_VALUE;
+        int high = Integer.MIN_VALUE;
+        int wet = 0;
+        for (int[] at : new int[][] {{0, 0}, {9, 0}, {-9, 0}, {0, 9}, {0, -9}}) {
+            int ground = generator.getBaseHeight(x + at[0], z + at[1], Heightmap.Types.OCEAN_FLOOR_WG, level, noise);
+            wet += ground < level.getSeaLevel() ? 1 : 0;
+            low = Math.min(low, ground);
+            high = Math.max(high, ground);
+        }
+        return high - low + wet * 40;
     }
 
     /** Altura aproximada do chão, tirada do clima e sem gerar terreno: a profundidade cai 1 a cada 128 blocos. */

@@ -1,7 +1,7 @@
-# Minesla RPG
+# Minesla: Swords, Legends & Arcana
 
 Mod de RPG para Minecraft Java 1.21.1, NeoForge 21.1 e Java 21. Mod id `minesla`, pacote `dev.minesla.rpg`.
-O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são em português do Brasil.
+O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Textos para o jogador e documentação são em português do Brasil.
 
 ## Comandos
 
@@ -26,12 +26,15 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
 - `python3 tools/gerar_chefes.py`: modelos e animações dos bosses e modelos das armas deles.
 - `python3 tools/gerar_mobs.py`: modelos, animações e ovos dos mobs das dungeons.
 - `python3 tools/gerar_bichos.py`: modelos, animações e ovos dos animais e monstros dos reinos.
+- `python3 tools/gerar_reinos.py`: biomas, lojas, missões e textos dos reinos (`textos_reinos.py`). Rode depois de `gerar_dados.py`.
+- `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:peso`) mostra os reinos.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
 ## Como trabalhamos
 
-- Fases: 1) status e níveis 2) combate 3) itens e magias 4) dungeons e bosses 5) documentação.
+- Fases: 1) status e níveis 2) combate 3) itens e magias 4) dungeons e bosses 5) documentação 6) mod de otimização, separado
+  7) Nevária 8) Trovália, Solária e Umbrália 9) reputação e aventureiros. O andamento está em `docs/progresso.md`.
 - Uma fase só começa depois que o Ever testar e aprovar a anterior.
 - Cada fase tem um pull request e entra na `main` como um único commit (squash).
 - Documentação: `docs/guia.md` é para o jogador e `docs/tecnico.md` é para quem mexe no código. Mudou um número, receita, nome ou
@@ -101,6 +104,16 @@ O nome "Minesla RPG" é provisório. Textos para o jogador e documentação são
   `minesla_atlas/<id do mundo>` (`AtlasTiles`: 1 pixel vale 4, 16, 64 ou 256 blocos). O servidor só manda o id do mundo e as cidades, sem
   sementes, porque a conta de `Hash.mix` pode ser desfeita. Lugares visitados ficam em `Discoveries`, conferidos a cada 2 s por
   `AtlasService`. Missões e caçadas põem alvos com `AtlasMarkers.set(id, lista)`. `-Proteiro=atlas` tira as imagens da tela.
+- **Reinos saem da semente:** `KingdomMap` fica preso ao gerador de biomas do mundo normal por um mixin; `CityPlan` nasce de um `Site` e `CityBuilder`
+  constrói chunk por chunk no fim da decoração. Nada disso é salvo, então mudar a conta muda cidades em mundos que já existem.
+- **Moradores são dados (pedido do Ever em 25/12/2026):** longe do jogador só existe `Resident.where(hora)`, uma conta. `CityLife` cria a criatura perto
+  de alguém, no lugar e no afazer que a conta der, e a desfaz depois; ela nunca é salva. Aventureiros e caravanas devem seguir a mesma regra.
+  Cada um só decide o próximo destino no começo da própria volta, senão a posição saltaria. Quem tem lugar fixo (loja, balcão, cocheiro) não se fere.
+- **Coroas e guilda:** `Journey` é imutável, como `PlayerStats`, e só o servidor muda. O cliente manda `KingdomActionPayload` e `Talk.act` confere
+  distância e profissão. As ofertas dependem do dia, do balcão e do rank, então reabrir a tela não sorteia de novo. O bônus de rank entra no teto de +500%.
+- **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
+- **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
+- **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
 - **Bichos dos reinos:** cada um é uma linha em `WildKind`, golpes em `WildAttacks`, modelo em `gerar_bichos.py`, saque e textos em `WILD` de
   `gerar_dados.py` e biomas em `gerar_reinos.py`. `WildAnimal` se reproduz; `WildMonster` é hostil e escala com o nível. Os alvos são só quem ele
   persegue e jogadores. Os objetivos da IA são criados no construtor, porque `registerGoals` roda antes de `kind` existir.

@@ -153,7 +153,7 @@ SHOPS = {
                   ("white_terracotta", 16, 12, 16)],
                  [("spruce_log", 16, 8, 32), ("cobblestone", 64, 5, 16), ("clay_ball", 16, 6, 16), ("sand", 32, 5, 16)]),
     "farm": ([("wheat_seeds", 8, 4, 16), ("sweet_berries", 8, 5, 16), ("bone_meal", 8, 6, 24), ("spruce_sapling", 2, 4, 16), ("beehive", 1, 30, 2), ("lead", 1, 10, 4), ("hay_block", 4, 14, 8)],
-             [("wheat", 8, 5, 32), ("potato", 8, 4, 32), ("beetroot", 8, 4, 32), ("wool", 4, 4, 0), ("sweet_berries", 16, 5, 24)]),
+             [("wheat", 8, 5, 32), ("potato", 8, 4, 32), ("beetroot", 8, 4, 32), ("sweet_berries", 16, 5, 24)]),
     "hunter": ([("leather", 4, 12, 16), ("arrow", 16, 14, 16), ("bow", 1, 40, 2), ("spyglass", 1, 35, 2), ("leather_boots", 1, 20, 2), ("campfire", 1, 8, 8)],
                [("leather", 4, 5, 32), ("rabbit_hide", 4, 4, 32), ("bone", 8, 5, 24), ("string", 8, 5, 24), ("rotten_flesh", 16, 4, 24), ("gunpowder", 4, 6, 24)]),
     "jewels": ([("emerald", 1, 14, 16), ("gold_ingot", 1, 12, 16), ("diamond", 1, 90, 3), ("amethyst_block", 2, 16, 8), ("name_tag", 1, 40, 2)],

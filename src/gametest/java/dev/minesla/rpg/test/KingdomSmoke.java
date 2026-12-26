@@ -63,11 +63,14 @@ final class KingdomSmoke {
             }
             case "vida" -> life();
             case "missoes" -> {
+                command(1, "difficulty normal");
+                command(1, "time set 4000");
                 command(1, "minesla nivel @s 60");
                 command(1, "gamemode creative");
                 for (String id : new String[] {"camp", "treasure", "rescue", "trial_e"}) {
                     look(1, () -> quest(id));
                     SmokeClient.settle();
+                    look(60, () -> above(id));
                     shot(80, "missao-" + id);
                 }
             }
@@ -204,6 +207,13 @@ final class KingdomSmoke {
         BlockPos ground = server.submit(() -> server.overworld().getChunk(at).getLevel() == null ? at : new BlockPos(at.getX(),
                 server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ())).join();
         SmokeClient.view(Vec3.atBottomCenterOf(ground).add(11, 7, 11), ground);
+    }
+
+    private static void above(String id) {
+        var minecraft = Minecraft.getInstance();
+        var quest = dev.minesla.rpg.kingdom.Journey.get(minecraft.player).quests().stream().filter(each -> each.id().equals(id)).findFirst().orElseThrow();
+        int y = minecraft.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, quest.x(), quest.z());
+        SmokeClient.view(new Vec3(quest.x() + 6, y + 8, quest.z() + 6), new BlockPos(quest.x(), y, quest.z()));
     }
 
     private static void press(int button) {

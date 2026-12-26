@@ -1,8 +1,8 @@
-# Minesla RPG
+# Minesla: Swords, Legends & Arcana
 
 Mod de RPG para Minecraft Java 1.21.1 com NeoForge. Você começa com 5 corações, sobe de nível até 300, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons.
 
-O mod está em teste. O nome ainda é provisório.
+O mod está em teste.
 
 ## Documentação
 

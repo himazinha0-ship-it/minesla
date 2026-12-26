@@ -5,7 +5,7 @@ license = "All Rights Reserved"
 [[mods]]
 modId = "minesla_tests"
 version = "1"
-displayName = "Minesla RPG: testes"
+displayName = "Minesla: testes"
 
 [[dependencies.minesla_tests]]
 modId = "minesla"
