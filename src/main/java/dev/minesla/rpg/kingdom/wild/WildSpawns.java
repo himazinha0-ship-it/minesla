@@ -8,6 +8,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
@@ -22,6 +23,7 @@ public final class WildSpawns {
         ModEntities.WILD_MONSTERS.forEach((kind, type) -> event.register(type.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (entity, level, reason, pos, random) -> outsideCities(level, reason, pos)
                         && (!kind.onlyUnderTheSky() || !natural(reason) || level.canSeeSky(pos))
+                        && (!kind.livesInForests() || !natural(reason) || level.getBrightness(LightLayer.SKY, pos) >= 8)
                         && Monster.checkMonsterSpawnRules(entity, level, reason, pos, random),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }

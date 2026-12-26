@@ -44,6 +44,8 @@ public final class WildFight {
     private final Set<Entity> rammed = new HashSet<>();
     private @Nullable WildAttack attack;
     private int age;
+    /** Ponto marcado pelo golpe em andamento. */
+    private @Nullable Vec3 aimed;
     private int pause = 10;
 
     WildFight(Mob mob, WildKind kind) {
@@ -63,6 +65,7 @@ public final class WildFight {
     public void begin(WildAttack chosen) {
         attack = chosen;
         age = 0;
+        aimed = null;
         rammed.clear();
         readyAt.put(chosen, mob.tickCount + chosen.length() + chosen.cooldown());
         ((Wild) mob).triggerAnim("main", chosen.animation());
@@ -128,7 +131,7 @@ public final class WildFight {
     // Golpes
 
     /** Só o alvo e jogadores: um urso não derruba os bichos em volta. */
-    private List<LivingEntity> victims(AABB area) {
+    List<LivingEntity> victims(AABB area) {
         LivingEntity target = mob.getTarget();
         return mob.level().getEntitiesOfClass(LivingEntity.class, area, entity -> entity != mob && entity.isAlive()
                 && (entity == target || entity instanceof Player player && player.canBeSeenAsEnemy() && !kind.temper().isAnimal()));
@@ -147,9 +150,13 @@ public final class WildFight {
 
     /** Fere em volta de um ponto à frente. */
     void slam(double ahead, double radius, float strength) {
+        slam(ahead, radius, strength, ParticleTypes.SNOWFLAKE);
+    }
+
+    void slam(double ahead, double radius, float strength, ParticleOptions dust) {
         Vec3 at = mob.position().add(forward().scale(ahead));
         particles(ParticleTypes.EXPLOSION, at.add(0, 0.3, 0), 1, 0.2);
-        particles(ParticleTypes.SNOWFLAKE, at.add(0, 0.4, 0), 40, radius / 2);
+        particles(dust, at.add(0, 0.4, 0), 40, radius / 2);
         for (LivingEntity target : victims(AABB.ofSize(at, radius * 2, 4, radius * 2))) {
             if (target.position().subtract(at).horizontalDistance() <= radius + target.getBbWidth() / 2) {
                 hit(target, strength, 0.6, 0.45);
@@ -184,7 +191,47 @@ public final class WildFight {
         BossShot.shoot(mob, shot, from, target.getBoundingBox().getCenter().subtract(from), speed, power() * strength);
     }
 
-    private float power() {
+    void aim(Vec3 point) {
+        aimed = point;
+    }
+
+    @Nullable Vec3 aimed() {
+        return aimed;
+    }
+
+    /** Some ou volta a aparecer; quem não sabe se esconder ignora. */
+    void hide(boolean hidden) {
+        if (mob instanceof WildMonster monster) {
+            monster.setHidden(hidden);
+        }
+    }
+
+    /** Dano que não vem do corpo dele: dá para rolar, mas o parry não o atordoa. */
+    boolean hitFromAfar(LivingEntity target, float strength) {
+        return strike(mob, target, power() * strength, new DamageSource(mob.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(MagicService.SPELL_DAMAGE), mob.position()));
+    }
+
+    /** Para onde ele anda entre um golpe e outro; {@code null} é ficar onde está. */
+    @Nullable Vec3 approach(LivingEntity target) {
+        double distance = distanceTo(target);
+        if (kind == WildKind.MARSH_WITCH && distance < 8 && distance > 3 && mob.hasLineOfSight(target)) {
+            return null;
+        }
+        if (kind == WildKind.NIGHT_PANTHER && distance > 3) {
+            // Dá a volta pelo lado e chega pelas costas.
+            Vec3 facing = Vec3.directionFromRotation(0, target.getYRot());
+            Vec3 way = mob.position().subtract(target.position()).multiply(1, 0, 1).normalize();
+            if (way.dot(facing) < 0.2) {
+                return target.position().subtract(facing.scale(3));
+            }
+            Vec3 side = new Vec3(-facing.z, 0, facing.x);
+            return target.position().add(side.scale(way.dot(side) < 0 ? -6 : 6));
+        }
+        return target.position();
+    }
+
+    float power() {
         return (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE);
     }
 
@@ -196,10 +243,13 @@ public final class WildFight {
 
     /** @param direct o que encostou no alvo; o próprio bicho, em um golpe corpo a corpo */
     boolean strike(Entity direct, LivingEntity target, float amount) {
-        float scaled = target instanceof Player player ? amount * (1 + DAMAGE_AT_MAX_LEVEL * Foes.levelOf(player)) : amount;
-        DamageSource source = direct == mob ? mob.damageSources().mobAttack(mob)
+        return strike(direct, target, amount, direct == mob ? mob.damageSources().mobAttack(mob)
                 : new DamageSource(mob.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                        .getHolderOrThrow(MagicService.SPELL_DAMAGE), direct, mob);
+                        .getHolderOrThrow(MagicService.SPELL_DAMAGE), direct, mob));
+    }
+
+    private boolean strike(Entity direct, LivingEntity target, float amount, DamageSource source) {
+        float scaled = target instanceof Player player ? amount * (1 + DAMAGE_AT_MAX_LEVEL * Foes.levelOf(player)) : amount;
         boolean hurt = target.hurt(source, scaled);
         if (hurt) {
             afflict(direct, target);

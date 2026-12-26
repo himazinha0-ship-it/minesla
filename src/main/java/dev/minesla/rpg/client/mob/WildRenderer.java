@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.kingdom.wild.Wild;
 import dev.minesla.rpg.kingdom.wild.WildKind;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -51,6 +52,10 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
         public void setCustomAnimations(T mob, long instance, AnimationState<T> state) {
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             getBone("head").ifPresent(head -> {
+                if (mob.isHidden()) {
+                    // Dormindo ou na casca, a cabeça não segue ninguém.
+                    return;
+                }
                 head.setRotX(head.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);
                 head.setRotY(head.getRotY() + look.netHeadYaw() * Mth.DEG_TO_RAD);
                 // O modelo é o mesmo para todos, então o tamanho precisa voltar ao normal nos adultos.
@@ -75,6 +80,23 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
             float partialTick, int light, int overlay) {
         float size = mob.isBaby() ? BABY_SCALE : 1;
         super.scaleModelForRender(width * size, height * size, pose, mob, model, isReRender, partialTick, light, overlay);
+    }
+
+    /** A aranha some de verdade, com a sombra e os olhos; só a fumaça a denuncia. */
+    private static boolean isGone(Wild mob) {
+        return mob.isHidden() && mob.kind().body() == WildKind.Body.SHADOW;
+    }
+
+    @Override
+    public void render(T mob, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (!isGone(mob)) {
+            super.render(mob, yaw, partialTick, pose, buffers, light);
+        }
+    }
+
+    @Override
+    protected float getShadowRadius(T mob) {
+        return isGone(mob) ? 0 : super.getShadowRadius(mob);
     }
 
     @Override

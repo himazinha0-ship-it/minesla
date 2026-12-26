@@ -49,6 +49,11 @@ public final class ModEntities {
                     .sized(0.5F, 0.5F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1)
                     .build("boss_shot"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<WitchFlask>> WITCH_FLASK =
+            TYPES.register("witch_flask", () -> EntityType.Builder.<WitchFlask>of(WitchFlask::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F).noSave().noSummon().clientTrackingRange(5).updateInterval(10)
+                    .build("witch_flask"));
+
     public static final Map<BossKind, DeferredHolder<EntityType<?>, EntityType<BossEntity>>> BOSSES = new EnumMap<>(BossKind.class);
 
     static {

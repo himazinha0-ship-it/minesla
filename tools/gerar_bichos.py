@@ -337,6 +337,9 @@ SCUTTLE = {
 }
 
 if __name__ == "__main__":
+    # Um arquivo por país, com ``CREATURES`` e ``ANIMATIONS``.
+    import bichos_umbralia as umbralia
+    CREATURES |= umbralia.CREATURES
     for name, build in CREATURES.items():
         model = build()
         # O GeckoLib espelha o x do arquivo; sem isto, os giros em y e z sairiam ao contrário do que está desenhado aqui.
@@ -345,5 +348,5 @@ if __name__ == "__main__":
                 box.rotation = (box.rotation[0], -box.rotation[1])
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")
-    for name, table in (("beast", WILD_BEAST), ("hare", HOP), ("penguin", WADDLE), ("spider", SCUTTLE)):
+    for name, table in (("beast", WILD_BEAST), ("hare", HOP), ("penguin", WADDLE), ("spider", SCUTTLE), *umbralia.ANIMATIONS.items()):
         save_json({"format_version": "1.8.0", "animations": table}, f"animations/wild_{name}.animation.json")

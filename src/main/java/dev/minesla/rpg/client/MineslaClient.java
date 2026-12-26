@@ -24,6 +24,7 @@ import dev.minesla.rpg.network.OpenBackpackPayload;
 import dev.minesla.rpg.registry.ModMenus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -74,6 +75,7 @@ public final class MineslaClient {
             event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
             event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), SpellZoneRenderer::new);
             event.registerEntityRenderer(ModEntities.HAZARD.get(), HazardRenderer::new);
+            event.registerEntityRenderer(ModEntities.WITCH_FLASK.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.BOSS_SHOT.get(), BossShotRenderer::new);
             ModEntities.BOSSES.forEach((kind, type) ->
                     event.registerEntityRenderer(type.get(), context -> new BossRenderer(context, kind)));
