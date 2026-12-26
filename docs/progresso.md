@@ -25,3 +25,4 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.10.1:** Santuário do Vazio com paredes e teto. Os que já nasceram continuam abertos.
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30 encantamentos em livros, nas dungeons e nas missões da guilda. Bosses, aventureiros e procurados ficaram mais
   resistentes perto do nível 300, para o Arquimago continuar caindo em 10 golpes com tudo no máximo. Não conferido: som, multiplayer de verdade e Windows.
+- **Versão 0.11.0 (pedido do Ever em 26/12/2026):** 30 encantamentos próprios em livros. Não conferido: som, multiplayer de verdade e o equilíbrio jogando.

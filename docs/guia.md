@@ -878,7 +878,7 @@ Nas lojas de armas, de armaduras e de ferramentas, segure uma peça e converse c
 | Serviço | Preço em Coroas | O que faz |
 | --- | --- | --- |
 | Conserto | De 5 a 180, conforme o desgaste | Deixa a peça como nova |
-| Reforço | 260 por nível que o encantamento passa a ter | Sobe um nível no encantamento mais alto da peça, até um acima do máximo. Só uma vez por peça |
+| Reforço | 260 por nível que o encantamento passa a ter | Sobe um nível no encantamento mais alto da peça, até um acima do máximo. Vale também para os encantamentos do mod, menos os únicos. Só uma vez por peça |
 
 ### Estelária, o reino do End
 
