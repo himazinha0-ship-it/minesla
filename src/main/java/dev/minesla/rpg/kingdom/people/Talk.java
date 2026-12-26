@@ -99,6 +99,8 @@ public final class Talk {
                     Guild.accept(player, person, detail);
                 } else if (action.equals("claim")) {
                     Guild.claim(player, person, detail);
+                } else if (action.equals("breaker")) {
+                    Guild.buyBreaker(player, detail);
                 }
                 openGuild(player, citizen);
             }

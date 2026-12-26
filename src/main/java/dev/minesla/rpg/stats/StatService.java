@@ -1,5 +1,6 @@
 package dev.minesla.rpg.stats;
 
+import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.kingdom.Journey;
@@ -44,6 +45,11 @@ public final class StatService {
         if (stats.level() > before.level()) {
             celebrate(player, stats);
         }
+    }
+
+    /** O XP depois do multiplicador da configuração. */
+    public static int scaled(int xp) {
+        return (int) Math.round(xp * MineslaConfig.XP_MULTIPLIER.get());
     }
 
     public static void addXp(ServerPlayer player, int amount) {

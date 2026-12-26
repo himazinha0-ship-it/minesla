@@ -617,6 +617,21 @@ def crown_bag():
     return m
 
 
+def seal_breaker():
+    """Cadeado partido: a argola saltou de um lado e a rachadura brilha."""
+    glow = BY_ID["mana_crystal"].glow
+    m = Model()
+    m.box((3, 1, 5.6), (13, 9, 10.4), DARK).box((2.6, 1.6, 6.2), (13.4, 2.8, 9.8), GOLD).box((2.6, 7.2, 6.2), (13.4, 8.4, 9.8), GOLD)
+    for z in (5.4, 10.6):
+        m.center(8, 5.4, z, 2.2, 2.2, 0.5, GOLD).center(8, 3.8, z, 1, 2, 0.5, GOLD)
+        for x, y, turn in ((5.2, 6.4, 22.5), (6.2, 4.4, -22.5), (10.8, 5.8, -22.5), (10, 3.4, 22.5)):
+            m.center(x, y, z, 0.7, 2.6, 0.4, glow, ("z", turn))
+    # A argola gira para fora, presa só no lado esquerdo.
+    m.box((3.8, 9, 7), (5.8, 14, 9), GOLD).box((3.8, 13, 7), (11.6, 15, 9), GOLD).box((9.8, 11, 7), (11.6, 14, 9), GOLD)
+    m.center(10.8, 9.8, 8, 1, 1, 1, glow, ("y", 45))
+    return m
+
+
 BUILDERS = {"sword": sword, "dagger": dagger, "katana": katana, "battle_axe": battle_axe, "hammer": hammer,
             "greatsword": greatsword, "spear": spear, "scythe": scythe, "pickaxe": pickaxe, "axe": axe, "shovel": shovel}
 GRIPS = {"greatsword": -2.0, "hammer": 0, "spear": 0, "scythe": 0, "battle_axe": 0, "katana": 1.5}
@@ -678,7 +693,7 @@ if __name__ == "__main__":
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()
     shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
-    for build in (crown, crown_bag):
+    for build in (crown, crown_bag, seal_breaker):
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 13, 0.3))
     for name, war in (("war_core", True), ("arcane_core", False)):

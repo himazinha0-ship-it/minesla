@@ -110,8 +110,8 @@ final class DungeonSmoke {
         shot(60, name + "-fuga-00-boss");
         shot(40, name + "-fuga-01-boss");
         step(1, () -> Minecraft.getInstance().player.connection.sendCommand("kill @e[type=minesla:" + dungeon.theme().boss().id() + "]"));
-        for (int i = 0; i < 57; i++) {
-            shot(i >= 33 && i < 45 ? 1 : 5, name + "-fuga-" + (i + 10));
+        for (int i = 0; i < 74; i++) {
+            shot(i >= 50 && i < 62 ? 1 : 5, name + "-fuga-" + (i + 10));
         }
         SmokeClient.until(() -> Minecraft.getInstance().screen != null);
         shot(5, name + "-saque");

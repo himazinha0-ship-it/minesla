@@ -276,7 +276,7 @@ final class KingdomSmoke {
         step(10, () -> press(3));
         step(10, () -> press(1));
         shot(20, "vida-5-missoes");
-        step(1, () -> press(2));
+        step(1, () -> press(3));
         shot(10, "vida-6-rank");
         step(1, () -> Minecraft.getInstance().setScreen(new QuestLogScreen()));
         shot(10, "vida-7-diario");
@@ -646,6 +646,8 @@ final class KingdomSmoke {
         settle();
         step(60, () -> talk(Job.CLERK));
         shot(20, "conversa-guilda");
+        step(1, () -> press(2));
+        shot(10, "conversa-guilda-loja");
         step(1, () -> Minecraft.getInstance().setScreen(null));
         look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
         settle();

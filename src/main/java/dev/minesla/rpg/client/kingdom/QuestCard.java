@@ -47,8 +47,11 @@ final class QuestCard {
             graphics.drawString(font, where, x + 20, y + 33, ready ? Ui.GREEN : Ui.XP);
         } else if (!quest.isTrial()) {
             graphics.drawString(font, Component.translatable("gui.minesla.quest_points", quest.points()), x + 20, y + 33, Ui.XP);
-            KingdomClient.price(graphics, quest.coins(), x + 20 + font.width(Component.translatable("gui.minesla.quest_points", quest.points())) + 52,
-                    y + 33, Ui.GOLD);
+            int after = x + 20 + font.width(Component.translatable("gui.minesla.quest_points", quest.points())) + 52;
+            KingdomClient.price(graphics, quest.coins(), after, y + 33, Ui.GOLD);
+            if (!quest.isStory()) {
+                graphics.drawString(font, Component.translatable("gui.minesla.quest_xp", KingdomClient.coins(quest.guildRank().questXp)), after + 10, y + 33, Ui.GREEN);
+            }
         }
     }
 }

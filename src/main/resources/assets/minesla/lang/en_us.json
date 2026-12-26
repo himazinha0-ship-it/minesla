@@ -2417,5 +2417,17 @@
   "quest.minesla.contract_ash_marshal.foe": "The Marshal Without an Army",
   "quest.minesla.contract_lost_eclipse": "The Lost Eclipse",
   "quest.minesla.contract_lost_eclipse.desc": "An Eclipse Hunter fell from the End and is putting out the campfires near %2$s.",
-  "quest.minesla.contract_lost_eclipse.foe": "The Lost Eclipse"
+  "quest.minesla.contract_lost_eclipse.foe": "The Lost Eclipse",
+  "gui.minesla.guild.store": "Store",
+  "gui.minesla.quest_xp": "+%s XP",
+  "gui.minesla.store.note": "Seal breaker: use it inside a guild dungeon and no room locks anymore, up to the boss. One of your rank works on lower ranks.",
+  "item.minesla.seal_breaker": "Seal Breaker",
+  "item.minesla.seal_breaker.ranked": "Seal Breaker %s",
+  "item.minesla.seal_breaker.desc": "Opens every room of a guild dungeon, up to rank %s.",
+  "item.minesla.seal_breaker.cost": "Lasts until the dungeon ends. Treasure chests stay locked.",
+  "message.minesla.seal_breaker.used": "%s used a seal breaker: the way to the boss is open.",
+  "message.minesla.seal_breaker.outside": "Use it inside a guild dungeon.",
+  "message.minesla.seal_breaker.again": "The rooms of this dungeon are already open.",
+  "message.minesla.seal_breaker.weak": "This seal breaker is too weak for this dungeon.",
+  "message.minesla.quest_xp": "+%s XP"
 }

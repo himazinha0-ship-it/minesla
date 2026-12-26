@@ -100,7 +100,7 @@ public final class StatEvents {
     }
 
     private static void award(ServerPlayer player, int xp) {
-        int amount = (int) Math.round(xp * MineslaConfig.XP_MULTIPLIER.get());
+        int amount = StatService.scaled(xp);
         if (amount > 0 && !(player instanceof FakePlayer)) {
             StatService.addXp(player, amount);
         }

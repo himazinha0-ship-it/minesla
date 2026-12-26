@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.guild;
 
+import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Contracts;
 import dev.minesla.rpg.kingdom.city.CityPlan;
@@ -13,6 +14,7 @@ import dev.minesla.rpg.kingdom.people.Residents;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.stats.StatService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -298,6 +300,21 @@ public final class Guild {
         }
         Journey.change(player, before -> before.counted(rewards, 1, day));
         pay(player, quest, clerk.site().country());
+        int xp = StatService.scaled(quest.guildRank().questXp);
+        StatService.addXp(player, xp);
+        player.sendSystemMessage(Component.translatable("message.minesla.quest_xp", xp).withStyle(ChatFormatting.AQUA));
+    }
+
+    /** Um quebra-selos, no máximo do rank do jogador. */
+    public static void buyBreaker(ServerPlayer player, String name) {
+        for (GuildRank rank : GuildRank.values()) {
+            int price = SealBreakerItem.price(rank);
+            if (rank.name().equals(name) && price > 0 && rank.ordinal() <= Journey.get(player).rank() && Journey.get(player).coins() >= price) {
+                Journey.change(player, before -> before.withCoins(-price));
+                player.getInventory().placeItemBackInInventory(SealBreakerItem.of(rank));
+                player.playNotifySound(SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1, 1.2F);
+            }
+        }
     }
 
     /** Tira a missão da lista e paga Coroas, pontos de guilda e reputação. */

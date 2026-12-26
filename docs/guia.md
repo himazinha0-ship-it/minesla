@@ -820,15 +820,17 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas.
 
-| Rank | Missões | Pontos por missão | Coroas |
-| --- | --- | --- | --- |
-| F | Três entregas simples e duas caçadas | 10 | 60 |
-| E | Encomendas na cidade e em outra cidade, cozinhar duas comidas do país e caçar | 20 | 100 a 160 |
-| D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 |
-| C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 |
-| B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 |
-| A | Dois bosses com condição e uma expedição a outro país | 160 | 500 |
-| S | Uma caçada lendária em três etapas, uma vez por semana do jogo | 300 | 1.000 |
+| Rank | Missões | Pontos por missão | Coroas | XP |
+| --- | --- | --- | --- | --- |
+| F | Três entregas simples e duas caçadas | 10 | 60 | 100 |
+| E | Encomendas na cidade e em outra cidade, cozinhar duas comidas do país e caçar | 20 | 100 a 160 | 250 |
+| D | Resgate, acampamento de bandidos, caçada e uma entrega grande | 35 | 150 | 500 |
+| C | Tesouro enterrado, fortaleza de bandidos, o monstro raro do país e um boss do mundo normal | 60 a 90 | 250 a 400 | 900 |
+| B | Dois monstros raros, um covil de feras e um boss com condição | 100 a 130 | 400 a 550 | 1.500 |
+| A | Dois bosses com condição e uma expedição a outro país | 160 | 500 | 2.500 |
+| S | Uma caçada lendária em três etapas, uma vez por semana do jogo | 300 | 1.000 | 5.000 |
+
+O XP é o do mod e vem na entrega. Dungeons e contratos pagam o mesmo XP do rank deles; as missões do trono e os testes de rank não dão XP.
 
 A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 

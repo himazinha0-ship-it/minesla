@@ -15,6 +15,7 @@ import dev.minesla.rpg.dungeon.quest.QuestCrew;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon.State;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
+import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
 import dev.minesla.rpg.dungeon.quest.Spoils;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.guild.Guild;
@@ -22,7 +23,10 @@ import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.registry.ModAttachments;
+import dev.minesla.rpg.registry.ModBlocks;
+import dev.minesla.rpg.registry.ModItems;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,12 +42,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -252,14 +261,7 @@ public final class QuestDungeonTests {
                     .anyMatch(pos -> level.getBlockEntity(pos) instanceof ChestBlockEntity box && !box.canOpen(player));
             helper.assertTrue(chest, theme + " sem o bau trancado");
             List<BlockPos> goals = new ArrayList<>(List.of(dungeon.altar().above()));
-            for (int x = -1; x <= 12; x++) {
-                for (int z = -3; z <= 3; z++) {
-                    BlockPos seal = dungeon.start().offset(x * 15, -1, z * 15);
-                    if (level.getBlockEntity(seal) instanceof SealBlockEntity) {
-                        goals.add(seal.above());
-                    }
-                }
-            }
+            seals(level, dungeon).forEach(seal -> goals.add(seal.above()));
             helper.assertTrue(goals.size() == theme.rank().ordinal() + 3, theme + " tem " + (goals.size() - 1) + " salas com luta");
             Set<BlockPos> reached = walk(level, BlockPos.containing(dungeon.exit()));
             for (BlockPos goal : goals) {
@@ -338,6 +340,79 @@ public final class QuestDungeonTests {
             helper.assertTrue(!Spoils.of(player).isEmpty(), "o saque nao estava guardado");
             waitFor(helper, dungeon, State.RUINS, () -> finish(helper, player));
         }));
+    }
+
+    /** O quebra-selos só funciona dentro, no rank certo e uma vez; solta quem está lutando e não dá o tesouro de graça. */
+    @GameTest(template = PLATFORM, batch = "missao_quebra_selos", timeoutTicks = 1000000)
+    public static void sealBreakerOpensTheWay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        withFighter(helper, Items.AIR, Items.AIR, player -> {
+            QuestDungeon dungeon = place(level, player, DungeonTheme.ROTTEN_GARDEN, FRESH + 13_200, 4000, 21);
+            waitFor(helper, dungeon, State.OPEN, () -> {
+                List<BlockPos> seals = seals(level, dungeon);
+                seals.forEach(seal -> level.setChunkForced(seal.getX() >> 4, seal.getZ() >> 4, true));
+                BlockPos treasure = seals.stream().filter(seal -> level.getBlockEntity(seal.above(2)) instanceof ChestBlockEntity
+                        && level.getBlockState(seal.above()).isCollisionShapeFullBlock(level, seal.above())).findFirst().orElseThrow();
+                ItemStack weak = SealBreakerItem.of(GuildRank.E);
+                use(player, weak);
+                helper.assertTrue(weak.getCount() == 1, "gastou do lado de fora");
+                player.moveTo(Vec3.atBottomCenterOf(treasure.offset(3, 1, 3)));
+                use(player, weak);
+                helper.assertTrue(weak.getCount() == 1, "um do rank E nao abre uma dungeon D");
+                SealBlockEntity seal = (SealBlockEntity) level.getBlockEntity(treasure);
+                waitFor(helper, seal::isFighting, "a sala nao trancou", System.currentTimeMillis() + 60_000, () -> later(helper, 40, () -> {
+                    ItemStack two = SealBreakerItem.of(GuildRank.D);
+                    two.setCount(2);
+                    use(player, two);
+                    use(player, two);
+                    helper.assertTrue(two.getCount() == 1, "gasta um so, uma vez por dungeon");
+                    waitFor(helper, seal::isCleared, "a sala nao abriu", System.currentTimeMillis() + 60_000, () -> {
+                        AABB room = new AABB(treasure).inflate(9);
+                        helper.assertTrue(level.getEntitiesOfClass(DungeonMob.class, room).stream().noneMatch(DungeonMob::isAlive), "sobraram mobs");
+                        helper.assertTrue(BlockPos.betweenClosedStream(treasure.offset(-8, 0, -8), treasure.offset(8, 9, 8))
+                                .noneMatch(pos -> level.getBlockState(pos).is(ModBlocks.DUNGEON_GATE)), "sobrou um portao");
+                        helper.assertTrue(!((ChestBlockEntity) level.getBlockEntity(treasure.above(2))).canOpen(player), "o tesouro abriu sem luta");
+                        waitFor(helper, () -> seals.stream().allMatch(each -> ((SealBlockEntity) level.getBlockEntity(each)).isCleared()),
+                                "alguma sala ainda tranca", System.currentTimeMillis() + 60_000, () -> {
+                                    seals.forEach(each -> level.setChunkForced(each.getX() >> 4, each.getZ() >> 4, false));
+                                    player.moveTo(dungeon.exit());
+                                    Guild.abandon(player, dungeon.quest());
+                                    waitFor(helper, dungeon, State.RUINS, () -> finish(helper, player));
+                                });
+                    });
+                }));
+            });
+        });
+    }
+
+    /** O balcão só vende o que o rank e a carteira permitem. */
+    @GameTest(template = PLATFORM)
+    public static void sealBreakerIsSoldByRank(GameTestHelper helper) {
+        withFighter(helper, Items.AIR, Items.AIR, player -> {
+            Journey.change(player, before -> before.withRank(GuildRank.D).withCoins(300));
+            for (String bad : List.of("F", "C", "S", "x", "")) {
+                Guild.buyBreaker(player, bad);
+            }
+            helper.assertTrue(Journey.get(player).coins() == 300 && !player.getInventory().contains(ModItems.SEAL_BREAKER.toStack()), "vendeu o que nao podia");
+            Guild.buyBreaker(player, "D");
+            Guild.buyBreaker(player, "D");
+            helper.assertTrue(Journey.get(player).coins() == 300 - SealBreakerItem.price(GuildRank.D)
+                    && player.getInventory().countItem(ModItems.SEAL_BREAKER.get()) == 1, "uma compra so: " + Journey.get(player).coins());
+            finish(helper, player);
+        });
+    }
+
+    private static void use(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.use(player.level(), player, InteractionHand.MAIN_HAND);
+    }
+
+    /** Todos os selos da dungeon, em qualquer andar. */
+    static List<BlockPos> seals(ServerLevel level, QuestDungeon dungeon) {
+        BoundingBox box = dungeon.bounds();
+        return ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4))
+                .flatMap(at -> level.getChunk(at.x, at.z).getBlockEntities().values().stream())
+                .filter(entity -> entity instanceof SealBlockEntity && dungeon.contains(entity.getBlockPos())).map(BlockEntity::getBlockPos).toList();
     }
 
     private interface Won {

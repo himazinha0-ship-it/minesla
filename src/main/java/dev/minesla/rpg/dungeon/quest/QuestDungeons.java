@@ -10,6 +10,7 @@ import dev.minesla.rpg.dungeon.quest.QuestDungeon.Part;
 import dev.minesla.rpg.dungeon.quest.QuestDungeon.State;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.guild.Guild;
+import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
@@ -74,6 +75,8 @@ public final class QuestDungeons extends SavedData {
     private static final int APPEARS = 160;
     /** Do chão da superfície ao das salas. O teto da sala do boss fica uns 13 blocos abaixo da grama. */
     private static final int DEPTH = 28;
+    /** Tempo de cada tick que a construção pode usar. Um tick tem 50 ms. */
+    private static final long WORK_NANOS = 5_000_000;
     private static final int MAX_RUINS = 100;
     private static final TicketType<BlockPos> TICKET = TicketType.create("minesla_quest_dungeon", Vec3i::compareTo, 200);
     private static final Factory<QuestDungeons> FACTORY = new Factory<>(QuestDungeons::new, QuestDungeons::load);
@@ -117,10 +120,10 @@ public final class QuestDungeons extends SavedData {
         for (Iterator<QuestDungeon> each = data.all.iterator(); each.hasNext(); ) {
             QuestDungeon dungeon = each.next();
             switch (dungeon.state) {
-                case BUILDING -> data.build(level, dungeon);
+                case BUILDING -> data.work(dungeon, State.BUILDING, () -> data.build(level, dungeon));
                 case OPEN -> data.checkOwner(level, dungeon);
                 case FALLING -> data.fall(level, dungeon);
-                case COLLAPSING -> data.collapse(level, dungeon);
+                case COLLAPSING -> data.work(dungeon, State.COLLAPSING, () -> data.collapse(level, dungeon));
                 case RUINS -> { }
             }
         }
@@ -211,10 +214,20 @@ public final class QuestDungeons extends SavedData {
     /** Mantém carregado tudo que falta fazer e devolve se o próximo pedaço já pode ser feito. */
     private boolean ready(ServerLevel level, QuestDungeon dungeon) {
         if (dungeon.step == 0 || level.getGameTime() % 60 == 0) {
-            dungeon.parts().subList(dungeon.step, dungeon.parts().size()).forEach(part -> hold(level, part.chunk().x, part.chunk().z));
+            dungeon.parts().stream().skip(dungeon.step).map(Part::chunk).distinct().forEach(chunk -> hold(level, chunk.x, chunk.z));
         }
         Part next = dungeon.parts().get(dungeon.step);
         return level.getChunkSource().getChunkNow(next.chunk().x, next.chunk().z) != null;
+    }
+
+    /** Faz quantos pedaços couberem no tempo deste tick, para uma dungeon de oito andares não demorar nem travar o jogo. */
+    private void work(QuestDungeon dungeon, State state, Runnable part) {
+        long end = System.nanoTime() + WORK_NANOS;
+        int before;
+        do {
+            before = dungeon.step;
+            part.run();
+        } while (dungeon.state == state && dungeon.step > before && System.nanoTime() < end);
     }
 
     private void build(ServerLevel level, QuestDungeon dungeon) {
@@ -271,6 +284,34 @@ public final class QuestDungeons extends SavedData {
         owner.displayClientMessage(Component.translatable("message.minesla.dungeon.vanished"), true);
         dungeon.state = State.COLLAPSING;
         setDirty();
+    }
+
+    // Quebra-selos
+
+    /** Abre as salas da dungeon em que o jogador está. Falso se não havia o que abrir; ele já foi avisado do motivo. */
+    static boolean breakSeals(ServerPlayer player, GuildRank rank) {
+        QuestDungeons data = of(player.serverLevel());
+        QuestDungeon dungeon = player.level().dimension() != Level.OVERWORLD ? null : data.all.stream()
+                .filter(each -> each.state == State.OPEN && each.contains(player.blockPosition())).findFirst().orElse(null);
+        String problem = dungeon == null ? "outside" : dungeon.unsealed ? "again" : dungeon.theme().rank().ordinal() > rank.ordinal() ? "weak" : null;
+        if (problem != null) {
+            player.displayClientMessage(Component.translatable("message.minesla.seal_breaker." + problem), true);
+            return false;
+        }
+        dungeon.unsealed = true;
+        data.setDirty();
+        for (ServerPlayer each : inside(player.serverLevel(), dungeon)) {
+            each.sendSystemMessage(Component.translatable("message.minesla.seal_breaker.used", player.getDisplayName()).withStyle(ChatFormatting.GOLD));
+            each.playNotifySound(SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1, 0.5F);
+            each.playNotifySound(SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.5F, 0.6F);
+        }
+        return true;
+    }
+
+    /** Se o selo deste ponto não tranca mais. */
+    public static boolean isUnsealed(ServerLevel level, BlockPos seal) {
+        return level.dimension() == Level.OVERWORLD
+                && of(level).all.stream().anyMatch(each -> each.unsealed && each.state == State.OPEN && each.contains(seal));
     }
 
     // Vitória
@@ -380,8 +421,8 @@ public final class QuestDungeons extends SavedData {
             found.add(item.getItem().copy());
             item.discard();
         }
-        for (Part part : dungeon.parts()) {
-            var chunk = level.getChunkSource().getChunkNow(part.chunk().x, part.chunk().z);
+        for (ChunkPos at : dungeon.parts().stream().map(Part::chunk).distinct().toList()) {
+            var chunk = level.getChunkSource().getChunkNow(at.x, at.z);
             if (chunk == null) {
                 continue;
             }
@@ -400,9 +441,9 @@ public final class QuestDungeons extends SavedData {
         Spoils.add(heir, found);
     }
 
-    /** Enche tudo de entulho, um pedaço a cada dois ticks. */
+    /** Enche o próximo pedaço de entulho. */
     private void collapse(ServerLevel level, QuestDungeon dungeon) {
-        if (level.getGameTime() % 2 != 0 || !ready(level, dungeon)) {
+        if (!ready(level, dungeon)) {
             return;
         }
         Part part = dungeon.parts().get(dungeon.step);

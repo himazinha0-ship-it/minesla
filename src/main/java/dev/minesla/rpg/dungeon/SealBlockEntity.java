@@ -3,6 +3,7 @@ package dev.minesla.rpg.dungeon;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.dungeon.quest.QuestCrew;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.mob.MobKind;
 import dev.minesla.rpg.registry.ModBlocks;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -101,6 +103,10 @@ public final class SealBlockEntity extends BlockEntity {
             return;
         }
         Arenas.protect(level, worldPosition, shape.shell(worldPosition));
+        if (theme.isQuest() && (level.getGameTime() + worldPosition.asLong()) % 10 == 0 && QuestDungeons.isUnsealed(level, worldPosition)) {
+            unseal(level);
+            return;
+        }
         if (state == State.WAITING) {
             // No Pacífico não há com quem lutar, então a sala fica aberta.
             if (level.getDifficulty() != Difficulty.PEACEFUL && !players(level, 0.4).isEmpty()) {
@@ -283,6 +289,23 @@ public final class SealBlockEntity extends BlockEntity {
         sound(level, SoundEvents.IRON_DOOR_OPEN, 0.6F);
         sound(level, SoundEvents.PLAYER_LEVELUP, 1.2F);
         players.forEach(player -> player.displayClientMessage(Component.translatable("message.minesla.room.clear"), true));
+    }
+
+    /** Um quebra-selos foi usado na dungeon: a sala abre sem luta, e o baú do tesouro, que era o prêmio dela, não abre mais. */
+    private void unseal(ServerLevel level) {
+        if (state == State.FIGHTING) {
+            reset(level);
+        }
+        state = State.CLEARED;
+        Arenas.release(level, worldPosition);
+        level.setBlockAndUpdate(worldPosition, getBlockState().setValue(SealBlock.LIT, false));
+        if (treasure && level.getBlockEntity(worldPosition.above(2)) instanceof ChestBlockEntity chest) {
+            CompoundTag tag = chest.saveWithoutMetadata(level.registryAccess());
+            tag.putString("Lock", "minesla:" + worldPosition.asLong());
+            chest.loadWithComponents(tag, level.registryAccess());
+            chest.setChanged();
+        }
+        setChanged();
     }
 
     /** Ninguém sobrou: a sala volta a esperar, com a luta do começo. */

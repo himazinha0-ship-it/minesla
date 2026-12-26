@@ -18,14 +18,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * A fuga: o jogador corre da sala do boss, a tela escurece e ele salta para fora enquanto a entrada cai. O servidor marca o tempo e troca o
+ * A fuga: o jogador corre da sala do boss, depois pelo primeiro andar, e salta para fora enquanto a entrada cai. O servidor marca o tempo e troca o
  * jogador de lugar; o cliente corre, filma e derruba as pedras. Pular, sair do jogo ou morrer no meio também deixa o jogador salvo do lado de fora.
  */
 public final class Escape {
     public enum Step {
         /** Ainda no controle do jogador: a sala treme e cai poeira. */
         SHAKE(QuestDungeons.SHAKE_TICKS),
-        DARK(10), RUN(84), NIGHT(18), OUT(104), END(0);
+        DARK(10), RUN(84),
+        /** No escuro, do último andar ao primeiro. */
+        TURN(14), CLIMB(48),
+        /** No escuro, da escada à porta. */
+        NIGHT(18), OUT(104), END(0);
 
         public final int ticks;
 
@@ -88,7 +92,7 @@ public final class Escape {
             }
             scene.age++;
             step(level, scene);
-            boolean waiting = scene.step == Step.NIGHT && scene.age < LONGEST_NIGHT && !ready(level, scene);
+            boolean waiting = (scene.step == Step.TURN || scene.step == Step.NIGHT) && scene.age < LONGEST_NIGHT && !ready(level, scene);
             if (scene.age < scene.step.ticks || waiting) {
                 continue;
             }
@@ -96,6 +100,11 @@ public final class Escape {
             scene.age = 0;
             switch (scene.step) {
                 case RUN -> move(scene, scene.dungeon.arena().add(8, 0, 0), scene.dungeon.arena().add(-15.4, 0, 0));
+                case TURN -> {
+                    scene.dungeon.clearWay(level);
+                    move(scene, scene.dungeon.corridor(), scene.dungeon.corridor());
+                }
+                case CLIMB -> move(scene, scene.dungeon.corridor(), scene.dungeon.corridor().add(-13, 0, 0));
                 case NIGHT -> move(scene, scene.dungeon.door(), scene.dungeon.door());
                 case OUT -> send(scene.player, Step.OUT, scene.dungeon, scene.dungeon.door(), scene.dungeon.exit());
                 default -> {
@@ -118,7 +127,7 @@ public final class Escape {
 
     private static void step(ServerLevel level, Running scene) {
         ServerPlayer player = scene.player;
-        if (scene.step == Step.RUN && scene.age % 9 == 1) {
+        if ((scene.step == Step.RUN || scene.step == Step.CLIMB) && scene.age % 9 == 1) {
             player.playNotifySound(SoundEvents.DEEPSLATE_BREAK, SoundSource.AMBIENT, 1.6F, 0.4F + level.random.nextFloat() * 0.3F);
             player.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 0.5F, 0.5F);
         }
