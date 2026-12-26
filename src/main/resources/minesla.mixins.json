@@ -4,6 +4,6 @@
   "package": "dev.minesla.rpg.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ChunkGeneratorMixin", "LivingEntityMixin", "MultiNoiseBiomeSourceMixin"],
-  "client": ["CameraAccess"],
+  "client": ["CameraAccess", "GuiMixin"],
   "injectors": { "defaultRequire": 1 }
 }
