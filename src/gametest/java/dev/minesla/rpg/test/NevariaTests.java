@@ -57,12 +57,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class NevariaTests {
     private static final String PLATFORM = "platform";
     /** Golpes que sempre alcançam quem está parado, então dá para apará-los. */
-    private static final Set<String> MELEE = Set.of("bite", "swipe", "slash", "butt", "talons", "gore", "hook", "bash");
+    private static final Set<String> MELEE = Set.of("bite", "swipe", "slash", "butt", "talons", "gore", "hook", "bash", "pinch", "sting", "maul", "claw", "drain");
+
     private static final List<WildKind> KINDS = List.copyOf(EnumSet.range(WildKind.MOOSE, WildKind.ICE_SPIDER));
 
-    private record Turn(WildKind kind, WildAttack attack) {}
+    record Turn(WildKind kind, WildAttack attack) {}
 
-    private static Item item(String name) {
+    static Item item(String name) {
         return BuiltInRegistries.ITEM.get(Minesla.id(name));
     }
 
@@ -105,6 +106,7 @@ public final class NevariaTests {
         reset(helper, player);
         player.removeAllEffects();
         player.setTicksFrozen(0);
+        player.clearFire();
         double distance = Math.min(attack.min() + 1, attack.max()) + kind.width() / 2;
         Mob mob = spawn(helper, kind, 1.5 + distance);
         Vec3 spot = mob.position();
@@ -141,7 +143,8 @@ public final class NevariaTests {
             if (parry) {
                 helper.assertTrue(seen[0], name + ": o parry nao atordoou");
             } else {
-                helper.assertTrue(hurt[0] > 0, name + " nao feriu o jogador");
+                // O riso da hiena só chama o bando.
+                helper.assertTrue(hurt[0] > 0 || attack.animation().equals("laugh") && mob.hasEffect(MobEffects.MOVEMENT_SPEED), name + " nao feriu o jogador");
                 helper.assertTrue(kind != WildKind.FROZEN_ZOMBIE || seen[1], "o zumbi nao congelou");
                 helper.assertTrue(!attack.animation().equals("spit") || seen[1] && seen[2], "a aranha nao prendeu");
             }

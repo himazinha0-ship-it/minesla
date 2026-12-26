@@ -13,6 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -21,8 +23,10 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -52,6 +56,11 @@ public final class WildAnimal extends Animal implements Wild {
         if (swims()) {
             setPathfindingMalus(PathType.WATER, 0);
         }
+        if (kind.flies()) {
+            moveControl = new FlyingMoveControl(this, 10, false);
+            navigation = new FlyingPathNavigation(this, level);
+            setPathfindingMalus(PathType.DANGER_FIRE, -1);
+        }
         if (!level.isClientSide) {
             addGoals();
         }
@@ -79,7 +88,11 @@ public final class WildAnimal extends Animal implements Wild {
         goalSelector.addGoal(2, new BreedGoal(this, 1));
         goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false));
         goalSelector.addGoal(4, new FollowParentGoal(this, 1.2));
-        goalSelector.addGoal(5, swims() ? new RandomStrollGoal(this, 1, 80) : new WaterAvoidingRandomStrollGoal(this, 1));
+        if (kind == WildKind.ANTELOPE) {
+            // Arisco: só deixa chegar perto quem se agacha ou traz comida.
+            goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 9, 1, 1.5, player -> !player.isDiscrete()));
+        }
+        goalSelector.addGoal(5, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) : swims() ? new RandomStrollGoal(this, 1, 80) : new WaterAvoidingRandomStrollGoal(this, kind == WildKind.ANTELOPE ? 0.65 : 1));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -87,12 +100,31 @@ public final class WildAnimal extends Animal implements Wild {
     public static AttributeSupplier.Builder attributes(WildKind kind) {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage)
                 .add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.STEP_HEIGHT, 1.1)
-                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, kind == WildKind.PENGUIN ? 1 : 0)
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, kind == WildKind.PENGUIN ? 1 : 0).add(Attributes.FLYING_SPEED, 0.45)
                 .add(Attributes.KNOCKBACK_RESISTANCE, kind.health >= 30 ? 0.5 : 0);
     }
 
     private boolean swims() {
         return kind == WildKind.PENGUIN;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        Vec3 motion = getDeltaMovement();
+        if (glides() && !onGround() && motion.y < 0) {
+            setDeltaMovement(motion.multiply(1, 0.6, 1));
+        }
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !glides() && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override
+    public int getMaxSpawnClusterSize() {
+        return kind == WildKind.MEERKAT ? 7 : super.getMaxSpawnClusterSize();
     }
 
     @Override
@@ -115,23 +147,9 @@ public final class WildAnimal extends Animal implements Wild {
         return (AgeableMob) getType().create(level);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        Vec3 motion = getDeltaMovement();
-        if (glides() && !onGround() && motion.y < 0) {
-            setDeltaMovement(motion.multiply(1, 0.6, 1));
-        }
-    }
-
-    /** A garça abre as asas e desce devagar. */
+    /** Quem voa e a garça, que só abre as asas para descer. */
     private boolean glides() {
-        return kind == WildKind.SILVER_HERON;
-    }
-
-    @Override
-    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return !glides() && super.causeFallDamage(distance, multiplier, source);
+        return kind.flies() || kind == WildKind.SILVER_HERON;
     }
 
     @Override
@@ -141,7 +159,7 @@ public final class WildAnimal extends Animal implements Wild {
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
-            if (glides() && onGround()) {
+            if (kind == WildKind.SILVER_HERON && onGround()) {
                 setDeltaMovement(getDeltaMovement().add(0, 0.75, 0));
             }
             if (kind == WildKind.SHOCK_RAM && !isBaby() && tickCount >= nextShock && source.getDirectEntity() instanceof LivingEntity attacker) {

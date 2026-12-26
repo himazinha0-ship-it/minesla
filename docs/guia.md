@@ -741,6 +741,48 @@ Não têm receita: são vendidas nas lojas de armas e de armaduras de Trovália.
 
 A **Armadura da Guarda de Trovália** dá 19 de proteção. Cada peça soma +3% de dano e +22 de energia. O conjunto completo dá +15% de velocidade de ataque e +60 de energia. As armas são consertadas com bloco de cobre e a armadura, com barras de Mithril.
 
+## Solária: animais, monstros e itens
+
+Valem as mesmas regras de Nevária: os animais se reproduzem, os monstros nascem no escuro e acompanham o seu nível, e os golpes corpo a corpo podem ser aparados. O fogo dos monstros queima quem apanha, mas não se espalha pelo mundo.
+
+### Animais e monstros
+
+| Animal | Vida | Comida que atrai | Solta | Jeito |
+| --- | --- | --- | --- | --- |
+| Camelo de Carga | 36 | Cacto, trigo | Bife e couro | Calmo; os cestos são enfeite |
+| Antílope | 18 | Trigo, maçã, cenoura | Carneiro e couro | O mais rápido; foge de quem chega perto sem se agachar ou trazer comida |
+| Suricato | 8 | Olho de aranha, ovo | Coelho e pele | Anda em grupo e fica em pé vigiando |
+| Tucano | 8 | Melancia, maçã, bagas doces | Penas e frango | Voa |
+
+| Monstro | Vida | Dano | Como luta |
+| --- | --- | --- | --- |
+| Escorpião de Brasa | 30 | 5 | Pinças de perto e um ferrão que queima por 4 s. Não se queima |
+| Hiena | 22 | 3,5 | Duas mordidas seguidas, em bandos de 3 a 5. A risada chama e acelera o bando |
+| Leão de Fogo | 150 | 12 | Raro. Patadas, bote e um rugido que fere e queima a até 6 blocos. Solta esmeraldas, Oricalco, vara de blaze e, às vezes, Cristal de Mana ou Sangrita |
+| Zumbi Mumificado | 30 | 4,5 | Não queima no sol. Cada golpe tira fome, e o abraço tira muito mais |
+| Aranha das Dunas | 26 | 4,5 | Espera enterrada na areia. Morde, joga areia que cega por 2,5 s e salta do chão |
+
+### Comidas
+
+Todas dão Tempero, que aumenta o dano corpo a corpo em 5% por nível, até 15%. Comer outra não soma: vale o efeito mais forte.
+
+| Comida | Receita (bancada) | Fome | Tempero |
+| --- | --- | --- | --- |
+| Espetinho | Graveto, beterraba e carne assada de boi, carneiro, frango, coelho ou porco | 8 | +10% por 4 min |
+| Arroz Temperado | Tigela, duas sementes de trigo, cenoura e dente-de-leão | 9 | +15% por 5 min |
+| Doce de Tâmara (2) | Uma maçã entre dois açúcares, em linha | 4 | +5% por 4 min; come-se depressa |
+
+### Armas e armadura da guarda
+
+Não têm receita. Também ficam entre as de Mithril e as de Sangrita.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Cimitarra Solar | 8 | 1,8 | Corte Relâmpago | Queima por 2 s |
+| Glaive de Brasa | 12 | 1,1, com +2 blocos de alcance | Colheita | Queima por 2 s |
+
+A **Armadura da Guarda de Solária** dá 21 de proteção. Cada peça soma +5% de dano e +15 de energia, e segura 10% do dano de fogo. O conjunto completo dá mais +15% de dano corpo a corpo. As armas são consertadas com pó de blaze e a armadura, com barras de Mithril.
+
 ## Configuração
 
 | O que mudar | Onde | Valores |

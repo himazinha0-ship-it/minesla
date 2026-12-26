@@ -6,6 +6,7 @@ O jogo só aceita giros de 22,5 ou 45 graus em um eixo por caixa.
 """
 from modelagem import Material, Model, held_display, noise, object_display, paint, save_image, save_json, transform
 import itens_trovalia as trovalia
+import itens_solaria
 from conteudo import (BONE, BY_ID, DARK, FUR, GOLD, ICE, LEATHER, METALS, NEVARIA, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
 
 C = 8  # centro
@@ -629,6 +630,14 @@ if __name__ == "__main__":
     for build in (trovalia.meat_pie, trovalia.silver_cheese, trovalia.fruit_juice):
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Cada país depois de Nevária fica em um arquivo próprio.
+    for country in (itens_solaria,):
+        for name, (build, hand) in country.WEAPONS.items():
+            model, size = build()
+            model.write_item(name, held_display(model, size, size * 0.8, hand))
+        for build in country.FOODS:
+            shape = build()
+            shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()
     shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
     for name, war in (("war_core", True), ("arcane_core", False)):

@@ -20,7 +20,10 @@ public enum KingdomSet {
     /** Entre o Oricalco e a Sangrita. As peles também protegem do frio, por uma tag. */
     NEVARIA_GUARD(40, 4, 6, 8, 4, 2.75F, 0.05F, 0.045, 18, ArmorSet.add(ModAttributes.RESISTANCE, 0.2), ArmorSet.add(ModAttributes.MAX_ENERGY, 30)),
     /** Mais leve que a de Mithril, em troca de golpes mais rápidos e mais energia. */
-    TROVALIA_GUARD(36, 3, 6, 7, 3, 2.25F, 0, 0.03, 22, ArmorSet.percent(Attributes.ATTACK_SPEED, 0.15), ArmorSet.add(ModAttributes.MAX_ENERGY, 60));
+    TROVALIA_GUARD(36, 3, 6, 7, 3, 2.25F, 0, 0.03, 22, ArmorSet.percent(Attributes.ATTACK_SPEED, 0.15), ArmorSet.add(ModAttributes.MAX_ENERGY, 60)),
+
+    /** Mais leve que a de Nevária e feita para bater. Cada peça também segura parte do fogo: veja {@link GearEvents}. */
+    SOLARIA_GUARD(38, 4, 6, 8, 3, 2.5F, 0, 0.05, 15, ArmorSet.percent(Attributes.ATTACK_DAMAGE, 0.15));
 
     private final String id = name().toLowerCase(Locale.ROOT);
     private final int durability;

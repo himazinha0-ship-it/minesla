@@ -24,8 +24,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Os bichos, as comidas, as armas e a armadura de Nevária. Com {@code nevaria:itens} ou {@code nevaria:mobs}, só uma das partes. */
 final class NevariaSmoke {
-    private static final List<WildKind> KINDS = List.copyOf(EnumSet.range(WildKind.MOOSE, WildKind.ICE_SPIDER));
     private static final String[][] GUARD = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+
+    private static final List<WildKind> KINDS = List.copyOf(EnumSet.range(WildKind.MOOSE, WildKind.ICE_SPIDER));
 
     private NevariaSmoke() {}
 
@@ -33,15 +34,20 @@ final class NevariaSmoke {
         SmokeClient.prepareStudio();
         command(1, "fill -20 -61 -20 100 -61 20 snow_block");
         if (!name.endsWith(":itens")) {
-            lineUp("1-animais", KINDS.stream().filter(kind -> kind.temper().isAnimal()).toList());
-            lineUp("2-monstros", KINDS.stream().filter(kind -> !kind.temper().isAnimal()).toList());
+            lineUp("1-animais", of(KINDS, true));
+            lineUp("2-monstros", of(KINDS, false));
             command(1, "gamemode survival");
             command(1, "effect give @s resistance infinite 4 true");
-            KINDS.forEach(NevariaSmoke::attacks);
+            of(KINDS, false).forEach(NevariaSmoke::attacks);
+            attacks(WildKind.MOOSE);
         }
         if (!name.endsWith(":mobs")) {
             items();
         }
+    }
+
+    static List<WildKind> of(List<WildKind> kinds, boolean animals) {
+        return kinds.stream().filter(kind -> kind.temper().isAnimal() == animals).toList();
     }
 
     /** Todos parados, com um filhote na frente de cada animal. */

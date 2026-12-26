@@ -125,9 +125,33 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "minesla:mummified_zombie",
+        "weight": 90,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:fire_lion",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:meerkat",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 7
+      },
+      {
+        "type": "minesla:pack_camel",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

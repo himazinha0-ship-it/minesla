@@ -61,6 +61,8 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
                 head.setScaleY(size);
                 head.setScaleZ(size);
             });
+            // A carga do camelo é só dos adultos.
+            getBone("pack").ifPresent(pack -> pack.setHidden(mob.isBaby()));
         }
     }
 

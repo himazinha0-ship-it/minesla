@@ -127,9 +127,27 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "minesla:hyena",
+        "weight": 60,
+        "minCount": 3,
+        "maxCount": 5
       }
     ],
     "creature": [
+      {
+        "type": "minesla:antelope",
+        "weight": 14,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "minesla:pack_camel",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

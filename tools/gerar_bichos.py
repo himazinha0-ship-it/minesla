@@ -7,6 +7,7 @@ animações das dungeons. Os ticks de impacto acompanham ``WildAttacks``. Os de 
 import math
 
 import bichos_trovalia
+import bichos_solaria
 from conteudo import BONE, DARK, ICE, LEATHER
 from gerar_chefes import IVORY, Rig, animation
 from gerar_mobs import BEAST, CROUCH, O, Beast
@@ -255,7 +256,6 @@ def ice_spider():
 
 
 CREATURES = {f.__name__: f for f in (moose, penguin, giant_hare, musk_ox, ice_wolf, cave_bear, snow_troll, frozen_zombie, ice_spider)}
-CREATURES |= bichos_trovalia.CREATURES
 
 
 # Animações
@@ -339,7 +339,11 @@ SCUTTLE = {
 }
 
 if __name__ == "__main__":
-    for name, build in CREATURES.items():
+    # Cada país depois de Nevária fica em um arquivo próprio.
+    countries = (bichos_trovalia, bichos_solaria)
+    creatures = {**CREATURES, **{name: build for country in countries for name, build in country.CREATURES.items()}}
+    moves = {"beast": WILD_BEAST, "hare": HOP, "penguin": WADDLE, "spider": SCUTTLE, **{name: table for country in countries for name, table in country.ANIMATIONS.items()}}
+    for name, build in creatures.items():
         model = build()
         # O GeckoLib espelha o x do arquivo; sem isto, os giros em y e z sairiam ao contrário do que está desenhado aqui.
         for box in model.boxes:
@@ -347,5 +351,5 @@ if __name__ == "__main__":
                 box.rotation = (box.rotation[0], -box.rotation[1])
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")
-    for name, table in (("beast", WILD_BEAST), ("hare", HOP), ("penguin", WADDLE), ("spider", SCUTTLE), *bichos_trovalia.ANIMATIONS.items()):
+    for name, table in moves.items():
         save_json({"format_version": "1.8.0", "animations": table}, f"animations/wild_{name}.animation.json")

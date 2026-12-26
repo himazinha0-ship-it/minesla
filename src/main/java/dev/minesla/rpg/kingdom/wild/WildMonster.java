@@ -50,11 +50,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         super(type, level);
         this.kind = kind;
         this.fight = new WildFight(this, kind);
-        xpReward = switch (kind) {
-            case SNOW_TROLL, BROKEN_COPPER_GOLEM -> 30;
-            case CAVE_BEAR -> 10;
-            default -> 6;
-        };
+        xpReward = kind.rare() ? 30 : kind == WildKind.CAVE_BEAR ? 10 : 6;
         if (kind.climbs()) {
             navigation = new WallClimberNavigation(this, level);
         } else if (kind.flies()) {
@@ -79,7 +75,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         HurtByTargetGoal revenge = new HurtByTargetGoal(this);
         // A matilha inteira responde por um.
-        targetSelector.addGoal(1, kind == WildKind.ICE_WOLF ? revenge.setAlertOthers() : revenge);
+        targetSelector.addGoal(1, kind.hunts() ? revenge.setAlertOthers() : revenge);
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> !territorial || distanceTo(target) < TERRITORY));
     }
@@ -145,7 +141,7 @@ public final class WildMonster extends Monster implements Wild, Foes.Striker {
 
     @Override
     public int getMaxSpawnClusterSize() {
-        return kind == WildKind.ICE_WOLF ? 5 : super.getMaxSpawnClusterSize();
+        return kind.hunts() ? 5 : super.getMaxSpawnClusterSize();
     }
 
     @Override

@@ -2,9 +2,7 @@
   "values": [
     "minecraft:spider",
     "minecraft:cave_spider",
-    {
-      "id": "minesla:ice_spider",
-      "required": false
-    }
+    "minesla:ice_spider",
+    "minesla:dune_spider"
   ]
 }

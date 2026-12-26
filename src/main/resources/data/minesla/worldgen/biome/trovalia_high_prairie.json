@@ -128,9 +128,45 @@
         "weight": 5,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "minesla:electric_boar",
+        "weight": 70,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:storm_falcon",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minesla:storm_creeper",
+        "weight": 50,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:wind_horse",
+        "weight": 16,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "minesla:shock_ram",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:silver_heron",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "minecraft:cow",
         "weight": 5,

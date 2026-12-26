@@ -53,6 +53,7 @@ public final class WildAttacks {
         put(WildKind.BROKEN_COPPER_GOLEM, strike("hook", 24, HOOK, 26, 3.2, 150, 1, 0.9, SoundEvents.IRON_GOLEM_ATTACK), pound(), arc(0.9F));
         put(WildKind.LIGHTNING_SKELETON, strike("bash", 18, BASH, 30, 1.7, 110, 0.7F, 0.8, SoundEvents.PLAYER_ATTACK_KNOCKBACK), shootArrow(1));
         put(WildKind.STORM_CREEPER, burst());
+        SolariaAttacks.fill(ATTACKS);
     }
 
     private WildAttacks() {}
@@ -66,7 +67,7 @@ public final class WildAttacks {
         return ATTACKS.getOrDefault(kind, List.of());
     }
 
-    private static WildAttack.Action at(int tick, BiConsumer<WildFight, LivingEntity> action) {
+    static WildAttack.Action at(int tick, BiConsumer<WildFight, LivingEntity> action) {
         return (fight, target, age) -> {
             if (age == tick) {
                 action.accept(fight, target);
@@ -74,7 +75,7 @@ public final class WildAttacks {
         };
     }
 
-    private static WildAttack strike(String animation, int length, int impact, int cooldown, double reach, double degrees, float strength,
+    static WildAttack strike(String animation, int length, int impact, int cooldown, double reach, double degrees, float strength,
             double push, SoundEvent sound) {
         return new WildAttack(animation, length, impact - 3, cooldown, 0, reach, at(impact, (fight, target) -> {
             fight.sound(sound, 0.8F, 0.9F);
@@ -82,7 +83,7 @@ public final class WildAttacks {
         }));
     }
 
-    private static WildAttack bite(double reach, float strength) {
+    static WildAttack bite(double reach, float strength) {
         return strike("bite", 16, BITE, 14, reach, 110, strength, 0.3, SoundEvents.FOX_BITE);
     }
 

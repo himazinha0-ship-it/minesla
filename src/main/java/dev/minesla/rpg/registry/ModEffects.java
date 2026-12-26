@@ -6,6 +6,7 @@ import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
 import dev.minesla.rpg.kingdom.food.SecondWindEffect;
 import dev.minesla.rpg.kingdom.food.WarmthEffect;
+import dev.minesla.rpg.kingdom.food.ZestEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -38,6 +39,9 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, WarmthEffect> WARMTH = EFFECTS.register("warmth", WarmthEffect::new);
     /** Comidas de Trovália. */
     public static final DeferredHolder<MobEffect, SecondWindEffect> SECOND_WIND = EFFECTS.register("second_wind", SecondWindEffect::new);
+
+    /** Tempero das comidas de Solária: 5% de dano corpo a corpo por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, ZestEffect> ZEST = EFFECTS.register("zest", ZestEffect::new);
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

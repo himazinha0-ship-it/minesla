@@ -105,6 +105,8 @@ final class SmokeClient {
             NevariaSmoke.script(script);
         } else if (script.startsWith("trovalia")) {
             TrovaliaSmoke.script(script);
+        } else if (script.startsWith("solaria")) {
+            SolariaSmoke.script(script);
         } else if (script.equals("atlas")) {
             AtlasSmoke.script();
         } else if (script.equals("magias")) {

@@ -125,9 +125,39 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "minesla:dune_spider",
+        "weight": 90,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:ember_scorpion",
+        "weight": 90,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minesla:mummified_zombie",
+        "weight": 90,
+        "minCount": 2,
+        "maxCount": 3
       }
     ],
     "creature": [
+      {
+        "type": "minesla:pack_camel",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:meerkat",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 7
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

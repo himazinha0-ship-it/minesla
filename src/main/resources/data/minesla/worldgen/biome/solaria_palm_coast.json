@@ -127,9 +127,27 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "minesla:dune_spider",
+        "weight": 90,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [
+      {
+        "type": "minesla:toucan",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:meerkat",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 7
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

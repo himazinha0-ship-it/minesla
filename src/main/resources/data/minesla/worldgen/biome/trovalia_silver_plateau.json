@@ -126,9 +126,33 @@
         "weight": 5,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "minesla:storm_falcon",
+        "weight": 50,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minesla:lightning_skeleton",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [
+      {
+        "type": "minesla:silver_heron",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:wind_horse",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      },
       {
         "type": "minecraft:cow",
         "weight": 5,

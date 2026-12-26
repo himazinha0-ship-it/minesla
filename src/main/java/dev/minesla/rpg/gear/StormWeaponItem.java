@@ -23,7 +23,7 @@ public final class StormWeaponItem extends KingdomWeaponItem {
     private static final float SHARE = 0.4F;
 
     public StormWeaponItem(ItemLike repair, float damage, float speed, float reach, Properties properties) {
-        super(repair, damage, speed, reach, false, null, properties);
+        super(repair, damage, speed, reach, false, (target, attacker) -> { }, properties);
     }
 
     @Override

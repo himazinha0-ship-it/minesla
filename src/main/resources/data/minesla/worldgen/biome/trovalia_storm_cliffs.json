@@ -125,9 +125,39 @@
         "weight": 5,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "minesla:storm_falcon",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:lightning_skeleton",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:broken_copper_golem",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:shock_ram",
+        "weight": 16,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:copper_lizard",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "minecraft:cow",
         "weight": 5,

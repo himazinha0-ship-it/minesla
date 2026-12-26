@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.wild;
 
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -36,13 +37,20 @@ public interface Wild extends GeoEntity {
         if (body == WildKind.Body.HERON && inTheAir) {
             return "glide";
         }
+        if (body == WildKind.Body.TOUCAN && inTheAir) {
+            return "fly";
+        }
         if (mob instanceof WindHorse horse && horse.isStanding()) {
             return "rear";
         }
         if (body == WildKind.Body.HORSE && inTheAir) {
             return "jump";
         }
-        boolean runs = body == WildKind.Body.BEAST || body == WildKind.Body.HORSE || body == WildKind.Body.BOAR;
-        return speed <= 0.08F ? "idle" : runs && speed > 0.75F ? "run" : "walk";
+        if (speed > 0.08F) {
+            return body.runs() && speed > 0.75F ? "run" : "walk";
+        }
+        // Sem alvo, a aranha espera enterrada; só as costas aparecem.
+        boolean hidden = body == WildKind.Body.DUNE_SPIDER && !mob.isAggressive() && mob.getBlockStateOn().is(BlockTags.SAND);
+        return hidden ? "buried" : "idle";
     }
 }

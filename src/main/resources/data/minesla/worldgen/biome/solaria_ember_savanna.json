@@ -126,9 +126,33 @@
         "weight": 60,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "minesla:hyena",
+        "weight": 60,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "minesla:fire_lion",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:antelope",
+        "weight": 14,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "minesla:meerkat",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 7
+      },
       {
         "type": "minecraft:rabbit",
         "weight": 4,

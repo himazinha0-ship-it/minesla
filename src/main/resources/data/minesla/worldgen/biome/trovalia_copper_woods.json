@@ -128,9 +128,39 @@
         "weight": 5,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "minesla:electric_boar",
+        "weight": 70,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minesla:storm_creeper",
+        "weight": 80,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minesla:broken_copper_golem",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
+      {
+        "type": "minesla:copper_lizard",
+        "weight": 18,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minesla:shock_ram",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 3
+      },
       {
         "type": "minecraft:cow",
         "weight": 5,

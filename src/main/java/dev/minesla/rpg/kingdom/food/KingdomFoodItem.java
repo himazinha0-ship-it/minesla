@@ -44,6 +44,23 @@ public final class KingdomFoodItem extends Item {
                 .food(warm(2, 0.3F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
     }
 
+    /** Solária: comida temperada, que aumenta o dano corpo a corpo. */
+    public static KingdomFoodItem spicedSkewer(Properties properties) {
+        return new KingdomFoodItem(false, properties.food(spicy(8, 0.8F, 4, 1).usingConvertsTo(Items.STICK).build()));
+    }
+
+    public static KingdomFoodItem goldenRice(Properties properties) {
+        return new KingdomFoodItem(false, properties.stacksTo(16).food(spicy(9, 0.8F, 5, 2).usingConvertsTo(Items.BOWL).build()));
+    }
+
+    public static KingdomFoodItem dateSweet(Properties properties) {
+        return new KingdomFoodItem(false, properties.food(spicy(4, 0.4F, 4, 0).fast().build()));
+    }
+
+    private static FoodProperties.Builder spicy(int nutrition, float saturation, int minutes, int amplifier) {
+        return meal(ModEffects.ZEST, nutrition, saturation, minutes, amplifier);
+    }
+
     private static FoodProperties.Builder warm(int nutrition, float saturation, int minutes, int amplifier) {
         return meal(ModEffects.WARMTH, nutrition, saturation, minutes, amplifier);
     }

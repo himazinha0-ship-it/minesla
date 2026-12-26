@@ -179,6 +179,15 @@ public final class WildFight {
         }
     }
 
+    /** Fere todos em volta, menos quem está atrás de uma parede. */
+    void burst(double radius, float strength, double push) {
+        for (LivingEntity target : victims(mob.getBoundingBox().inflate(radius, 3, radius))) {
+            if (distanceTo(target) <= radius && mob.hasLineOfSight(target)) {
+                hit(target, strength, push, 0.35);
+            }
+        }
+    }
+
     void leapAt(LivingEntity target) {
         Vec3 way = target.position().subtract(mob.position());
         mob.setDeltaMovement(way.x * 0.17, 0.38 + Math.max(0, way.y) * 0.1, way.z * 0.17);
@@ -317,6 +326,9 @@ public final class WildFight {
     }
 
     private void afflict(Entity direct, LivingEntity target) {
+        if (attack != null) {
+            SolariaAttacks.afflict(kind, attack, target);
+        }
         if (kind == WildKind.FROZEN_ZOMBIE) {
             chill(target);
         } else if (kind == WildKind.ICE_SPIDER && direct != mob) {
