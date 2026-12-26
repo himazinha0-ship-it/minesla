@@ -68,8 +68,8 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private static final int ROAR_TICKS = 40;
     private static final int DEATH_TICKS = 50;
     private static final double SIGHT = 48;
-    /** Um jogador no nível máximo bate cerca de 6 vezes mais forte, e o boss divide o dano na mesma medida. */
-    private static final float TOUGHNESS_AT_MAX_LEVEL = 5;
+    /** Pontos, rank, títulos e armadura se multiplicam, e o boss divide o dano para a luta não acabar em poucos golpes. */
+    private static final float TOUGHNESS_AT_MAX_LEVEL = 7;
     /** O dano cresce mais depressa que o nível, porque a Defesa, a armadura e a vida do jogador se multiplicam entre si. */
     private static final float DAMAGE_AT_MAX_LEVEL = 25;
     private static final double DAMAGE_CURVE = 1.5;
