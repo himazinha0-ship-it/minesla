@@ -3,7 +3,7 @@
 ``gerar_reinos.py`` lê tudo. Texto é sempre (português, inglês). Quem são, o nível e a arma ficam em ``Hero`` e ``Outlaw``.
 """
 
-MOD = "minesla:"
+MOD, MC = "minesla:", "minecraft:"
 
 # O que cada um conta de si na primeira conversa.
 BIOS = {
@@ -169,6 +169,8 @@ RARE = {
     "verdigris": ("trovalia", MOD + "broken_copper_golem", 4, ("Colosso de Azinhavre", "The Verdigris Colossus"), ("O primeiro golem do reino nunca foi desligado. Está perto de %2$s.", "The kingdom's first golem was never switched off. It stands near %2$s.")),
     "sun_eater": ("solaria", MOD + "fire_lion", 4, ("Devorador do Sol", "The Sun Eater"), ("Um leão que não faz sombra ronda %2$s.", "A lion that casts no shadow prowls near %2$s.")),
     "first_root": ("umbralia", MOD + "awakened_tree", 4, ("A Primeira Raiz", "The First Root"), ("A árvore de onde vieram todas as outras acordou perto de %2$s, e não gostou do que viu.", "The tree all others came from woke near %2$s, and disliked what it saw.")),
+    "ash_marshal": ("cindaria", MC + "wither_skeleton", 6, ("O Marechal sem Exército", "The Marshal Without an Army"), ("Um esqueleto Wither do tamanho de uma porta subiu ao mundo normal e espera perto de %2$s.", "A wither skeleton as tall as a gate climbed to the Overworld and waits near %2$s.")),
+    "lost_eclipse": ("estelaria", MOD + "eclipse_hunter", 5, ("O Eclipse Perdido", "The Lost Eclipse"), ("Um Caçador do Eclipse caiu do End e apaga as fogueiras perto de %2$s.", "An Eclipse Hunter fell from the End and is putting out the campfires near %2$s.")),
 }
 
 BOSSES = {
@@ -258,7 +260,7 @@ def quests():
     for name, (rank, country, *_) in OUTLAWS.items():
         yield country, "contract_" + name, {"type": "bounty", "target": name, **pay(rank)}
     for name, (country, entity, boost, *_) in RARE.items():
-        yield country, "contract_" + name, {"type": "camp", "foes": ((entity, 1, boost),), **pay("B")}
+        yield country, "contract_" + name, {"type": "camp", "foes": ((entity, 1, boost),), **({"place": "abroad"} if country in ("cindaria", "estelaria") else {}), **pay("B")}
     for name in BOSSES:
         yield None, "contract_" + name, {"type": "hunt", "target": MOD + name, "count": 1, **pay("A")}
 

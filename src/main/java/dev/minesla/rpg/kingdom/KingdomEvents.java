@@ -8,6 +8,7 @@ import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
+import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.people.Citizen;
@@ -61,6 +62,7 @@ public final class KingdomEvents {
         Escape.clear();
         Travel.clear();
         RoyalScenes.clear();
+        GateScenes.clear();
         Adventures.clear();
         Residents.clear();
         CityPlan.clear();
@@ -82,8 +84,8 @@ public final class KingdomEvents {
         if (level.dimension() == Level.OVERWORLD) {
             QuestScenes.tick(level);
             QuestDungeons.tick(level);
-            Travel.tick(level);
-            RoyalScenes.tick(level);
+            Travel.tick();
+            RoyalScenes.tick();
             Adventures.tick(level);
             level.players().forEach(Storms::tick);
         }

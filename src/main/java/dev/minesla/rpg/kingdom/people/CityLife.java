@@ -4,6 +4,8 @@ import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.KingdomData;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.Isles;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -74,7 +77,8 @@ public final class CityLife {
         Set<String> wanted = new HashSet<>();
         for (ServerPlayer player : players) {
             for (Site site : sites) {
-                if (site.distance(player.getBlockX(), player.getBlockZ()) < NEAR) {
+                if (site.distance(player.getBlockX(), player.getBlockZ()) < NEAR
+                        || site.country() == Country.ESTELARIA && Isles.isEntrance(player.getBlockX(), player.getBlockZ())) {
                     populate(level, player, site, wanted);
                     carriages(level, player, site);
                 }
@@ -163,6 +167,31 @@ public final class CityLife {
     private static boolean place(ServerLevel level, BlockPos pos, BlockState state) {
         boolean free = level.getBlockState(pos).canBeReplaced() && level.getFluidState(pos).isEmpty() && state.canSurvive(level, pos);
         return free && level.setBlock(pos, state, Block.UPDATE_ALL);
+    }
+
+    /** Completa a tropa atrás de um invasor com guardas que estavam longe, que chegam a pé ali por perto. */
+    public static void pursue(ServerLevel level, Site site, ServerPlayer player, int wanted) {
+        List<Citizen> near = level.getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(40), citizen -> citizen.isAlive()
+                && citizen.resident() != null && citizen.resident().job().isArmed());
+        near.forEach(guard -> guard.defend(player));
+        int missing = wanted - near.size();
+        Map<String, Long> fallen = KingdomData.of(level).fallen();
+        for (Resident resident : missing <= 0 ? List.<Resident>of() : Residents.of(site)) {
+            if (resident.job() != Job.GUARD || ACTIVE.containsKey(resident.key())
+                    || fallen.getOrDefault(resident.key(), 0L) > level.getDayTime() / 24000) {
+                continue;
+            }
+            double angle = player.getRandom().nextDouble() * Math.PI * 2;
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(player.getX() + Math.cos(angle) * 11,
+                    0, player.getZ() + Math.sin(angle) * 11));
+            if (Math.abs(at.getY() - player.getY()) < 12 && spawn(level, new Candidate(resident, at, 0))) {
+                ACTIVE.get(resident.key()).defend(player);
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 40, 0.3, 0.8, 0.3, 0.05);
+            }
+            if (--missing <= 0) {
+                break;
+            }
+        }
     }
 
     /** Ninguém brota do nada bem na frente do jogador. */

@@ -36,8 +36,18 @@ public final class Isles {
     private Isles() {}
 
     /** A ilha de entrada e a ponte, que ficam fora do quadrado da cidade. */
-    static boolean isEntrance(int x, int z) {
+    public static boolean isEntrance(int x, int z) {
         return Math.abs(x) < 90 && z > 500 && z < ENTRY_Z + 90;
+    }
+
+    /** Se o ponto fica em cima da ponte ou na cabeceira dela. */
+    public static boolean isBridge(int x, int z) {
+        return Math.abs(x) <= BRIDGE_HALF + 2 && z >= 500 && z < ENTRY_Z - 16;
+    }
+
+    /** Onde fica o emissário: no pavilhão do leste da ilha de entrada. */
+    public static BlockPos pavilion(Site site) {
+        return new BlockPos(24, deck(site) + 1, ARRIVAL_Z - 4);
     }
 
     /** A altura do piso na ponte e na ilha de entrada: a mesma do portão sul. */

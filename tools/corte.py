@@ -3,6 +3,8 @@
 ``gerar_reinos.py`` lê tudo. Texto é sempre (português, inglês). Nas missões: %1$s é a quantidade e %2$s, a cidade mais perto.
 """
 
+import corte_alem as alem
+
 MOD, MC = "minesla:", "minecraft:"
 BANDIT = MOD + "bandit"
 WOLF, BEAR, TROLL, UNDEAD, ICE_SPIDER = (MOD + name for name in ("ice_wolf", "cave_bear", "snow_troll", "frozen_zombie", "ice_spider"))
@@ -250,7 +252,12 @@ ADVANCED = {
         ("Floresta que Lembra", "The Forest That Remembers"))),
 }
 
+for table, extra in ((STORY, alem.STORY), (ROLE, alem.ROLE), (GREET, alem.GREET), (TOPICS, alem.TOPICS), (ASK, alem.ASK), (KNIGHTED, alem.KNIGHTED),
+                     (FOES, alem.FOES), (ADVANCED, alem.ADVANCED)):
+    table.update(extra)
+
 TEXT = {
+    **alem.TEXT,
     "gui.minesla.titles": ("Títulos", "Titles"), "gui.minesla.titles.use": ("Usar", "Use"), "gui.minesla.titles.stop": ("Tirar", "Remove"),
     "gui.minesla.titles.locked": ("%1$s. %2$s", "%1$s. %2$s"), "gui.minesla.titles.hint": ("Você pode usar 2 títulos ao mesmo tempo. Role para ver todos.", "You can use 2 titles at once. Scroll to see them all."),
     "gui.minesla.goodbye": ("Até logo.", "Farewell."), "gui.minesla.knights_only": ("Só Cavaleiro", "Knights only"),
@@ -322,7 +329,7 @@ def texts():
             else:
                 every[key + ".desc"] = description
         every[f"quest.minesla.{prefix}legend.foe"] = legend
-        for name in ("trial_a", "trial_s"):
+        for name in ("trial_a", "trial_s") if "trial_a" in rows else ():
             every[f"quest.minesla.{prefix}{name}.foe"] = ("Provação", "The Ordeal")
         every[f"quest.minesla.{prefix}expedition.foe"] = ("Chefe da Fronteira", "Border Boss")
     every.update({f"quest.minesla.{name}.foe": text for name, text in FOES.items()})

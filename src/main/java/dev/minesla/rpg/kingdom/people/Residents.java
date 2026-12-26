@@ -4,6 +4,8 @@ import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.Landmarks;
 import dev.minesla.rpg.kingdom.city.Lot;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.Isles;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,6 +27,9 @@ public final class Residents {
 
     /** Ninguém mora longe de onde passa o dia: dá para ir a pé. */
     private static final int WALK = 110;
+
+    /** A guarda da ponte de Estelária: (x, blocos para fora da muralha). */
+    private static final int[][] GATE_POSTS = {{-4, 56}, {4, 56}, {-4, 40}, {4, 40}, {-5, 6}, {5, 6}, {-5, 18}, {5, 18}};
 
     private static final Map<Site, List<Resident>> LISTS = new ConcurrentHashMap<>();
 
@@ -99,9 +104,14 @@ public final class Residents {
     private static void court(List<Resident> people, CityPlan plan, RandomSource random) {
         Site site = plan.site();
         Direction out = Direction.SOUTH;
-        BlockPos outside = new BlockPos(site.x() + 9, site.y() + 1, site.minZ() + site.size() + 14);
+        boolean stars = site.country() == Country.ESTELARIA;
+        BlockPos outside = stars ? Isles.pavilion(site) : new BlockPos(site.x() + 9, site.y() + 1, site.minZ() + site.size() + 14);
         int look = random.nextInt(LOOKS);
         people.add(new Resident(site, people.size(), Job.EMISSARY, look, Names.pick(site.country(), look, random), outside, outside, out, null, -1));
+        for (int[] post : stars ? GATE_POSTS : new int[0][]) {
+            BlockPos at = new BlockPos(site.x() + post[0], Isles.deck(site) + 1, site.minZ() + site.size() + post[1]);
+            people.add(new Resident(site, people.size(), Job.SENTINEL, random.nextInt(LOOKS), Names.pick(site.country(), 0, random), at, at, out, null, -1));
+        }
         for (Lot lot : plan.lots()) {
             if (lot.landmark() == Landmark.CASTLE) {
                 int middle = lot.width() / 2;

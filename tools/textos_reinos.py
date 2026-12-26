@@ -3,15 +3,21 @@
 import aventureiros
 import dungeons_missao
 import corte
+import pais_cindaria
+import pais_estelaria
 import pais_solaria
 import pais_trovalia
 import pais_umbralia
 
-ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia}
+ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia, "cindaria": pais_cindaria, "estelaria": pais_estelaria}
 
 TEXT = {
     "country.minesla.nevaria": ("Nevária", "Nevaria"), "country.minesla.trovalia": ("Trovália", "Trovalia"),
     "country.minesla.solaria": ("Solária", "Solaria"), "country.minesla.umbralia": ("Umbrália", "Umbralia"),
+    "country.minesla.cindaria": ("Cindária", "Cindaria"), "country.minesla.estelaria": ("Estelária", "Estelaria"),
+    "city.minesla.cindaria.0": ("Bigorna Rubra", "Redanvil"), "city.minesla.estelaria.0": ("Pouso das Estrelas", "Starfall"),
+    "biome.minesla.cindaria_city": ("Caverna de Cindária", "Cavern of Cindaria"), "biome.minesla.estelaria_city": ("Ilha de Estelária", "Isle of Estelaria"),
+    "district.minesla.portals": ("Praça dos Portais", "Square of the Gates"),
     "city.minesla.nevaria.0": ("Coroa de Gelo", "Frostcrown"), "city.minesla.nevaria.1": ("Minafria", "Coldmine"),
     "city.minesla.nevaria.2": ("Porto Branco", "Whiteharbor"), "city.minesla.nevaria.3": ("Serra dos Pinhos", "Pinesaw"),
     "city.minesla.nevaria.4": ("Termas de Bruma", "Mistsprings"), "city.minesla.nevaria.5": ("Pouso do Caçador", "Hunter's Rest"),

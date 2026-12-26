@@ -3,6 +3,7 @@ package dev.minesla.rpg.network;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
+import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.people.Talk;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -24,6 +25,7 @@ public record KingdomActionPayload(int entity, String action, String detail, int
             if (action.equals("skip")) {
                 Travel.skip(player);
                 RoyalScenes.skip(player);
+                GateScenes.skip(player);
                 Escape.skip(player);
             } else {
                 Talk.act(player, entity, action, detail, amount);

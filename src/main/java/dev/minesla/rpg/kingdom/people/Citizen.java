@@ -3,7 +3,10 @@ package dev.minesla.rpg.kingdom.people;
 import dev.minesla.rpg.boss.Foes;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.gateway.Watch;
 import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.magic.School;
+import dev.minesla.rpg.network.BeamPayload;
 import dev.minesla.rpg.network.SpeechPayload;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.EnumSet;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Um {@link Resident} perto de um jogador. Nunca é salvo: longe daqui, volta a ser só uma conta. */
 public final class Citizen extends Person {
@@ -150,6 +154,8 @@ public final class Citizen extends Person {
             boolean over = target instanceof Player player && (grudge <= 0 || player.isCreative() || player.isSpectator());
             if (over || !target.isAlive() || distanceToSqr(target) > 48 * 48) {
                 setTarget(null);
+            } else if (target instanceof ServerPlayer player && tickCount % 60 < 20) {
+                starfire(player);
             }
         } else if (tickCount % 40 == 0 && !arrest()) {
             List<Mob> foes = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(14, 6, 14), mob -> mob instanceof Enemy && mob.isAlive()
@@ -163,15 +169,26 @@ public final class Citizen extends Person {
     /** Um procurado à vista, dentro da cidade. */
     private boolean arrest() {
         Country country = resident.site().country();
-        Player wanted = level().getNearestPlayer(getX(), getY(), getZ(), WATCH, entity -> entity instanceof Player player && !player.isCreative()
-                && !player.isSpectator() && Reputation.isWanted(player, country) && resident.site().distance(player.getBlockX(), player.getBlockZ()) == 0
-                && hasLineOfSight(player));
+        Player wanted = level().getNearestPlayer(getX(), getY(), getZ(), WATCH * 2, entity -> entity instanceof Player player && !player.isCreative()
+                && !player.isSpectator() && (Watch.isHunted(player) || Reputation.isWanted(player, country) && distanceToSqr(player) < WATCH * WATCH
+                && resident.site().distance(player.getBlockX(), player.getBlockZ()) == 0) && hasLineOfSight(player));
         if (wanted == null) {
             return false;
         }
         SpeechPayload.say(this, Component.translatable("talk.minesla.guard.halt." + random.nextInt(3)));
         resent(wanted);
         return true;
+    }
+
+    /** Em Estelária, voar por cima da muralha não adianta: de longe, a guarda responde com um raio de estrela. */
+    private void starfire(ServerPlayer player) {
+        if (!Watch.isHunted(player) || distanceToSqr(player) < 5 * 5 || !hasLineOfSight(player)) {
+            return;
+        }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(this, new BeamPayload(getEyePosition(), player.getBoundingBox().getCenter(), School.VOID,
+                BeamPayload.RAY));
+        playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5F, 1.6F);
+        doHurtTarget(player);
     }
 
     public void defend(LivingEntity attacker) {

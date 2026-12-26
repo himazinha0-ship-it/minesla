@@ -4,10 +4,12 @@ import dev.minesla.rpg.client.DamageNumbers;
 import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.EscapeScene;
+import dev.minesla.rpg.client.kingdom.GateScene;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.kingdom.RideScene;
 import dev.minesla.rpg.client.kingdom.RoyalScene;
 import dev.minesla.rpg.client.magic.ClientMagic;
+import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
@@ -35,6 +37,7 @@ public final class ModNetwork {
                 .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDialogue(payload))
                 .playToClient(NewsPayload.TYPE, NewsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onNews(payload))
                 .playToClient(MarkersPayload.TYPE, MarkersPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onMarkers(payload))
+                .playToClient(GatePayload.TYPE, GatePayload.STREAM_CODEC, (payload, context) -> GateScene.onGate(payload, (LocalPlayer) context.player()))
                 .playToClient(ScenePayload.TYPE, ScenePayload.STREAM_CODEC, (payload, context) -> RoyalScene.onScene(payload))
                 .playToClient(EscapePayload.TYPE, EscapePayload.STREAM_CODEC, (payload, context) -> EscapeScene.onStep(payload))
                 .playToClient(RidePayload.TYPE, RidePayload.STREAM_CODEC, (payload, context) -> RideScene.onStep(payload))

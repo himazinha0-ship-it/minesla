@@ -83,6 +83,10 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Como a guarda de Estelária vê o jogador; os valores estão em {@code Watch}. Salvo, mas esquecido na morte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> STAR_WATCH =
+            ATTACHMENTS.register("star_watch", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+
     /** Escolha da tecla de velocidade, salva com o jogador. Só o servidor usa. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<SpeedSetting>> SPEED_SETTING =
             ATTACHMENTS.register("speed_setting", () -> AttachmentType.builder(() -> SpeedSetting.DEFAULT)

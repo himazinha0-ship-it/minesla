@@ -4,6 +4,8 @@ from gerar_dados import ASSETS, DATA, MOD, write
 import aventureiros
 import corte
 import dungeons_missao
+import pais_cindaria
+import pais_estelaria
 import pais_solaria
 import pais_trovalia
 import pais_umbralia
@@ -311,7 +313,7 @@ NEVARIA_PRICES = {"spruce_log": -25, "leather": -15, "salmon": -20, "cooked_salm
                   "coal": 15, "torch": 10, "melon_slice": 30, "blaze_powder": 25, "nether_wart": 10, "copper_ingot": 10}
 # Câmbio: nunca muda de preço.
 STABLE = ("emerald", "gold_ingot", "gold_block", "diamond")
-ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia}
+ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia, "cindaria": pais_cindaria, "estelaria": pais_estelaria}
 
 
 def shops():

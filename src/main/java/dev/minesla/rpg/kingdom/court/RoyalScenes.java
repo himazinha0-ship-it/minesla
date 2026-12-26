@@ -108,7 +108,7 @@ public final class RoyalScenes {
         return spot.y;
     }
 
-    public static void tick(ServerLevel level) {
+    public static void tick() {
         for (Iterator<Running> each = RUNNING.values().iterator(); each.hasNext(); ) {
             Running scene = each.next();
             if (scene.player.isRemoved() || !scene.player.isAlive() || scene.ruler.isRemoved() || scene.age >= scene.kind.ticks) {
@@ -116,7 +116,7 @@ public final class RoyalScenes {
                 finish(scene);
                 continue;
             }
-            step(level, scene, scene.age++);
+            step(scene.player.serverLevel(), scene, scene.age++);
         }
     }
 

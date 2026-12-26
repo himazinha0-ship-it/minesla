@@ -158,7 +158,7 @@ public final class Travel {
         PacketDistributor.sendToPlayer(ride.player, new RidePayload(ride.step, from, to, stage, yaw));
     }
 
-    public static void tick(ServerLevel level) {
+    public static void tick() {
         for (Iterator<Ride> each = RIDES.values().iterator(); each.hasNext(); ) {
             Ride ride = each.next();
             if (ride.player.isRemoved() || !ride.player.isAlive()) {
@@ -167,7 +167,7 @@ public final class Travel {
                 continue;
             }
             ride.age++;
-            boolean waiting = ride.step == Step.DARK && ride.age < LONGEST_DARK && !ready(level, ride);
+            boolean waiting = ride.step == Step.DARK && ride.age < LONGEST_DARK && !ready(ride.player.serverLevel(), ride);
             if (ride.age >= ride.step.ticks && !waiting) {
                 advance(ride);
                 if (ride.step == Step.END) {
