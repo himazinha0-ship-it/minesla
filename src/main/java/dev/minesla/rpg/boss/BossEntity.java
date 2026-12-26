@@ -3,6 +3,7 @@ package dev.minesla.rpg.boss;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.TerrainBreaker;
 import dev.minesla.rpg.dungeon.AltarBlockEntity;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.entity.BossShot;
 import dev.minesla.rpg.entity.Hazard;
 import dev.minesla.rpg.magic.MagicService;
@@ -150,7 +151,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     }
 
     /** Jogadores que estão participando da luta. */
-    List<ServerPlayer> fighters() {
+    public List<ServerPlayer> fighters() {
         return ((ServerLevel) level()).getPlayers(player -> player.isAlive() && player.canBeSeenAsEnemy()
                 && (arena == null ? player.distanceTo(this) < SIGHT : inArena(player.position())));
     }
@@ -483,6 +484,14 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             if (altar != null && level.getBlockEntity(altar) instanceof AltarBlockEntity block) {
                 block.bossDefeated();
             }
+        }
+    }
+
+    /** Nas dungeons de missão nada cai no chão: o saque aparece na tela depois da fuga. */
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        if (altar == null || !kind.isQuest() || !QuestDungeons.victory(level, this, altar, source)) {
+            super.dropAllDeathLoot(level, source);
         }
     }
 

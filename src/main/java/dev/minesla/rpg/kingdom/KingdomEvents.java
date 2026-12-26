@@ -1,6 +1,8 @@
 package dev.minesla.rpg.kingdom;
 
 import dev.minesla.rpg.MineslaConfig;
+import dev.minesla.rpg.dungeon.quest.Escape;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
@@ -56,6 +58,7 @@ public final class KingdomEvents {
     public static void onServerStopped(ServerStoppedEvent event) {
         CityLife.clear();
         QuestScenes.clear();
+        Escape.clear();
         Travel.clear();
         RoyalScenes.clear();
         Adventures.clear();
@@ -75,6 +78,7 @@ public final class KingdomEvents {
         if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
             CityLife.tick(level);
             QuestScenes.tick(level);
+            QuestDungeons.tick(level);
             Travel.tick(level);
             RoyalScenes.tick(level);
             Adventures.tick(level);

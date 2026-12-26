@@ -70,6 +70,7 @@ public final class Guild {
             }
         }
         offers.addAll(contracts(player, clerk));
+        offers.addAll(dungeons(player, clerk));
         return offers;
     }
 
@@ -99,6 +100,35 @@ public final class Guild {
             }
         }
         return offers;
+    }
+
+    /** As dungeons de hoje: uma por balcão e duas na sede, do rank do jogador ou do anterior. Não há nenhuma para o rank F. */
+    private static List<Quest> dungeons(ServerPlayer player, Resident clerk) {
+        Journey journey = Journey.get(player);
+        long day = Journey.today(player);
+        List<String> pool = new ArrayList<>();
+        QuestDef.all().forEach((id, def) -> {
+            if (def.type() == QuestType.DUNGEON && def.rank().ordinal() <= journey.rank() && def.rank().ordinal() >= journey.rank() - 1) {
+                pool.add(id);
+            }
+        });
+        java.util.Collections.shuffle(pool, new java.util.Random(clerk.site().seed() + clerk.id() * 131L + day * 15485863));
+        // As do próprio rank vêm antes.
+        pool.sort(java.util.Comparator.comparingInt(id -> -QuestDef.get(id).rank().ordinal()));
+        List<Quest> offers = new ArrayList<>();
+        for (String id : pool.subList(0, Math.min(pool.size(), isMain(clerk) ? 2 : 1))) {
+            if (find(player, id).isEmpty() && journey.count(taken(clerk, id), day) == 0) {
+                offers.add(prepare(player, clerk, id, RandomSource.create(day * 37 + id.hashCode() + clerk.id())));
+            }
+        }
+        return offers;
+    }
+
+    /** A missão de uma dungeon em um lugar escolhido, para os testes e o comando. */
+    public static Quest dungeon(ServerPlayer player, String theme, int x, int z) {
+        Site site = KingdomMap.sites(player.server.overworld()).getFirst();
+        Resident clerk = Residents.of(site).stream().filter(person -> person.job() == Job.CLERK).findFirst().orElseThrow();
+        return prepare(player, clerk, "dungeon_" + theme, player.getRandom()).at(x, z);
     }
 
     /** Se é o balcão da sede: a guilda do centro da capital. */
