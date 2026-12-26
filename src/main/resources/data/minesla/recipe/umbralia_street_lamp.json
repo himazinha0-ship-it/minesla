@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " K ",
+    "SAS",
+    " R "
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:lantern"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
+      "item": "minecraft:polished_deepslate"
+    }
+  },
+  "result": {
+    "id": "minesla:umbralia_street_lamp",
+    "count": 2
+  }
+}

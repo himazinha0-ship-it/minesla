@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_headless_executioner"},"facing=east":{"model":"minesla:block/decor/trophy_headless_executioner","y":90},"facing=south":{"model":"minesla:block/decor/trophy_headless_executioner","y":180},"facing=west":{"model":"minesla:block/decor/trophy_headless_executioner","y":270}}}

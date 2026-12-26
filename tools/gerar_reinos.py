@@ -3,6 +3,7 @@
 from gerar_dados import ASSETS, DATA, MOD, write
 import aventureiros
 import corte
+import decoracao
 import dungeons_missao
 import pais_cindaria
 import pais_estelaria
@@ -322,6 +323,7 @@ def shops():
         return [{"item": named(item), "count": count, "price": price, "limit": limit, **({"country": rest[0]} if rest else {})}
                 for item, count, price, limit, *rest in rows]
     for kind, (sells, buys) in SHOPS.items():
+        sells = [*sells, *decoracao.sells(kind)]
         write({"sells": lines(kind, sells, "SELLS"), "buys": lines(kind, buys, "BUYS")}, f"minesla/shops/{kind}.json")
     local = {NEVARIA: NEVARIA_PRICES, **{country: land.LOCAL for country, land in ABROAD.items()}}
     write({"stable": [named(item) for item in STABLE], "local": {country: {named(item): percent for item, percent in prices.items()} for country, prices in local.items()}},

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "OOO",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "O": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "minesla:quest_board",
+    "count": 1
+  }
+}

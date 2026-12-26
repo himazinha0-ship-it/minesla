@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LAL",
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stripped_oak_log"
+    },
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "W": {
+      "item": "minecraft:orange_wool"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_double_bed",
+    "count": 1
+  }
+}

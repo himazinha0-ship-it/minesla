@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/cindaria_armchair"},"facing=east":{"model":"minesla:block/decor/cindaria_armchair","y":90},"facing=south":{"model":"minesla:block/decor/cindaria_armchair","y":180},"facing=west":{"model":"minesla:block/decor/cindaria_armchair","y":270}}}

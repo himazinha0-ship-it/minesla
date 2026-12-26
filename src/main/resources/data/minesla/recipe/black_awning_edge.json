@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minesla:black_awning"
+    }
+  ],
+  "result": {
+    "id": "minesla:black_awning_edge",
+    "count": 1
+  }
+}

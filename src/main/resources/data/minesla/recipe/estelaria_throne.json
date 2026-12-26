@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "P": {
+      "item": "minecraft:birch_planks"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "R": {
+      "item": "minecraft:quartz_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_throne",
+    "count": 1
+  }
+}

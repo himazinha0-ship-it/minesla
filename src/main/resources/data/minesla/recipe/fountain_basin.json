@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "EVE",
+    "EEE"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:stone_bricks"
+    },
+    "V": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "result": {
+    "id": "minesla:fountain_basin",
+    "count": 4
+  }
+}

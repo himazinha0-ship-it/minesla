@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minesla:purple_awning_corner"
+    }
+  ],
+  "result": {
+    "id": "minesla:purple_awning",
+    "count": 1
+  }
+}

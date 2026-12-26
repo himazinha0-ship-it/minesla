@@ -122,6 +122,8 @@ final class SmokeClient {
             TrovaliaSmoke.script(script);
         } else if (script.startsWith("solaria")) {
             SolariaSmoke.script(script);
+        } else if (script.startsWith("decoracao")) {
+            DecorSmoke.script(script);
         } else if (script.startsWith("umbralia")) {
             UmbraliaSmoke.script(script);
         } else if (script.startsWith("estelaria")) {

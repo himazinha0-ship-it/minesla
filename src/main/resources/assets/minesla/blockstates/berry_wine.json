@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/berry_wine"},"facing=east":{"model":"minesla:block/decor/berry_wine","y":90},"facing=south":{"model":"minesla:block/decor/berry_wine","y":180},"facing=west":{"model":"minesla:block/decor/berry_wine","y":270}}}

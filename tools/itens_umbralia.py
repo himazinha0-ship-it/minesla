@@ -9,8 +9,6 @@ CAP_VIOLET = Material("soup_cap_violet", ramp("#321450", "#4e2478", "#7038a2", "
 STALK = Material("soup_stalk", ramp("#9a8c84", "#bcaea2", "#d8ccbe", "#ece4d8", "#fffaf2"), "bone")
 JELLY = Material("jelly", ramp("#4a1470", "#7426a8", "#a044d8", "#c878f4", "#f0c0ff"), "crystal")
 PLATE = Material("plate", ramp("#6c6078", "#8e8298", "#b2a8ba", "#d6ceda", "#f6f0f8"), "bone")
-WINE = Material("wine", ramp("#2c0828", "#4c0f42", "#74205e", "#a03c80", "#d070a8"), "crystal")
-GLASS = Material("wine_glass", ramp("#241c3a", "#382c56", "#524478", "#74669c", "#a89cc8"), "crystal")
 LEAF = Material("berry_leaf", ramp("#20300f", "#304818", "#446424", "#5e8434", "#80a84c"), "cloth")
 
 
@@ -88,16 +86,6 @@ def purple_jelly():
     return m
 
 
-def berry_wine():
-    """Garrafa bojuda de vidro escuro, com rolha, rótulo e um raminho de amoras."""
-    m = Model()
-    m.center(C, 1, C, 6.4, 1, 6.4, GLASS).center(C, 1.8, C, 7.4, 6, 7.4, GLASS).center(C, 7.6, C, 5.6, 1.6, 5.6, GLASS).center(C, 9, C, 3, 4, 3, GLASS)
-    m.center(C, 2.6, C, 7.7, 3.6, 5, WINE).center(C, 2.6, C, 5, 3.6, 7.7, WINE).center(C, 12.6, C, 3.6, 0.9, 3.6, UMBRALIA.main).center(C, 13.2, C, 2.2, 1.8, 2.2, WOOD)
-    m.box((5.6, 3, 4), (10.4, 6, 4.4), STALK).center(C, 3.8, 3.9, 1.5, 1.5, 0.4, UMBRALIA.main, ("z", 45))
-    m.center(10.2, 9.4, 5.8, 1.4, 1.4, 1.4, WINE).center(9, 8.8, 5, 1.3, 1.3, 1.3, WINE).center(10.6, 8, 5.4, 1.2, 1.2, 1.2, WINE).center(9.4, 10.6, 5.8, 2.6, 0.5, 1.4, LEAF, ("z", 22.5))
-    return m
-
-
 # arma: altura em que ela é segurada
 WEAPONS = {umbral_scythe: 0, nightfang: 2}
-FOODS = (mushroom_soup, purple_jelly, berry_wine)
+FOODS = (mushroom_soup, purple_jelly)

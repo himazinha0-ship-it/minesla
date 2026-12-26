@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LAL",
+    "LSL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stripped_spruce_log"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_fence",
+    "count": 6
+  }
+}

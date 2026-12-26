@@ -51,6 +51,10 @@ public final class ModEffects {
     /** Comidas de Cindária: seguram 15% do dano de fogo e lava por nível, até 45%. */
     public static final DeferredHolder<MobEffect, AshenSkinEffect> ASHEN_SKIN = EFFECTS.register("ashen_skin", AshenSkinEffect::new);
 
+    /** Doses de bebida forte: a tela só balança a partir da terceira. */
+    public static final DeferredHolder<MobEffect, MobEffect> TIPSY =
+            EFFECTS.register("tipsy", () -> new SimpleEffect(MobEffectCategory.NEUTRAL, 0xD89428));
+
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {
             super(category, color);

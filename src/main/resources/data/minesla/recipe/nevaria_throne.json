@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "R": {
+      "item": "minecraft:polished_diorite"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_throne",
+    "count": 1
+  }
+}

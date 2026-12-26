@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " K ",
+    "SAS",
+    " R "
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:lantern"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    },
+    "R": {
+      "item": "minecraft:polished_diorite"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_street_lamp",
+    "count": 2
+  }
+}

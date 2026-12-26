@@ -3,13 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:components",
-      "items": "minecraft:potion",
-      "components": {
-        "minecraft:potion_contents": {
-          "potion": "minecraft:water"
-        }
-      }
+      "item": "minesla:wooden_mug"
+    },
+    {
+      "item": "minecraft:water_bucket"
     },
     {
       "item": "minecraft:sweet_berries"

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:tuff_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_statue",
+    "count": 1
+  }
+}

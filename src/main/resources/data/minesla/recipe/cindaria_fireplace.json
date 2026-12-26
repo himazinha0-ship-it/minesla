@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RAR",
+    "RXR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:polished_blackstone_bricks"
+    },
+    "A": {
+      "item": "minecraft:blackstone"
+    },
+    "X": {
+      "item": "minecraft:campfire"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_fireplace",
+    "count": 1
+  }
+}

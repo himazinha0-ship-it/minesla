@@ -6,6 +6,7 @@ import dev.minesla.rpg.combat.Criticals;
 import dev.minesla.rpg.combat.DamageReport;
 import dev.minesla.rpg.combat.DuelRules;
 import dev.minesla.rpg.command.MineslaCommands;
+import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.dungeon.quest.QuestDungeons;
@@ -56,6 +57,7 @@ public final class Minesla {
         ModAttachments.register(modBus);
         ModComponents.register(modBus);
         ModBlocks.register(modBus);
+        DecorBlocks.register(modBus);
         ModItems.register(modBus);
         ModMenus.register(modBus);
         ModEntities.register(modBus);
@@ -78,6 +80,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(EnchantSurvival.class);
         NeoForge.EVENT_BUS.register(DuelRules.class);
         NeoForge.EVENT_BUS.register(DamageReport.class);
+        NeoForge.EVENT_BUS.register(DecorBlocks.class);
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
         NeoForge.EVENT_BUS.register(KingdomEvents.class);

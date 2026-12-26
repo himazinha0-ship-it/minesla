@@ -535,8 +535,6 @@ MEAT = Material("meat", ramp("#3c1c10", "#5c2e1c", "#80442a", "#a4603e", "#c4805
 CRUST = Material("crust", ramp("#6a3a10", "#94581c", "#c07e30", "#dca04c", "#f4c878"), "bone")
 HONEY = Material("honey", ramp("#b86404", "#e88c0c", "#ffb42c", "#ffd870", "#fff2b8"), "crystal")
 CLAY = Material("clay", ramp("#1c3458", "#2c4c7c", "#4068a0", "#5c88c0", "#8cb0dc"), "bone")
-TEA = Material("tea", ramp("#6a1c14", "#94301c", "#c04c28", "#e07040", "#f49c68"), "bone")
-STEAM = Material("steam", ramp("#c8d4dc", "#dce6ec", "#eef4f8", "#ffffff"), "cloth")
 
 
 def bowl(m, side, y, tall, half):
@@ -565,16 +563,6 @@ def honey_bread():
         m.box((x - 0.8, low, z), (x + 0.8, 8.4, z + 0.7), HONEY)
     for x in (5, 8, 11):
         m.center(x, 8.7, 8, 0.9, 0.8, 5, CRUST, ("y", 22.5))
-    return m
-
-
-def hot_tea():
-    m = Model()
-    m.center(C, 2, C, 6.4, 1.2, 6.4, NEVARIA.main).center(C, 3, C, 6.8, 1, 6.8, CLAY)
-    bowl(m, CLAY, 3.6, 6.4, 4).center(C, 4, C, 6.4, 5, 6.4, TEA)
-    m.center(C, 6, C, 8.3, 1, 8.3, NEVARIA.main).center(7, 8.7, 7.4, 1.4, 0.8, 1.4, BY_ID["sangrite"].main).center(9.2, 8.7, 9, 1.2, 0.7, 1.2, BY_ID["sangrite"].main)
-    m.box((11.6, 8, 7.4), (14, 9.2, 8.6), CLAY).box((13, 5, 7.4), (14.2, 9.2, 8.6), CLAY).box((11.6, 4.6, 7.4), (14, 5.8, 8.6), CLAY)
-    m.box((6.4, 10.6, 7.4), (7.4, 13.4, 8.4), STEAM, ("z", 22.5)).box((8.8, 11, 7.6), (9.8, 14.6, 8.6), STEAM, ("z", -22.5))
     return m
 
 
@@ -643,7 +631,7 @@ if __name__ == "__main__":
     for build in (frostfang, glacier_halberd):
         model, size = build()
         model.write_item(build.__name__, held_display(model, size, size * 0.8, 2 if build is frostfang else 0))
-    for build in (northern_stew, honey_bread, hot_tea):
+    for build in (northern_stew, honey_bread):
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     # Trovália

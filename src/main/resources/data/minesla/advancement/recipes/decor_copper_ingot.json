@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:copper_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:trovalia_chair",
+      "minesla:trovalia_stool",
+      "minesla:trovalia_bench",
+      "minesla:trovalia_armchair",
+      "minesla:trovalia_table",
+      "minesla:trovalia_counter",
+      "minesla:trovalia_counter_gate",
+      "minesla:trovalia_bookcase",
+      "minesla:trovalia_runner",
+      "minesla:trovalia_standard",
+      "minesla:trovalia_chandelier",
+      "minesla:trovalia_candelabra",
+      "minesla:trovalia_vase",
+      "minesla:trovalia_fence"
+    ]
+  }
+}

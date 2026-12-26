@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:amethyst_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:umbralia_chair",
+      "minesla:umbralia_stool",
+      "minesla:umbralia_bench",
+      "minesla:umbralia_armchair",
+      "minesla:umbralia_table",
+      "minesla:umbralia_counter",
+      "minesla:umbralia_counter_gate",
+      "minesla:umbralia_bookcase",
+      "minesla:umbralia_runner",
+      "minesla:umbralia_standard",
+      "minesla:umbralia_chandelier",
+      "minesla:umbralia_candelabra",
+      "minesla:umbralia_vase",
+      "minesla:umbralia_fence"
+    ]
+  }
+}

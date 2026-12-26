@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_frost_knight"},"facing=east":{"model":"minesla:block/decor/trophy_frost_knight","y":90},"facing=south":{"model":"minesla:block/decor/trophy_frost_knight","y":180},"facing=west":{"model":"minesla:block/decor/trophy_frost_knight","y":270}}}

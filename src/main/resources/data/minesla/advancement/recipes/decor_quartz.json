@@ -1,0 +1,39 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:quartz"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:estelaria_chair",
+      "minesla:estelaria_stool",
+      "minesla:estelaria_bench",
+      "minesla:estelaria_armchair",
+      "minesla:estelaria_table",
+      "minesla:estelaria_counter",
+      "minesla:estelaria_counter_gate",
+      "minesla:estelaria_bookcase",
+      "minesla:estelaria_runner",
+      "minesla:estelaria_standard",
+      "minesla:estelaria_chandelier",
+      "minesla:estelaria_candelabra",
+      "minesla:estelaria_vase",
+      "minesla:estelaria_fence",
+      "minesla:plate"
+    ]
+  }
+}

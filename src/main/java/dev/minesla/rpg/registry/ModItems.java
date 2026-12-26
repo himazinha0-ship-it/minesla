@@ -5,6 +5,9 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.artifact.ArtifactSet;
 import dev.minesla.rpg.artifact.ArtifactSlot;
 import dev.minesla.rpg.backpack.BackpackItem;
+import dev.minesla.rpg.decor.DecorBlocks;
+import dev.minesla.rpg.decor.DecorItem;
+import dev.minesla.rpg.decor.TrainingDummy;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.entity.ModEntities;
@@ -166,7 +169,6 @@ public final class ModItems {
         }
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
-        ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
         // Presentes dos reis, no fim da história de cada um.
         ITEMS.registerItem("winter_oath", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 16, 1.15F, 0.75F, true, (target, attacker) -> {
             target.addEffect(frost(), attacker);
@@ -208,7 +210,6 @@ public final class ModItems {
                 new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 5.5F, 2.6F, -0.25F, false, properties));
         ITEMS.registerItem("mushroom_soup", KingdomFoodItem::mushroomSoup);
         ITEMS.registerItem("purple_jelly", KingdomFoodItem::purpleJelly);
-        ITEMS.registerItem("berry_wine", KingdomFoodItem::berryWine);
 
         // Estelária
         ITEMS.registerItem("astral_rapier", properties -> new KingdomWeaponItem(Items.AMETHYST_SHARD, 10, 2.2F, 0.5F, false, (target, attacker) ->
@@ -240,6 +241,11 @@ public final class ModItems {
         }
     }
 
+    static {
+        DecorBlocks.ALL.forEach((spec, block) -> ITEMS.register(spec.id(), () -> DecorItem.of(spec, block.get())));
+        ITEMS.registerItem("training_dummy", TrainingDummy.Kit::new, new Item.Properties().stacksTo(16));
+    }
+
     public static Item artifact(ArtifactSet set, ArtifactSlot slot) {
         return BuiltInRegistries.ITEM.get(Minesla.id(set.id() + "_" + slot.id()));
     }
@@ -268,6 +274,8 @@ public final class ModItems {
         MAGIC("magic", "archmage_void_staff"),
         ARTIFACTS("artifacts", "dusk_amulet"),
         UTILITY("utility", "leather_backpack"),
+        FURNITURE("furniture", "nevaria_chair"),
+        DECOR("decor", "beer"),
         CREATURES("creatures", "tomb_king_spawn_egg");
 
         private final String id;
@@ -291,6 +299,8 @@ public final class ModItems {
                 case TravelerAtlasItem atlas -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case CrownItem crown -> UTILITY;
+                case DecorItem piece -> piece.spec().tab().equals("furniture") ? FURNITURE : DECOR;
+                case TrainingDummy.Kit kit -> DECOR;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };

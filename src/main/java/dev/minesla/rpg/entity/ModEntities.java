@@ -4,6 +4,8 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.AstralSerpent;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.decor.Seat;
+import dev.minesla.rpg.decor.TrainingDummy;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.kingdom.adventure.Villain;
@@ -95,6 +97,13 @@ public final class ModEntities {
             () -> EntityType.Builder.<Carriage>of(Carriage::new, MobCategory.MISC).sized(3, 3.2F).noSave().noSummon().fireImmune()
                     .clientTrackingRange(8).updateInterval(20).build("carriage"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = TYPES.register("seat",
+            () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.1F, 0.1F).passengerAttachments(0).noSave().noSummon().fireImmune()
+                    .clientTrackingRange(5).updateInterval(20).build("seat"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = TYPES.register("training_dummy",
+            () -> EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC).sized(0.8F, 2).eyeHeight(1.7F).clientTrackingRange(6)
+                    .build("training_dummy"));
+
     private static <T extends Person> EntityType.Builder<T> person(EntityType.EntityFactory<T> factory, MobCategory category) {
         return EntityType.Builder.of(factory, category).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(5);
     }
@@ -142,6 +151,7 @@ public final class ModEntities {
         modBus.addListener((EntityAttributeCreationEvent event) -> {
             BOSSES.forEach((kind, type) -> event.put(type.get(), BossEntity.attributes(kind).build()));
             event.put(CITIZEN.get(), Citizen.attributes().build());
+            event.put(TRAINING_DUMMY.get(), TrainingDummy.attributes().build());
             event.put(LOST.get(), Lost.attributes().build());
             event.put(BANDIT.get(), Bandit.attributes().build());
             event.put(ADVENTURER.get(), Fighter.attributes().build());

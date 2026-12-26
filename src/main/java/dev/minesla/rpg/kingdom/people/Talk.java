@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.people;
 
+import dev.minesla.rpg.decor.GuildBoardBlock;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.HeroTalk;
@@ -64,6 +65,15 @@ public final class Talk {
         return Component.translatable("talk.minesla." + country + "." + (person.job() == Job.SENTINEL ? Job.GUARD : person.job()).id() + "." + player.getRandom().nextInt(LINES));
     }
 
+    /** As missões do balcão, vistas pelo quadro. Quem é procurado também não é atendido aqui. */
+    public static void board(ServerPlayer player, Citizen clerk) {
+        if (Reputation.isWanted(player, clerk.resident().site().country())) {
+            player.displayClientMessage(Component.translatable("talk.minesla.closed"), true);
+        } else {
+            openGuild(player, clerk);
+        }
+    }
+
     private static void openGuild(ServerPlayer player, Citizen clerk) {
         Resident person = clerk.resident();
         String trial = Guild.trial(player, person.site().country());
@@ -89,7 +99,7 @@ public final class Talk {
             return;
         }
         if (!(entity instanceof Citizen citizen) || citizen.resident() == null || !player.isAlive() || player.isSpectator()
-                || player.distanceToSqr(citizen) > REACH * REACH) {
+                || player.distanceToSqr(citizen) > REACH * REACH && !GuildBoardBlock.isAt(player, citizen)) {
             return;
         }
         Resident person = citizen.resident();

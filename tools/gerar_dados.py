@@ -100,11 +100,6 @@ def recipes():
         {"tag": "minesla:northern_meat"}, {"item": "minecraft:carrot"}, {"item": "minecraft:sweet_berries"}, {"item": "minecraft:bowl"}],
         "result": {"id": MOD + "northern_stew", "count": 1}}, "minecraft:sweet_berries")
     shaped("honey_bread", [" H ", "WWW"], {"H": "minecraft:honey_bottle", "W": "minecraft:wheat"}, "minecraft:honey_bottle", "misc", 2)
-    recipe("hot_tea", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
-        # Só garrafa de água: qualquer poção tem o mesmo item.
-        {"type": "neoforge:components", "items": "minecraft:potion", "components": {"minecraft:potion_contents": {"potion": "minecraft:water"}}},
-        {"item": "minecraft:sweet_berries"}, {"item": "minecraft:sweet_berries"}],
-        "result": {"id": MOD + "hot_tea", "count": 1}}, "minecraft:sweet_berries")
     # Trovália
     recipe("meat_pie", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
         {"tag": "minesla:pie_meat"}, {"item": "minecraft:egg"}, {"item": "minecraft:wheat"}, {"item": "minecraft:wheat"}],
@@ -121,8 +116,7 @@ def recipes():
                                                                        "result": {"id": MOD + name, "count": 1}}, unlock))
     # Umbrália. A batata separa a sopa do ensopado de cogumelos do jogo.
     for name, unlock, count, items in (("mushroom_soup", "red_mushroom", 1, ["red_mushroom", "brown_mushroom", "potato", "bowl"]),
-                                       ("purple_jelly", "slime_ball", 2, ["slime_ball", "sweet_berries", "sugar"]),
-                                       ("berry_wine", "sweet_berries", 1, ["glass_bottle", "sweet_berries", "sweet_berries", "sweet_berries", "sugar"])):
+                                       ("purple_jelly", "slime_ball", 2, ["slime_ball", "sweet_berries", "sugar"])):
         recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:" + item} for item in items],
                       "result": {"id": MOD + name, "count": count}}, "minecraft:" + unlock)
     recipe("violet_lantern", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:lantern"}, {"item": "minecraft:amethyst_shard"}],
@@ -624,7 +618,6 @@ BOSS_NAMES = {
 OTHER = {
     "item.minesla.northern_stew": ("Ensopado do Norte", "Northern Stew"),
     "item.minesla.honey_bread": ("Pão de Mel", "Honey Bread"),
-    "item.minesla.hot_tea": ("Chá Quente", "Hot Tea"),
     "effect.minesla.warmth": ("Aconchego", "Warmth"),
     "item.minesla.meat_pie": ("Torta de Carne", "Meat Pie"),
     "item.minesla.silver_cheese": ("Queijo Prateado", "Silver Cheese"),
@@ -695,7 +688,6 @@ OTHER = {
 OTHER |= {
     "item.minesla.mushroom_soup": ("Sopa de Cogumelos", "Mushroom Soup"),
     "item.minesla.purple_jelly": ("Geleia Roxa", "Purple Jelly"),
-    "item.minesla.berry_wine": ("Vinho de Amoras", "Berry Wine"),
     "effect.minesla.lucidity": ("Lucidez", "Lucidity"),
     "entity.minesla.witch_flask": ("Frasco da Bruxa", "Witch's Flask"),
 }

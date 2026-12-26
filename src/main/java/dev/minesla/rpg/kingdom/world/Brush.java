@@ -1,5 +1,7 @@
 package dev.minesla.rpg.kingdom.world;
 
+import dev.minesla.rpg.decor.DecorBlock;
+import dev.minesla.rpg.decor.JoinBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
@@ -19,7 +21,8 @@ public final class Brush {
 
     public static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
         chunk.setBlockState(pos, state, false);
-        if (state.hasBlockEntity()) {
+        // Estantes e pratos das cidades só ganham a entidade deles quando alguém os abre.
+        if (state.hasBlockEntity() && !(state.getBlock() instanceof DecorBlock)) {
             // O jogo cria a entidade do bloco quando o chunk fica pronto, como faz com as estruturas dele.
             CompoundTag tag = new CompoundTag();
             tag.putInt("x", pos.getX());
@@ -29,7 +32,7 @@ public final class Brush {
             chunk.setBlockEntityNbt(tag);
         }
         // Cercas, vidros e muros só descobrem os vizinhos quando o chunk fica pronto.
-        if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock) {
+        if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof JoinBlock) {
             chunk.markPosForPostprocessing(pos.immutable());
         }
     }

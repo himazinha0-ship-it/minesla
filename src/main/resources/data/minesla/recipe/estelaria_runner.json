@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WAW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_runner",
+    "count": 6
+  }
+}
