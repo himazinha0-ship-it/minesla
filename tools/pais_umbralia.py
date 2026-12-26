@@ -53,7 +53,7 @@ QUESTS = {
     "stronghold": (dict(rank="C", type="camp", foes=((BANDIT, 10),)), "Irmandade do capuz", "Brotherhood of the hood",
                    "O maior bando do oeste está perto de %2$s. São %1$s.", "The biggest gang of the west is near %2$s. There are %1$s."),
     "trees": (dict(rank="B", type="hunt", target=TREE, count=2), "Lenha difícil", "Difficult firewood", "Vença %1$s Árvores Despertas.", "Defeat %1$s Awakened Trees."),
-    "fasting_boss": (dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="no_food", points=130, coins=550), "Jejum de batalha", "Battle fast",
+    "fasting_boss": (dict(rank="B", type="hunt", target="#minesla:strong_bosses", count=1, rule="no_food", points=130, coins=550), "Jejum de batalha", "Battle fast",
                      "Vença qualquer boss sem comer nem beber nada durante a luta.", "Defeat any boss without eating or drinking anything during the fight."),
     "nest": (dict(rank="B", type="camp", foes=((WITCH, 3), (SPIDER, 3), (PANTHER, 2))), "Noite de assembleia", "Night of the coven",
              "As bruxas do charco se reuniram perto de %2$s, e não estão sós. Vença os %1$s.", "The marsh witches gathered near %2$s, and not alone. Defeat all %1$s."),

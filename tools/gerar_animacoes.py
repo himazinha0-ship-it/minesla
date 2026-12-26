@@ -251,6 +251,17 @@ SKILLS = {
     "roll_back": roll(0, -360),
     "roll_right": roll(2, 360),
     "roll_left": roll(2, -360),
+    # Fuga da dungeon: mergulha de braços esticados e rola ao tocar o chão.
+    "dive": animation({
+        0: {"body": REST, "body.pos": REST, **OPEN},
+        3: {"body": (48, 0, 0), "body.pos": (0, 1, 0), "right_arm": (-165, 0, -8), "left_arm": (-165, 0, 8),
+            "right_leg": (14, 0, 4), "left_leg": (4, 0, -4)},
+        8: {"body": (82, 0, 0), "body.pos": (0, -2, 0), "right_arm": (-172, 0, -8), "left_arm": (-172, 0, 8),
+            "right_leg": (8, 0, 4), "left_leg": (14, 0, -4)},
+        11: {"body": (150, 0, 0), "body.pos": (0, -1, 0), **TUCK},
+        14: {"body": (290, 0, 0), "body.pos": (0, -4, 0), **TUCK},
+        18: {"body": (360, 0, 0), "body.pos": REST, **OPEN},
+    }),
     # Lâmina atravessada na frente do corpo.
     "parry": animation({
         0: {"right_arm": (-40, 0, 0), "left_arm": (-30, 0, 0), "rightItem": REST, "body": REST},

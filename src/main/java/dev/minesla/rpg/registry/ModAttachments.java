@@ -66,6 +66,13 @@ public final class ModAttachments {
                     .sync((holder, viewer) -> holder == viewer, Discoveries.STREAM_CODEC)
                     .build());
 
+    /** Saque das dungeons de missão que o jogador ainda não pegou. Salvo e mantido após a morte; só o servidor usa. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<ItemStack>>> SPOILS =
+            ATTACHMENTS.register("spoils", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
     /** Escolha da tecla de velocidade, salva com o jogador. Só o servidor usa. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<SpeedSetting>> SPEED_SETTING =
             ATTACHMENTS.register("speed_setting", () -> AttachmentType.builder(() -> SpeedSetting.DEFAULT)

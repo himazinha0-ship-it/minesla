@@ -9,6 +9,7 @@ from pathlib import Path
 
 import itens_realeza as realeza
 import dados_solaria as solaria
+import dungeons_missao as missao
 from conteudo import BY_ID, CRYSTALS, METALS, ORES, PIECES, SCHOOLS, STAFF_TIERS, TOOLS, WEAPONS
 from modelagem import ASSETS
 
@@ -165,7 +166,7 @@ BOSS_DROPS = {
     "magma_colossus": (["forge_heart"], "nether"), "ash_priestess": (["ash_reaper", "ritual_dagger"], "nether"),
     "void_guardian": (["horizon_spear", "void_fragment"], "end"), "astral_serpent": (["astral_fang"], "end"),
 }
-BOSS_WEAPONS = [weapon for weapons, _ in BOSS_DROPS.values() for weapon in weapons]
+BOSS_WEAPONS = [weapon for weapons, _ in (*BOSS_DROPS.values(), *missao.BOSS_DROPS.values()) for weapon in weapons]
 BOTH_WEIGHT, ONE_WEIGHT = 35, 33
 
 # mob: (português, inglês, dimensão)
@@ -326,6 +327,27 @@ def dungeon_loot():
               f"minesla/loot_table/entities/{boss}.json")
 
 
+def quest_dungeon_loot():
+    """Os doze bosses das missões e o baú da sala deles. As outras salas têm baús comuns do mesmo rank."""
+    for name, row in missao.DUNGEONS.items():
+        rank, boss, weapon = row[0], row[2], row[4]
+        ores, (low, high), extras = missao.LOOT[rank]
+        step = missao.RANKS.index(rank)
+        materials = [entry(MOD + BY_ID[ore].item, 1, low, high) for ore in ores]
+        metals = [ore for ore in ores if BY_ID[ore].metal]
+        gear = [entry(f"{MOD}{ore}_{kind}", 1, 1, 1, ENCHANT) for ore in metals for kind in WEAPONS]
+        gear += [entry(f"{MOD}{ore}_{focus}_{piece}", 1, 1, 1, ENCHANT) for ore in metals for focus in CORES for piece in PIECES]
+        cores = [entry(core, 1, 1, 2) for core in CORES.values()]
+        extra = [entry(item, 1, least, most) for item, least, most in extras]
+        write({"type": "minecraft:entity", "pools": [pool([entry(MOD + weapon)], 2 if weapon in missao.PAIRS else 1), pool(materials, 2),
+               pool([entry(MOD + "arcane_core", 1, 1, 1 + step // 2)]), pool(extra, 1)]}, f"minesla/loot_table/entities/{boss}.json")
+        write({"type": "minecraft:chest", "pools": [pool(extra, 2, 3), pool(materials, 2, 3), pool(cores, 1, 1 + step // 2), pool(gear, 1, 1 + step // 3),
+               pool([entry(MOD + "oblivion_orb")], chance=0.15 + step * 0.05)]}, f"minesla/loot_table/chests/{name}_treasure.json")
+        common = [entry(*each) for each in COMMON_LOOT["overworld" if step < 3 else "nether" if step < 5 else "end"]]
+        few = [entry(MOD + BY_ID[ore].item, 1, 1, 3) for ore in ores]
+        write({"type": "minecraft:chest", "pools": [pool(common, 3, 5), pool(few, 1, 2), pool(gear, chance=0.12)]}, f"minesla/loot_table/chests/{name}.json")
+
+
 def mob_loot():
     for mob, (_, _, dimension) in MOB_NAMES.items():
         materials = pool([entry(MOD + ore.item, 1, 1, 2) for ore in ORES if ore.dimension == dimension], chance=0.15)
@@ -383,7 +405,9 @@ def structures():
         write({"structures": [{"structure": MOD + name, "weight": 1}],
                "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}},
               f"minesla/worldgen/structure_set/{name}.json")
-    tag("entity_type/bosses", *[MOD + boss for boss in BOSS_DROPS], namespace="c")
+    tag("entity_type/bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.BOSS_DROPS)], namespace="c")
+    # As missões de "vença um boss" não valem para os bosses de rank baixo.
+    tag("entity_type/strong_bosses", *[MOD + boss for boss in (*BOSS_DROPS, *missao.STRONG)], "minecraft:wither", "minecraft:ender_dragon", namespace="minesla")
 
 
 # id: (tamanho do veio, veios por chunk, altura mínima, altura máxima, distribuição, XP de RPG)
@@ -480,14 +504,16 @@ def tags():
     skills = {name: list(items) for name, items in VANILLA_SKILLS.items()}
     for kind, skill in SKILL_OF.items():
         skills.setdefault(skill, []).append(f"#{MOD}weapon/{kind}")
-    for weapon in BOSS_WEAPONS:
-        skills[BOSS_SKILLS[weapon]] = [MOD + weapon]
+    for weapon, skill in BOSS_SKILLS.items():
+        skills[skill] = [MOD + weapon]
+    for weapon, skill in missao.SKILLS.items():
+        skills.setdefault(skill, []).append(MOD + weapon)
     for weapon, skill in KINGDOM_SKILLS.items():
         skills[skill].append(MOD + weapon)
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED)],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle", "nightfang", *solaria.ONE_HANDED, *realeza.ONE_HANDED, *missao.ONE_HANDED)],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -569,10 +595,12 @@ KINGDOM_TEXT |= {
 }
 KINGDOM_TEXT |= solaria.WEAPON_TEXT
 KINGDOM_TEXT |= realeza.TEXTS
+BOSS_TEXT |= missao.WEAPON_TEXT
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
     "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),
     "void_guardian": ("Guardião do Vazio", "Void Guardian"), "astral_serpent": ("Serpente Astral", "Astral Serpent"),
+    **missao.BOSS_NAMES,
 }
 OTHER = {
     "item.minesla.northern_stew": ("Ensopado do Norte", "Northern Stew"),
@@ -672,6 +700,7 @@ DUNGEON_NAMES = {
     "forgotten_crypt": ("Cripta Esquecida", "Forgotten Crypt"), "arcane_tower": ("Torre Arcana", "Arcane Tower"),
     "infernal_forge": ("Forja Infernal", "Infernal Forge"), "cathedral_of_ashes": ("Catedral das Cinzas", "Cathedral of Ashes"),
     "void_sanctuary": ("Santuário do Vazio", "Void Sanctuary"), "broken_observatory": ("Observatório Partido", "Broken Observatory"),
+    **missao.NAMES,
 }
 
 
@@ -728,6 +757,7 @@ if __name__ == "__main__":
     recipes()
     loot()
     dungeon_loot()
+    quest_dungeon_loot()
     mob_loot()
     wild_loot()
     wild_tags()

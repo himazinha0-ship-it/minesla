@@ -7,6 +7,8 @@ import dev.minesla.rpg.combat.DamageReport;
 import dev.minesla.rpg.combat.DuelRules;
 import dev.minesla.rpg.command.MineslaCommands;
 import dev.minesla.rpg.dungeon.Arenas;
+import dev.minesla.rpg.dungeon.quest.Escape;
+import dev.minesla.rpg.dungeon.quest.QuestDungeons;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.gear.SetPowerEvents;
@@ -77,6 +79,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Adventures.class);
         NeoForge.EVENT_BUS.register(RoyalScenes.class);
         NeoForge.EVENT_BUS.register(Travel.class);
+        NeoForge.EVENT_BUS.register(QuestDungeons.class);
+        NeoForge.EVENT_BUS.register(Escape.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }

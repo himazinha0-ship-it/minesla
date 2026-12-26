@@ -11,6 +11,7 @@ import dev.minesla.rpg.artifact.ArtifactStat;
 import dev.minesla.rpg.artifact.Artifacts;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.kingdom.Journey;
@@ -365,6 +366,29 @@ public final class BalanceTests {
                     : List.of(BossKind.CORRUPTED_ARCHMAGE, BossKind.VOID_GUARDIAN, BossKind.ASTRAL_SERPENT)) {
                 fights.add(punished(helper, kind, build, survives -> between(helper, kind + ", " + build.name, survives, 2, 4000)));
             }
+        }
+        run(helper, fights);
+    }
+
+    /** Cada boss de missão contra quem costuma estar no rank dela. */
+    @GameTest(template = PLATFORM, batch = "balanco5", timeoutTicks = 90000)
+    public static void questBossesFitTheirRank(GameTestHelper helper) {
+        List<Consumer<Runnable>> fights = new java.util.ArrayList<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            if (!theme.isQuest()) {
+                continue;
+            }
+            Build build = switch (theme.rank()) {
+                case F, E, D -> EARLY;
+                case C -> MIDDLE;
+                case B -> LATE;
+                case A, S -> TOP;
+            };
+            fights.add(boss(helper, theme.boss(), build, result -> between(helper, theme.boss() + " em golpes", result.hits, 20, 200)));
+            if (build == TOP) {
+                fights.add(boss(helper, theme.boss(), TOP.withArtifacts(), result -> between(helper, theme.boss() + " em golpes com artefatos", result.hits, 8, 60)));
+            }
+            fights.add(punished(helper, theme.boss(), build, survives -> between(helper, theme.boss() + " em segundos", survives, 2, 5000)));
         }
         run(helper, fights);
     }

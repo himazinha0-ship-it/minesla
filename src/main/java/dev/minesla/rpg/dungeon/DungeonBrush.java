@@ -4,6 +4,7 @@ import dev.minesla.rpg.boss.BossKind;
 import dev.minesla.rpg.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -51,6 +53,12 @@ final class DungeonBrush {
                 level.scheduleTick(pos, state.getFluidState().getType(), 0);
             }
         }
+    }
+
+    /** Só para a peça que sabe que está em um mundo já pronto: o bloco que existe ali agora. */
+    BlockState at(int x, int y, int z) {
+        BlockPos pos = center.offset(x, y, z);
+        return box.isInside(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
     }
 
     void set(int x, int y, int z, Block block) {
@@ -133,6 +141,20 @@ final class DungeonBrush {
         if (box.isInside(pos)) {
             set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(lootSeed), pos, theme.loot(treasure));
+        }
+    }
+
+    /** O baú da sala do boss: fica trancado, porque o que há nele aparece na tela depois da fuga. */
+    void lockedChest(int x, int y, int z) {
+        BlockPos pos = center.offset(x, y, z);
+        if (box.isInside(pos)) {
+            set(x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString("Lock", "minesla:" + seed);
+                tag.putString("CustomName", "{\"translate\":\"container.minesla.boss_chest\"}");
+                chest.loadWithComponents(tag, level.registryAccess());
+            }
         }
     }
 

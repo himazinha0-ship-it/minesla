@@ -113,7 +113,8 @@ public final class DungeonStructure extends Structure {
         Cell first = new Cell(0, 0);
         doors.put(first, 0);
         order.add(first);
-        int rooms = MIN_ROOMS + random.nextInt(EXTRA_ROOMS);
+        // As das missões crescem com o rank: de 4 salas no E a 9 no S, contando a entrada.
+        int rooms = theme.isQuest() ? 3 + theme.rank().ordinal() : MIN_ROOMS + random.nextInt(EXTRA_ROOMS);
         while (order.size() < rooms) {
             // Quase sempre continua da última sala, para formar corredores com ramificações.
             Cell from = order.get(random.nextInt(3) == 0 ? random.nextInt(order.size()) : order.size() - 1);
@@ -151,6 +152,9 @@ public final class DungeonStructure extends Structure {
                 last.z * DungeonPiece.ROOM), WEST, 0, random.nextLong()));
         if (theme.layout == DungeonTheme.Layout.BURIED) {
             builder.addPiece(new DungeonPiece(theme, Part.SHAFT, start, 0, ground - start.getY(), random.nextLong()));
+            if (theme.isQuest()) {
+                builder.addPiece(new DungeonPiece(theme, Part.PORCH, new BlockPos(start.getX() - 14, ground, start.getZ()), 0, 0, random.nextLong()));
+            }
         }
     }
 

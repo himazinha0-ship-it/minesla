@@ -2,7 +2,7 @@
   "country": "trovalia",
   "rank": "A",
   "type": "hunt",
-  "target": "#c:bosses",
+  "target": "#minesla:strong_bosses",
   "count": 2,
   "rule": "fast",
   "minutes": 4,

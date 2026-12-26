@@ -2,6 +2,7 @@
   "values": [
     "#minecraft:swords",
     "#minesla:weapon/sword",
+    "minesla:warbanner",
     "minesla:frostfang"
   ]
 }

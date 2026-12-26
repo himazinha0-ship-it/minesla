@@ -72,7 +72,7 @@ public final class GearTests {
         near(helper, items.stream().filter(WeaponItem.class::isInstance).count(), 48, "armas");
         near(helper, items.stream().filter(ArmorPieceItem.class::isInstance).count(), 72, "pecas de armadura");
         near(helper, items.stream().filter(StaffItem.class::isInstance).count(), 17, "cajados, com o do Arquimago");
-        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 8, "armas de boss, sem o cajado");
+        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 20, "armas de boss, sem o cajado");
         near(helper, items.stream().filter(DiggerItem.class::isInstance).count(), 18, "ferramentas");
         helper.succeed();
     }

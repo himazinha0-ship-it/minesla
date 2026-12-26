@@ -3,6 +3,7 @@ package dev.minesla.rpg.dungeon;
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossKind;
+import dev.minesla.rpg.kingdom.guild.GuildRank;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.registries.Registries;
@@ -43,7 +44,57 @@ public enum DungeonTheme implements StringRepresentable {
     CRACKED_OBELISK(Layout.RUIN, null, INFERNAL_FORGE.palette, List.of(EntityType.MAGMA_CUBE, EntityType.BLAZE)),
     ASH_OUTPOST(Layout.RUIN, null, CATHEDRAL_OF_ASHES.palette, List.of(EntityType.WITHER_SKELETON, EntityType.SKELETON)),
     BROKEN_GATE(Layout.RUIN, null, VOID_SANCTUARY.palette, List.of(EntityType.ENDERMITE)),
-    CRYSTAL_GARDEN(Layout.RUIN, null, BROKEN_OBSERVATORY.palette, List.of(EntityType.ENDERMITE, EntityType.ENDERMAN));
+    CRYSTAL_GARDEN(Layout.RUIN, null, BROKEN_OBSERVATORY.palette, List.of(EntityType.ENDERMITE, EntityType.ENDERMAN)),
+
+    // Só aparecem quando alguém pega a missão delas na guilda. Ficam sob a terra do mundo normal.
+    RUSTED_MINE(BossKind.RUSTED_FOREMAN, GuildRank.E,
+            new Palette(Blocks.COBBLESTONE, Blocks.STONE, Blocks.ANDESITE, Blocks.SPRUCE_PLANKS,
+                    Blocks.COARSE_DIRT, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.SPRUCE_SLAB,
+                    Blocks.LANTERN, Blocks.WATER, Blocks.COAL_ORE)),
+    GOBLIN_DEN(BossKind.GOBLIN_KING, GuildRank.E,
+            new Palette(Blocks.PACKED_MUD, Blocks.MUD_BRICKS, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT,
+                    Blocks.MOSS_BLOCK, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.MUD_BRICK_SLAB,
+                    Blocks.LANTERN, Blocks.WATER, Blocks.HAY_BLOCK)),
+    ROTTEN_GARDEN(BossKind.FUNGAL_MATRON, GuildRank.D,
+            new Palette(Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK, Blocks.PODZOL,
+                    Blocks.MOSS_BLOCK, Blocks.MUSHROOM_STEM, Blocks.MOSSY_STONE_BRICK_SLAB,
+                    Blocks.VERDANT_FROGLIGHT, Blocks.WATER, Blocks.RED_MUSHROOM_BLOCK)),
+    CONDEMNED_PRISON(BossKind.HEADLESS_EXECUTIONER, GuildRank.D,
+            new Palette(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE, Blocks.POLISHED_DEEPSLATE,
+                    Blocks.DEEPSLATE_BRICKS, Blocks.CHISELED_DEEPSLATE, Blocks.DEEPSLATE_TILE_SLAB,
+                    Blocks.SOUL_LANTERN, null, Blocks.BONE_BLOCK)),
+    FROZEN_VAULT(BossKind.FROST_KNIGHT, GuildRank.C,
+            new Palette(Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.CALCITE, Blocks.POLISHED_DIORITE,
+                    Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, Blocks.POLISHED_DIORITE_SLAB,
+                    Blocks.SEA_LANTERN, Blocks.POWDER_SNOW, Blocks.CALCITE)),
+    SILK_NEST(BossKind.SILK_WEAVER, GuildRank.C,
+            new Palette(Blocks.DEEPSLATE, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.POLISHED_TUFF,
+                    Blocks.WHITE_WOOL, Blocks.WHITE_WOOL, Blocks.TUFF_SLAB,
+                    Blocks.PEARLESCENT_FROGLIGHT, null, Blocks.COBWEB)),
+    IRON_ARSENAL(BossKind.IRON_GENERAL, GuildRank.B,
+            new Palette(Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.TUFF, Blocks.SMOOTH_STONE,
+                    Blocks.POLISHED_ANDESITE, Blocks.CHISELED_TUFF_BRICKS, Blocks.TUFF_BRICK_SLAB,
+                    Blocks.LANTERN, Blocks.LAVA, Blocks.SMITHING_TABLE)),
+    SUNKEN_TEMPLE(BossKind.ABYSSAL_PRIEST, GuildRank.B,
+            new Palette(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE,
+                    Blocks.PRISMARINE, Blocks.CUT_SANDSTONE, Blocks.PRISMARINE_BRICK_SLAB,
+                    Blocks.SEA_LANTERN, Blocks.WATER, Blocks.DEAD_TUBE_CORAL_BLOCK)),
+    STORM_CITADEL(BossKind.THUNDER_HERALD, GuildRank.A,
+            new Palette(Blocks.BLUE_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.POLISHED_BASALT, Blocks.SMOOTH_STONE,
+                    Blocks.BLUE_CONCRETE, Blocks.WAXED_CUT_COPPER, Blocks.WAXED_CUT_COPPER_SLAB,
+                    Blocks.OCHRE_FROGLIGHT, null, Blocks.WAXED_CHISELED_COPPER)),
+    CRIMSON_MANOR(BossKind.CRIMSON_COUNT, GuildRank.A,
+            new Palette(Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.RED_NETHER_BRICKS, Blocks.POLISHED_BLACKSTONE,
+                    Blocks.RED_WOOL, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.DARK_OAK_SLAB,
+                    Blocks.LANTERN, null, Blocks.BOOKSHELF)),
+    CLOCKWORK_RELIQUARY(BossKind.ETERNAL_CLOCKMAKER, GuildRank.S,
+            new Palette(Blocks.WAXED_CUT_COPPER, Blocks.SMOOTH_SANDSTONE, Blocks.WAXED_COPPER_BLOCK, Blocks.POLISHED_BLACKSTONE_BRICKS,
+                    Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_CHISELED_COPPER, Blocks.WAXED_CUT_COPPER_SLAB,
+                    Blocks.OCHRE_FROGLIGHT, null, Blocks.WAXED_COPPER_GRATE)),
+    ECLIPSE_SANCTUM(BossKind.ECLIPSE_SERAPH, GuildRank.S,
+            new Palette(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.QUARTZ_BRICKS,
+                    Blocks.CRYING_OBSIDIAN, Blocks.GILDED_BLACKSTONE, Blocks.QUARTZ_SLAB,
+                    Blocks.PEARLESCENT_FROGLIGHT, null, Blocks.AMETHYST_BLOCK));
 
     public static final Codec<DungeonTheme> CODEC = StringRepresentable.fromEnum(DungeonTheme::values);
 
@@ -69,12 +120,23 @@ public enum DungeonTheme implements StringRepresentable {
     final Palette palette;
     /** Só das ruínas; os mobs das dungeons estão em {@code MobKind}. */
     final List<EntityType<?>> mobs;
+    /** Rank da missão que faz a dungeon aparecer, ou {@code null} nas que nascem com o mundo. */
+    private final @Nullable GuildRank rank;
 
     DungeonTheme(Layout layout, @Nullable BossKind boss, Palette palette, List<EntityType<?>> mobs) {
+        this(layout, boss, palette, mobs, null);
+    }
+
+    DungeonTheme(BossKind boss, GuildRank rank, Palette palette) {
+        this(Layout.BURIED, boss, palette, List.of(), rank);
+    }
+
+    DungeonTheme(Layout layout, @Nullable BossKind boss, Palette palette, List<EntityType<?>> mobs, @Nullable GuildRank rank) {
         this.layout = layout;
         this.boss = boss;
         this.palette = palette;
         this.mobs = mobs;
+        this.rank = rank;
     }
 
     @Override
@@ -82,12 +144,26 @@ public enum DungeonTheme implements StringRepresentable {
         return id;
     }
 
-    /** Falso para as ruínas. */
     /** O boss que mora nela, ou {@code null} nas ruínas. */
     public @Nullable BossKind boss() {
         return boss;
     }
 
+    /** O rank da missão, ou {@code null} nas estruturas que nascem com o mundo. */
+    public @Nullable GuildRank rank() {
+        return rank;
+    }
+
+    public boolean isQuest() {
+        return rank != null;
+    }
+
+    /** O que cai do teto quando ela desmorona, com o bloco mais comum primeiro. */
+    public List<Block> debris() {
+        return List.of(palette.wall, palette.wallBroken, palette.accent);
+    }
+
+    /** Falso para as ruínas. */
     public boolean isDungeon() {
         return layout != Layout.RUIN;
     }
@@ -97,7 +173,7 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     /** Baús comuns; os do tesouro ficam no fim dos corredores e valem mais. */
-    ResourceKey<LootTable> loot(boolean treasure) {
+    public ResourceKey<LootTable> loot(boolean treasure) {
         return ResourceKey.create(Registries.LOOT_TABLE, Minesla.id("chests/" + id + (treasure ? "_treasure" : "")));
     }
 }

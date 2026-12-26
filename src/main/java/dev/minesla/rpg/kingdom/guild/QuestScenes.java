@@ -115,6 +115,10 @@ public final class QuestScenes {
         }
         for (ServerPlayer player : level.players()) {
             for (Quest quest : Journey.get(player).quests()) {
+                if (quest.type() == QuestType.DUNGEON) {
+                    // Quem cuida dela é QuestDungeons.
+                    continue;
+                }
                 if (quest.limit() != 0 && !quest.isDone() && level.getGameTime() > quest.limit()) {
                     fail(player, quest, "message.minesla.trial_time");
                 } else if (quest.type().isStaged() && !quest.isDone() && player.isAlive() && !player.isSpectator()) {

@@ -56,7 +56,7 @@ QUESTS = {
     "stronghold": (dict(rank="C", type="camp", foes=((BANDIT, 10),)), "O bando da ventania", "The gale gang",
                    "O maior bando do leste está perto de %2$s. São %1$s.", "The biggest gang of the east is near %2$s. There are %1$s."),
     "golems": (dict(rank="B", type="hunt", target=GOLEM, count=2), "Sucata perigosa", "Dangerous scrap", "Vença %1$s Golens de Cobre Partidos.", "Defeat %1$s Broken Copper Golems."),
-    "fast_boss": (dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="fast", minutes=5, points=130, coins=550), "Rápido como um raio", "Quick as lightning",
+    "fast_boss": (dict(rank="B", type="hunt", target="#minesla:strong_bosses", count=1, rule="fast", minutes=5, points=130, coins=550), "Rápido como um raio", "Quick as lightning",
                   "Vença qualquer boss em menos de 5 minutos, contados desde que ele aparece.", "Defeat any boss in under 5 minutes, counted from when it appears."),
     "nest": (dict(rank="B", type="camp", foes=((GOLEM, 1), (SKELETON, 5), (CREEPER, 3))), "Olho da tempestade", "Eye of the storm",
              "Um golem e o bando dele tomaram um campo perto de %2$s. Vença os %1$s.", "A golem and its band took over a field near %2$s. Defeat all %1$s."),
