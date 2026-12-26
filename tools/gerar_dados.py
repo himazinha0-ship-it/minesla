@@ -119,6 +119,8 @@ def recipes():
                                        ("berry_wine", "sweet_berries", 1, ["glass_bottle", "sweet_berries", "sweet_berries", "sweet_berries", "sugar"])):
         recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:" + item} for item in items],
                       "result": {"id": MOD + name, "count": count}}, "minecraft:" + unlock)
+    recipe("violet_lantern", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:lantern"}, {"item": "minecraft:amethyst_shard"}],
+                              "result": {"id": MOD + "violet_lantern", "count": 1}}, "minecraft:amethyst_shard")
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],

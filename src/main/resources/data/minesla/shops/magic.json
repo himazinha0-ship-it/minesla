@@ -16,7 +16,8 @@
       "item": "minesla:apprentice_ice_staff",
       "count": 1,
       "price": 180,
-      "limit": 1
+      "limit": 1,
+      "country": "nevaria"
     },
     {
       "item": "minecraft:book",
@@ -35,6 +36,27 @@
       "count": 1,
       "price": 20,
       "limit": 8
+    },
+    {
+      "item": "minesla:apprentice_lightning_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:apprentice_fire_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:apprentice_void_staff",
+      "count": 1,
+      "price": 180,
+      "limit": 1,
+      "country": "umbralia"
     }
   ],
   "buys": [

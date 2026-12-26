@@ -29,10 +29,13 @@ public final class Shop {
 
     private static List<ShopPayload.Row> rows(ServerPlayer player, Resident person, List<ShopStock.Line> lines, String side) {
         List<ShopPayload.Row> rows = new ArrayList<>();
+        Country country = person.site().country();
+        Market market = Market.of(player.serverLevel());
         for (int i = 0; i < lines.size(); i++) {
             ShopStock.Line line = lines.get(i);
-            if (line.fits(person.site().country())) {
-                rows.add(new ShopPayload.Row(i, new ItemStack(item(line), line.count()), line.price(), left(player, person.site().country(), line, side)));
+            if (line.fits(country)) {
+                rows.add(new ShopPayload.Row(i, new ItemStack(item(line), line.count()), market.price(country, line),
+                        market.trend(country, line.item()), left(player, country, line, side)));
             }
         }
         return rows;
@@ -70,20 +73,25 @@ public final class Shop {
         String side = buying ? "b" : "s";
         int times = Math.clamp(amount, 1, 64);
         times = Math.min(times, left(player, country, line, side));
-        times = Math.min(times, buying ? Journey.get(player).coins() / line.price() : held(player.getInventory(), item(line)) / line.count());
-        if (times > 0) {
-            int total = times;
-            Journey.change(player, before -> before.withCoins((long) (buying ? -line.price() : line.price()) * total)
-                    .counted(counter(country, line, side), total, Journey.today(player)));
+        if (!buying) {
+            times = Math.min(times, held(player.getInventory(), item(line)) / line.count());
+        }
+        // O preço anda a cada troca, então uma compra grande sai mais cara no fim do que no começo.
+        Market market = Market.of(player.serverLevel());
+        int purse = Journey.get(player).coins();
+        long sum = 0;
+        int done = 0;
+        for (int price = market.price(country, line); done < times && (!buying || sum + price <= purse); price = market.price(country, line)) {
+            sum += price;
+            done++;
+            market.traded(country, line, !buying);
+        }
+        if (done > 0) {
+            int total = done;
+            long paid = buying ? -sum : sum;
+            Journey.change(player, before -> before.withCoins(paid).counted(counter(country, line, side), total, Journey.today(player)));
             if (buying) {
-                for (int left = total * line.count(); left > 0; ) {
-                    ItemStack stack = new ItemStack(item(line));
-                    stack.setCount(Math.min(left, stack.getMaxStackSize()));
-                    left -= stack.getCount();
-                    if (!player.getInventory().add(stack)) {
-                        player.drop(stack, false);
-                    }
-                }
+                Bank.give(player, item(line), total * line.count());
             } else {
                 remove(player.getInventory(), item(line), total * line.count());
             }

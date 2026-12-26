@@ -1,0 +1,12 @@
+{
+  "country": "trovalia",
+  "rank": "E",
+  "type": "trial",
+  "minutes": 5,
+  "foes": [
+    {
+      "entity": "minesla:lightning_skeleton",
+      "count": 5
+    }
+  ]
+}

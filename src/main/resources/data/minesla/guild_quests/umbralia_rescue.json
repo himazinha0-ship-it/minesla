@@ -1,0 +1,15 @@
+{
+  "country": "umbralia",
+  "rank": "D",
+  "type": "rescue",
+  "foes": [
+    {
+      "entity": "minesla:fungal_zombie",
+      "count": 2
+    },
+    {
+      "entity": "minesla:shadow_spider",
+      "count": 2
+    }
+  ]
+}

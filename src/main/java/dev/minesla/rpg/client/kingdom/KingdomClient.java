@@ -7,6 +7,7 @@ import dev.minesla.rpg.client.atlas.AtlasMarkers;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.network.BankPayload;
 import dev.minesla.rpg.network.DestinationsPayload;
 import dev.minesla.rpg.network.GuildPayload;
 import dev.minesla.rpg.network.KingdomActionPayload;
@@ -141,6 +142,14 @@ public final class KingdomClient {
             open.update(payload);
         } else {
             minecraft.setScreen(new ShopScreen(payload));
+        }
+    }
+
+    public static void onBank(BankPayload payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        // Com a tela aberta, os valores já mudam sozinhos.
+        if (!(minecraft.screen instanceof BankScreen)) {
+            minecraft.setScreen(new BankScreen(payload));
         }
     }
 

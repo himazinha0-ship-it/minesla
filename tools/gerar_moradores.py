@@ -200,11 +200,12 @@ def person(country, job, look):
         "shopkeeper": dict(apron="#E8E0CC", collar=False), "clerk": dict(collar=False, sleeves="#E8E4DA", trousers="#3A3440"),
         "coachman": dict(collar=cold, gloves=True, boots="#2A2018"), "smith": dict(apron="#4A3426", gloves=True, sleeves="#8A7A68", trousers="#3A342E"),
         "farmer": dict(sleeves="#D8CCB0", trousers="#6A5638"), "miner": dict(trousers="#46423E", gloves=True),
-        "mage": dict(robe=True, belt=True), "hunter": dict(collar=True, gloves=True, trousers="#4A3E2E"), "noble": dict(collar=True, robe=look % 2 == 1)}
-    main = {"clerk": "#8A2E30", "coachman": "#2E3A52" if cold else main, "smith": "#6A6058", "miner": "#7A6A4A" if look % 2 else "#5A6068",
+        "mage": dict(robe=True, belt=True), "hunter": dict(collar=True, gloves=True, trousers="#4A3E2E"), "noble": dict(collar=True, robe=look % 2 == 1),
+        "banker": dict(collar=False, sleeves="#F0E8D8", trousers="#26242E", belt=True)}
+    main = {"clerk": "#8A2E30", "banker": ("#26422E", "#2A2A3A")[look % 2], "coachman": "#2E3A52" if cold else main, "smith": "#6A6058", "miner": "#7A6A4A" if look % 2 else "#5A6068",
             "mage": ["#4A3E8A", "#2E5A8A", "#6A3A7A", "#2E6A6A"][look % 4], "noble": ["#7A2440", "#2E3E7A", "#4A2E6A", "#1E5A4A"][look % 4],
             "hunter": ["#5A5A3A", "#6A4E32", "#46563E", "#5E5244"][look % 4]}.get(job, main)
-    accent = "#E8C46A" if job in ("noble", "clerk", "mage") else accent
+    accent = "#E8C46A" if job in ("noble", "clerk", "mage", "banker") else accent
     outfit(skin, main, accent, leather, fur, **options[job])
     face(skin, pick.choice(tones), hair, style, eyes, beard)
     if job == "mage" or country == "umbralia" and job == "noble":
@@ -311,7 +312,7 @@ def carriage():
 
 
 COUNTRIES = ("nevaria", "trovalia", "solaria", "umbralia")
-JOBS = ("shopkeeper", "clerk", "coachman", "guard", "smith", "farmer", "miner", "mage", "hunter", "noble")
+JOBS = ("shopkeeper", "clerk", "coachman", "guard", "smith", "farmer", "miner", "mage", "hunter", "noble", "banker")
 
 if __name__ == "__main__":
     for country in COUNTRIES:

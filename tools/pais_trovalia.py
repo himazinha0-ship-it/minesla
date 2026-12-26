@@ -1,0 +1,98 @@
+"""Trovália: o que as lojas vendem só lá, os preços locais, as missões da guilda e as falas. ``gerar_reinos.py`` lê tudo."""
+
+MOD, MC = "minesla:", "minecraft:"
+# (item, quantidade, preço, limite por dia)
+SELLS = {
+    "weapons": [(MOD + "stormneedle", 1, 410, 1), (MOD + "lightning_spear", 1, 500, 1)],
+    "armor": [(MOD + f"trovalia_guard_{piece}", 1, price, 1) for piece, price in (("helmet", 230), ("chestplate", 380), ("leggings", 330), ("boots", 210))],
+    "food": [(MOD + "meat_pie", 1, 9, 16), (MOD + "fruit_juice", 1, 6, 16)],
+    "bakery": [(MOD + "silver_cheese", 1, 6, 16)],
+    "magic": [(MOD + "apprentice_lightning_staff", 1, 180, 1)],
+    "building": [("tuff_bricks", 32, 10, 32), ("cut_copper", 16, 24, 16), ("copper_bulb", 4, 20, 8), ("lightning_rod", 2, 12, 16), ("polished_andesite", 16, 8, 32)],
+    "farm": [("birch_sapling", 2, 4, 16), ("apple", 8, 8, 16), ("carrot", 8, 9, 16)],
+    "travel": [("birch_boat", 1, 10, 2)],
+}
+BUYS = {"building": [("oak_log", 16, 8, 32), ("copper_block", 4, 12, 16)], "farm": [("apple", 8, 4, 24), ("honeycomb", 4, 5, 16)], "hunter": [("feather", 8, 4, 24)]}
+# O que falta (acima de 0) e o que sobra no país, em %.
+LOCAL = {"copper_ingot": -25, "redstone": -15, "lightning_rod": -20, "saddle": -20, "white_wool": -20, "wheat": -10, "lapis_lazuli": 15, "sand": 15,
+         "leather": 10, "coal": 20, "salmon": 10, "glass": 15, MOD + "mana_crystal": 15}
+
+SKELETON, CREEPER, BOAR, FALCON, GOLEM = (MOD + name for name in ("lightning_skeleton", "storm_creeper", "electric_boar", "storm_falcon", "broken_copper_golem"))
+BANDIT = MOD + "bandit"
+# id: (definição, nome, name, descrição, description)
+QUESTS = {
+    "raw_copper": (dict(rank="F", type="deliver", target=MC + "raw_copper", count=16), "Cobre para os telhados", "Copper for the roofs",
+                   "Traga %1$s pedaços de cobre bruto. Telhado novo dura menos que pão aqui.", "Bring %1$s raw copper. New roofs last less than bread around here."),
+    "wool": (dict(rank="F", type="deliver", target="#minecraft:wool", count=12), "Lã sem choque", "Wool without the shock",
+             "Leve %1$s blocos de lã de qualquer cor. Tosquie com cuidado.", "Bring %1$s wool of any color. Shear carefully."),
+    "wheat": (dict(rank="F", type="deliver", target=MC + "wheat", count=24), "Moinho parado", "Idle mill",
+              "O vento sobra e o trigo falta. São %1$s.", "Plenty of wind, not enough wheat. We need %1$s."),
+    "skeletons": (dict(rank="F", type="hunt", target="#minecraft:skeletons", count=6), "Ossos na estrada", "Bones on the road",
+                  "Vença %1$s esqueletos de qualquer tipo.", "Defeat %1$s skeletons of any kind."),
+    "creepers": (dict(rank="F", type="hunt", target="#minesla:creepers", count=3), "Barulho de pavio", "Hissing fuse",
+                 "Vença %1$s creepers, os comuns ou os da tempestade.", "Defeat %1$s creepers, common or storm ones."),
+    "parcel_shop": (dict(rank="E", type="parcel", place="shop"), "Peça de reposição", "Spare part",
+                    "Leve uma peça a um lojista desta cidade. A direção está no diário.", "Take a part to a shopkeeper in this city. The quest log shows the way."),
+    "letter_town": (dict(rank="E", type="parcel", place="town", coins=160), "Correio molhado", "Wet mail",
+                    "Leve uma carta seca, se der, à guilda de %2$s.", "Take a letter, dry if possible, to the guild of %2$s."),
+    "juice": (dict(rank="E", type="deliver", target=MOD + "fruit_juice", count=4), "Sede na fundição", "Thirst at the foundry",
+              "Prepare e entregue %1$s Sucos de Frutas.", "Make and turn in %1$s Fruit Juices."),
+    "cheese": (dict(rank="E", type="deliver", target=MOD + "silver_cheese", count=6), "Queijo da feira", "Cheese for the fair",
+               "Prepare e entregue %1$s Queijos Prateados.", "Make and turn in %1$s Silver Cheeses."),
+    "boars": (dict(rank="E", type="hunt", target=BOAR, count=4), "Plantação pisoteada", "Trampled crops", "Vença %1$s Javalis Elétricos.", "Defeat %1$s Electric Boars."),
+    "rescue": (dict(rank="D", type="rescue", foes=((SKELETON, 2), (CREEPER, 1))), "Perdido na tempestade", "Lost in the storm",
+               "Alguém foi ver os raios perto de %2$s e não voltou. Ache a pessoa e tire as criaturas de perto.", "Someone went to watch the lightning near %2$s and never came back. Find them and clear the creatures around."),
+    "camp": (dict(rank="D", type="camp", foes=((BANDIT, 5),)), "Ladrões de cobre", "Copper thieves",
+             "Um bando arranca telhados perto de %2$s. Vença os %1$s.", "A gang is stripping roofs near %2$s. Defeat all %1$s."),
+    "falcons": (dict(rank="D", type="hunt", target=FALCON, count=3), "Sombras no céu", "Shadows in the sky", "Vença %1$s Falcões da Tempestade.", "Defeat %1$s Storm Falcons."),
+    "redstone": (dict(rank="D", type="deliver", target=MC + "redstone", count=48), "Invento novo", "A new invention",
+                 "Um inventor pede %1$s de redstone. Não perguntamos para quê.", "An inventor needs %1$s redstone. We did not ask why."),
+    "treasure": (dict(rank="C", type="treasure"), "Cofre do antigo relojoeiro", "The old clockmaker's safe",
+                 "Um X vermelho no chão, perto de %2$s. Cave e abra o que estiver embaixo.", "A red X on the ground near %2$s. Dig and open what lies below."),
+    "dungeon": (dict(rank="C", type="hunt", target="#minesla:overworld_bosses", count=1, coins=400, points=90), "Trovão embaixo da terra", "Thunder below ground",
+                "Vença o boss de uma dungeon do mundo normal: a Cripta Esquecida ou a Torre Arcana.", "Defeat the boss of an Overworld dungeon: the Forgotten Crypt or the Arcane Tower."),
+    "golem": (dict(rank="C", type="hunt", target=GOLEM, count=1), "Máquina sem dono", "A machine without a master",
+              "Vença um Golem de Cobre Partido. São raros: procure na Mata de Cobre e nos Campos do Trovão.", "Defeat a Broken Copper Golem. They are rare: try the Copper Woods and the Thunder Fields."),
+    "stronghold": (dict(rank="C", type="camp", foes=((BANDIT, 10),)), "O bando da ventania", "The gale gang",
+                   "O maior bando do leste está perto de %2$s. São %1$s.", "The biggest gang of the east is near %2$s. There are %1$s."),
+    "golems": (dict(rank="B", type="hunt", target=GOLEM, count=2), "Sucata perigosa", "Dangerous scrap", "Vença %1$s Golens de Cobre Partidos.", "Defeat %1$s Broken Copper Golems."),
+    "fast_boss": (dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="fast", minutes=5, points=130, coins=550), "Rápido como um raio", "Quick as lightning",
+                  "Vença qualquer boss em menos de 5 minutos, contados desde que ele aparece.", "Defeat any boss in under 5 minutes, counted from when it appears."),
+    "nest": (dict(rank="B", type="camp", foes=((GOLEM, 1), (SKELETON, 5), (CREEPER, 3))), "Olho da tempestade", "Eye of the storm",
+             "Um golem e o bando dele tomaram um campo perto de %2$s. Vença os %1$s.", "A golem and its band took over a field near %2$s. Defeat all %1$s."),
+    "trial_e": (dict(rank="E", type="trial", minutes=5, foes=((SKELETON, 5),)), "Teste do rank E", "Rank E trial",
+                "Sozinho, vença %1$s Esqueletos Relampejantes no ponto marcado, dentro do tempo.", "Alone, defeat %1$s Lightning Skeletons at the marked spot before time runs out."),
+    "trial_d": (dict(rank="D", type="trial", minutes=5, foes=((BANDIT, 6),)), "Teste do rank D", "Rank D trial",
+                "Sozinho, limpe um bando de %1$s bandidos dentro do tempo.", "Alone, clear a gang of %1$s bandits before time runs out."),
+    "trial_c": (dict(rank="C", type="trial", minutes=6, foes=((GOLEM, 1), (BOAR, 3))), "Teste do rank C", "Rank C trial",
+                "Sozinho, vença um Golem de Cobre Partido e os javalis em volta dele dentro do tempo.", "Alone, defeat a Broken Copper Golem and the boars around it before time runs out."),
+    "trial_b": (dict(rank="B", type="trial", minutes=8, foes=((GOLEM, 2), (FALCON, 3))), "Teste do rank B", "Rank B trial",
+                "Sozinho, vença dois Golens de Cobre Partidos e três falcões dentro do tempo.", "Alone, defeat two Broken Copper Golems and three falcons before time runs out."),
+}
+
+TALK = {
+    "any": [("Contou os segundos entre o raio e o trovão? Se der um, abaixe.", "Did you count the seconds between flash and thunder? If it's one, duck."),
+            ("Aqui guarda-chuva é roupa.", "Here, an umbrella counts as clothing."),
+            ("Todo telhado tem para-raios. Todo. Aprendemos.", "Every roof has a lightning rod. Every one. We learned."),
+            ("Cobre novo brilha, cobre velho fica verde. Prefiro o verde.", "New copper shines, old copper turns green. I like the green."),
+            ("Meu primo doma Cavalos dos Ventos. Já caiu de todos.", "My cousin tames Wind Horses. Fell off every one."),
+            ("Procure a guilda. Quem corre rápido sempre tem serviço.", "Try the guild. Fast legs always find work."),
+            ("Parou de chover! Ah, não. Era só a marquise.", "The rain stopped! Oh, no. It was just the awning."),
+            ("O relógio da capital atrasa um minuto a cada raio.", "The capital's clock loses a minute with every bolt.")],
+    "night": [("De noite os raios são mais bonitos. De longe.", "Lightning is prettier at night. From afar."), ("As lojas abrem ao amanhecer, com chuva ou com chuva.", "Shops open at dawn, rain or rain."),
+              ("Ouviu isso? Era trovão. Eu acho.", "Did you hear that? Thunder. I think."), ("Vou dormir antes que a goteira me ache.", "Off to bed before the drip finds me.")],
+    "guard": [("Rápido e quieto. É assim que a gente anda.", "Quick and quiet. That's how we walk."), ("Lança comprida, conversa curta.", "Long spear, short talk."),
+              ("Quem corre dentro do mercado paga multa.", "Running inside the market gets you fined."), ("Meu capacete já levou dois raios. Funciona.", "My helmet took two bolts. It works.")],
+    "smith": [("Cobre é mole, mas tem bom coração.", "Copper is soft, but good at heart."), ("A Agulha da Tempestade é fina porque raio não gosta de peso.", "The Stormneedle is thin because lightning hates weight."),
+              ("Deixe a peça na chuva. Ela conta quando está pronta.", "Leave the piece in the rain. It tells you when it's done."), ("Faísca aqui não apaga nem com reza.", "Sparks here won't die, not even with prayers.")],
+    "farmer": [("Regar? Nunca reguei nada na vida.", "Watering? Never watered a thing in my life."), ("Carneiro Elétrico se tosquia de luva grossa.", "You shear a Shock Ram with thick gloves."),
+               ("O vento leva a semente para a horta do vizinho. Ele agradece.", "The wind carries my seeds to the neighbor's garden. They're grateful."), ("Moinho girando, barriga cheia.", "Mill turning, belly full.")],
+    "miner": [("Cobrália é um buraco. Um buraco lindo.", "Copperton is a hole. A lovely hole."), ("Água na mina de novo. Balde é ferramenta.", "Water in the mine again. A bucket is a tool."),
+              ("O golem velho ainda bate na pedra. Sozinho.", "The old golem still strikes the rock. Alone."), ("Lagarto de Cobre por perto é sinal de veio bom.", "A Copper Lizard nearby means a good vein.")],
+    "mage": [("O raio já sabe aonde vai. Eu só confirmo.", "Lightning already knows where to go. I just confirm it."), ("Não encoste na torre. Nem na porta. Nem em mim.", "Don't touch the tower. Or the door. Or me."),
+             ("Meu cabelo é assim por escolha.", "My hair is like this by choice."), ("A escola do Raio só reprova uma vez.", "The Lightning school only fails you once.")],
+    "hunter": [("Falcão mergulha depois do terceiro círculo. Conte.", "A falcon dives after the third circle. Count."), ("Javali em linha reta? Vá para o lado e deixe a parede trabalhar.", "Boar in a straight line? Step aside and let the wall do the work."),
+               ("Seco, eu não reconheço este lugar.", "I wouldn't recognize this place dry."), ("Creeper da Tempestade chia por mais tempo. É gentil da parte dele.", "The Storm Creeper hisses longer. Kind of it.")],
+    "noble": [("O rei Bastião governa em pé. Ninguém lembra de vê-lo sentado.", "King Bastião rules standing. No one recalls seeing him seated."), ("Nevária é ótima, para quem gosta de silêncio.", "Nevaria is great, if you like silence."),
+              ("Aposto nos cavalos toda semana. Perco todas.", "I bet on the horses every week. I lose every one."), ("Seda e chuva não combinam. Insisto mesmo assim.", "Silk and rain don't mix. I insist anyway.")],
+}

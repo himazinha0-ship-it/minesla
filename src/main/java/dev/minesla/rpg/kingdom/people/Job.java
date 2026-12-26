@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** As 10 profissões. Os três primeiros têm lugar fixo; os outros passam o dia entre o trabalho, a praça e a casa. */
+/** As 11 profissões. Os quatro primeiros têm lugar fixo; os outros passam o dia entre o trabalho, a praça e a casa. */
 public enum Job {
-    SHOPKEEPER(0), CLERK(0), COACHMAN(0), GUARD(0),
+    SHOPKEEPER(0), CLERK(0), COACHMAN(0), BANKER(0), GUARD(0),
     SMITH(14, Landmark.FORGE, Landmark.WORKSHOP), FARMER(20, Landmark.WINDMILL, Landmark.GARDEN),
     MINER(16, Landmark.MINE, Landmark.WORKSHOP, Landmark.FORGE), MAGE(10, Landmark.MAGE_TOWER, Landmark.UNIVERSITY),
     HUNTER(14, Landmark.LODGE, Landmark.SAWMILL, Landmark.INN), NOBLE(12, Landmark.CASTLE, Landmark.THEATER, Landmark.CATHEDRAL);
@@ -28,7 +28,7 @@ public enum Job {
 
     /** Fica sempre no mesmo lugar e não pode ser ferido, para ninguém travar uma loja ou uma missão. */
     public boolean isFixed() {
-        return this == SHOPKEEPER || this == CLERK || this == COACHMAN;
+        return this == SHOPKEEPER || this == CLERK || this == COACHMAN || this == BANKER;
     }
 
     public Component displayName() {

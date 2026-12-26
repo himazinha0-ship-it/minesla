@@ -2,6 +2,7 @@ package dev.minesla.rpg.kingdom.people;
 
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
+import dev.minesla.rpg.kingdom.city.Landmarks;
 import dev.minesla.rpg.kingdom.city.Lot;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.ArrayList;
@@ -49,6 +50,8 @@ public final class Residents {
             } else if (lot.landmark() == Landmark.GUILD || lot.landmark() == Landmark.GUILD_HQ) {
                 BlockPos behind = lot.at(plan, (lot.width() - 1) / 2, 1, lot.depth() - 5);
                 add(people, site, random, Job.CLERK, front(plan, lot), behind, lot, -1);
+            } else if (lot.landmark() == Landmark.BANK) {
+                add(people, site, random, Job.BANKER, front(plan, lot), lot.at(plan, lot.width() / 2, 1, Landmarks.BANK_KEEPER_B), lot, -1);
             }
         }
         for (CityPlan.Stop stop : plan.stops()) {

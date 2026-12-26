@@ -29,10 +29,11 @@ import org.slf4j.LoggerFactory;
  * @param target  item ou criatura; com {@code #} na frente, uma tag
  * @param place   para onde vai a encomenda: {@code shop}, {@code guild} ou {@code town}
  * @param foes    quem espera no lugar, nas missões que têm um
- * @param minutes tempo dos testes
+ * @param minutes tempo dos testes e da condição {@link Challenge#FAST}
+ * @param rule    condição para a vitória contar, nas caçadas
  */
 public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country, String target, String place, List<Foe> foes, int count,
-        int minutes, Optional<Integer> points, Optional<Integer> coins) {
+        int minutes, Optional<Integer> points, Optional<Integer> coins, Optional<Challenge> rule) {
     public record Foe(ResourceLocation entity, int count) {
         static final Codec<Foe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("entity").forGetter(Foe::entity), Codec.INT.fieldOf("count").forGetter(Foe::count)
@@ -49,7 +50,7 @@ public record QuestDef(GuildRank rank, QuestType type, Optional<Country> country
             Codec.STRING.optionalFieldOf("target", "").forGetter(QuestDef::target), Codec.STRING.optionalFieldOf("place", "").forGetter(QuestDef::place),
             Foe.CODEC.listOf().optionalFieldOf("foes", List.of()).forGetter(QuestDef::foes), Codec.INT.optionalFieldOf("count", 1).forGetter(QuestDef::count),
             Codec.INT.optionalFieldOf("minutes", 0).forGetter(QuestDef::minutes), Codec.INT.optionalFieldOf("points").forGetter(QuestDef::points),
-            Codec.INT.optionalFieldOf("coins").forGetter(QuestDef::coins)
+            Codec.INT.optionalFieldOf("coins").forGetter(QuestDef::coins), Challenge.CODEC.optionalFieldOf("rule").forGetter(QuestDef::rule)
     ).apply(instance, QuestDef::new));
 
     private static Map<String, QuestDef> all = Map.of();

@@ -594,6 +594,27 @@ def atlas():
     return m
 
 
+def crown():
+    """Moeda grossa com uma coroa de três pontas dos dois lados."""
+    m = Model()
+    m.center(8, 8, 8, 11, 7, 2, GOLD).center(8, 8, 8, 7, 11, 2, GOLD).center(8, 8, 8, 9.4, 9.4, 1.8, GOLD)
+    for z in (6.7, 9.3):
+        m.center(8, 6, z, 6, 1.4, 0.5, LEATHER)
+        for x in (5.6, 8, 10.4):
+            m.center(x, 8, z, 1.2, 3.4, 0.5, LEATHER)
+    return m
+
+
+def crown_bag():
+    """Saco de pano amarrado, com moedas aparecendo na boca."""
+    m = Model()
+    m.box((3.4, 0, 3.4), (12.6, 7, 12.6), LEATHER).box((2.6, 1, 4.4), (13.4, 6, 11.6), LEATHER).box((4.4, 1, 2.6), (11.6, 6, 13.4), LEATHER)
+    m.box((5, 7, 5), (11, 9.4, 11), LEATHER).box((4.6, 8.4, 4.6), (11.4, 9.6, 11.4), GOLD).box((4, 9.6, 4), (12, 11.4, 12), LEATHER)
+    m.center(6.6, 11.8, 7, 3.4, 1, 3.4, GOLD).center(9.6, 12, 8.8, 3.4, 1, 3.4, GOLD, ("z", 22.5)).center(7.4, 12.6, 9.6, 3, 1, 3, GOLD)
+    m.center(8, 4, 2.4, 3, 3, 0.6, GOLD)
+    return m
+
+
 BUILDERS = {"sword": sword, "dagger": dagger, "katana": katana, "battle_axe": battle_axe, "hammer": hammer,
             "greatsword": greatsword, "spear": spear, "scythe": scythe, "pickaxe": pickaxe, "axe": axe, "shovel": shovel}
 GRIPS = {"greatsword": -2.0, "hammer": 0, "spear": 0, "scythe": 0, "battle_axe": 0, "katana": 1.5}
@@ -647,6 +668,9 @@ if __name__ == "__main__":
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()
     shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
+    for build in (crown, crown_bag):
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 13, 0.3))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))

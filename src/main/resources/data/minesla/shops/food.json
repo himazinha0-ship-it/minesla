@@ -37,6 +37,48 @@
       "count": 2,
       "price": 16,
       "limit": 12
+    },
+    {
+      "item": "minesla:meat_pie",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:fruit_juice",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:spiced_skewer",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:golden_rice",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:mushroom_soup",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:berry_wine",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
     }
   ],
   "buys": [
@@ -63,6 +105,13 @@
       "count": 8,
       "price": 4,
       "limit": 32
+    },
+    {
+      "item": "minecraft:cooked_salmon",
+      "count": 4,
+      "price": 4,
+      "limit": 24,
+      "country": "solaria"
     }
   ]
 }

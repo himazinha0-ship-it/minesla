@@ -40,7 +40,7 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
     /** O lugar para onde ele quer ir naquela hora, ou {@code null} se é para estar em casa. */
     public BlockPos goal(long time) {
         long clock = Math.floorMod(time, (long) DAY);
-        if (job == Job.CLERK || job == Job.COACHMAN) {
+        if (job == Job.CLERK || job == Job.COACHMAN || job == Job.BANKER) {
             return work;
         }
         if (job == Job.SHOPKEEPER) {

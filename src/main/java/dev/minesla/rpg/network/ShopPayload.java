@@ -18,11 +18,14 @@ public record ShopPayload(int keeper, String name, ShopKind kind, List<Row> sell
             ShopPayload::kind, Row.STREAM_CODEC.apply(ByteBufCodecs.list()), ShopPayload::sells, Row.STREAM_CODEC.apply(ByteBufCodecs.list()),
             ShopPayload::buys, ShopPayload::new);
 
-    /** @param left quantas trocas ainda cabem hoje */
-    public record Row(int index, ItemStack stack, int price, int left) {
+    /**
+     * @param trend quanto o preço está acima ou abaixo do normal, em %
+     * @param left  quantas trocas ainda cabem hoje
+     */
+    public record Row(int index, ItemStack stack, int price, int trend, int left) {
         static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Row::index, ItemStack.STREAM_CODEC, Row::stack, ByteBufCodecs.VAR_INT, Row::price,
-                ByteBufCodecs.VAR_INT, Row::left, Row::new);
+                ByteBufCodecs.VAR_INT, Row::trend, ByteBufCodecs.VAR_INT, Row::left, Row::new);
     }
 
     @Override

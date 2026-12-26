@@ -1,0 +1,10 @@
+{
+  "country": "solaria",
+  "rank": "B",
+  "type": "hunt",
+  "target": "#c:bosses",
+  "count": 1,
+  "rule": "no_spell",
+  "points": 130,
+  "coins": 550
+}

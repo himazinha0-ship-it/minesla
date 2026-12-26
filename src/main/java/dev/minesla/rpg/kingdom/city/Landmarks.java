@@ -13,13 +13,13 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Os prédios únicos: castelo, catedral, universidade, guildas, estação e os que cada cidade tem de só dela. */
-final class Landmarks {
+public final class Landmarks {
     private static final Look R = Look.ROYAL;
 
     private Landmarks() {}
 
     /** Onde o banqueiro fica, a partir da frente do banco. */
-    static final int BANK_KEEPER_B = 12;
+    public static final int BANK_KEEPER_B = 12;
 
     static void build(Canvas c, Lot lot) {
         RandomSource random = c.random();

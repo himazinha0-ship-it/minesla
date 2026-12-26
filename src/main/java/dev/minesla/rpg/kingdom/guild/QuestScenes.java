@@ -162,7 +162,7 @@ public final class QuestScenes {
             bury(level, ground);
             return;
         }
-        if (quest.type() == QuestType.CAMP) {
+        if (quest.type() == QuestType.CAMP && def.foes().stream().anyMatch(foe -> foe.entity().equals(Quest.idOf(ModEntities.BANDIT.get())))) {
             camp(level, ground);
         }
         if (quest.type() == QuestType.RESCUE) {
@@ -300,6 +300,10 @@ public final class QuestScenes {
             for (Quest quest : Journey.get(player).quests()) {
                 QuestDef def = QuestDef.get(quest.id());
                 if (def != null && quest.type() == QuestType.HUNT && !quest.isDone() && def.matches(victim.getType())) {
+                    if (def.rule().isPresent() && !def.rule().get().isMet(player, victim, def.minutes())) {
+                        player.sendSystemMessage(Component.translatable("message.minesla.challenge_failed", quest.title()).withStyle(ChatFormatting.RED));
+                        continue;
+                    }
                     Guild.advance(player, quest, 1);
                 }
             }

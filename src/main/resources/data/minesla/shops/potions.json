@@ -61,6 +61,13 @@
       "count": 4,
       "price": 4,
       "limit": 24
+    },
+    {
+      "item": "minecraft:glow_ink_sac",
+      "count": 2,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
     }
   ]
 }

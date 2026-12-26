@@ -21,6 +21,9 @@ import dev.minesla.rpg.kingdom.people.Job;
 import dev.minesla.rpg.kingdom.people.Lost;
 import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.trade.Bank;
+import dev.minesla.rpg.kingdom.trade.CrownItem;
+import dev.minesla.rpg.kingdom.trade.Market;
 import dev.minesla.rpg.kingdom.trade.Shop;
 import dev.minesla.rpg.kingdom.trade.ShopStock;
 import dev.minesla.rpg.kingdom.world.Country;
@@ -95,7 +98,8 @@ public final class KingdomTests {
             near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
             near(helper, jobs.get(Job.SHOPKEEPER), capital ? 40 : 8, "lojas em " + site.key());
             near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());
-            helper.assertTrue(jobs.size() == Job.values().length, "todas as profissoes em " + site.key() + ": " + jobs);
+            near(helper, jobs.getOrDefault(Job.BANKER, 0L), capital ? 1 : 0, "banco em " + site.key());
+            helper.assertTrue(jobs.size() == Job.values().length - (capital ? 0 : 1), "todas as profissoes em " + site.key() + ": " + jobs);
             near(helper, people.stream().map(Resident::key).distinct().count(), people.size(), "ninguem repetido");
         }
         helper.assertTrue(Arrays.stream(ShopKind.values()).allMatch(kind -> Residents.of(CAPITAL).stream().anyMatch(person -> person.shop() == kind)),
@@ -156,13 +160,15 @@ public final class KingdomTests {
             for (ShopStock.Line sold : stock.sells()) {
                 for (ShopKind other : ShopKind.values()) {
                     for (ShopStock.Line bought : ShopStock.of(other).buys()) {
-                        helper.assertTrue(!sold.item().equals(bought.item())
-                                || (double) bought.price() / bought.count() < (double) sold.price() / sold.count(), "lucro sem fim com " + sold.item());
+                        // Nem comprando onde sobra e revendendo onde falta.
+                        float swing = Market.isStable(sold.item()) ? 0 : Market.SWING;
+                        helper.assertTrue(!sold.item().equals(bought.item()) || (double) Market.at(bought, 1 + swing) / bought.count()
+                                < (double) Market.at(sold, 1 - swing) / sold.count(), "lucro sem fim com " + sold.item());
                     }
                 }
             }
         }
-        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL).count(), 18, "missoes");
+        near(helper, QuestDef.all().values().stream().filter(def -> def.type() != QuestType.TRIAL).count(), 84, "missoes");
         QuestDef.all().forEach((id, def) -> {
             helper.assertTrue(language.has("quest.minesla." + id) && language.has("quest.minesla." + id + ".desc"), "missao sem texto: " + id);
             for (QuestDef.Foe foe : def.foes()) {
@@ -179,11 +185,99 @@ public final class KingdomTests {
         helper.succeed();
     }
 
+    /** Vender muito derruba o preço, comprar muito o levanta, e em alguns dias ele volta. */
+    @GameTest(template = PLATFORM)
+    public static void pricesReact(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Citizen hunter = citizen(helper, keeper(ShopKind.HUNTER));
+        ShopStock stock = ShopStock.of(ShopKind.HUNTER);
+        int index = 0;
+        while (!stock.buys().get(index).item().getPath().equals("bone")) {
+            index++;
+        }
+        ShopStock.Line line = stock.buys().get(index);
+        Market market = Market.of(helper.getLevel());
+        near(helper, market.trend(Country.NEVARIA, line.item()), 0, "preco comeca normal");
+        long day = helper.getLevel().getDayTime() / 24000;
+        for (int today = 0; today < 3; today++) {
+            Journey.change(player, before -> new Journey(before.coins(), 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE));
+            player.getInventory().clearContent();
+            for (int i = 0; i < 6; i++) {
+                player.getInventory().add(new ItemStack(Items.BONE, 64));
+            }
+            Shop.trade(player, hunter, "sell", Integer.toString(index), 64);
+        }
+        near(helper, market.trend(Country.NEVARIA, line.item()), -30, "vender muito derruba o preco");
+        near(helper, market.trend(Country.SOLARIA, line.item()), 0, "so naquele pais");
+        helper.assertTrue(market.price(Country.NEVARIA, line) < line.price(), "o preco nao caiu");
+        market.settle(day + 2);
+        helper.assertTrue(market.trend(Country.NEVARIA, line.item()) > -45, "nao comecou a voltar");
+        market.settle(day + 20);
+        near(helper, market.trend(Country.NEVARIA, line.item()), 0, "o preco nao voltou ao normal");
+        market.settle(day);
+        helper.assertTrue(market.trend(Country.SOLARIA, net.minecraft.resources.ResourceLocation.parse("spruce_log")) > 0, "madeira devia ser cara no deserto");
+        finish(helper, player);
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void bankPaysInterestAndMakesCoins(GameTestHelper helper) {
+        near(helper, new Bank.Account(1000, 3).on(4).balance(), 1010, "1% por dia");
+        near(helper, new Bank.Account(1000, 3).on(5).balance(), 1020, "juros sobre juros, arredondados para baixo");
+        near(helper, new Bank.Account(50_000, 0).on(10).balance(), 51_000, "no maximo 100 por dia");
+        near(helper, new Bank.Account(1000, 9).on(4).balance(), 1000, "o tempo voltar nao da nem tira");
+        ServerPlayer player = player(helper);
+        Citizen banker = citizen(helper, first(CAPITAL, Job.BANKER));
+        Journey.change(player, before -> before.withCoins(500));
+        Bank.act(player, banker, "deposit", 300);
+        near(helper, Journey.get(player).coins(), 200, "carteira depois de guardar");
+        near(helper, Journey.get(player).bank().balance(), 300, "conta depois de guardar");
+        Bank.act(player, banker, "withdraw", Integer.MAX_VALUE);
+        near(helper, Journey.get(player).coins(), 500, "retirar tudo");
+        Bank.act(player, banker, "coins", 250);
+        near(helper, Journey.get(player).coins(), 250, "carteira depois das moedas");
+        Item crown = dev.minesla.rpg.registry.ModItems.CROWN.get();
+        Item bag = dev.minesla.rpg.registry.ModItems.CROWN_BAG.get();
+        near(helper, amount(player, crown) + 100 * amount(player, bag), 250, "moedas");
+        for (int slot = 0; slot < 9; slot++) {
+            player.getInventory().selected = slot;
+            if (player.getMainHandItem().getItem() instanceof CrownItem coin) {
+                coin.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+        }
+        near(helper, Journey.get(player).coins(), 500, "moedas de volta na carteira");
+        near(helper, amount(player, crown) + amount(player, bag), 0, "moedas gastas");
+        Bank.act(player, banker, "deposit", -50);
+        Bank.act(player, banker, "roubar", 50);
+        near(helper, Journey.get(player).coins(), 500, "pedidos invalidos");
+        finish(helper, player);
+    }
+
+    /** Um boss vencido com poção não conta para a missão que pede para não beber. */
+    @GameTest(template = PLATFORM, batch = "reinos_regra")
+    public static void challengesAreChecked(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Quest quest = here(helper, "sober_boss");
+        Journey.change(player, before -> before.with(quest));
+        var king = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.get(dev.minesla.rpg.Minesla.id("tomb_king")).create(helper.getLevel());
+        king.tickCount = 200;
+        new ItemStack(Items.POTION).finishUsingItem(helper.getLevel(), player);
+        net.neoforged.neoforge.event.EventHooks.onItemUseFinish(player, new ItemStack(Items.POTION), 0, ItemStack.EMPTY);
+        var event = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(king, player.damageSources().playerAttack(player));
+        dev.minesla.rpg.kingdom.guild.QuestScenes.onDeath(event);
+        near(helper, Journey.get(player).quests().getFirst().progress(), 0, "contou mesmo com pocao");
+        helper.runAfterDelay(10, () -> {
+            king.tickCount = 5;
+            dev.minesla.rpg.kingdom.guild.QuestScenes.onDeath(event);
+            near(helper, Journey.get(player).quests().getFirst().progress(), 1, "nao contou a luta limpa");
+            finish(helper, player);
+        });
+    }
+
     @GameTest(template = PLATFORM)
     public static void shopsRespectMoneyAndLimits(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Citizen keeper = citizen(helper, keeper(ShopKind.FOOD));
-        ShopStock stock = ShopStock.of(ShopKind.FOOD);
+        Citizen keeper = citizen(helper, keeper(ShopKind.JEWELS));
+        ShopStock stock = ShopStock.of(ShopKind.JEWELS);
         ShopStock.Line line = stock.sells().getFirst();
         Item item = BuiltInRegistries.ITEM.get(line.item());
         Shop.trade(player, keeper, "buy", "0", 1);

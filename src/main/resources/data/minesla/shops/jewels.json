@@ -55,6 +55,13 @@
       "count": 16,
       "price": 10,
       "limit": 16
+    },
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 8,
+      "price": 8,
+      "limit": 16,
+      "country": "solaria"
     }
   ]
 }

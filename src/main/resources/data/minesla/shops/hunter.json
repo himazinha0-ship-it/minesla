@@ -73,6 +73,20 @@
       "count": 4,
       "price": 6,
       "limit": 24
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 4,
+      "price": 6,
+      "limit": 24,
+      "country": "umbralia"
     }
   ]
 }

@@ -1,5 +1,11 @@
 """Textos dos reinos: (português, inglês). Falas curtas, uma lista por país e profissão."""
 
+import pais_solaria
+import pais_trovalia
+import pais_umbralia
+
+ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia}
+
 TEXT = {
     "country.minesla.nevaria": ("Nevária", "Nevaria"), "country.minesla.trovalia": ("Trovália", "Trovalia"),
     "country.minesla.solaria": ("Solária", "Solaria"), "country.minesla.umbralia": ("Umbrália", "Umbralia"),
@@ -56,7 +62,7 @@ TEXT = {
     "shop.minesla.hunter": ("Caça e peles", "Hunting and furs"), "shop.minesla.jewels": ("Joias e câmbio", "Jewels and exchange"),
     "shop.minesla.travel": ("Artigos de viagem", "Travel goods"),
     "job.minesla.shopkeeper": ("Lojista", "Shopkeeper"), "job.minesla.clerk": ("Mestre da guilda", "Guild master"),
-    "job.minesla.coachman": ("Cocheiro", "Coachman"), "job.minesla.guard": ("Guarda", "Guard"), "job.minesla.smith": ("Ferreiro", "Smith"),
+    "job.minesla.coachman": ("Cocheiro", "Coachman"), "job.minesla.banker": ("Banqueiro", "Banker"), "job.minesla.guard": ("Guarda", "Guard"), "job.minesla.smith": ("Ferreiro", "Smith"),
     "job.minesla.farmer": ("Fazendeiro", "Farmer"), "job.minesla.miner": ("Mineiro", "Miner"), "job.minesla.mage": ("Mago", "Mage"),
     "job.minesla.hunter": ("Caçador", "Hunter"), "job.minesla.noble": ("Nobre", "Noble"),
     # Paradas da carruagem: 0 é a estação; 1 a 4 seguem as direções do jogo (sul, oeste, norte, leste); 5 é a praça.
@@ -66,6 +72,17 @@ TEXT = {
     "gui.minesla.served_by": ("Quem atende: %s", "Served by %s"), "gui.minesla.buy": ("Comprar", "Buy"), "gui.minesla.sell": ("Vender", "Sell"),
     "gui.minesla.left_today": ("Restam hoje: %s", "Left today: %s"), "gui.minesla.nothing": ("Nada por aqui hoje.", "Nothing here today."),
     "gui.minesla.shop_hint": ("Clique para trocar um. Com Shift, tudo o que der.", "Click to trade one. Hold Shift for as many as possible."),
+    "gui.minesla.bank": ("Banco dos Reinos", "Bank of the Kingdoms"), "gui.minesla.bank.wallet": ("Na carteira", "In your purse"),
+    "gui.minesla.bank.account": ("Na conta", "In your account"), "gui.minesla.bank.interest": ("Juros do próximo dia", "Interest for the next day"),
+    "gui.minesla.bank.amount": ("Quanto?", "How much?"), "gui.minesla.bank.all": ("Tudo", "All"), "gui.minesla.bank.deposit": ("Guardar", "Deposit"),
+    "gui.minesla.bank.withdraw": ("Retirar", "Withdraw"), "gui.minesla.bank.coins": ("Moedas", "Coins"),
+    "gui.minesla.bank.rule": ("Rende 1%% por dia, até %s Coroas.", "Earns 1%% a day, up to %s Crowns."),
+    "gui.minesla.bank.hint": ("Moedas servem para dar ou guardar em baús.", "Coins can be given away or kept in chests."),
+    "message.minesla.bank.deposit": ("Você guardou %s Coroas.", "You deposited %s Crowns."), "message.minesla.bank.withdraw": ("Você retirou %s Coroas.", "You withdrew %s Crowns."),
+    "message.minesla.bank.coins": ("Você recebeu %s Coroas em moedas.", "You received %s Crowns in coins."),
+    "item.minesla.crown": ("Coroa", "Crown"), "item.minesla.crown_bag": ("Saco de Coroas", "Bag of Crowns"),
+    "item.minesla.crown.desc": ("Vale %s Coroas. Use para pôr na carteira.", "Worth %s Crowns. Use to put them in your purse."),
+    "message.minesla.challenge_failed": ("%s: a condição não foi cumprida. Tente com outro boss.", "%s: the condition wasn't met. Try another boss."),
     "gui.minesla.carriage": ("Viagem de carruagem", "Carriage ride"), "gui.minesla.driver": ("Cocheiro: %s", "Coachman: %s"),
     "gui.minesla.stop": ("%s, %s", "%s, %s"), "gui.minesla.skip_scene": ("Segure %s para pular", "Hold %s to skip"),
     "gui.minesla.guild": ("Guilda dos Aventureiros", "Adventurers' Guild"), "gui.minesla.guild.offers": ("Missões de hoje", "Today's quests"),
@@ -135,6 +152,10 @@ QUEST_TEXT = {
     "dungeon": ("O mal lá embaixo", "The evil below", "Vença o boss de uma dungeon do mundo normal: a Cripta Esquecida ou a Torre Arcana.", "Defeat the boss of an Overworld dungeon: the Forgotten Crypt or the Arcane Tower."),
     "troll": ("Passos de gigante", "Giant footsteps", "Vença %1$s Trolls da Neve. Eles são raros e vivem nos Picos Congelados.", "Defeat %1$s Snow Trolls. They are rare and live in the Frozen Peaks."),
     "stronghold": ("Covil dos ladrões", "Thieves' den", "O maior bando do norte está perto de %2$s. São %1$s.", "The biggest gang of the north is near %2$s. There are %1$s."),
+    "trolls": ("Vales que tremem", "Shaking valleys", "Vença %1$s Trolls da Neve.", "Defeat %1$s Snow Trolls."),
+    "sober_boss": ("Sem muleta", "No crutches", "Vença qualquer boss sem beber nenhuma poção durante a luta.", "Defeat any boss without drinking a single potion during the fight."),
+    "nest": ("O inverno tem dentes", "Winter has teeth", "Um troll, ursos e lobos dividem uma toca perto de %2$s. Vença os %1$s.", "A troll, bears and wolves share a den near %2$s. Defeat all %1$s."),
+    "trial_b": ("Teste do rank B", "Rank B trial", "Sozinho, vença dois Trolls da Neve e dois Ursos das Cavernas dentro do tempo.", "Alone, defeat two Snow Trolls and two Cave Bears before time runs out."),
     "trial_e": ("Teste do rank E", "Rank E trial", "Sozinho, vença %1$s mortos-vivos no ponto marcado, dentro do tempo.", "Alone, defeat %1$s undead at the marked spot before time runs out."),
     "trial_d": ("Teste do rank D", "Rank D trial", "Sozinho, limpe um bando de %1$s bandidos dentro do tempo.", "Alone, clear a gang of %1$s bandits before time runs out."),
     "trial_c": ("Teste do rank C", "Rank C trial", "Sozinho, vença um Troll da Neve e a matilha dele dentro do tempo.", "Alone, defeat a Snow Troll and its pack before time runs out."),
@@ -171,10 +192,11 @@ TALK = {"nevaria": {
 
 def texts():
     text = dict(TEXT)
-    for quest, (pt, en, pt_desc, en_desc) in QUEST_TEXT.items():
+    quests = {**QUEST_TEXT, **{f"{country}_{name}": row[1:] for country, land in ABROAD.items() for name, row in land.QUESTS.items()}}
+    for quest, (pt, en, pt_desc, en_desc) in quests.items():
         text[f"quest.minesla.{quest}"] = (pt, en)
         text[f"quest.minesla.{quest}.desc"] = (pt_desc, en_desc)
-    for country, groups in TALK.items():
+    for country, groups in {**TALK, **{country: land.TALK for country, land in ABROAD.items()}}.items():
         for group, lines in groups.items():
             for index, line in enumerate(lines):
                 text[f"talk.minesla.{country}.{group}.{index}"] = line

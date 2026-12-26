@@ -40,7 +40,8 @@
       "item": "minecraft:spruce_boat",
       "count": 1,
       "price": 10,
-      "limit": 2
+      "limit": 2,
+      "country": "nevaria"
     },
     {
       "item": "minecraft:white_bed",
@@ -53,6 +54,27 @@
       "count": 16,
       "price": 8,
       "limit": 32
+    },
+    {
+      "item": "minecraft:birch_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:acacia_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:dark_oak_boat",
+      "count": 1,
+      "price": 10,
+      "limit": 2,
+      "country": "umbralia"
     }
   ],
   "buys": [

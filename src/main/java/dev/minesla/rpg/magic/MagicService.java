@@ -2,6 +2,7 @@ package dev.minesla.rpg.magic;
 
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatService;
+import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.network.SpellCastPayload;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModComponents;
@@ -37,6 +38,7 @@ public final class MagicService {
         if (!player.getAbilities().instabuild) {
             ManaStatus.spend(player, spell);
         }
+        Challenge.onSpell(player);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SpellCastPayload(player.getId(), spell));
         CombatService.sound(player, switch (spell.school()) {
             case FIRE -> SoundEvents.BLAZE_SHOOT;

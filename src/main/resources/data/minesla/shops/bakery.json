@@ -30,6 +30,27 @@
       "count": 2,
       "price": 9,
       "limit": 16
+    },
+    {
+      "item": "minesla:silver_cheese",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:date_sweet",
+      "count": 1,
+      "price": 5,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:purple_jelly",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
     }
   ],
   "buys": [

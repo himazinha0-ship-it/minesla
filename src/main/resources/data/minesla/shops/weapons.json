@@ -55,6 +55,48 @@
       "count": 1,
       "price": 240,
       "limit": 1
+    },
+    {
+      "item": "minesla:stormneedle",
+      "count": 1,
+      "price": 410,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:lightning_spear",
+      "count": 1,
+      "price": 500,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:solar_scimitar",
+      "count": 1,
+      "price": 420,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:ember_glaive",
+      "count": 1,
+      "price": 540,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:umbral_scythe",
+      "count": 1,
+      "price": 520,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:nightfang",
+      "count": 1,
+      "price": 400,
+      "limit": 1,
+      "country": "umbralia"
     }
   ],
   "buys": [

@@ -1,0 +1,10 @@
+{
+  "country": "umbralia",
+  "rank": "B",
+  "type": "hunt",
+  "target": "#c:bosses",
+  "count": 1,
+  "rule": "no_food",
+  "points": 130,
+  "coins": 550
+}

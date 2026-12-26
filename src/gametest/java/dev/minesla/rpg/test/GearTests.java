@@ -79,7 +79,7 @@ public final class GearTests {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof KingdomWeaponItem) && !(item instanceof KingdomArmorItem)
-                    && !(item instanceof BossWeaponItem) && !name.equals("archmage_eye")) {
+                    && !(item instanceof BossWeaponItem) && !name.equals("archmage_eye") && !name.startsWith("crown")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }
         }

@@ -83,7 +83,12 @@ final class ShopScreen extends Screen {
                 String name = font.plainSubstrByWidth(row.stack().getHoverName().getString(), 84);
                 graphics.drawString(font, name, x + 23, y + 2, can ? Ui.TEXT : Ui.TEXT_DIM);
                 graphics.drawString(font, Component.translatable("gui.minesla.left_today", row.left()), x + 23, y + 11, row.left() > 0 ? Ui.TEXT_DIM : 0xFFE07070);
-                KingdomClient.price(graphics, row.price(), x + columnWidth() - 4, y + 6, can ? Ui.GOLD : Ui.TEXT_DIM);
+                KingdomClient.price(graphics, row.price(), x + columnWidth() - 4, y + (row.trend() == 0 ? 6 : 2), can ? Ui.GOLD : Ui.TEXT_DIM);
+                if (row.trend() != 0) {
+                    // Verde é bom para o jogador: barato na compra, caro na venda.
+                    Component trend = Component.literal((row.trend() > 0 ? "▲" : "▼") + Math.abs(row.trend()) + "%");
+                    graphics.drawString(font, trend, x + columnWidth() - 4 - font.width(trend), y + 11, row.trend() > 0 == (side == 1) ? 0xFF7ED07E : 0xFFE07070);
+                }
                 if (over && mouseX < x + 21) {
                     tip = row.stack();
                 }

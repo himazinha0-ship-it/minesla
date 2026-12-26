@@ -18,6 +18,7 @@ import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
+import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.magic.School;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
@@ -56,6 +57,8 @@ public final class ModItems {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Minesla.MOD_ID);
 
+    public static final DeferredItem<CrownItem> CROWN = ITEMS.registerItem("crown", properties -> new CrownItem(1, properties));
+    public static final DeferredItem<CrownItem> CROWN_BAG = ITEMS.registerItem("crown_bag", properties -> new CrownItem(100, properties));
     public static final DeferredItem<OblivionOrbItem> OBLIVION_ORB = ITEMS.registerItem("oblivion_orb",
             OblivionOrbItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 
@@ -213,6 +216,7 @@ public final class ModItems {
                 case BackpackItem backpack -> UTILITY;
                 case TravelerAtlasItem atlas -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
+                case CrownItem crown -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };

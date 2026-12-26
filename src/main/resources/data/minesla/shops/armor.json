@@ -51,6 +51,90 @@
       "count": 1,
       "price": 45,
       "limit": 2
+    },
+    {
+      "item": "minesla:trovalia_guard_helmet",
+      "count": 1,
+      "price": 230,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_chestplate",
+      "count": 1,
+      "price": 380,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_leggings",
+      "count": 1,
+      "price": 330,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_boots",
+      "count": 1,
+      "price": 210,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:solaria_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_chestplate",
+      "count": 1,
+      "price": 390,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_leggings",
+      "count": 1,
+      "price": 340,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:umbralia_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_chestplate",
+      "count": 1,
+      "price": 390,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_leggings",
+      "count": 1,
+      "price": 330,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "umbralia"
     }
   ],
   "buys": [

@@ -26,6 +26,7 @@ public final class ModNetwork {
                 .playToClient(SpeechPayload.TYPE, SpeechPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onSpeech(payload))
                 .playToClient(GuildPayload.TYPE, GuildPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onGuild(payload))
                 .playToClient(ShopPayload.TYPE, ShopPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onShop(payload))
+                .playToClient(BankPayload.TYPE, BankPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onBank(payload))
                 .playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDestinations(payload))
                 .playToClient(RidePayload.TYPE, RidePayload.STREAM_CODEC, (payload, context) -> RideScene.onStep(payload))
                 .playToClient(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,

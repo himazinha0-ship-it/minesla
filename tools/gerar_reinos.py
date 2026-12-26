@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Gera os biomas, as árvores, as lojas, as missões e as tags dos reinos. Uso: python3 tools/gerar_reinos.py"""
 from gerar_dados import ASSETS, DATA, MOD, write
+import pais_solaria
+import pais_trovalia
+import pais_umbralia
 from textos_reinos import texts
 
 import importlib
@@ -234,30 +237,26 @@ SHOPS = {
                [("wheat", 8, 5, 32), ("egg", 8, 4, 16), ("sugar", 8, 4, 16), ("honey_bottle", 1, 4, 16)]),
     "potions": ([("glass_bottle", 4, 5, 16), ("experience_bottle", 1, 15, 16), ("golden_apple", 1, 90, 3), ("milk_bucket", 1, 20, 4), ("fermented_spider_eye", 1, 10, 8)],
                 [("nether_wart", 8, 10, 16), ("blaze_powder", 2, 8, 16), ("glowstone_dust", 8, 8, 16), ("ghast_tear", 1, 25, 8), ("spider_eye", 4, 4, 24)]),
-    "magic": ([(MOD + "mana_crystal", 1, 20, 8), (MOD + "arcane_core", 1, 350, 1), (MOD + "apprentice_ice_staff", 1, 180, 1), ("book", 2, 8, 16), ("lapis_lazuli", 8, 14, 16),
+    "magic": ([(MOD + "mana_crystal", 1, 20, 8), (MOD + "arcane_core", 1, 350, 1), (MOD + "apprentice_ice_staff", 1, 180, 1, "nevaria"), ("book", 2, 8, 16), ("lapis_lazuli", 8, 14, 16),
                ("ender_pearl", 1, 20, 8)],
               [(MOD + "mana_crystal", 1, 8, 32), ("amethyst_shard", 4, 6, 24), ("ender_pearl", 1, 8, 16), ("lapis_lazuli", 8, 6, 24)]),
-    "building": ([("stone_bricks", 32, 10, 32), ("calcite", 16, 10, 32), ("polished_diorite", 16, 8, 32), ("glass", 16, 10, 32), ("dark_prismarine", 16, 24, 16), ("lantern", 4, 10, 16),
-                  ("white_terracotta", 16, 12, 16)],
+    "building": ([("stone_bricks", 32, 10, 32), ("calcite", 16, 10, 32, "nevaria"), ("polished_diorite", 16, 8, 32, "nevaria"), ("glass", 16, 10, 32), ("dark_prismarine", 16, 24, 16, "nevaria"), ("lantern", 4, 10, 16),
+                  ("white_terracotta", 16, 12, 16, "nevaria")],
                  [("spruce_log", 16, 8, 32), ("cobblestone", 64, 5, 16), ("clay_ball", 16, 6, 16), ("sand", 32, 5, 16)]),
-    "farm": ([("wheat_seeds", 8, 4, 16), ("sweet_berries", 8, 5, 16), ("bone_meal", 8, 6, 24), ("spruce_sapling", 2, 4, 16), ("beehive", 1, 30, 2), ("lead", 1, 10, 4), ("hay_block", 4, 14, 8)],
+    "farm": ([("wheat_seeds", 8, 4, 16), ("sweet_berries", 8, 5, 16), ("bone_meal", 8, 6, 24), ("spruce_sapling", 2, 4, 16, "nevaria"), ("beehive", 1, 30, 2), ("lead", 1, 10, 4), ("hay_block", 4, 14, 8)],
              [("wheat", 8, 5, 32), ("potato", 8, 4, 32), ("beetroot", 8, 4, 32), ("sweet_berries", 16, 5, 24)]),
     "hunter": ([("leather", 4, 12, 16), ("arrow", 16, 14, 16), ("bow", 1, 40, 2), ("spyglass", 1, 35, 2), ("leather_boots", 1, 20, 2), ("campfire", 1, 8, 8)],
                [("leather", 4, 5, 32), ("rabbit_hide", 4, 4, 32), ("bone", 8, 5, 24), ("string", 8, 5, 24), ("rotten_flesh", 16, 4, 24), ("gunpowder", 4, 6, 24)]),
     "jewels": ([("emerald", 1, 14, 16), ("gold_ingot", 1, 12, 16), ("diamond", 1, 90, 3), ("amethyst_block", 2, 16, 8), ("name_tag", 1, 40, 2)],
                [("emerald", 1, 10, 32), ("gold_ingot", 1, 6, 32), ("diamond", 1, 40, 8), ("quartz", 16, 10, 16)]),
     "travel": ([(MOD + "traveler_atlas", 1, 60, 1), (MOD + "leather_backpack", 1, 120, 1), ("compass", 1, 20, 2), ("clock", 1, 25, 2), ("saddle", 1, 60, 1), ("lead", 1, 10, 4),
-                ("spruce_boat", 1, 10, 2), ("white_bed", 1, 18, 2), ("torch", 16, 8, 32)],
+                ("spruce_boat", 1, 10, 2, "nevaria"), ("white_bed", 1, 18, 2), ("torch", 16, 8, 32)],
                [("paper", 8, 6, 24), ("leather", 4, 5, 32), ("compass", 1, 8, 8)]),
 }
 
 # Missões de Nevária: rank, tipo e o resto como em QuestDef.
 NEVARIA = "nevaria"
 UNDEAD, SPIDER, WOLF, BEAR, TROLL, BANDIT = MOD + "frozen_zombie", MOD + "ice_spider", MOD + "ice_wolf", MOD + "cave_bear", MOD + "snow_troll", MOD + "bandit"
-
-
-def foes(*pairs):
-    return [{"entity": entity, "count": count} for entity, count in pairs]
 
 
 QUESTS = {
@@ -271,29 +270,52 @@ QUESTS = {
     "cook_stew": dict(rank="E", type="deliver", target=MOD + "northern_stew", count=3),
     "cook_bread": dict(rank="E", type="deliver", target=MOD + "honey_bread", count=6),
     "wolves": dict(rank="E", type="hunt", target=WOLF, count=6),
-    "rescue": dict(rank="D", type="rescue", foes=foes((UNDEAD, 2), (WOLF, 2))),
-    "camp": dict(rank="D", type="camp", foes=foes((BANDIT, 5))),
+    "rescue": dict(rank="D", type="rescue", foes=((UNDEAD, 2), (WOLF, 2))),
+    "camp": dict(rank="D", type="camp", foes=((BANDIT, 5),)),
     "bears": dict(rank="D", type="hunt", target=BEAR, count=3),
     "mithril": dict(rank="D", type="deliver", target=MOD + "mithril_ingot", count=12),
     "treasure": dict(rank="C", type="treasure"),
     "dungeon": dict(rank="C", type="hunt", target="#minesla:overworld_bosses", count=1, coins=400, points=90),
     "troll": dict(rank="C", type="hunt", target=TROLL, count=1),
-    "stronghold": dict(rank="C", type="camp", foes=foes((BANDIT, 10))),
-    "trial_e": dict(rank="E", type="trial", minutes=5, foes=foes((UNDEAD, 6))),
-    "trial_d": dict(rank="D", type="trial", minutes=5, foes=foes((BANDIT, 6))),
-    "trial_c": dict(rank="C", type="trial", minutes=6, foes=foes((TROLL, 1), (WOLF, 3))),
+    "stronghold": dict(rank="C", type="camp", foes=((BANDIT, 10),)),
+    "trolls": dict(rank="B", type="hunt", target=TROLL, count=2),
+    "sober_boss": dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="no_potion", points=130, coins=550),
+    "nest": dict(rank="B", type="camp", foes=((TROLL, 1), (BEAR, 2), (WOLF, 5))),
+    "trial_e": dict(rank="E", type="trial", minutes=5, foes=((UNDEAD, 6),)),
+    "trial_d": dict(rank="D", type="trial", minutes=5, foes=((BANDIT, 6),)),
+    "trial_c": dict(rank="C", type="trial", minutes=6, foes=((TROLL, 1), (WOLF, 3))),
+    "trial_b": dict(rank="B", type="trial", minutes=8, foes=((TROLL, 2), (BEAR, 2))),
 }
 
 
-def shops_and_quests():
-    def lines(rows):
+# O que falta (acima de 0) e o que sobra em Nevária, em %. Os outros países trazem a própria tabela.
+NEVARIA_PRICES = {"spruce_log": -25, "leather": -15, "salmon": -20, "cooked_salmon": -20, MOD + "mithril_ingot": -15, "wheat": 20, "bread": 15, "sand": 25, "sugar": 25, "carrot": 15,
+                  "coal": 15, "torch": 10, "melon_slice": 30, "blaze_powder": 25, "nether_wart": 10, "copper_ingot": 10}
+# Câmbio: nunca muda de preço.
+STABLE = ("emerald", "gold_ingot", "gold_block", "diamond")
+ABROAD = {"trovalia": pais_trovalia, "solaria": pais_solaria, "umbralia": pais_umbralia}
+
+
+def shops():
+    def lines(kind, rows, side):
+        rows = [*rows, *((*row, country) for country, land in ABROAD.items() for row in getattr(land, side).get(kind, ()))]
         return [{"item": named(item), "count": count, "price": price, "limit": limit, **({"country": rest[0]} if rest else {})}
-                for item, count, price, limit, *rest in rows if limit]
+                for item, count, price, limit, *rest in rows]
     for kind, (sells, buys) in SHOPS.items():
-        write({"sells": lines(sells), "buys": lines(buys)}, f"minesla/shops/{kind}.json")
-    for name, quest in QUESTS.items():
-        write({"country": NEVARIA, **quest}, f"minesla/guild_quests/{name}.json")
+        write({"sells": lines(kind, sells, "SELLS"), "buys": lines(kind, buys, "BUYS")}, f"minesla/shops/{kind}.json")
+    local = {NEVARIA: NEVARIA_PRICES, **{country: land.LOCAL for country, land in ABROAD.items()}}
+    write({"stable": [named(item) for item in STABLE], "local": {country: {named(item): percent for item, percent in prices.items()} for country, prices in local.items()}},
+          "minesla/market/prices.json")
+
+
+def quests():
+    every = {name: (NEVARIA, quest) for name, quest in QUESTS.items()}
+    every.update({f"{country}_{name}": (country, row[0]) for country, land in ABROAD.items() for name, row in land.QUESTS.items()})
+    for name, (country, quest) in every.items():
+        foes = {"foes": [{"entity": entity, "count": count} for entity, count in quest["foes"]]} if "foes" in quest else {}
+        write({"country": country, **quest, **foes}, f"minesla/guild_quests/{name}.json")
     write({"values": [MC + "spider", MC + "cave_spider", SPIDER, MOD + "dune_spider", MOD + "shadow_spider"]}, "minesla/tags/entity_type/spiders.json")
+    write({"values": [MC + "creeper", MOD + "storm_creeper"]}, "minesla/tags/entity_type/creepers.json")
     write({"values": [MOD + "tomb_king", MOD + "corrupted_archmage"]}, "minesla/tags/entity_type/overworld_bosses.json")
 
 
@@ -306,7 +328,8 @@ def lang():
 
 
 if __name__ == "__main__":
-    shops_and_quests()
+    shops()
+    quests()
     lang()
     biomes()
     trees()

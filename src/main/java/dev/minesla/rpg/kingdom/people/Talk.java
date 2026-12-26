@@ -4,6 +4,7 @@ import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.guild.Guild;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.kingdom.trade.Bank;
 import dev.minesla.rpg.kingdom.trade.Shop;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.network.GuildPayload;
@@ -35,6 +36,7 @@ public final class Talk {
             case SHOPKEEPER -> Shop.open(player, citizen);
             case CLERK -> openGuild(player, citizen);
             case COACHMAN -> Travel.open(player, citizen);
+            case BANKER -> Bank.open(player, citizen);
             default -> SpeechPayload.say(citizen, line(player, person));
         }
     }
@@ -81,6 +83,7 @@ public final class Talk {
                 }
                 openGuild(player, citizen);
             }
+            case BANKER -> Bank.act(player, citizen, action, amount);
             case SHOPKEEPER -> Shop.trade(player, citizen, action, detail, amount);
             case COACHMAN -> {
                 if (action.equals("ride")) {

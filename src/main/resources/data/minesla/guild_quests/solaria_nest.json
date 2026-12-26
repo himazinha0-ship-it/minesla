@@ -1,0 +1,19 @@
+{
+  "country": "solaria",
+  "rank": "B",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 5
+    },
+    {
+      "entity": "minesla:ember_scorpion",
+      "count": 3
+    }
+  ]
+}

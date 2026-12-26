@@ -6,6 +6,7 @@ import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.trade.Market;
 import dev.minesla.rpg.kingdom.trade.ShopStock;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
@@ -56,6 +57,7 @@ public final class KingdomEvents {
     public static void onReload(AddReloadListenerEvent event) {
         event.addListener(new QuestDef.Loader());
         event.addListener(new ShopStock.Loader());
+        event.addListener(new Market.Loader());
     }
 
     @SubscribeEvent
