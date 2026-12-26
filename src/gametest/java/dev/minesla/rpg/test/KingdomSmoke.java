@@ -937,11 +937,11 @@ final class KingdomSmoke {
         inside("guilda-quadro", Landmark.GUILD_HQ, null, 17, 3, 11, 22, 1, 3);
         inside("guilda-lareira", Landmark.GUILD_HQ, null, 16, 3.2, 9, 3, 1, 17);
         inside("guilda-menor", Landmark.GUILD, null, 9, 3.2, 4, 12, 1, 14);
-        inside("trono", Landmark.CASTLE, null, 55, 8, 60, 55, 4, 90);
+        inside("trono", Landmark.CASTLE, null, 66, 6, 62, 66, 4, 92);
         inside("banco", Landmark.BANK, null, 11, 4, 5.5, 14, 1, 16);
         inside("catedral", Landmark.CATHEDRAL, null, 22, 7, 11, 22, 1, 30);
         inside("mercado", Landmark.MARKET_HALL, null, 11, 4, 12, 19, 2, 21);
-        inside("universidade", Landmark.UNIVERSITY, null, 0, 0, 0, 0, 0, 0);
+        inside("fachada-taverna", Landmark.INN, null, 12, 7, -11, 21, 3, 3);
         inside("loja-frente", null, ShopKind.FOOD, 3, 5.5, -8, 6, 2, 2);
         inside("loja-dentro", null, ShopKind.ARMOR, 3, 3.2, 2.4, 8, 1, 6);
         inside("padaria", null, ShopKind.BAKERY, 9, 5.5, -7, 6, 2, 2);

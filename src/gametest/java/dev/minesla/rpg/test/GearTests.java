@@ -9,6 +9,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
+import dev.minesla.rpg.decor.Drink;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.KingdomArmorItem;
@@ -82,11 +83,15 @@ public final class GearTests {
         Set<Item> made = new HashSet<>();
         helper.getLevel().getRecipeManager().getRecipes().forEach(recipe ->
                 made.add(recipe.value().getResultItem(helper.getLevel().registryAccess()).getItem()));
+        // As bebidas de barril não têm receita: saem do ingrediente que vai nele.
+        for (Item brew : List.of(Items.WHEAT, Items.HONEY_BOTTLE, Items.APPLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES)) {
+            made.add(Drink.brewedFrom(new ItemStack(brew)).item());
+        }
         for (Item item : ours()) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof KingdomWeaponItem) && !(item instanceof KingdomArmorItem)
-                    && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown") && !name.equals("seal_breaker")) {
+                    && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown") && !name.equals("seal_breaker") && !name.endsWith("_chest") && !name.startsWith("trophy_")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }
         }

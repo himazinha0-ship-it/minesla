@@ -586,6 +586,39 @@ L L L
 
 Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Se for destruída, solta os itens. A Mochila do Vazio não queima.
 
+## Móveis, enfeites e bebidas
+
+São mais de 280 blocos, em duas abas do criativo: **móveis dos reinos** e **enfeites e bebidas**. As receitas aparecem no livro de receitas conforme você pega os materiais. A loja de construção de cada reino vende os móveis de lá, e a de comida vende bebidas, canecas, taças, pratos e barris.
+
+Cada um dos seis reinos tem o seu estilo das mesmas 27 peças: cadeira, banqueta, banco, poltrona, trono, mesa, balcão, portinhola, estante, armário, cômoda, cama de casal, cortina, tapete longo, estandarte, vitral, lanterna de parede, lustre, candelabro, poste de luz, lareira, estátua, armadura de enfeite, biombo, floreira, vaso e cerca.
+
+| Peça | Como usar |
+| --- | --- |
+| Cadeira, banqueta, banco, poltrona, trono | Botão direito senta, agachar levanta |
+| Mesa, balcão, tapete, cortina | Juntam-se com os vizinhos do mesmo tipo; o balcão faz a curva |
+| Cortina e portinhola | Botão direito abre e fecha; cortinas vizinhas abrem juntas |
+| Estante, armário, cômoda, caixote | Guardam itens |
+| Prato, suporte de armas | Botão direito com o item coloca; de novo, tira |
+| Barraca de feira | Monte com postes, toldos (16 cores, com ponta e canto), balcão de feira e caixas de comida |
+| Alvo de treino | Mostra os pontos da flecha e a distância |
+| Boneco de treino | Mostra o dano do último golpe e o dano por segundo. Shift + botão direito com a mão vazia guarda |
+| Quadro de missões | Dentro de uma guilda, abre as missões sem passar pelo balcão |
+| Troféus | Um para cada um dos 18 bosses, que o soltam em 30% das vezes. Não têm receita |
+
+### Bebidas
+
+O botão direito bebe. **Shift + botão direito** coloca a caneca ou a taça na mesa; clicar nela bebe ali mesmo, e o copo vazio fica para encher de novo.
+
+| Bebida | Copo | O que enche o barril | Efeito |
+| --- | --- | --- | --- |
+| Cerveja | Caneca | Trigo | Tempero (+5% de dano), 3 min |
+| Hidromel | Caneca | Frasco de mel | Regeneração, 10 s |
+| Sidra | Caneca | Maçã | Fôlego (+5% de energia), 3 min |
+| Vinho tinto | Taça | Amoras doces | Lucidez (+5% de mana), 3 min |
+| Vinho branco | Taça | Frutas brilhantes | Velocidade, 1 min |
+
+O barril guarda 8 doses de uma bebida só, e cada ingrediente vale uma dose. Clique nele com o copo vazio para encher. Nas tavernas, cada dose custa 2 Coroas. Várias doses seguidas deixam tonto, e a tela balança por até 1 minuto. O Chá Quente e o Vinho de Amoras são feitos na bancada, também vão para a mesa e não deixam tonto.
+
 ## Dungeons
 
 Há seis dungeons, duas por dimensão. As salas são sorteadas, então duas do mesmo tipo não ficam iguais. Para achar a mais próxima com comandos liberados, use o código da tabela, por exemplo `/locate structure minesla:forgotten_crypt`.
@@ -676,6 +709,8 @@ A maioria das salas que trancam tem um baú, e algumas das de passagem também. 
 | Cajado | Não | 50% |
 | Orbe do Esquecimento | Não | 20% |
 | [Livro com encantamento do mod](#encantamentos) | 15% a 30% | 40% a 90% |
+
+Cada dungeon tem o seu próprio baú, que se abre de um jeito diferente: o sarcófago da cripta arrasta a tampa, o casulo da Tecelã se rasga, a bocarra goblin mostra os dentes. São 18 ao todo. Nas dungeons das missões, o da sala do boss é maior, brilha na cor do rank e se abre sozinho quando o boss cai. Quebre um baú para levá-lo para casa: ele guarda 27 pilhas, como um baú comum.
 
 O cajado do tesouro é de Aprendiz no Overworld, Adepto no Nether e Mestre no End.
 
@@ -932,6 +967,7 @@ O que só existe lá:
 Cada país tem 700 moradores e 175 guardas, com nome, profissão e rotina: saem de manhã, trabalham, passam pela praça e voltam para casa à noite. As lojas abrem de dia; a guilda, o banco e a carruagem funcionam sempre. Clique com o botão direito para conversar.
 
 - Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
+- As tavernas e guildas têm fregueses sentados às mesas, que mudam ao longo do dia. Eles também conversam.
 - Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
 
 ### Coroas e lojas

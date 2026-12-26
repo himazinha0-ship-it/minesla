@@ -312,7 +312,7 @@ public final class NevariaTests {
             ItemStack left = new ItemStack(item(foods[i])).finishUsingItem(helper.getLevel(), player);
             near(helper, player.getAttributeValue(ModAttributes.RESISTANCE) - before, 0.05 * (i + 1), foods[i]);
             helper.assertTrue(player.getTicksFrozen() == (foods[i].equals("hot_tea") ? 0 : 200), "congelamento com " + foods[i]);
-            helper.assertTrue(foods[i].equals("honey_bread") || left.is(i == 1 ? Items.GLASS_BOTTLE : Items.BOWL), "sobra de " + foods[i] + ": " + left);
+            helper.assertTrue(foods[i].equals("honey_bread") || left.is(i == 1 ? item("wooden_mug") : Items.BOWL), "sobra de " + foods[i] + ": " + left);
         }
         player.removeAllEffects();
         player.addEffect(new MobEffectInstance(ModEffects.WARMTH, 200, 9));

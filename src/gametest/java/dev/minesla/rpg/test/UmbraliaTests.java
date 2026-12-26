@@ -145,7 +145,7 @@ public final class UmbraliaTests {
             ItemStack left = new ItemStack(item(foods[i])).finishUsingItem(helper.getLevel(), player);
             near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) / before - 1, 0.05 * (i + 1), foods[i]);
             helper.assertTrue(player.getActiveEffects().size() == 1 && player.getTicksFrozen() == 100, "outro efeito com " + foods[i]);
-            helper.assertTrue(i == 0 || left.is(i == 1 ? Items.GLASS_BOTTLE : Items.BOWL), "sobra de " + foods[i] + ": " + left);
+            helper.assertTrue(i == 0 || left.is(i == 1 ? item("crystal_goblet") : Items.BOWL), "sobra de " + foods[i] + ": " + left);
         }
         player.addEffect(new MobEffectInstance(ModEffects.LUCIDITY, 200, 9));
         near(helper, player.getAttributeValue(ModAttributes.MAX_MANA) / before, 1.15, "limite");

@@ -33,6 +33,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_reinos.py`: biomas, lojas, missões e textos dos reinos (`textos_reinos.py`). Rode depois de `gerar_dados.py`.
 - `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`, `:corte`, `:gente`, `:estrada`, `:cacadores`)
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
+- `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
+  tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -200,7 +202,14 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30, só em livros. Números em `Enchant`; dados, tags e textos em `tools/encantamentos.py`. `EnchantBooks` é um
   modificador de saque que reconhece a dungeon pelo nome da tabela (`chests/<tema>`, `_treasure`, `entities/<boss>`), então não renomeie essas tabelas. Os 5 únicos são os de
   um nível só, vêm de bosses de missão A e S e cada item aceita um. Nenhum mexe no crítico, e a Resistência Arcana entra no limite de 50%. `-Proteiro=encantamentos` mostra.
-- **Abas do criativo:** sete, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
+- **Blocos decorativos (pedido do Ever em 26/12/2026):** `decor.json`, escrito por `tools/decoracao.py`, é a lista; `DecorBlocks` registra cada linha e o `kind` escolhe a classe.
+  São modelos comuns, sem criatura nem desenhista, por causa do peso nas capitais; só quem mostra um item ou guarda coisas tem `BlockEntity`. Peças grandes têm a propriedade
+  da parte e saem inteiras. `Canvas.decor` põe nas cidades a versão do país e `Canvas.taste` sorteia à parte, para não mudar o resto da cidade.
+- **Bebidas:** `Drink` diz copo, ingrediente e efeito. Shift põe na mesa, sem Shift bebe. `TIPSY` só balança a câmera.
+- **Fregueses** (`Job.PATRON`) entram por último em `Residents`, só sentam em cadeira livre (`Seat.isFree`) e não contam na população. As cadeiras vêm de `Landmarks.chairs`, que precisa bater
+  com o que `Landmarks.tables` constrói.
+- **Baús das dungeons:** `DungeonChestBlock`, um por tema, com GeckoLib. O do boss é o mesmo bloco com `BOSS`, e abre em `openForVictory`. Dungeons já construídas ficam com o baú antigo.
+- **Abas do criativo:** nove, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
 - **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.
 - **Bibliotecas:** Player Animation Library 1.1.7 (MIT), embutida no nosso `.jar`, então o jogador instala um arquivo

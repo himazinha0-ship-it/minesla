@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `missao` (as dungeons das missões; `missao:goblin_den` mostra uma e `missao:fuga:goblin_den`, o desmoronamento e o saque), `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `barras` (corações e vida dos mobs), `dano` (números de dano e texto dos conjuntos), `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `decoracao` (ou `decoracao:reinos`, `:comuns`, `:uso` e `:baus`, os baús das dungeons), `solaria` (ou `solaria:fila`, `:golpes`, `:itens`), `atlas`, `reino` (ou `reino:vida`, `:corte`, `:gente`, `:estrada`, `:cacadores`, `:ruas`, `:missoes`, `:cidades`, `:predios`, `:moveis` (móveis e fregueses nas cidades) e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -41,7 +41,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `magic` | Mana, escolas, magias e cajados | `Spell`, `SpellEffects`, `MagicService` |
 | `entity` | Projéteis, áreas de magia e perigos no chão | `SpellZone`, `Hazard`, `BossShot` |
 | `boss` | Os seis bosses do mundo, os doze das missões e os golpes deles | `BossKind`, `BossMoves`, `QuestBossMoves`, `BossEntity` |
-| `dungeon` | Geração das estruturas, salas trancadas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
+| `dungeon` | Geração das estruturas, salas trancadas, altar, baús e proteção da sala | `DungeonChestBlock`, `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
 | `dungeon.quest` | Dungeons das missões: surgir, desmoronar, fuga e saque guardado | `QuestDungeons`, `QuestDungeon`, `Escape`, `Spoils`, `QuestCrew` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
 | `kingdom` | Progresso do jogador nos reinos, borda e proteção das cidades | `Journey`, `KingdomEvents` |
@@ -59,6 +59,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `kingdom.food` | Comidas dos reinos e os efeitos Aconchego, Fôlego, Tempero e Lucidez | `KingdomFoodItem` |
 | `artifact` | Artefatos: sorteio, níveis, conjuntos e a tela. O crítico fica em `combat.Criticals` | `Artifact`, `Artifacts`, `ArtifactSet`, `SetPowers`, `ArtifactMenu` |
 | `enchant` | Os 30 encantamentos: números, efeitos na luta e na sobrevivência e de onde vêm os livros | `Enchant`, `EnchantCombat`, `EnchantSurvival`, `EnchantBooks` |
+| `decor` | Móveis, enfeites, assentos, bebidas, barril, quadro de missões e boneco de treino | `DecorBlocks`, `DecorSpec`, `DecorBlock`, `Drink`, `Seat` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
@@ -90,6 +91,9 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_icones.py` | Ícones de habilidades e magias |
 | `artefatos.py` | Ícones, modelos e textos dos artefatos |
 | `encantamentos.py` | Dados, tags e textos dos encantamentos |
+| `decoracao.py` | Blocos decorativos: modelos, receitas, saques, textos e `decor.json`, que o jogo lê. Rode depois de `gerar_dados.py` e `gerar_reinos.py` |
+| `moveis.py`, `enfeites.py`, `texturas_decoracao.py`, `moldes.py` | Nada sozinhos: as peças de cada reino, as comuns, as texturas e o motor de `decoracao.py` |
+| `baus.py` | Modelos, animações e saques dos baús das dungeons. Rode depois de `decoracao.py` |
 | `gerar_texturas.py` | Outras texturas |
 | `gerar_moradores.py` (`accessories`) | O tecido, metal, couro e pelo dos acessórios 3D; as peças e quem as usa estão em `Attire.java` |
 | `gerar_animacoes.py` | Animações do jogador |
@@ -148,6 +152,12 @@ O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `
 3. Escreva o efeito em `EnchantCombat` ou `EnchantSurvival` e um teste em `EnchantTests`.
 
 Os livros entram no saque sozinhos: `EnchantBooks` sorteia entre todos.
+
+### Criar um bloco decorativo
+
+1. Desenhe a peça em `tools/moveis.py` (uma por reino) ou `tools/enfeites.py` (comum) e chame `add` em `tools/decoracao.py` com nome, tipo, tamanho e receita.
+2. Rode `python3 tools/decoracao.py`. O bloco e o item são registrados a partir de `decor.json`; só um comportamento novo pede código, em `DecorBlocks`.
+3. Para pôr nas cidades, use `Canvas.decor("chair", ...)`, que escolhe a versão do país.
 
 ### Criar um golpe de boss
 
