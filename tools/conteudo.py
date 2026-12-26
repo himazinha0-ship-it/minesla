@@ -63,6 +63,10 @@ ORES = [
 NEVARIA = Ore("nevaria", "Nevária", "Nevaria", "overworld", True,
               ("#4a5668", "#7a889c", "#aab8c8", "#d6e0ea", "#ffffff"), Material("nevaria_blue", ramp("#10244e", "#1c3c7c", "#2c5cac", "#4c84d4", "#8cb8f4")),
               ("#3a9ae0", "#7cccff", "#c4f0ff", "#ffffff"), ("#0e1e44", "#182f64", "#264688", "#3c64ac", "#648cd0"))
+# Paleta da guarda e das armas de Trovália, no mesmo molde.
+TROVALIA = Ore("trovalia", "Trovália", "Trovalia", "overworld", True,
+               ("#5a2616", "#8e4228", "#c86e44", "#ee9c6a", "#ffd2a8"), Material("trovalia_bronze", ramp("#3c2a14", "#664a22", "#947038", "#c09c58", "#ecd090")),
+               ("#e8b010", "#ffdc3c", "#fff490", "#ffffff"), ("#0a2a30", "#134048", "#1f5e66", "#348088", "#5cacb0"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

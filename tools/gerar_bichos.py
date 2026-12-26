@@ -2,10 +2,11 @@
 """Gera os bichos e monstros dos reinos (modelo, textura e ovo) e as animações dos esqueletos deles.
 
 Uso: python3 tools/gerar_bichos.py. Medidas em pixels (16 = 1 bloco), de frente para -z. Os humanoides usam as
-animações das dungeons. Os ticks de impacto acompanham ``WildAttacks``.
+animações das dungeons. Os ticks de impacto acompanham ``WildAttacks``. Os de Trovália estão em ``bichos_trovalia.py``.
 """
 import math
 
+import bichos_trovalia
 from conteudo import BONE, DARK, ICE, LEATHER
 from gerar_chefes import IVORY, Rig, animation
 from gerar_mobs import BEAST, CROUCH, O, Beast
@@ -254,6 +255,7 @@ def ice_spider():
 
 
 CREATURES = {f.__name__: f for f in (moose, penguin, giant_hare, musk_ox, ice_wolf, cave_bear, snow_troll, frozen_zombie, ice_spider)}
+CREATURES |= bichos_trovalia.CREATURES
 
 
 # Animações
@@ -345,5 +347,5 @@ if __name__ == "__main__":
                 box.rotation = (box.rotation[0], -box.rotation[1])
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")
-    for name, table in (("beast", WILD_BEAST), ("hare", HOP), ("penguin", WADDLE), ("spider", SCUTTLE)):
+    for name, table in (("beast", WILD_BEAST), ("hare", HOP), ("penguin", WADDLE), ("spider", SCUTTLE), *bichos_trovalia.ANIMATIONS.items()):
         save_json({"format_version": "1.8.0", "animations": table}, f"animations/wild_{name}.animation.json")

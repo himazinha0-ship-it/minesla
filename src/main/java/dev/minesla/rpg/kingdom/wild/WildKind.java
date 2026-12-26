@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Os bichos e monstros que vivem nos biomas dos reinos. Um bicho novo é uma linha aqui, os golpes em {@link WildAttacks}, o modelo em
@@ -24,7 +25,20 @@ public enum WildKind {
     CAVE_BEAR(Temper.TERRITORIAL, Body.BEAST, 1.6F, 1.7F, 64, 8, 0.27, Voice.BEAR, 0.75F, 0x42332F, 0xA8927E),
     SNOW_TROLL(Temper.HOSTILE, Body.HUMANOID, 1.8F, 3.2F, 150, 12, 0.23, Voice.TROLL, 0.7F, 0xC4D6E4, 0x4C6A8A),
     FROZEN_ZOMBIE(Temper.HOSTILE, Body.HUMANOID, 0.6F, 1.95F, 28, 4, 0.23, Voice.ZOMBIE, 0.8F, 0x5A8E9E, 0xC0ECFF),
-    ICE_SPIDER(Temper.HOSTILE, Body.SPIDER, 1.4F, 0.9F, 24, 4, 0.3, Voice.SPIDER, 1.2F, 0x1E4058, 0x86CDF0);
+    ICE_SPIDER(Temper.HOSTILE, Body.SPIDER, 1.4F, 0.9F, 24, 4, 0.3, Voice.SPIDER, 1.2F, 0x1E4058, 0x86CDF0),
+
+    // Trovália
+    SHOCK_RAM(Temper.DEFENSIVE, Body.RAM, 1.1F, 1.4F, 20, 5, 0.23, Voice.SHEEP, 0.8F, 0xD8D2C0, 0xF8CC20),
+    SILVER_HERON(Temper.PEACEFUL, Body.HERON, 0.6F, 1.7F, 12, 0, 0.24, Voice.HERON, 0.5F, 0xC4CEDA, 0x3E4C66),
+    /** Domável e montável: a criatura é {@link WindHorse}. */
+    WIND_HORSE(Temper.PEACEFUL, Body.HORSE, 1.4F, 1.6F, 28, 0, 0.34, Voice.HORSE, 1.15F, 0x8FB4BC, 0xF2FBFA),
+    COPPER_LIZARD(Temper.PEACEFUL, Body.LIZARD, 0.9F, 0.55F, 12, 0, 0.32, Voice.LIZARD, 0.8F, 0xC86E44, 0x4FAE92),
+
+    STORM_FALCON(Temper.HOSTILE, Body.FALCON, 1.1F, 0.9F, 26, 6, 0.36, Voice.FALCON, 1.4F, 0x2E3850, 0xFFE25A),
+    ELECTRIC_BOAR(Temper.HOSTILE, Body.BOAR, 1.3F, 1.3F, 42, 7, 0.28, Voice.BOAR, 0.9F, 0x3A3240, 0xF8CC20),
+    BROKEN_COPPER_GOLEM(Temper.HOSTILE, Body.GOLEM, 1.7F, 3, 160, 13, 0.21, Voice.GOLEM, 0.6F, 0xB4603C, 0x3E9A82),
+    LIGHTNING_SKELETON(Temper.HOSTILE, Body.ARCHER, 0.6F, 1.99F, 24, 5, 0.25, Voice.SKELETON, 1.2F, 0xD8D0B8, 0x1F5E66),
+    STORM_CREEPER(Temper.HOSTILE, Body.CREEPER, 0.7F, 1.8F, 26, 9, 0.23, Voice.CREEPER, 0.8F, 0x465670, 0xFFE25A);
 
     public enum Temper {
         /** Foge quando apanha. */
@@ -43,7 +57,10 @@ public enum WildKind {
 
     /** Esqueleto do modelo; bichos do mesmo tipo dividem as animações. */
     public enum Body {
-        BEAST("wild_beast"), HARE("wild_hare"), PENGUIN("wild_penguin"), SPIDER("wild_spider"), HUMANOID("mob_humanoid");
+        BEAST("wild_beast"), HARE("wild_hare"), PENGUIN("wild_penguin"), SPIDER("wild_spider"), HUMANOID("mob_humanoid"),
+        // Trovália
+        RAM("wild_ram"), HERON("wild_heron"), HORSE("wild_horse"), LIZARD("wild_lizard"), FALCON("wild_falcon"), BOAR("wild_boar"),
+        GOLEM("wild_golem"), ARCHER("wild_archer"), CREEPER("wild_creeper");
 
         private final String animations;
 
@@ -64,13 +81,24 @@ public enum WildKind {
         BEAR(SoundEvents.POLAR_BEAR_AMBIENT, SoundEvents.POLAR_BEAR_HURT, SoundEvents.POLAR_BEAR_DEATH),
         TROLL(SoundEvents.RAVAGER_AMBIENT, SoundEvents.RAVAGER_HURT, SoundEvents.RAVAGER_DEATH),
         ZOMBIE(SoundEvents.ZOMBIE_AMBIENT, SoundEvents.ZOMBIE_HURT, SoundEvents.ZOMBIE_DEATH),
-        SPIDER(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH);
+        SPIDER(SoundEvents.SPIDER_AMBIENT, SoundEvents.SPIDER_HURT, SoundEvents.SPIDER_DEATH),
+        // Trovália
+        SHEEP(SoundEvents.SHEEP_AMBIENT, SoundEvents.SHEEP_HURT, SoundEvents.SHEEP_DEATH),
+        HERON(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH),
+        HORSE(SoundEvents.HORSE_AMBIENT, SoundEvents.HORSE_HURT, SoundEvents.HORSE_DEATH),
+        LIZARD(SoundEvents.ARMADILLO_AMBIENT, SoundEvents.ARMADILLO_HURT, SoundEvents.ARMADILLO_DEATH),
+        FALCON(SoundEvents.PHANTOM_AMBIENT, SoundEvents.PHANTOM_HURT, SoundEvents.PHANTOM_DEATH),
+        BOAR(SoundEvents.HOGLIN_AMBIENT, SoundEvents.HOGLIN_HURT, SoundEvents.HOGLIN_DEATH),
+        GOLEM(SoundEvents.IRON_GOLEM_REPAIR, SoundEvents.IRON_GOLEM_HURT, SoundEvents.IRON_GOLEM_DEATH),
+        SKELETON(SoundEvents.SKELETON_AMBIENT, SoundEvents.SKELETON_HURT, SoundEvents.SKELETON_DEATH),
+        /** Silencioso até acender, como o do jogo. */
+        CREEPER(null, SoundEvents.CREEPER_HURT, SoundEvents.CREEPER_DEATH);
 
-        final SoundEvent ambient;
+        final @Nullable SoundEvent ambient;
         final SoundEvent hurt;
         final SoundEvent death;
 
-        Voice(SoundEvent ambient, SoundEvent hurt, SoundEvent death) {
+        Voice(@Nullable SoundEvent ambient, SoundEvent hurt, SoundEvent death) {
             this.ambient = ambient;
             this.hurt = hurt;
             this.death = death;
@@ -150,6 +178,26 @@ public enum WildKind {
 
     /** Os que não cabem ou não fazem sentido em cavernas. */
     boolean onlyUnderTheSky() {
-        return this == ICE_WOLF || this == SNOW_TROLL;
+        return switch (this) {
+            case ICE_WOLF, SNOW_TROLL, STORM_FALCON, ELECTRIC_BOAR, BROKEN_COPPER_GOLEM -> true;
+            default -> false;
+        };
+    }
+
+    boolean flies() {
+        return body == Body.FALCON;
+    }
+
+    /** Luta de longe e recua de quem chega perto. */
+    boolean keepsAway() {
+        return body == Body.ARCHER;
+    }
+
+    /** Carregado de eletricidade: raios não o ferem e os golpes soltam faíscas. */
+    boolean isCharged() {
+        return switch (this) {
+            case SHOCK_RAM, STORM_FALCON, ELECTRIC_BOAR, BROKEN_COPPER_GOLEM, LIGHTNING_SKELETON, STORM_CREEPER -> true;
+            default -> false;
+        };
     }
 }

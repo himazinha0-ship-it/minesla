@@ -52,7 +52,7 @@ neoForge {
         smokeClient {
             client()
             gameDirectory = file(project.findProperty('pasta') ?: 'runs/smoke')
-            // -Proteiro=status (padrao), combate, itens, magias, bosses, dungeons ou nevaria. -Ppasta=runs/outra roda dois ao mesmo tempo.
+            // -Proteiro=status (padrao), combate, itens, magias, bosses, dungeons, nevaria ou trovalia. -Ppasta=runs/outra roda dois ao mesmo tempo.
             systemProperty 'minesla.smoke', project.findProperty('roteiro') ?: 'status'
             loadedMods = [mods.minesla, mods.minesla_tests]
         }

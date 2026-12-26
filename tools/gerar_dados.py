@@ -100,6 +100,16 @@ def recipes():
         {"type": "neoforge:components", "items": "minecraft:potion", "components": {"minecraft:potion_contents": {"potion": "minecraft:water"}}},
         {"item": "minecraft:sweet_berries"}, {"item": "minecraft:sweet_berries"}],
         "result": {"id": MOD + "hot_tea", "count": 1}}, "minecraft:sweet_berries")
+    # Trovália
+    recipe("meat_pie", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"tag": "minesla:pie_meat"}, {"item": "minecraft:egg"}, {"item": "minecraft:wheat"}, {"item": "minecraft:wheat"}],
+        "result": {"id": MOD + "meat_pie", "count": 1}}, "minecraft:egg")
+    recipe("silver_cheese", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:milk_bucket"}, {"item": "minecraft:honeycomb"}],
+        "result": {"id": MOD + "silver_cheese", "count": 3}}, "minecraft:milk_bucket")
+    recipe("fruit_juice", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:apple"}, {"item": "minecraft:melon_slice"}, {"item": "minecraft:sweet_berries"}, {"item": "minecraft:glass_bottle"}],
+        "result": {"id": MOD + "fruit_juice", "count": 1}}, "minecraft:melon_slice")
     for school in SCHOOLS:
         basic, strong = SCHOOL_ITEMS[school.id]
         shaped(f"apprentice_{school.id}_staff", [" XA", " SX", "S  "],
@@ -189,7 +199,23 @@ WILD = {
     "ice_spider": ("Aranha de Gelo", "Ice Spider", False, [], [("string", 0, 2)], [("spider_eye", 1, 1, 0.33), ("packed_ice", 1, 1, 0.2)]),
 }
 NEVARIA_MONSTERS = [name for name, row in WILD.items() if not row[2]]
-COOKED = ("beef", "rabbit", "cod")
+NEVARIA_WILD = list(WILD)
+COOKED = ("beef", "rabbit", "cod", "mutton", "porkchop")
+# Trovália
+TROVALIA_WILD = {
+    "shock_ram": ("Carneiro Elétrico", "Shock Ram", True, ["wheat", "short_grass", "dandelion"], [("mutton", 1, 3), ("white_wool", 1, 2)], [("copper_ingot", 1, 1, 0.25)]),
+    "silver_heron": ("Garça Prateada", "Silver Heron", True, ["cod", "salmon", "tropical_fish"], [("feather", 1, 3)], [("iron_nugget", 1, 3, 0.3)]),
+    "wind_horse": ("Cavalo dos Ventos", "Wind Horse", True, ["golden_carrot", "golden_apple", "enchanted_golden_apple", "wheat", "sugar", "apple", "hay_block"], [("leather", 0, 2)], [("feather", 1, 2, 0.3)]),
+    "copper_lizard": ("Lagarto de Cobre", "Copper Lizard", True, ["spider_eye", "sweet_berries", "glow_berries"], [("raw_copper", 1, 3)], []),
+    "storm_falcon": ("Falcão da Tempestade", "Storm Falcon", False, [], [("feather", 1, 3)], [("phantom_membrane", 1, 1, 0.25)]),
+    "electric_boar": ("Javali Elétrico", "Electric Boar", False, [], [("porkchop", 1, 3), ("leather", 0, 1)], [("copper_ingot", 1, 2, 0.3)]),
+    "broken_copper_golem": ("Golem de Cobre Partido", "Broken Copper Golem", False, [], [("copper_ingot", 4, 9), ("lightning_rod", 0, 1)],
+                            [("emerald", 2, 5, 1), ("minesla:mithril_ingot", 1, 3, 1), ("minesla:orichalcum_ingot", 1, 2, 0.5), ("minesla:sangrite_ingot", 1, 1, 0.3)]),
+    "lightning_skeleton": ("Esqueleto Relampejante", "Lightning Skeleton", False, [], [("bone", 0, 2), ("arrow", 0, 2)], [("copper_ingot", 1, 1, 0.2)]),
+    "storm_creeper": ("Creeper da Tempestade", "Storm Creeper", False, [], [("gunpowder", 0, 2)], [("glowstone_dust", 1, 2, 0.25)]),
+}
+WILD |= TROVALIA_WILD
+TROVALIA_MONSTERS = [name for name, row in TROVALIA_WILD.items() if not row[2]]
 
 STRUCTURES = {
     "forgotten_crypt": ("overworld", "underground_structures", 32, 12, 720113, ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
@@ -304,12 +330,16 @@ def wild_tags():
     for name, (_, _, animal, foods, _, _) in WILD.items():
         if animal:
             tag(f"item/animal_food/{name}", *["minecraft:" + food for food in foods], namespace="minesla")
-    everyone = [MOD + name for name in WILD]
+    everyone = [MOD + name for name in NEVARIA_WILD]
     tag("entity_type/nevaria_monsters", *[MOD + name for name in NEVARIA_MONSTERS], namespace="minesla")
     tag("entity_type/freeze_immune_entity_types", *everyone)
     tag("entity_type/powder_snow_walkable_mobs", *everyone)
     tag("entity_type/zombies", MOD + "frozen_zombie")
     tag("entity_type/arthropod", MOD + "ice_spider")
+    # Trovália
+    tag("entity_type/trovalia_monsters", *[MOD + name for name in TROVALIA_MONSTERS], namespace="minesla")
+    tag("entity_type/skeletons", MOD + "lightning_skeleton")
+    tag("entity_type/fall_damage_immune", MOD + "silver_heron", MOD + "storm_falcon", MOD + "broken_copper_golem")
     tag("block/animals_spawn_on", "#minecraft:animals_spawnable_on", "#minecraft:dirt", "#minecraft:snow", "#minecraft:ice", "minecraft:stone",
         "minecraft:gravel", namespace="minesla")
 
@@ -372,6 +402,7 @@ BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcan
                "astral_fang": "astral_fangs"}
 # Armas dos reinos usam a habilidade da arma comum mais parecida.
 KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
+KINGDOM_SKILLS |= {"stormneedle": "blade_rush", "lightning_spear": "impale"}  # Trovália
 VANILLA_SKILLS = {"whirlwind": ["#minecraft:swords"], "ground_slam": ["#minecraft:axes"], "storm_dash": ["minecraft:trident"]}
 ONE_HANDED = ("sword", "dagger", "katana", "battle_axe")
 SLOTS = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
@@ -399,7 +430,8 @@ def tags():
     for kind in TOOLS:
         tag(f"item/{kind}s", *[f"{MOD}{ore.id}_{kind}" for ore in METALS])
     for piece, slot in SLOTS.items():
-        tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}")
+        tag(f"item/{slot}", *[f"{MOD}{ore.id}_{focus}_{piece}" for ore in ORES for focus in CORES], f"{MOD}nevaria_guard_{piece}",
+            f"{MOD}trovalia_guard_{piece}")
     for kind in WEAPONS:
         tag(f"item/weapon/{kind}", *[f"{MOD}{ore.id}_{kind}" for ore in METALS], namespace="minesla")
     tag("item/weapons", *[f"#{MOD}weapon/{kind}" for kind in WEAPONS], f"#{MOD}weapon/boss", f"#{MOD}weapon/kingdom", namespace="minesla")
@@ -407,6 +439,8 @@ def tags():
     tag("item/freeze_immune_wearables", *[f"{MOD}nevaria_guard_{piece}" for piece in SLOTS])
     meats = ("beef", "mutton", "rabbit")
     tag("item/northern_meat", *["minecraft:" + cooked + meat for meat in meats for cooked in ("", "cooked_")], namespace="minesla")
+    pies = ("beef", "porkchop", "mutton", "chicken", "rabbit")
+    tag("item/pie_meat", *["minecraft:" + cooked + meat for meat in pies for cooked in ("", "cooked_")], namespace="minesla")
     tag("item/weapon/boss", *[MOD + weapon for weapon in BOSS_WEAPONS], namespace="minesla")
     skills = {name: list(items) for name, items in VANILLA_SKILLS.items()}
     for kind, skill in SKILL_OF.items():
@@ -418,7 +452,7 @@ def tags():
     for skill, items in skills.items():
         tag(f"item/skill/{skill}", *items, namespace="minesla")
     tag("item/one_handed", "#minecraft:swords", "#minecraft:axes", *[f"#{MOD}weapon/{kind}" for kind in ONE_HANDED],
-        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang")],
+        *[MOD + weapon for weapon in ("arcane_blade", "ritual_dagger", "void_fragment", "astral_fang", "frostfang", "stormneedle")],
         namespace="minesla")
     # "sword" traz Repulsão, Pilhagem e Alcance; "sharp_weapon", Afiação e semelhantes.
     for enchantable in ("sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"):
@@ -492,6 +526,10 @@ KINGDOM_TEXT = {
     "frostfang": ("Presa de Gelo", "Quem ela morde demora a fugir.", "Frostfang", "Whoever it bites is slow to flee."),
     "glacier_halberd": ("Alabarda da Geleira", "Cortada do gelo que nunca derreteu.", "Glacier Halberd", "Cut from ice that never melted."),
 }
+KINGDOM_TEXT |= {
+    "stormneedle": ("Agulha da Tempestade", "Costura o céu ao chão.", "Stormneedle", "It stitches the sky to the ground."),
+    "lightning_spear": ("Lança do Raio", "O trovão chega depois dela.", "Lightning Spear", "Thunder arrives after it."),
+}
 BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
     "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),
@@ -502,6 +540,10 @@ OTHER = {
     "item.minesla.honey_bread": ("Pão de Mel", "Honey Bread"),
     "item.minesla.hot_tea": ("Chá Quente", "Hot Tea"),
     "effect.minesla.warmth": ("Aconchego", "Warmth"),
+    "item.minesla.meat_pie": ("Torta de Carne", "Meat Pie"),
+    "item.minesla.silver_cheese": ("Queijo Prateado", "Silver Cheese"),
+    "item.minesla.fruit_juice": ("Suco de Frutas", "Fruit Juice"),
+    "effect.minesla.second_wind": ("Fôlego", "Second Wind"),
     "block.minesla.boss_altar": ("Altar do Boss", "Boss Altar"),
     "block.minesla.arena_barrier": ("Barreira da Arena", "Arena Barrier"),
     "block.minesla.dungeon_seal": ("Selo da Sala", "Room Seal"),
@@ -598,6 +640,7 @@ def lang():
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")
     for piece, (pt, en) in PIECES.items():
         text[f"item.minesla.nevaria_guard_{piece}"] = (f"{pt} da Guarda de Nevária", f"Nevaria Guard {en}")
+        text[f"item.minesla.trovalia_guard_{piece}"] = (f"{pt} da Guarda de Trovália", f"Trovalia Guard {en}")
     for name, (pt, en, *_) in {**MOB_NAMES, **WILD}.items():
         text[f"entity.minesla.{name}"] = (pt, en)
         text[f"item.minesla.{name}_spawn_egg"] = (f"Ovo de {pt}", f"{en} Spawn Egg")

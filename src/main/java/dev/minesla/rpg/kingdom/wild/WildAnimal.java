@@ -3,11 +3,13 @@ package dev.minesla.rpg.kingdom.wild;
 import dev.minesla.rpg.registry.ModEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -33,9 +36,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Animal dos reinos: pasta, se reproduz e foge ou revida, conforme o {@link WildKind}. */
 public final class WildAnimal extends Animal implements Wild {
+    /** A lã do carneiro leva este tempo para se carregar de novo. */
+    private static final int SHOCK_COOLDOWN = 60;
+    private static final float SHOCK_STRENGTH = 0.5F;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final WildKind kind;
     private final WildFight fight;
+    private int nextShock;
 
     public WildAnimal(EntityType<? extends WildAnimal> type, Level level, WildKind kind) {
         super(type, level);
@@ -108,6 +116,43 @@ public final class WildAnimal extends Animal implements Wild {
     }
 
     @Override
+    public void aiStep() {
+        super.aiStep();
+        Vec3 motion = getDeltaMovement();
+        if (glides() && !onGround() && motion.y < 0) {
+            setDeltaMovement(motion.multiply(1, 0.6, 1));
+        }
+    }
+
+    /** A garça abre as asas e desce devagar. */
+    private boolean glides() {
+        return kind == WildKind.SILVER_HERON;
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !glides() && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (kind.isCharged() && source.is(DamageTypeTags.IS_LIGHTNING)) {
+            return false;
+        }
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide) {
+            if (glides() && onGround()) {
+                setDeltaMovement(getDeltaMovement().add(0, 0.75, 0));
+            }
+            if (kind == WildKind.SHOCK_RAM && !isBaby() && tickCount >= nextShock && source.getDirectEntity() instanceof LivingEntity attacker) {
+                nextShock = tickCount + SHOCK_COOLDOWN;
+                fight.shock(attacker, SHOCK_STRENGTH);
+            }
+        }
+        return hurt;
+    }
+
+    @Override
     public boolean addEffect(MobEffectInstance effect, @Nullable Entity source) {
         boolean added = super.addEffect(effect, source);
         if (added && effect.is(ModEffects.STUNNED) && !level().isClientSide) {
@@ -125,7 +170,7 @@ public final class WildAnimal extends Animal implements Wild {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return kind.voice.ambient;
     }
 

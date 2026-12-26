@@ -19,6 +19,8 @@ public final class WildSpawns {
         ModEntities.WILD_ANIMALS.forEach((kind, type) -> event.register(type.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (entity, level, reason, pos, random) -> animal(level, reason, pos),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        event.register(ModEntities.WIND_HORSE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (entity, level, reason, pos, random) -> animal(level, reason, pos), RegisterSpawnPlacementsEvent.Operation.REPLACE);
         ModEntities.WILD_MONSTERS.forEach((kind, type) -> event.register(type.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (entity, level, reason, pos, random) -> outsideCities(level, reason, pos)
                         && (!kind.onlyUnderTheSky() || !natural(reason) || level.canSeeSky(pos))

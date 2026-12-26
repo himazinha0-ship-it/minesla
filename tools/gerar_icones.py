@@ -181,6 +181,9 @@ SKILLS |= {
 }
 EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"],
            "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)])}
+# Trovália: uma rajada de vento com um raio no meio.
+EFFECTS["second_wind"] = ("soul", lambda d, c, l, w: [arc(c, 1.6, 9.6, 4.6, 3, 180, 90), line(c, 1.6, (1, 7), (9.6, 7)), line(l, 1.4, (2.4, 10), (13, 10)), arc(l, 1.4, 11.6, 12.2, 2.4, 270, 120),
+                                                      bolt("#f8cc20", "#fff8c0", 4.4, 5.4, 0.62)])
 
 
 def render(palette, recipe, size=16, background=True):

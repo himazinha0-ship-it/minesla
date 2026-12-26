@@ -697,6 +697,50 @@ Não têm receita: são vendidas nas lojas de armas e de armaduras de Nevária. 
 
 A **Armadura da Guarda de Nevária** dá 22 de proteção. Cada peça soma +4,5% de dano e +18 de energia. O conjunto completo dá +20% de resistência e +30 de energia, e qualquer peça protege do congelamento. As armas são consertadas com gelo azul e a armadura, com barras de Mithril.
 
+## Trovália: animais, monstros e itens
+
+### Animais e monstros
+
+Vivem nos biomas de Trovália, nunca dentro das cidades. Valem as mesmas regras de Nevária: os monstros nascem no escuro, acompanham o seu nível e têm os golpes corpo a corpo aparáveis. O carneiro e os cinco monstros não se ferem com raios.
+
+| Animal | Vida | Comida que atrai | Solta | Ao apanhar |
+| --- | --- | --- | --- | --- |
+| Carneiro Elétrico | 20 | Trigo, grama, dente-de-leão | Carneiro, lã e, às vezes, cobre | Revida, com 5 de dano, e dá choque em quem bate de perto |
+| Garça Prateada | 12 | Bacalhau, salmão, peixe tropical | Penas e, às vezes, pepitas de ferro | Foge batendo as asas e plana até o chão |
+| Cavalo dos Ventos | 28 | Trigo, açúcar, maçã, fardo de feno | Couro e, às vezes, penas | Foge |
+| Lagarto de Cobre | 12 | Olho de aranha, bagas doces ou brilhantes | Cobre bruto | Foge |
+
+O Cavalo dos Ventos é domado como o cavalo comum: monte até ele aceitar e coloque uma sela. É mais rápido que quase todos, salta alto e aguenta quedas maiores. Para procriar, precisa estar domado e comer cenoura ou maçã dourada.
+
+| Monstro | Vida | Dano | Como luta |
+| --- | --- | --- | --- |
+| Falcão da Tempestade | 26 | 6 | Voa em volta de você, ataca com as garras e mergulha. Atordoado, cai no chão |
+| Javali Elétrico | 42 | 7 | Chifrada e uma corrida longa. Se bater em uma parede, fica tonto |
+| Golem de Cobre Partido | 160 | 13 | Raro. Soco largo, pancada no chão e um raio reto que sai do peito. Solta cobre, esmeraldas, Mithril e, às vezes, Oricalco ou Sangrita |
+| Esqueleto Relampejante | 24 | 5 | Mantém distância e atira flechas de faísca; de perto, bate com o arco. Não queima de dia |
+| Creeper da Tempestade | 26 | 9 | Carrega por 1,5 s e explode. Afaste-se 6 blocos ou apare para ele desistir. Quebra menos blocos que o creeper comum |
+
+### Comidas
+
+Todas dão Fôlego, que aumenta a energia máxima em 5% por nível, até 15%. Comer outra não soma: vale o efeito mais forte.
+
+| Comida | Receita (bancada) | Fome | Fôlego |
+| --- | --- | --- | --- |
+| Torta de Carne | Dois trigos, um ovo e carne de boi, porco, carneiro, galinha ou coelho, crua ou assada | 10 | +15% por 5 min |
+| Queijo Prateado (3) | Balde de leite e favo de mel | 6 | +5% por 4 min |
+| Suco de Frutas | Garrafa de vidro, maçã, fatia de melancia e bagas doces | 4 | +10% por 3 min |
+
+### Armas e armadura da guarda
+
+Não têm receita: são vendidas nas lojas de armas e de armaduras de Trovália.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Agulha da Tempestade | 7,25 | 2,0, com +0,25 bloco de alcance | Corte Relâmpago | 25% de chance de uma faísca saltar para outro inimigo a até 5 blocos, com 40% do dano da arma |
+| Lança do Raio | 10,25 | 1,35, com +1,75 bloco de alcance | Empalar | A mesma faísca |
+
+A **Armadura da Guarda de Trovália** dá 19 de proteção. Cada peça soma +3% de dano e +22 de energia. O conjunto completo dá +15% de velocidade de ataque e +60 de energia. As armas são consertadas com bloco de cobre e a armadura, com barras de Mithril.
+
 ## Configuração
 
 | O que mudar | Onde | Valores |

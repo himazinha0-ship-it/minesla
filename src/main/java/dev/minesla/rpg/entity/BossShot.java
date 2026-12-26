@@ -41,7 +41,9 @@ public final class BossShot extends Projectile {
         /** Vai e volta para a mão. */
         ARCANE_BLADE(0x9A6CFF, 0xF0E4FF, 0, true),
         /** Leva o dono até onde cair. */
-        HORIZON_SPEAR(0xC04CFF, 0xF4D8FF, 3.5, false);
+        HORIZON_SPEAR(0xC04CFF, 0xF4D8FF, 3.5, false),
+        /** Flecha do Esqueleto Relampejante: ao cair, a faísca pega quem estiver perto. */
+        SPARK_ARROW(0xFFE23C, 0xFFFFD0, 2, false);
 
         private final int color;
         private final int light;
@@ -127,7 +129,11 @@ public final class BossShot extends Projectile {
             setDeltaMovement(getDeltaMovement().subtract(0, LOB_GRAVITY, 0));
         }
         if (level().isClientSide) {
-            level().addParticle(kind() == Kind.ROCK ? ParticleTypes.FLAME : ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 0, 0, 0);
+            level().addParticle(switch (kind()) {
+                case ROCK -> ParticleTypes.FLAME;
+                case SPARK_ARROW -> ParticleTypes.ELECTRIC_SPARK;
+                default -> ParticleTypes.END_ROD;
+            }, getX(), getY(0.5), getZ(), 0, 0, 0);
         } else {
             if (tickCount > LIFE || !(getOwner() instanceof LivingEntity owner) || !owner.isAlive()) {
                 discard();
@@ -214,6 +220,10 @@ public final class BossShot extends Projectile {
                 arrive(owner, at);
                 level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 0.5, at.z, 80, 0.8, 0.5, 0.8, 0.2);
                 level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_TELEPORT, SoundSource.HOSTILE, 1.4F, 0.7F);
+            }
+            case SPARK_ARROW -> {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.5, 0.4, 0.5, 0.1);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.3F, 1.8F);
             }
             default -> {
                 level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.08);

@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Saddleable;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.constant.DataTickets;
@@ -49,6 +50,7 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
 
         @Override
         public void setCustomAnimations(T mob, long instance, AnimationState<T> state) {
+            getBone("saddle").ifPresent(saddle -> saddle.setHidden(!(mob instanceof Saddleable mount && mount.isSaddled())));
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             getBone("head").ifPresent(head -> {
                 head.setRotX(head.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);

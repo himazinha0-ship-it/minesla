@@ -5,6 +5,7 @@ Uso: python3 tools/gerar_itens.py. As armas ficam em pé no eixo y: x é a largu
 O jogo só aceita giros de 22,5 ou 45 graus em um eixo por caixa.
 """
 from modelagem import Material, Model, held_display, noise, object_display, paint, save_image, save_json, transform
+import itens_trovalia as trovalia
 from conteudo import (BONE, BY_ID, DARK, FUR, GOLD, ICE, LEATHER, METALS, NEVARIA, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
 
 C = 8  # centro
@@ -619,6 +620,13 @@ if __name__ == "__main__":
         model, size = build()
         model.write_item(build.__name__, held_display(model, size, size * 0.8, 2 if build is frostfang else 0))
     for build in (northern_stew, honey_bread, hot_tea):
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Trovália
+    for build, hold in ((trovalia.stormneedle, 2), (trovalia.lightning_spear, 0)):
+        model, size = build()
+        model.write_item(build.__name__, held_display(model, size, size * 0.8, hold))
+    for build in (trovalia.meat_pie, trovalia.silver_cheese, trovalia.fruit_juice):
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()

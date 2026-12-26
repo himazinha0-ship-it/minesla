@@ -2,10 +2,12 @@ package dev.minesla.rpg.kingdom.food;
 
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
@@ -43,8 +45,31 @@ public final class KingdomFoodItem extends Item {
     }
 
     private static FoodProperties.Builder warm(int nutrition, float saturation, int minutes, int amplifier) {
+        return meal(ModEffects.WARMTH, nutrition, saturation, minutes, amplifier);
+    }
+
+    // Trovália
+
+    public static KingdomFoodItem meatPie(Properties properties) {
+        return new KingdomFoodItem(false, properties.stacksTo(16).food(hearty(10, 0.8F, 5, 2).build()));
+    }
+
+    public static KingdomFoodItem silverCheese(Properties properties) {
+        return new KingdomFoodItem(false, properties.food(hearty(6, 0.7F, 4, 0).build()));
+    }
+
+    public static KingdomFoodItem fruitJuice(Properties properties) {
+        return new KingdomFoodItem(true, properties.stacksTo(16)
+                .food(hearty(4, 0.4F, 3, 1).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()));
+    }
+
+    private static FoodProperties.Builder hearty(int nutrition, float saturation, int minutes, int amplifier) {
+        return meal(ModEffects.SECOND_WIND, nutrition, saturation, minutes, amplifier);
+    }
+
+    private static FoodProperties.Builder meal(Holder<MobEffect> effect, int nutrition, float saturation, int minutes, int amplifier) {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                .effect(() -> new MobEffectInstance(ModEffects.WARMTH, minutes * MINUTE, amplifier), 1);
+                .effect(() -> new MobEffectInstance(effect, minutes * MINUTE, amplifier), 1);
     }
 
     @Override
@@ -59,7 +84,9 @@ public final class KingdomFoodItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        if (drink && !level.isClientSide) {
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        boolean thaws = drink && food != null && food.effects().stream().anyMatch(each -> each.effect().is(ModEffects.WARMTH));
+        if (thaws && !level.isClientSide) {
             entity.setTicksFrozen(0);
         }
         return super.finishUsingItem(stack, level, entity);

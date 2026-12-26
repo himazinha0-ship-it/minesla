@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `atlas`, `reino` (ou `reino:vida`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`), `trovalia` (com as mesmas partes), `atlas`, `reino` (ou `reino:vida`, `:ruas`, `:missoes`, `:cidades`, `:predios` e `:peso`, que mede quadros) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -51,7 +51,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `client.kingdom` | Telas dos reinos, balões, neve e a cena da carruagem | `KingdomClient`, `RideScene` |
 | `kingdom/atlas`, `client/atlas` | Atlas do Viajante: descobertas no servidor; gravação do mapa e tela no cliente | `AtlasService`, `Discoveries`, `AtlasRecorder`, `AtlasTiles`, `AtlasScreen` |
 | `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `WildSpawns` |
-| `kingdom.food` | Comidas dos reinos e o efeito Aconchego | `KingdomFoodItem` |
+| `kingdom.food` | Comidas dos reinos e os efeitos Aconchego e Fôlego | `KingdomFoodItem` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
@@ -85,6 +85,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_animacoes.py` | Animações do jogador |
 | `gerar_mobs.py` | Modelos, animações e ovos dos mobs das dungeons |
 | `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |
+| `bichos_trovalia.py`, `itens_trovalia.py`, `nascimentos_trovalia.py` | Nada sozinhos: são as tabelas de Trovália para os outros scripts; a de nascimentos espera os biomas |
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `gerar_moradores.py` | Aparências dos moradores e a carruagem |

@@ -11,6 +11,7 @@ import dev.minesla.rpg.gear.KingdomSet;
 import dev.minesla.rpg.gear.KingdomWeaponItem;
 import dev.minesla.rpg.gear.OreMaterial;
 import dev.minesla.rpg.gear.SetArmorItem;
+import dev.minesla.rpg.gear.StormWeaponItem;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
@@ -142,6 +143,12 @@ public final class ModItems {
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
         ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
+        // Trovália
+        ITEMS.registerItem("stormneedle", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 6.25F, 2, 0.25F, properties));
+        ITEMS.registerItem("lightning_spear", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 9.25F, 1.35F, 1.75F, properties));
+        ITEMS.registerItem("meat_pie", KingdomFoodItem::meatPie);
+        ITEMS.registerItem("silver_cheese", KingdomFoodItem::silverCheese);
+        ITEMS.registerItem("fruit_juice", KingdomFoodItem::fruitJuice);
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
