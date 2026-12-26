@@ -3,7 +3,6 @@ package dev.minesla.rpg.dungeon.quest;
 import dev.minesla.rpg.network.EscapePayload;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -36,7 +35,7 @@ public final class Escape {
     }
 
     /** Tick da saída em que a entrada cai: logo depois de o jogador passar pela porta. */
-    static final int FALL = 36;
+    static final int FALL = 34;
     private static final int LONGEST_NIGHT = 200;
 
     private static final class Running {
@@ -161,9 +160,5 @@ public final class Escape {
         if (event.getEntity() instanceof ServerPlayer player && isRunning(player)) {
             event.setCanceled(true);
         }
-    }
-
-    static List<ServerPlayer> runners() {
-        return RUNNING.values().stream().map(scene -> scene.player).toList();
     }
 }

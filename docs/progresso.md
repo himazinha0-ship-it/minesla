@@ -11,4 +11,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   em 6 sementes. Quase não havia código morto, e o jar já estava perto do mínimo. As animações de combate têm sequência por arma, seguem a mira e deixam as
   pernas andando. Não conferido: como elas parecem em movimento a 60 quadros por segundo, só em imagens tick a tick.
 - **Acessórios 3D (0.9.2, pedido do Ever em 26/12/2026):** 20 aventureiros, 12 procurados e 3 caçadores com peças próprias, no corpo do jogador.
+- **Dungeons das missões (pedido do Ever em 26/12/2026):** 12 dungeons, 12 bosses e 12 armas, a fuga e o saque em tela de baú. Não conferido: som, multiplayer
+  de verdade, FPS em uma placa de vídeo, equilíbrio das lutas.
 - As fases 10 a 12 não foram aprovadas.

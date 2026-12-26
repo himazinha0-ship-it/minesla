@@ -31,7 +31,7 @@ public final class EscapeScene implements Cinema.Shot {
     /** Ticks da saída: a corrida começa, o salto e a parada. */
     private static final int START = 6;
     private static final int LEAP = 34;
-    private static final int LAND = 50;
+    private static final int LAND = 52;
 
     private static final List<Entity> ROCKS = new ArrayList<>();
     /** O tremor de antes da cena, com o jogador ainda no controle. */
@@ -150,9 +150,9 @@ public final class EscapeScene implements Cinema.Shot {
         RandomSource random = player.getRandom();
         if (escape.step() == Step.RUN) {
             // As pedras vêm logo atrás e cada vez mais perto.
-            double gap = Mth.lerp((double) age / Step.RUN.ticks, 5, 1.6);
-            for (int i = 0; i < 2; i++) {
-                rock(player, at.add(gap + random.nextDouble() * 7, 8 + random.nextDouble() * 5, random.nextGaussian() * 4));
+            double gap = Mth.lerp((double) age / Step.RUN.ticks, 2.5, -1.5);
+            for (int i = 0; i < 3; i++) {
+                rock(player, at.add(gap + random.nextDouble() * 7, 6 + random.nextDouble() * 5, random.nextGaussian() * 4));
             }
             if (age % 5 == 0) {
                 rock(player, at.add(-random.nextDouble() * 5, 11, (random.nextBoolean() ? 1 : -1) * (2.4 + random.nextDouble() * 4)));
@@ -162,7 +162,7 @@ public final class EscapeScene implements Cinema.Shot {
             }
         } else if (escape.step() == Step.OUT) {
             if (age == LEAP) {
-                CombatAnimations.trigger(player, "roll_forward", false);
+                CombatAnimations.trigger(player, "dive", false);
             }
             Vec3 door = escape.from().add(-2.5, 0, 0);
             if (age > LEAP - 14 && age < LEAP + 26) {

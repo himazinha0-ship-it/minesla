@@ -16,6 +16,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
   `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália.
+  `-Proteiro=missao` (ou `missao:<tema>`, `missao:fuga:<tema>`), as dungeons das missões; `bosses:missao`, os 12 bosses e armas delas.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -106,6 +107,12 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   vencido, mob fora do lugar volta, Pacífico abre e o portão deixa entrar quem está fora. As dungeons não têm mais geradores de mobs; só as ruínas.
 - **Mobs das dungeons:** 4 por dungeon em `MobKind`, golpes em `MobAttacks`, com ticks de impacto iguais aos de `gerar_mobs.py`. O dano
   recebido é dividido por até 4 e o causado sobe até 3x conforme o nível do jogador. `Foes.Striker` é o que bosses e mobs têm em comum.
+- **Dungeons das missões (pedido do Ever em 26/12/2026):** duas por rank do E ao S, em `tools/dungeons_missao.py` (textos, saques, pagamento) e `chefes_missao.py`
+  (modelos). `QuestDungeons` guarda cada uma (dono, semente, estado) e constrói um pedaço por tick, com a entrada por último, a 160 blocos do dono. Nada dela está
+  no gerador do mundo. A vida de um boss acima de 1.000 vira divisão do dano, porque o atributo do jogo para em 1.024.
+- **Saque das missões:** é sorteado e gravado em `Spoils` (data attachment, mantido na morte) no instante em que o boss cai, antes de qualquer cena. A tela só mostra o
+  que está gravado, e cada clique grava de novo. `/saque` reabre. `Escape` anda no servidor; `EscapeScene` só filma, e as pedras que caem existem só no cliente.
+- **"Vença um boss"** do rank B em diante usa a tag `minesla:strong_bosses`, porque os bosses de missão E a C são mais fracos que os do mundo.
 - **Atlas:** o cliente desenha o que carrega (`AtlasRecorder`, 16 cores por chunk na thread do jogo) e uma thread própria junta e grava em
   `minesla_atlas/<id do mundo>` (`AtlasTiles`: 1 pixel vale 4, 16, 64 ou 256 blocos). O servidor só manda o id do mundo e as cidades, sem
   sementes, porque a conta de `Hash.mix` pode ser desfeita. Lugares visitados ficam em `Discoveries`, conferidos a cada 2 s por
