@@ -12,6 +12,7 @@ import dev.minesla.rpg.client.combat.CombatAnimations;
 import dev.minesla.rpg.client.combat.CombatHud;
 import dev.minesla.rpg.client.combat.SkillTooltip;
 import dev.minesla.rpg.client.combat.SlashEffects;
+import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.magic.ClientMagic;
 import dev.minesla.rpg.client.magic.MagicHud;
@@ -69,6 +70,9 @@ public final class MineslaClient {
         modBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.BACKPACK.get(), BackpackScreen::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
+            event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health_start"), HealthBars::beginBossBars);
+            event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health"), HealthBars::drawBossNumbers);
+            event.registerAbove(VanillaGuiLayers.EFFECTS, Minesla.id("damage_total"), DamageNumbers::drawTotal);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("magic"), new MagicHud());
         });
@@ -91,6 +95,8 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             hud.tick();
             openRequestedScreens();
+            HealthBars.tick();
+            DamageNumbers.tick();
             SpeedKey.tick();
             ClientCombat.tick();
             CombatAnimations.tick();
@@ -109,6 +115,10 @@ public final class MineslaClient {
         NeoForge.EVENT_BUS.addListener(ClientCombat::onCamera);
         NeoForge.EVENT_BUS.addListener(SlashEffects::render);
         NeoForge.EVENT_BUS.addListener(SkillTooltip::add);
+        NeoForge.EVENT_BUS.addListener(SetTooltip::add);
+        NeoForge.EVENT_BUS.addListener(HealthBars::draw);
+        NeoForge.EVENT_BUS.addListener(DamageNumbers::render);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, HealthBars::onBossBar);
         // Antes da troca de magia, que também usa a roda do mouse.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpeedKey::onScroll);
         NeoForge.EVENT_BUS.addListener(SpeedKey::onFov);

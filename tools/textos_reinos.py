@@ -96,7 +96,7 @@ TEXT = {
     "gui.minesla.no_quests": ("Você não tem missões abertas.", "You have no open quests."),
     "gui.minesla.guild_limits": ("Prêmios que restam hoje: %s. Missões abertas: %s de %s.", "Rewards left today: %s. Open quests: %s of %s."),
     "gui.minesla.rank_points": ("%s pontos", "%s points"), "gui.minesla.rank_none": ("Sem bônus", "No bonus"),
-    "gui.minesla.rank_bonus": ("Status +%s%%  Vida +%s  Coroas +%s%%", "Stats +%s%%  Hearts +%s  Crowns +%s%%"),
+    "gui.minesla.rank_bonus": ("Todos os status +%s%%  Coroas +%s%%", "All stats +%s%%  Crowns +%s%%"),
     "gui.minesla.rank_progress": ("%s de %s pontos para o %s", "%s of %s points to %s"), "gui.minesla.rank_top": ("Você chegou ao topo!", "You reached the top!"),
     "gui.minesla.rank_note": ("O teste é solo. O rank vale em todos os reinos.", "The trial is solo. Rank counts in every kingdom."),
     "gui.minesla.ready": ("Pronta! Entregue em qualquer guilda do reino.", "Done! Turn it in at any guild of the kingdom."),
@@ -122,7 +122,7 @@ TEXT = {
     "message.minesla.trial_time": ("%s: o tempo acabou. Tente de novo na guilda.", "%s: time is up. Try again at the guild."),
     "message.minesla.trial_death": ("%s: você caiu. Tente de novo na guilda.", "%s: you fell. Try again at the guild."),
     "message.minesla.rank_up": ("Você chegou ao %s!", "You reached %s!"),
-    "message.minesla.rank_up.bonus": ("+%s%% nos status, +%s corações e +%s%% de Coroas", "+%s%% stats, +%s hearts and +%s%% Crowns"),
+    "message.minesla.rank_up.bonus": ("+%s%% em todos os status e +%s%% de Coroas", "+%s%% to all stats and +%s%% Crowns"),
     "message.minesla.ride_paid": ("Você pagou %s Coroas ao cocheiro.", "You paid the coachman %s Crowns."),
     # Falas de serviço
     "talk.minesla.parcel": ("Era isso que eu esperava! Muito obrigado.", "Just what I was waiting for! Thank you."),

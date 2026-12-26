@@ -48,10 +48,10 @@ public final class TitleScreen extends Screen {
         for (int i = 0; i < VISIBLE; i++) {
             Title title = titles.get(i + scroll);
             if (last.titles().contains(title)) {
-                boolean used = last.title().filter(title::equals).isPresent();
+                boolean used = last.worn().contains(title);
                 addRenderableWidget(new UiButton(left + WIDTH - 78, top + LIST_TOP + i * ROW + 4, 62, 16,
                         Component.translatable(used ? "gui.minesla.titles.stop" : "gui.minesla.titles.use"),
-                        () -> KingdomClient.act(0, "title", used ? "" : title.getSerializedName(), 1), () -> true));
+                        () -> KingdomClient.act(0, used ? "untitle" : "title", title.getSerializedName(), 1), () -> true));
             }
         }
     }
@@ -77,7 +77,7 @@ public final class TitleScreen extends Screen {
             Title each = titles.get(i + scroll);
             int y = top + LIST_TOP + i * ROW;
             boolean mine = last.titles().contains(each);
-            boolean used = last.title().filter(each::equals).isPresent();
+            boolean used = last.worn().contains(each);
             graphics.fill(left + 10, y, left + WIDTH - 10, y + ROW - 3, Ui.PANEL_DEEP);
             if (used) {
                 graphics.renderOutline(left + 10, y, WIDTH - 20, ROW - 3, Ui.GOLD);

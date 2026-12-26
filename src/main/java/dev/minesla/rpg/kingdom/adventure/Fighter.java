@@ -41,6 +41,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -56,10 +58,15 @@ import org.jetbrains.annotations.Nullable;
 public abstract class Fighter extends Person implements Foes.Striker {
     /** No nível 300, o dano recebido de jogadores é dividido por 1 + isto. */
     private static final float TOUGHNESS_AT_MAX_LEVEL = 4;
-    private static final int HEALTH = 50;
-    private static final float HEALTH_PER_LEVEL = 0.9F;
+    private static final int HEALTH = 40;
+    private static final float HEALTH_PER_LEVEL = 2;
     private static final int DAMAGE = 5;
     private static final float DAMAGE_PER_LEVEL = 0.06F;
+
+    /** Parte da vida que uma poção devolve. */
+    private static final float POTION = 0.35F;
+    /** Um golpe acima desta parte da vida interrompe quem está bebendo. */
+    private static final float SPILL = 0.03F;
 
     private final Map<FightMove, Integer> readyAt = new HashMap<>();
     private List<FightMove> moves = List.of();
@@ -69,6 +76,10 @@ public abstract class Fighter extends Person implements Foes.Striker {
     private int moveAge;
     private int pause = 10;
     private int guardTicks;
+    private final Wits wits = new Wits(this);
+    /** O que estava na mão esquerda antes de pegar uma poção. */
+    private ItemStack offhand = ItemStack.EMPTY;
+    private int drinkAt;
 
     protected Fighter(EntityType<? extends Fighter> type, Level level) {
         super(type, level);
@@ -128,6 +139,31 @@ public abstract class Fighter extends Person implements Foes.Striker {
         return other == this;
     }
 
+    /** Quanto o dano de jogadores é dividido no nível máximo, além de 1. */
+    protected float toughness() {
+        return TOUGHNESS_AT_MAX_LEVEL;
+    }
+
+    /** De 0 a 1, quanto prefere avançar a estudar o adversário. */
+    protected float boldness() {
+        return 0.7F;
+    }
+
+    /** Se ainda tem uma poção e pode usá-la agora. */
+    boolean canDrink() {
+        return tickCount >= drinkAt && potions() > 0;
+    }
+
+    protected int potions() {
+        return 0;
+    }
+
+    protected void usePotion() {}
+
+    Wits wits() {
+        return wits;
+    }
+
     /** Escolhe um alvo novo, ou {@code null} para voltar ao que estava fazendo. */
     protected abstract @Nullable LivingEntity seek();
 
@@ -147,8 +183,10 @@ public abstract class Fighter extends Person implements Foes.Striker {
         setTarget(target);
         if (target == null) {
             stopMove();
+            wits.rest();
             return;
         }
+        wits.tick(target);
         FightMove current = move;
         if (current != null) {
             getNavigation().stop();
@@ -166,8 +204,12 @@ public abstract class Fighter extends Person implements Foes.Striker {
             }
             return;
         }
+        if (wits.stance() == Wits.Stance.WITHDRAW) {
+            withdraw(target);
+            return;
+        }
         approach(target);
-        if (--pause <= 0) {
+        if (--pause <= 0 && (wits.stance() == Wits.Stance.PRESS || style.range > 5)) {
             choose(target);
         }
     }
@@ -189,6 +231,20 @@ public abstract class Fighter extends Person implements Foes.Striker {
         moveAge = 0;
         readyAt.put(chosen, tickCount + chosen.length() + chosen.cooldown());
         setGesture(chosen.pose());
+        wits.spend(chosen);
+        if (chosen == Moves.DRINK) {
+            offhand = getOffhandItem();
+            setItemSlot(EquipmentSlot.OFFHAND, PotionContents.createItemStack(Items.POTION, Potions.STRONG_HEALING));
+            setDropChance(EquipmentSlot.OFFHAND, 0);
+        }
+    }
+
+    /** O fim de uma poção bebida até a última gota. */
+    void drunk() {
+        usePotion();
+        drinkAt = tickCount + 200;
+        heal(getMaxHealth() * POTION);
+        particles(ParticleTypes.HEART, position().add(0, 2, 0), 5, 0.4, 0.02);
     }
 
     /** Pula para aquele tick do golpe, quando ele já acertou o que tinha de acertar. */
@@ -198,6 +254,10 @@ public abstract class Fighter extends Person implements Foes.Striker {
 
     private void stopMove() {
         if (move != null) {
+            if (move == Moves.DRINK) {
+                setItemSlot(EquipmentSlot.OFFHAND, offhand);
+                offhand = ItemStack.EMPTY;
+            }
             move = null;
             if (guardTicks == 0) {
                 setGesture(Gesture.NONE);
@@ -205,9 +265,37 @@ public abstract class Fighter extends Person implements Foes.Striker {
         }
     }
 
+    /** Corre para longe e bebe assim que tiver espaço. */
+    private void withdraw(LivingEntity target) {
+        if (canDrink() && (distanceTo(target) > 7 || !hasLineOfSight(target) || wits.isCornered())) {
+            getNavigation().stop();
+            begin(Moves.DRINK);
+        } else if (tickCount % 8 == 0 || getNavigation().isDone()) {
+            run(position().subtract(target.position()), 1.4);
+        }
+    }
+
+    /** Corre naquela direção, desviando do que não dá para atravessar. */
+    void run(Vec3 way, double speed) {
+        Vec3 flat = way.multiply(1, 0, 1).normalize();
+        for (int turn : new int[] {0, 35, -35, 75, -75}) {
+            Vec3 to = position().add(flat.yRot((float) Math.toRadians(turn)).scale(11));
+            BlockPos ground = Adventures.ground((ServerLevel) level(), to.x, to.z);
+            if (Math.abs(ground.getY() - getY()) < 6 && getNavigation().moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, speed)) {
+                return;
+            }
+        }
+    }
+
     private void approach(LivingEntity target) {
         turnTo(target.position());
         double distance = distanceTo(target);
+        if (wits.stance() == Wits.Stance.MEASURE && style.range <= 5 && distance < 8 && hasLineOfSight(target)) {
+            getNavigation().stop();
+            float side = (tickCount / 40 + getId()) % 2 == 0 ? 0.5F : -0.5F;
+            getMoveControl().strafe(distance < 4.6 ? -0.7F : distance > 6.4 ? 0.4F : 0, side);
+            return;
+        }
         if (distance > style.range || !hasLineOfSight(target)) {
             if (tickCount % 5 == 0 || getNavigation().isDone()) {
                 getNavigation().moveTo(target, 1.15);
@@ -339,6 +427,13 @@ public abstract class Fighter extends Person implements Foes.Striker {
         sound(SoundEvents.SHIELD_BLOCK, 0.8F, 0.8F);
     }
 
+    /** Larga o golpe e a guarda. */
+    void standDown() {
+        guardTicks = 0;
+        stopMove();
+        setGesture(Gesture.NONE);
+    }
+
     void particles(ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
         ((ServerLevel) level()).sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
@@ -360,15 +455,25 @@ public abstract class Fighter extends Person implements Foes.Striker {
             if (source.is(DamageTypeTags.IS_FALL)) {
                 return false;
             }
+            if (source.getEntity() != null && wits.avoids(source)) {
+                return false;
+            }
             if (source.getEntity() instanceof Player) {
-                amount /= 1 + TOUGHNESS_AT_MAX_LEVEL * fighterLevel / PlayerStats.MAX_LEVEL;
+                amount /= 1 + toughness() * fighterLevel / PlayerStats.MAX_LEVEL;
             }
             if (guardTicks > 0 && source.getEntity() != null) {
                 amount *= 0.25F;
                 sound(SoundEvents.SHIELD_BLOCK, 1, 1);
             }
         }
-        return super.hurt(source, amount);
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && move == Moves.DRINK && amount > getMaxHealth() * SPILL) {
+            // Um golpe firme derruba o frasco. A poção não se perde, mas ele precisa de tempo para tentar de novo.
+            stopMove();
+            drinkAt = tickCount + 120;
+            sound(SoundEvents.GLASS_BREAK, 0.7F, 1.3F);
+        }
+        return hurt;
     }
 
     @Override

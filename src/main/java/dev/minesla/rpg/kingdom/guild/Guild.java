@@ -321,7 +321,7 @@ public final class Guild {
         Journey.change(player, before -> before.without(quest).withRank(reached));
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 15));
         player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.minesla.rank_up.bonus", reached.bonus,
-                reached.hearts, reached.extraCoins)));
+                reached.extraCoins)));
         player.connection.send(new ClientboundSetTitleTextPacket(
                 Component.translatable("message.minesla.rank_up", reached.displayName()).withStyle(ChatFormatting.GOLD)));
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1);

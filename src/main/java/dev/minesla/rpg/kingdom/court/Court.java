@@ -206,7 +206,7 @@ public final class Court {
             return;
         }
         Reputation.feat(player, feat, 1);
-        Reputation.use(player, Title.of(country, Standing.KNIGHT).getSerializedName());
+        Reputation.wear(player, Title.of(country, Standing.KNIGHT).getSerializedName(), true);
         Journey.change(player, before -> before.withCoins(KNIGHT_GIFT));
         RoyalScenes.start(player, ruler, RoyalScenes.Kind.KNIGHT, new ItemStack(treasure(country)), ItemStack.EMPTY,
                 Component.translatable(key(country, "knighted"), player.getDisplayName()));

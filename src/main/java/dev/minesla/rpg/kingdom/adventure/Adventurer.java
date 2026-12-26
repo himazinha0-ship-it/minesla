@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.adventure;
 
 import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.gear.ArmorSet;
 import dev.minesla.rpg.kingdom.adventure.Journeyer.Task;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
@@ -10,9 +11,12 @@ import dev.minesla.rpg.kingdom.people.Gesture;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.network.SpeechPayload;
+import dev.minesla.rpg.registry.ModItems;
+import dev.minesla.rpg.stats.StatService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -25,12 +29,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -52,6 +58,10 @@ public final class Adventurer extends Fighter {
 
     private static final int GRUDGE_TICKS = 500;
     private static final int CRIME_TICKS = 40;
+    private static final int WARNING_TICKS = 300;
+    private static final int TRUCE_TICKS = 240;
+    private static final int FLEE_TICKS = 200;
+    private static final int WAITING_TICKS = 600;
     /** Parte da vida em que um duelo acaba. */
     private static final float DUEL_END = 0.2F;
 
@@ -64,6 +74,18 @@ public final class Adventurer extends Fighter {
     private int grudge;
     private long crime = -CRIME_TICKS;
     private boolean ambushed;
+    /** Quem levou um aviso antes de ele revidar, e quando. */
+    private @Nullable UUID warned;
+    private int warnedAt;
+    private int lastBlow;
+    /** Ticks que ainda corre para longe de quem o venceu. */
+    private int fleeing;
+    /** A quem se rendeu; por um tempo, só espera a decisão. */
+    private @Nullable UUID captor;
+    private int waiting;
+    /** Atacado depois de se render: agora luta até o fim. */
+    private boolean desperate;
+    private int listening;
     private Vec3 lastSpot = Vec3.ZERO;
     private int stuck;
 
@@ -81,11 +103,66 @@ public final class Adventurer extends Fighter {
         this.hero = hero;
         this.state = state;
         train(hero.level, hero.style, hero.weapon(), null);
+        dress();
+        setHealth(getMaxHealth());
         setSkin("hero_" + hero.id());
         setCustomName(Component.translatable("name.minesla.level", hero.fullName, hero.level));
         if (state.task == Task.INJURED) {
             setHealth(getMaxHealth() * 0.3F);
         }
+    }
+
+    private Pack pack() {
+        return AdventureData.of((ServerLevel) level()).pack(hero);
+    }
+
+    /** Veste o que está anotado na bolsa. */
+    void dress() {
+        for (EquipmentSlot slot : Outfit.SLOTS) {
+            setItemSlot(slot, pack().armor(slot));
+            setDropChance(slot, 0);
+        }
+        ArmorSet.update(this);
+    }
+
+    /** A armadura já segura boa parte do dano. */
+    @Override
+    protected float toughness() {
+        return 8;
+    }
+
+    @Override
+    protected float boldness() {
+        return switch (hero.manner) {
+            case BRAVE -> 0.75F;
+            case SHY -> 0.4F;
+            case BOASTFUL -> 0.8F;
+            case GRUMPY -> 0.7F;
+            case WISE -> 0.5F;
+            case JOKER -> 0.6F;
+        };
+    }
+
+    /** Em um duelo, ninguém bebe poção. */
+    @Override
+    protected int potions() {
+        return rival != null || hero == null ? 0 : pack().potions;
+    }
+
+    @Override
+    protected void usePotion() {
+        pack().potions--;
+    }
+
+    /** Para o que está fazendo enquanto conversa ou negocia. */
+    void listen() {
+        listening = 160;
+        getNavigation().stop();
+    }
+
+    /** Se está rendido àquele jogador. */
+    boolean isAtMercyOf(Player player) {
+        return player.getUUID().equals(captor);
     }
 
     public Hero hero() {
@@ -102,7 +179,7 @@ public final class Adventurer extends Fighter {
     }
 
     private @Nullable ServerPlayer patron() {
-        return level() instanceof ServerLevel level && state.task == Task.HIRED && AdventureData.of(level).patrons.get(hero) instanceof java.util.UUID id
+        return level() instanceof ServerLevel level && state.task == Task.HIRED && AdventureData.of(level).patrons.get(hero) instanceof UUID id
                 && level.getPlayerByUUID(id) instanceof ServerPlayer player ? player : null;
     }
 
@@ -130,7 +207,7 @@ public final class Adventurer extends Fighter {
 
     @Override
     protected @Nullable LivingEntity seek() {
-        if (state == null || state.task == Task.INJURED && rival == null) {
+        if (state == null || fleeing > 0 || captor != null || state.task == Task.INJURED && rival == null) {
             return null;
         }
         if (rival != null) {
@@ -168,9 +245,22 @@ public final class Adventurer extends Fighter {
             discard();
             return;
         }
+        if (fleeing > 0 || captor != null) {
+            setTarget(null);
+        }
         super.customServerAiStep();
         if (grudge > 0) {
             grudge--;
+        }
+        if (listening > 0) {
+            listening--;
+        }
+        if (fleeing > 0) {
+            flee();
+        } else if (captor != null && --waiting <= 0) {
+            release();
+        } else if (getTarget() == offender && offender instanceof ServerPlayer player && rival == null && tickCount % 10 == 0) {
+            judge(player);
         }
         if (rival != null && (rival.isRemoved() || rival.level() != level() || distanceToSqr(rival) > 40 * 40)) {
             endDuel(false);
@@ -188,6 +278,9 @@ public final class Adventurer extends Fighter {
     }
 
     private void live() {
+        if (fleeing > 0 || captor != null || listening > 0 && state.task != Task.HIRED) {
+            return;
+        }
         ServerLevel level = (ServerLevel) level();
         Life life = Adventures.life(level);
         if (state.task == Task.HIRED) {
@@ -361,6 +454,131 @@ public final class Adventurer extends Fighter {
         return true;
     }
 
+    // Quando um jogador começa a briga
+
+    private void say(String line) {
+        SpeechPayload.say(this, HeroTalk.voice(hero, line));
+    }
+
+    private boolean isOutclassedBy(ServerPlayer player) {
+        return StatService.get(player).level() > hero.level * 1.5 + 30;
+    }
+
+    /** O primeiro golpe pode ter sido sem querer: ele avisa e se afasta. No segundo, luta. */
+    private void provoked(ServerPlayer player) {
+        HeroTalk.wrong(player, hero);
+        lastBlow = tickCount;
+        if (fleeing > 0) {
+            return;
+        }
+        if (captor != null) {
+            captor = null;
+            desperate = true;
+            setGesture(Gesture.NONE);
+            say("betrayed");
+        } else if (state.task == Task.INJURED) {
+            surrender(player);
+            return;
+        } else if (offender != player || grudge <= 0) {
+            boolean again = player.getUUID().equals(warned) && tickCount - warnedAt < WARNING_TICKS;
+            if (!again && getHealth() > getMaxHealth() * 0.7F) {
+                warned = player.getUUID();
+                warnedAt = tickCount;
+                say("warn");
+                getNavigation().stop();
+                backStep(player);
+                getLookControl().setLookAt(player);
+                return;
+            }
+            say("fight");
+        }
+        offender = player;
+        grudge = GRUDGE_TICKS;
+    }
+
+    /** No meio da luta: continuar, fugir, se render ou deixar para lá, conforme a vida, o nível dos dois e o temperamento. */
+    private void judge(ServerPlayer player) {
+        boolean outclassed = isOutclassedBy(player);
+        float left = getHealth() / getMaxHealth();
+        if (!desperate && left < (outclassed ? 0.6F : hero.manner == Hero.Manner.SHY ? 0.4F : 0.27F) && (outclassed || !canDrink() || left < 0.15F)) {
+            switch (hero.manner) {
+                case SHY, JOKER -> startFleeing(player);
+                case WISE, BOASTFUL -> surrender(player);
+                case BRAVE, GRUMPY -> {
+                    if (outclassed) {
+                        surrender(player);
+                    }
+                }
+            }
+        } else if (tickCount - lastBlow > TRUCE_TICKS && distanceTo(player) > 12) {
+            calmDown();
+            say("truce");
+        }
+    }
+
+    private void calmDown() {
+        grudge = 0;
+        desperate = false;
+        setTarget(null);
+        standDown();
+    }
+
+    private void startFleeing(ServerPlayer player) {
+        calmDown();
+        fleeing = FLEE_TICKS;
+        particles(ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 0.8, 0), 30, 0.8, 0.02);
+        sound(SoundEvents.FIRE_EXTINGUISH, 0.8F, 0.9F);
+        say("flee");
+    }
+
+    /** Corre até ficar longe. Se não conseguir despistar, se rende. */
+    private void flee() {
+        fleeing--;
+        Player near = level().getNearestPlayer(this, 60);
+        if (near == null || distanceTo(near) > 30) {
+            fleeing = 0;
+        } else if (fleeing == 0 && near instanceof ServerPlayer player && distanceTo(near) < 14) {
+            surrender(player);
+        } else if (fleeing % 10 == 0) {
+            run(position().subtract(near.position()), 1.45);
+        }
+    }
+
+    /** Baixa a arma e espera a decisão de quem venceu. */
+    void surrender(ServerPlayer player) {
+        calmDown();
+        captor = player.getUUID();
+        waiting = WAITING_TICKS;
+        getNavigation().stop();
+        setGesture(Gesture.BOW);
+        say("yield");
+        player.displayClientMessage(Component.translatable("message.minesla.yielded", hero.fullName), true);
+    }
+
+    /** Livre de novo, poupado ou roubado. */
+    void release() {
+        captor = null;
+        setGesture(Gesture.NONE);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+        super.dropCustomDeathLoot(level, source, byPlayer);
+        if (byPlayer && hero != null) {
+            Pack pack = pack();
+            int coins = Math.min(60, pack.coins / 2);
+            if (coins > 0) {
+                pack.coins -= coins;
+                spawnAtLocation(new ItemStack(ModItems.CROWN.get(), coins));
+            }
+            if (!pack.goods().isEmpty()) {
+                Goods dropped = pack.goods().get(random.nextInt(pack.goods().size()));
+                pack.take(dropped);
+                spawnAtLocation(dropped.stack());
+            }
+        }
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof ServerPlayer player && player != rival) {
@@ -369,8 +587,9 @@ public final class Adventurer extends Fighter {
             }
             boolean hurt = super.hurt(source, amount);
             if (hurt && !player.isCreative()) {
-                offender = player;
-                grudge = GRUDGE_TICKS;
+                if (isAlive()) {
+                    provoked(player);
+                }
                 if (level().getGameTime() - crime >= CRIME_TICKS) {
                     crime = level().getGameTime();
                     Reputation.add(player, hero.home, Reputation.HURT_SOMEONE);
@@ -382,6 +601,7 @@ public final class Adventurer extends Fighter {
         if (hurt && rival != null && source.getEntity() == rival && getHealth() <= getMaxHealth() * DUEL_END) {
             endDuel(true);
         } else if (hurt && source.getEntity() instanceof LivingEntity attacker && attacker instanceof Enemy) {
+            captor = null;
             offender = attacker;
             grudge = GRUDGE_TICKS;
         }
@@ -415,7 +635,7 @@ public final class Adventurer extends Fighter {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer server && getTarget() == null) {
-            getNavigation().stop();
+            listen();
             getLookControl().setLookAt(player);
             HeroTalk.open(server, this);
         }

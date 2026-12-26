@@ -14,6 +14,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** As peças de que são feitos os estilos de luta e os golpes próprios dos procurados. */
 final class Moves {
+    /** Beber uma poção de cura. Só começa quando a cabeça de quem luta manda. */
+    static final FightMove DRINK = new FightMove(Gesture.DRINK, 36, 99, 0, 0, 99, (fighter, target, age) -> {
+        if (age % 5 == 3 && age < 32) {
+            fighter.sound(SoundEvents.GENERIC_DRINK, 0.7F, 1);
+        } else if (age == 32) {
+            fighter.drunk();
+        }
+    });
+
     private Moves() {}
 
     private static FightMove.Action at(int tick, BiConsumer<Fighter, LivingEntity> action) {

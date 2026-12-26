@@ -329,21 +329,20 @@ public final class NevariaTests {
     @GameTest(template = PLATFORM)
     public static void guardSetProtects(GameTestHelper helper) {
         ServerPlayer player = StatTests.player(helper);
-        double before = player.getAttributeValue(ModAttributes.RESISTANCE);
         // O bônus acompanha a troca de equipamento, que o jogo percebe no tick do jogador.
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item("nevaria_guard_helmet")));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(item("nevaria_guard_chestplate")));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(item("nevaria_guard_leggings")));
         player.doTick();
-        near(helper, player.getAttributeValue(ModAttributes.RESISTANCE), before, "bonus antes da hora");
+        near(helper, player.getAttributeValue(ModAttributes.DAMAGE_CUT), 0.116 + 0.08, "peitoral e bonus de duas pecas");
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(item("nevaria_guard_boots")));
         player.doTick();
         near(helper, player.getAttributeValue(Attributes.ARMOR), 22, "armadura");
-        near(helper, player.getAttributeValue(ModAttributes.RESISTANCE) - before, 0.2, "bonus do conjunto");
+        near(helper, player.getAttributeValue(ModAttributes.DAMAGE_CUT), 0.116 + 0.08 + 0.04, "bonus do conjunto");
         helper.assertFalse(player.canFreeze(), "as peles nao protegem do frio");
         player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         player.doTick();
-        near(helper, player.getAttributeValue(ModAttributes.RESISTANCE), before, "bonus depois de tirar");
+        near(helper, player.getAttributeValue(ModAttributes.DAMAGE_CUT), 0.116 + 0.08, "bonus depois de tirar");
         finish(helper, player);
     }
 }

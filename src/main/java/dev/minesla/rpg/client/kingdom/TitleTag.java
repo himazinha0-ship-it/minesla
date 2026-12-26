@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 
-/** O título em uso, acima do nome dos outros jogadores. */
+/** Os títulos em uso, um por linha, acima do nome dos outros jogadores. */
 final class TitleTag {
     private static final int REACH = 32;
 
@@ -27,15 +27,18 @@ final class TitleTag {
         if (title.isEmpty() || at == null) {
             return;
         }
-        Component text = Component.translatable("title.minesla." + title);
+        String[] worn = title.split(",");
         Font font = Minecraft.getInstance().font;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(at.x, at.y + 0.76, at.z);
         pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
         pose.scale(0.02F, -0.02F, 0.02F);
-        font.drawInBatch(text, -font.width(text) / 2F, 0, Ui.GOLD, false, pose.last().pose(), event.getMultiBufferSource(), Font.DisplayMode.NORMAL,
-                0x40000000, event.getPackedLight());
+        for (int i = 0; i < worn.length; i++) {
+            Component text = Component.translatable("title.minesla." + worn[i]);
+            font.drawInBatch(text, -font.width(text) / 2F, -10 * (worn.length - 1 - i), Ui.GOLD, false, pose.last().pose(), event.getMultiBufferSource(),
+                    Font.DisplayMode.NORMAL, 0x40000000, event.getPackedLight());
+        }
         pose.popPose();
     }
 }

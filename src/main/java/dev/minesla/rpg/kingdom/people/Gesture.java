@@ -23,7 +23,9 @@ public enum Gesture {
     /** Escudo ou guarda alta. */
     GUARD(-60, -40, 0, -70, 40, 0, 4),
     /** Puxando a corda do arco. */
-    AIM(-90, -6, 0, -88, 36, 0, 0);
+    AIM(-90, -6, 0, -88, 36, 0, 0),
+    /** Frasco na boca, na mão esquerda. */
+    DRINK(-10, 0, 4, -118, 34, 0, -16);
 
     public final float rightX;
     public final float rightY;

@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat.skill;
 
+import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.ImpactPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,7 +104,8 @@ public abstract class SkillCast {
         ItemStack weapon = player.getMainHandItem();
         DamageSource source = player.damageSources().playerAttack(player);
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        damage = EnchantmentHelper.modifyDamage(player.serverLevel(), weapon, target, source, damage) * multiplier;
+        damage = EnchantmentHelper.modifyDamage(player.serverLevel(), weapon, target, source, damage) * multiplier
+                * (1 + SetPower.strength(player, SetPower.Kind.SKILL));
         target.invulnerableTime = 0;
         if (!target.hurt(source, damage)) {
             return false;

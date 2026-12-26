@@ -2,6 +2,7 @@ package dev.minesla.rpg.client;
 
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -30,8 +31,14 @@ public final class UiButton extends AbstractButton {
         boolean highlighted = active && isHoveredOrFocused();
         graphics.fill(getX(), getY(), getX() + width, getY() + height, highlighted ? Ui.GOLD_DARK : Ui.PANEL_LIGHT);
         graphics.renderOutline(getX(), getY(), width, height, active ? Ui.GOLD : 0xFF4A4458);
-        graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(),
-                getX() + width / 2, getY() + (height - 8) / 2, active ? Ui.TEXT : 0xFF6E687C);
+        Font font = Minecraft.getInstance().font;
+        // Um texto comprido encolhe até caber.
+        float scale = Math.min(1, (width - 6F) / Math.max(1, font.width(getMessage())));
+        graphics.pose().pushPose();
+        graphics.pose().translate(getX() + width / 2F, getY() + height / 2F, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.drawCenteredString(font, getMessage(), 0, -4, active ? Ui.TEXT : 0xFF6E687C);
+        graphics.pose().popPose();
     }
 
     @Override

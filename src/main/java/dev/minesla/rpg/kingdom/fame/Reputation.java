@@ -7,7 +7,7 @@ import dev.minesla.rpg.kingdom.people.Bandit;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.stats.StatService;
-import java.util.Optional;
+import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -78,10 +78,13 @@ public final class Reputation {
         change(player, of(player).withFeat(what, value));
     }
 
-    /** O jogador escolheu um título na tela; vazio tira o que estava usando. */
-    public static void use(ServerPlayer player, String id) {
-        Optional<Title> title = java.util.Arrays.stream(Title.values()).filter(each -> each.getSerializedName().equals(id)).findFirst();
-        change(player, of(player).using(title));
+    /** O jogador pôs ou tirou um título na tela. */
+    public static void wear(ServerPlayer player, String id, boolean on) {
+        for (Title title : Title.values()) {
+            if (title.getSerializedName().equals(id)) {
+                change(player, on ? of(player).wearing(title) : of(player).without(title));
+            }
+        }
     }
 
     private static void change(ServerPlayer player, Fame after) {
@@ -90,7 +93,7 @@ public final class Reputation {
             return;
         }
         Journey.change(player, journey -> journey.withFame(after));
-        if (!after.title().equals(before.title())) {
+        if (!after.worn().equals(before.worn())) {
             StatService.applyModifiers(player);
             show(player);
         }
@@ -110,9 +113,9 @@ public final class Reputation {
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.1F);
     }
 
-    /** Conta a todos por perto o título em uso, para ele aparecer acima do nome. */
+    /** Conta a todos por perto os títulos em uso, para eles aparecerem acima do nome. */
     private static void show(ServerPlayer player) {
-        player.setData(ModAttachments.SHOWN_TITLE, of(player).title().map(Title::getSerializedName).orElse(""));
+        player.setData(ModAttachments.SHOWN_TITLE, of(player).worn().stream().map(Title::getSerializedName).collect(Collectors.joining(",")));
     }
 
     @SubscribeEvent

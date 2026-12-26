@@ -3,13 +3,14 @@ package dev.minesla.rpg.kingdom.fame;
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.stats.Stat;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
-/** Títulos. O jogador junta quantos quiser, mas só o que está usando dá bônus. */
+/** Títulos. O jogador junta quantos quiser, mas só os que está usando dão bônus. Nenhum dá Defesa. */
 public enum Title implements StringRepresentable {
     NEVARIA_FRIEND(Country.NEVARIA, Standing.FRIEND, 10), NEVARIA_KNIGHT(Country.NEVARIA, Standing.KNIGHT, 20),
     NEVARIA_LORD(Country.NEVARIA, Standing.LORD, 50),
@@ -21,9 +22,11 @@ public enum Title implements StringRepresentable {
     UMBRALIA_LORD(Country.UMBRALIA, Standing.LORD, 50),
     BOUNTY_HUNTER(30, 0, Stat.STRENGTH),
     PUBLIC_ENEMY(30, 0, Stat.DEXTERITY),
-    DUNGEON_LORD(15, 2, Stat.STRENGTH, Stat.DEFENSE, Stat.DEXTERITY, Stat.MAGIC, Stat.VIGOR);
+    DUNGEON_LORD(45, 2, Stat.STRENGTH, Stat.DEXTERITY, Stat.VITALITY, Stat.MAGIC, Stat.VIGOR);
 
     public static final Codec<Title> CODEC = StringRepresentable.fromEnum(Title::values);
+    /** Quantos podem ser usados ao mesmo tempo. */
+    public static final int WORN = 2;
     /** Contratos cumpridos para {@link #BOUNTY_HUNTER}. */
     public static final int CONTRACTS = 20;
     /** Reinos em que é preciso ser procurado para {@link #PUBLIC_ENEMY}. */
@@ -32,9 +35,10 @@ public enum Title implements StringRepresentable {
     /** O reino que dá o título, ou {@code null}. */
     public final Country country;
     public final Standing standing;
-    /** Pontos percentuais a mais em cada um de {@link #stats}. */
+    /** Quanto multiplica o valor final de cada um de {@link #stats}, em %. */
     public final int percent;
     public final int hearts;
+    /** Nunca a Defesa (pedido do Ever): ela já se multiplica com o rank e com o corte da armadura. */
     public final Set<Stat> stats;
 
     Title(Country country, Standing standing, int percent) {
@@ -42,7 +46,7 @@ public enum Title implements StringRepresentable {
         this.standing = standing;
         this.percent = percent;
         this.hearts = 0;
-        this.stats = Set.of(statOf(country));
+        this.stats = EnumSet.complementOf(EnumSet.of(Stat.DEFENSE));
     }
 
     Title(int percent, int hearts, Stat... stats) {
@@ -51,16 +55,6 @@ public enum Title implements StringRepresentable {
         this.percent = percent;
         this.hearts = hearts;
         this.stats = Set.copyOf(List.of(stats));
-    }
-
-    /** O que cada reino ensina melhor. */
-    public static Stat statOf(Country country) {
-        return switch (country) {
-            case NEVARIA -> Stat.DEFENSE;
-            case TROVALIA -> Stat.DEXTERITY;
-            case SOLARIA -> Stat.STRENGTH;
-            case UMBRALIA -> Stat.MAGIC;
-        };
     }
 
     public static Title of(Country country, Standing standing) {
@@ -76,9 +70,9 @@ public enum Title implements StringRepresentable {
         return Component.translatable("title.minesla." + getSerializedName());
     }
 
-    /** Por exemplo "+20% de Defesa". */
+    /** Por exemplo "+30% de Força". */
     public Component effect() {
-        return stats.size() == 1 ? Component.translatable("title.minesla.effect", percent, stats.iterator().next().displayName())
+        return country != null ? Component.translatable("title.minesla.effect_every", percent) : stats.size() == 1 ? Component.translatable("title.minesla.effect", percent, stats.iterator().next().displayName())
                 : Component.translatable("title.minesla.effect_all", percent, hearts);
     }
 

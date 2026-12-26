@@ -259,16 +259,16 @@ public final class TrovaliaTests {
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(item("trovalia_guard_chestplate")));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(item("trovalia_guard_leggings")));
         player.doTick();
-        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED), speed, "bonus antes da hora");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED) / speed, 1 + 0.07 + 0.12, "calcas e bonus de duas pecas");
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(item("trovalia_guard_boots")));
         player.doTick();
         near(helper, player.getAttributeValue(Attributes.ARMOR), 19, "armadura");
-        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED) / speed, 1.15, "velocidade de ataque");
-        near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY) - energy, 4 * 22 + 60, "energia");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED) / speed, 1 + 0.07 + 0.12, "velocidade de ataque");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY) - energy, 60 + 80, "energia");
         // Trocar por outro conjunto não deixa resto.
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(item("nevaria_guard_boots")));
         player.doTick();
-        near(helper, player.getAttributeValue(Attributes.ATTACK_SPEED), speed, "bonus com conjuntos misturados");
+        near(helper, player.getAttributeValue(ModAttributes.MAX_ENERGY) - energy, 60, "energia com conjuntos misturados");
         finish(helper, player);
     }
 

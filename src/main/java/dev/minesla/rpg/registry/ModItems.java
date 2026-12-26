@@ -112,14 +112,14 @@ public final class ModItems {
     }
 
     static {
-        boss("kings_ruin", OreMaterial.ORICHALCUM, 15, 0.8F, 1.5F, true);
-        boss("arcane_blade", OreMaterial.MITHRIL, 9.5F, 1.7F, 0.5F, true);
-        boss("forge_heart", OreMaterial.INFERNITE, 20, 0.7F, 0.75F, false);
-        boss("ash_reaper", OreMaterial.INFERNITE, 15, 1.1F, 1.25F, true);
-        boss("ritual_dagger", OreMaterial.SANGRITE, 8.5F, 2.6F, -0.25F, false);
-        boss("horizon_spear", OreMaterial.VOIDITE, 15.5F, 1.35F, 2, false);
-        boss("void_fragment", OreMaterial.VOIDITE, 17.5F, 1.4F, 0.5F, true);
-        boss("astral_fang", OreMaterial.ASTRALITE, 11, 2.6F, -0.25F, false);
+        boss("kings_ruin", OreMaterial.ORICHALCUM, 23, 0.8F, 1.5F, true);
+        boss("arcane_blade", OreMaterial.MITHRIL, 14.5F, 1.7F, 0.5F, true);
+        boss("forge_heart", OreMaterial.INFERNITE, 30, 0.7F, 0.75F, false);
+        boss("ash_reaper", OreMaterial.INFERNITE, 22, 1.1F, 1.25F, true);
+        boss("ritual_dagger", OreMaterial.SANGRITE, 11.5F, 2.6F, -0.25F, false);
+        boss("horizon_spear", OreMaterial.VOIDITE, 19.5F, 1.35F, 2, false);
+        boss("void_fragment", OreMaterial.VOIDITE, 19.5F, 1.4F, 0.5F, true);
+        boss("astral_fang", OreMaterial.ASTRALITE, 13, 2.6F, -0.25F, false);
         // Dos bosses das missões, do rank E ao S.
         boss("foremans_pick", OreMaterial.MITHRIL, 18, 1.0F, 0.5F, false);
         boss("royal_club", OreMaterial.MITHRIL, 24, 0.75F, 0.5F, true);
@@ -134,7 +134,7 @@ public final class ModItems {
         boss("minute_hand", OreMaterial.ASTRALITE, 33, 1.1F, 1.75F, true);
         boss("eclipse_blade", OreMaterial.VOIDITE, 26, 1.5F, 1, true);
         // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
-        ITEMS.registerItem("archmage_eye", properties -> new StaffItem(School.VOID, StaffItem.Tier.ARCHMAGE, properties),
+        ITEMS.registerItem("archmage_eye", properties -> new StaffItem(School.VOID, StaffItem.Tier.ARCHMAGE, 3.0F, properties),
                 new Item.Properties().rarity(Rarity.EPIC).fireResistant());
         ModEntities.BOSSES.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x1A1620, kind.color(), properties)));
@@ -148,9 +148,9 @@ public final class ModItems {
     }
 
     static {
-        ITEMS.registerItem("frostfang", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 7.75F, 1.6F, 0, true, ModItems::frost, properties));
+        ITEMS.registerItem("frostfang", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 9, 1.6F, 0, true, ModItems::frost, properties));
         ITEMS.registerItem("glacier_halberd", properties ->
-                new KingdomWeaponItem(Items.BLUE_ICE, 11.5F, 1.05F, 1.5F, true, ModItems::frost, properties));
+                new KingdomWeaponItem(Items.BLUE_ICE, 13.5F, 1.05F, 1.5F, true, ModItems::frost, properties));
         for (KingdomSet set : KingdomSet.values()) {
             DeferredHolder<ArmorMaterial, ArmorMaterial> armor = ARMOR.register(set.id(), set::armor);
             for (ArmorItem.Type type : ARMOR_PIECES) {
@@ -162,36 +162,36 @@ public final class ModItems {
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
         ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
         // Presentes dos reis, no fim da história de cada um.
-        ITEMS.registerItem("winter_oath", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 13, 1.15F, 0.75F, true, (target, attacker) -> {
+        ITEMS.registerItem("winter_oath", properties -> new KingdomWeaponItem(Items.BLUE_ICE, 16, 1.15F, 0.75F, true, (target, attacker) -> {
             target.addEffect(frost(), attacker);
             attacker.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, false, false, true));
         }, properties), epic());
-        ITEMS.registerItem("bastion_hammer", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 14, 0.95F, 0.5F, properties), epic());
-        ITEMS.registerItem("noon_saber", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 9.25F, 1.8F, 0.25F, true, (target, attacker) -> {
+        ITEMS.registerItem("bastion_hammer", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 18, 0.95F, 0.5F, properties), epic());
+        ITEMS.registerItem("noon_saber", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 11.5F, 1.8F, 0.25F, true, (target, attacker) -> {
             target.igniteForSeconds(4);
             attacker.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 0, false, false, true));
         }, properties), epic());
         ITEMS.registerItem("last_secret", properties ->
-                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 7, 2.6F, 0, false, properties), epic());
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 8.75F, 2.6F, 0, false, properties), epic());
         // Trovália
-        ITEMS.registerItem("stormneedle", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 6.25F, 2, 0.25F, properties));
-        ITEMS.registerItem("lightning_spear", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 9.25F, 1.35F, 1.75F, properties));
+        ITEMS.registerItem("stormneedle", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 7.25F, 2, 0.25F, properties));
+        ITEMS.registerItem("lightning_spear", properties -> new StormWeaponItem(Items.COPPER_BLOCK, 11, 1.35F, 1.75F, properties));
         ITEMS.registerItem("meat_pie", KingdomFoodItem::meatPie);
         ITEMS.registerItem("silver_cheese", KingdomFoodItem::silverCheese);
         ITEMS.registerItem("fruit_juice", KingdomFoodItem::fruitJuice);
 
         // Solária
-        ITEMS.registerItem("solar_scimitar", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 7, 1.8F, 0, true, ModItems::burn, properties));
-        ITEMS.registerItem("ember_glaive", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 11, 1.1F, 2, true, ModItems::burn, properties));
+        ITEMS.registerItem("solar_scimitar", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 8.25F, 1.8F, 0, true, ModItems::burn, properties));
+        ITEMS.registerItem("ember_glaive", properties -> new KingdomWeaponItem(Items.BLAZE_POWDER, 13, 1.1F, 2, true, ModItems::burn, properties));
         ITEMS.registerItem("spiced_skewer", KingdomFoodItem::spicedSkewer);
         ITEMS.registerItem("golden_rice", KingdomFoodItem::goldenRice);
         ITEMS.registerItem("date_sweet", KingdomFoodItem::dateSweet);
 
         // Umbrália
         ITEMS.registerItem("umbral_scythe", properties ->
-                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.PULL, Items.AMETHYST_BLOCK, 10, 1.15F, 1, true, properties));
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.PULL, Items.AMETHYST_BLOCK, 12, 1.15F, 1, true, properties));
         ITEMS.registerItem("nightfang", properties ->
-                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 4.75F, 2.6F, -0.25F, false, properties));
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 5.5F, 2.6F, -0.25F, false, properties));
         ITEMS.registerItem("mushroom_soup", KingdomFoodItem::mushroomSoup);
         ITEMS.registerItem("purple_jelly", KingdomFoodItem::purpleJelly);
         ITEMS.registerItem("berry_wine", KingdomFoodItem::berryWine);

@@ -36,7 +36,8 @@ public final class Shop {
             return;
         }
         ShopStock stock = ShopStock.of(person.shop());
-        PacketDistributor.sendToPlayer(player, new ShopPayload(keeper.getId(), person.name(), person.shop(),
+        PacketDistributor.sendToPlayer(player, new ShopPayload(keeper.getId(), person.shop().displayName(),
+                Component.translatable("gui.minesla.served_by", person.name()),
                 rows(player, person, stock.sells(), "b"), rows(player, person, stock.buys(), "s")));
     }
 
@@ -146,7 +147,7 @@ public final class Shop {
         return stack.is(item) && stack.getComponentsPatch().isEmpty();
     }
 
-    private static int held(Inventory inventory, Item item) {
+    public static int held(Inventory inventory, Item item) {
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
@@ -155,7 +156,7 @@ public final class Shop {
         return total;
     }
 
-    private static void remove(Inventory inventory, Item item, int amount) {
+    public static void remove(Inventory inventory, Item item, int amount) {
         for (int i = 0; i < inventory.getContainerSize() && amount > 0; i++) {
             ItemStack stack = inventory.getItem(i);
             if (sellable(stack, item)) {

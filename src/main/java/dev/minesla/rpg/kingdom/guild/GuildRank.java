@@ -5,20 +5,18 @@ import net.minecraft.network.chat.Component;
 
 /** Ranks da guilda. Um só para todos os reinos, e nunca cai. */
 public enum GuildRank {
-    F(0, 0, 0, 0), E(100, 3, 0, 5), D(300, 6, 1, 10), C(700, 10, 1, 15), B(1500, 15, 2, 20), A(3000, 20, 2, 25), S(6000, 30, 4, 30);
+    F(0, 0, 0), E(100, 10, 5), D(300, 20, 10), C(700, 35, 15), B(1500, 50, 20), A(3000, 75, 25), S(6000, 100, 30);
 
     /** Pontos de guilda para fazer o teste. */
     public final int points;
-    /** Pontos percentuais a mais em Força, Defesa, Destreza, Magia e Vigor. */
+    /** Quanto multiplica o valor final de todos os status, em %. Passa do teto dos pontos. */
     public final int bonus;
-    public final int hearts;
     /** Coroas a mais por missão, em %. */
     public final int extraCoins;
 
-    GuildRank(int points, int bonus, int hearts, int extraCoins) {
+    GuildRank(int points, int bonus, int extraCoins) {
         this.points = points;
         this.bonus = bonus;
-        this.hearts = hearts;
         this.extraCoins = extraCoins;
     }
 

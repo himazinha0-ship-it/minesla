@@ -125,7 +125,7 @@ final class GuildScreen extends Screen {
             graphics.drawString(font, each.displayName(), left + 16, y, color);
             graphics.drawString(font, Component.translatable("gui.minesla.rank_points", KingdomClient.coins(each.points)), left + 70, y, color);
             graphics.drawString(font, each == GuildRank.F ? Component.translatable("gui.minesla.rank_none")
-                    : Component.translatable("gui.minesla.rank_bonus", each.bonus, each.hearts, each.extraCoins), left + 142, y, color);
+                    : Component.translatable("gui.minesla.rank_bonus", each.bonus, each.extraCoins), left + 142, y, color);
         }
         float fraction = next == null ? 1 : (float) (points - rank.points) / (next.points - rank.points);
         Ui.bar(graphics, left + 16, top + 160, WIDTH - 32, 8, fraction, Ui.XP);

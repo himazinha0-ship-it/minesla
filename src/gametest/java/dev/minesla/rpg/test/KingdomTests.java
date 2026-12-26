@@ -397,7 +397,7 @@ public final class KingdomTests {
             double before = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             Guild.claim(player, first(CAPITAL, Job.CLERK), "trial_e");
             helper.assertTrue(Journey.get(player).guildRank() == GuildRank.E, "sobe para E");
-            near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.03, "bonus do rank na Forca");
+            near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.1, "bonus do rank na Forca");
             finish(helper, player);
         });
     }
@@ -421,15 +421,17 @@ public final class KingdomTests {
         });
     }
 
-    /** O bônus do rank entra dentro do teto de +500%. */
+    /** O rank multiplica o resultado dos pontos e passa do teto de +500%. */
     @GameTest(template = PLATFORM)
-    public static void rankBonusStaysUnderTheCap(GameTestHelper helper) {
+    public static void rankMultipliesTheResult(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         StatService.set(player, PlayerStats.NEW.withLevel(300).spend(Map.of(Stat.STRENGTH, 150)));
         double best = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         Journey.change(player, before -> before.withRank(GuildRank.S));
-        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), best, "Forca no maximo nao passa do teto");
-        near(helper, player.getMaxHealth(), 18, "quatro coracoes a mais");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), best * 2, "rank S dobra a Forca");
+        near(helper, player.getMaxHealth(), 20, "e a vida");
+        double speed = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        near(helper, player.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed, 2, "e a velocidade, que tem o proprio limite");
         finish(helper, player);
     }
 

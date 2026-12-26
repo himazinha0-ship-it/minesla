@@ -85,6 +85,8 @@ final class KingdomSmoke {
             case "corte" -> court();
             case "gente" -> people();
             case "roupas" -> wardrobe();
+            case "conversas" -> talks();
+            case "briga" -> quarrel();
             case "estrada" -> road(false);
             case "cacadores" -> road(true);
             case "missoes" -> {
@@ -279,7 +281,7 @@ final class KingdomSmoke {
         command(5, "minesla aventureiro pipa");
         step(20, () -> hero("", ""));
         shot(20, "gente-4-conversa");
-        step(1, () -> hero("finds", ""));
+        step(1, () -> hero("trade", ""));
         shot(15, "gente-5-achados");
         step(1, () -> hero("dungeon", ""));
         shot(15, "gente-6-dungeon");
@@ -292,6 +294,8 @@ final class KingdomSmoke {
         command(1, "minesla aventureiro otto");
         command(5, "gamemode survival");
         command(1, "effect give @s resistance infinite 4 true");
+        command(1, "effect give @s slow_falling 60 0 true");
+        command(1, "effect give @s strength infinite 9 true");
         look(1, () -> SmokeClient.show(true));
         step(10, () -> hero("duel", ""));
         for (int i = 0; i < 12; i++) {
@@ -339,6 +343,7 @@ final class KingdomSmoke {
             shot(i == 0 ? 285 : 22, "estrada-2-" + (char) ('a' + i));
         }
         step(1, () -> {
+            Minecraft.getInstance().options.keyUp.setDown(false);
             var server = Minecraft.getInstance().getSingleplayerServer();
             server.submit(() -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
@@ -495,6 +500,139 @@ final class KingdomSmoke {
         } else {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(person.getId(), action, detail, 1));
         }
+    }
+
+    /** Negócio, troca, uma briga começada pelo jogador e a rendição. */
+    private static void quarrel() {
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 60");
+        command(1, "minesla coroas @s 5230");
+        command(1, "time set 4000");
+        command(1, "difficulty normal");
+        command(1, "give @s minecraft:diamond_sword");
+        command(1, "give @s minesla:voidite_war_chestplate");
+        command(1, "give @s minecraft:diamond 20");
+        command(1, "effect give @s resistance infinite 4 true");
+        command(1, "effect give @s slow_falling 60 0 true");
+        command(1, "effect give @s strength infinite 9 true");
+        look(1, () -> SmokeClient.show(true));
+        step(1, () -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) ->
+                System.out.println("[dano] " + event.getEntity().getName().getString() + " " + event.getNewDamage() + " " + event.getSource().getMsgId()
+                        + " de " + event.getSource().getEntity() + " em " + event.getEntity().blockPosition())));
+        look(1, () -> {
+            BlockPos far = sites.getFirst().center().offset(0, 0, 900);
+            SmokeClient.view(new Vec3(far.getX(), 200, far.getZ()), far);
+        });
+        settle();
+        // Longe dos guardas da cidade.
+        step(1, () -> {
+            BlockPos far = sites.getFirst().center().offset(0, 0, 900);
+            Minecraft.getInstance().player.connection.sendCommand("spreadplayers " + far.getX() + " " + far.getZ() + " 1 20 false @s");
+        });
+        settle();
+        command(20, "minesla aventureiro magnus");
+        step(1, () -> SmokeClient.show(true));
+        step(5, () -> face());
+        step(20, () -> hero("", ""));
+        shot(40, "briga-1-conversa");
+        step(1, () -> hero("trade", ""));
+        shot(20, "briga-2-bolsa");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        step(20, () -> { });
+        boolean[] yielded = {false};
+        for (int i = 0; i < 46; i++) {
+            int now = i;
+            step(1, () -> face());
+            step(1, () -> {
+                var minecraft = Minecraft.getInstance();
+                var person = nearest();
+                yielded[0] |= person != null && person.gesture() == dev.minesla.rpg.kingdom.people.Gesture.BOW;
+                minecraft.options.keyUp.setDown(!yielded[0] && person != null && minecraft.player.distanceTo(person) > 2.6);
+                if (person != null && minecraft.player.distanceTo(person) < 3.4 && !yielded[0]) {
+                    minecraft.gameMode.attack(minecraft.player, person);
+                    minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+                if (person != null) {
+                    System.out.println("[briga] " + now + " vida " + person.getHealth() + "/" + person.getMaxHealth() + " dist " + minecraft.player.distanceTo(person) + " pose " + person.gesture() + " mao " + person.getOffhandItem());
+                }
+            });
+            shot(12, "briga-3-" + (char) ('a' + now / 26) + (char) ('a' + now % 26));
+        }
+        step(1, () -> {
+        });
+        step(60, () -> { });
+        step(5, () -> face());
+        shot(20, "briga-4-rendido");
+        step(20, () -> hero("", ""));
+        shot(40, "briga-5-decisao");
+        step(1, () -> hero("spare", ""));
+        shot(20, "briga-6-poupado");
+        step(20, () -> { });
+        step(20, () -> hero("", ""));
+        shot(40, "briga-7-depois");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        command(1, "minesla reputacao nevaria @s 900");
+        command(1, "minesla guilda @s 9000");
+        command(1, "minesla nivel @s 300");
+        step(5, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(0, "title", "nevaria_lord", 1)));
+        step(5, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.KingdomActionPayload(0, "title", "nevaria_knight", 1)));
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.kingdom.TitleScreen(null)));
+        shot(10, "briga-8-titulos");
+        step(1, () -> Minecraft.getInstance().setScreen(new dev.minesla.rpg.client.StatusScreen()));
+        shot(10, "briga-9-status");
+    }
+
+    /** Só as caixas de conversa: rei, balcão da guilda, morador e aventureiro. */
+    private static void talks() {
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 60");
+        command(1, "minesla coroas @s 5230");
+        command(1, "minesla guilda @s 120");
+        command(1, "time set 4000");
+        command(5, "minesla reputacao " + country.id() + " @s 320");
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> meet(Job.RULER));
+        settle();
+        look(1, () -> meet(Job.RULER));
+        step(60, () -> talk(Job.RULER));
+        shot(50, "conversa-rei-1");
+        step(1, () -> act(Job.RULER, "topic", "0"));
+        shot(50, "conversa-rei-2");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> meet(Job.CLERK));
+        settle();
+        step(60, () -> talk(Job.CLERK));
+        shot(20, "conversa-guilda");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
+        settle();
+        step(120, () -> { });
+        for (int i = 0; i < 3; i++) {
+            step(4, () -> chat(false));
+            step(6, () -> chat(true));
+            shot(12, "conversa-morador-" + i);
+        }
+        look(1, () -> SmokeClient.view(Vec3.atCenterOf(board()).add(2, 0.7, 7), board().above(1)));
+        settle();
+        command(5, "minesla aventureiro pipa");
+        step(20, () -> hero("", ""));
+        shot(50, "conversa-aventureiro-1");
+        step(1, () -> hero("doing", ""));
+        shot(50, "conversa-aventureiro-2");
+    }
+
+    /** Chega perto de um morador sem balcão e fala com ele. */
+    private static void chat(boolean speak) {
+        var minecraft = Minecraft.getInstance();
+        minecraft.level.getEntitiesOfClass(Citizen.class, minecraft.player.getBoundingBox().inflate(40)).stream()
+                .filter(person -> java.util.stream.Stream.of(Job.SMITH, Job.FARMER, Job.MINER, Job.MAGE, Job.HUNTER, Job.NOBLE).anyMatch(job -> person.skin().contains(job.id())))
+                .min(java.util.Comparator.comparingDouble(minecraft.player::distanceToSqr)).ifPresentOrElse(person -> {
+                    if (speak) {
+                        minecraft.gameMode.interact(minecraft.player, person, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    } else {
+                        SmokeClient.view(person.position().add(person.getLookAngle().multiply(1, 0, 1).normalize().scale(3)).add(0, 1.62, 0), person.blockPosition().above(1));
+                    }
+                }, () -> System.out.println("[reino] nenhum morador por perto"));
     }
 
     private static void court() {

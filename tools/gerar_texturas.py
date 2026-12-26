@@ -251,6 +251,42 @@ def oblivion_orb():
     save(image, "item/oblivion_orb.png")
 
 
+# k contorno, h brilho, c cor, s sombra, e olhos do modo extremo
+HEART = """
+.........
+..cc.cc..
+.chccccc.
+.cceceec.
+.ccccccc.
+..ccccc..
+...ccs...
+....s....
+........."""
+
+# As camadas de vida acima dos 10 primeiros corações, na ordem de HeartRow.
+HEART_COLORS = {
+    "orange": (255, 126, 24), "green": (62, 208, 74), "blue": (58, 116, 255), "purple": (164, 72, 246),
+    "pink": (255, 104, 196), "teal": (28, 206, 196), "white": (232, 236, 246),
+}
+
+
+def hearts():
+    rows = HEART.strip("\n").split("\n")
+    for name, color in HEART_COLORS.items():
+        for hardcore in (False, True):
+            for half in (False, True):
+                image = Image.new("RGBA", (9, 9))
+                for y, row in enumerate(rows):
+                    for x, key in enumerate(row):
+                        if key == "." or half and x > 4:
+                            continue
+                        tone = {"h": 1.0, "s": 0.62, "e": 0.28 if hardcore else 1.0}.get(key, 1.0)
+                        shade = tuple(round(part * tone) for part in color)
+                        image.putpixel((x, y), (255, 255, 255, 255) if key == "h" else (*shade, 255))
+                kind = ("_hardcore" if hardcore else "") + ("_half" if half else "_full")
+                save(image, f"gui/sprites/hud/heart/{name}{kind}.png")
+
+
 def save(image, path):
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -401,6 +437,7 @@ if __name__ == "__main__":
         pixels(icon_art, 16, f"gui/skill/{icon_name}.png")
     pixels(STUNNED, 18, "mob_effect/stunned.png")
     atlas_icons()
+    hearts()
     oblivion_orb()
     boss_altar()
     dungeon_seal()

@@ -33,6 +33,11 @@ public enum Style {
         this.moves = List.of(moves);
     }
 
+    /** Se veste as armaduras de quem conjura. */
+    boolean isMagic() {
+        return this == FIRE_MAGE || this == ICE_MAGE || this == STORM_MAGE || this == VOID_MAGE || this == CLERIC;
+    }
+
     List<FightMove> moves() {
         return moves;
     }

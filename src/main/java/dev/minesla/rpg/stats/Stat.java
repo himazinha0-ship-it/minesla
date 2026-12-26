@@ -22,7 +22,7 @@ public enum Stat implements StringRepresentable {
     DEXTERITY(() -> List.of(
             new Bonus(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_TOTAL, 5.0),
             new Bonus(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_TOTAL, SpeedService.MAX - 1))),
-    VITALITY(() -> List.of(new Bonus(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 120.0))),
+    VITALITY(() -> List.of(new Bonus(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 240.0))),
     MAGIC(() -> List.of(
             new Bonus(ModAttributes.MAX_MANA, Operation.ADD_VALUE, 500.0),
             new Bonus(ModAttributes.SPELL_POWER, Operation.ADD_VALUE, 5.0))),
@@ -45,6 +45,11 @@ public enum Stat implements StringRepresentable {
 
     public ResourceLocation modifierId() {
         return Minesla.id("stat/" + name);
+    }
+
+    /** O multiplicador do rank da guilda e do título em uso. */
+    public ResourceLocation honorId() {
+        return Minesla.id("honor/" + name);
     }
 
     public ResourceLocation icon() {

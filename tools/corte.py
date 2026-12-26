@@ -252,11 +252,11 @@ ADVANCED = {
 
 TEXT = {
     "gui.minesla.titles": ("Títulos", "Titles"), "gui.minesla.titles.use": ("Usar", "Use"), "gui.minesla.titles.stop": ("Tirar", "Remove"),
-    "gui.minesla.titles.locked": ("%1$s. %2$s", "%1$s. %2$s"), "gui.minesla.titles.hint": ("Só o título em uso dá bônus. Role para ver todos.", "Only the title in use gives its bonus. Scroll to see them all."),
+    "gui.minesla.titles.locked": ("%1$s. %2$s", "%1$s. %2$s"), "gui.minesla.titles.hint": ("Você pode usar 2 títulos ao mesmo tempo. Role para ver todos.", "You can use 2 titles at once. Scroll to see them all."),
     "gui.minesla.goodbye": ("Até logo.", "Farewell."), "gui.minesla.knights_only": ("Só Cavaleiro", "Knights only"),
     "standing.minesla.wanted": ("Procurado", "Wanted"), "standing.minesla.stranger": ("Forasteiro", "Stranger"), "standing.minesla.knight": ("Cavaleiro Honorário", "Honorary Knight"),
     "standing.minesla.friend": ("Amigo", "Friend"), "standing.minesla.lord": ("Lorde", "Lord"),
-    "title.minesla.effect": ("+%1$s%% de %2$s", "+%1$s%% %2$s"), "title.minesla.effect_all": ("+%1$s%% em cinco status e +%2$s corações", "+%1$s%% to five stats and +%2$s hearts"),
+    "title.minesla.effect_every": ("+%s%% em tudo, menos Defesa", "+%s%% to all but Defense"), "title.minesla.effect": ("+%1$s%% de %2$s", "+%1$s%% %2$s"), "title.minesla.effect_all": ("+%1$s%% em cinco status e +%2$s corações", "+%1$s%% to five stats and +%2$s hearts"),
     "title.minesla.how": ("%1$s de reputação em %2$s", "%1$s reputation in %2$s"),
     "title.minesla.nevaria_friend": ("Amigo da Lareira", "Friend of the Hearth"), "title.minesla.nevaria_lord": ("Guardião do Inverno", "Guardian of Winter"),
     "title.minesla.trovalia_friend": ("Aprendiz da Tempestade", "Storm Apprentice"), "title.minesla.trovalia_lord": ("Senhor dos Raios", "Lord of Lightning"),

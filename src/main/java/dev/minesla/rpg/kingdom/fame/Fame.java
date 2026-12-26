@@ -4,30 +4,32 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.stats.Stat;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
  * O nome que um jogador fez: reputação em cada reino, títulos e feitos. Imutável, dentro de {@link dev.minesla.rpg.kingdom.Journey}.
  *
+ * @param worn  os títulos em uso, até {@link Title#WORN}
  * @param feats contagens que nunca zeram, como contratos cumpridos e bosses vencidos
  * @param day   último dia em que a reputação negativa se recuperou
  */
-public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional<Title> title, Map<String, Integer> feats, long day) {
+public record Fame(Map<Country, Integer> reputation, Set<Title> titles, List<Title> worn, Map<String, Integer> feats, long day) {
     public static final int LOWEST = -300;
     public static final int HIGHEST = 1000;
     /** Quanto a reputação negativa sobe sozinha por dia do jogo. */
     public static final int DAILY_PARDON = 10;
-    public static final Fame NONE = new Fame(Map.of(), Set.of(), Optional.empty(), Map.of(), 0);
+    public static final Fame NONE = new Fame(Map.of(), Set.of(), List.of(), Map.of(), 0);
 
     public static final Codec<Fame> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(Country.CODEC, Codec.intRange(LOWEST, HIGHEST)).optionalFieldOf("reputation", Map.of()).forGetter(Fame::reputation),
             Title.CODEC.listOf().<Set<Title>>xmap(Set::copyOf, List::copyOf).optionalFieldOf("titles", Set.of()).forGetter(Fame::titles),
-            Title.CODEC.optionalFieldOf("title").forGetter(Fame::title),
+            // Até a versão 0.9.3 era um título só.
+            Codec.withAlternative(Title.CODEC.listOf(), Title.CODEC, List::of).optionalFieldOf("title", List.of()).forGetter(Fame::worn),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("feats", Map.of()).forGetter(Fame::feats),
             Codec.LONG.optionalFieldOf("day", 0L).forGetter(Fame::day)).apply(instance, Fame::new));
 
@@ -35,7 +37,7 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
         reputation = Map.copyOf(reputation);
         titles = Set.copyOf(titles);
         feats = Map.copyOf(feats);
-        title = title.filter(titles::contains);
+        worn = worn.stream().filter(titles::contains).distinct().limit(Title.WORN).toList();
     }
 
     public int in(Country country) {
@@ -64,7 +66,7 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
                 }
             }
         }
-        Fame fame = new Fame(changed, kept, title, feats, day);
+        Fame fame = new Fame(changed, kept, worn, feats, day);
         return fame.wantedIn() >= Title.WANTED_IN ? fame.with(Title.PUBLIC_ENEMY) : fame;
     }
 
@@ -77,11 +79,24 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
     public Fame with(Title earned) {
         Set<Title> more = copy(titles);
         more.add(earned);
-        return new Fame(reputation, more, title, feats, day);
+        return new Fame(reputation, more, worn, feats, day);
     }
 
-    public Fame using(Optional<Title> chosen) {
-        return new Fame(reputation, titles, chosen, feats, day);
+    /** Passa a usar um título. Se já não couber mais um, sai o mais antigo. */
+    public Fame wearing(Title chosen) {
+        if (worn.contains(chosen) || !titles.contains(chosen)) {
+            return this;
+        }
+        List<Title> next = new ArrayList<>(worn);
+        if (next.size() >= Title.WORN) {
+            next.removeFirst();
+        }
+        next.add(chosen);
+        return new Fame(reputation, titles, next, feats, day);
+    }
+
+    public Fame without(Title dropped) {
+        return new Fame(reputation, titles, worn.stream().filter(each -> each != dropped).toList(), feats, day);
     }
 
     public int feat(String what) {
@@ -91,7 +106,7 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
     public Fame withFeat(String what, int value) {
         Map<String, Integer> changed = new HashMap<>(feats);
         changed.put(what, value);
-        return new Fame(reputation, titles, title, changed, day);
+        return new Fame(reputation, titles, worn, changed, day);
     }
 
     /** Passa os dias desde a última conta: quem é procurado vai sendo esquecido. */
@@ -102,15 +117,15 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
         long days = day == 0 ? 0 : Math.clamp(today - day, 0, 100);
         Map<Country, Integer> changed = new HashMap<>(reputation);
         changed.replaceAll((country, points) -> points < 0 ? (int) Math.min(0, points + days * DAILY_PARDON) : points);
-        return new Fame(changed, titles, title, feats, today);
+        return new Fame(changed, titles, worn, feats, today);
     }
 
-    /** Pontos percentuais que o título em uso soma a um status. */
+    /** Quanto os títulos em uso multiplicam um status, somados, em %. */
     public int percent(Stat stat) {
-        return title.filter(used -> used.stats.contains(stat)).map(used -> used.percent).orElse(0);
+        return worn.stream().filter(used -> used.stats.contains(stat)).mapToInt(used -> used.percent).sum();
     }
 
     public int hearts() {
-        return title.map(used -> used.hearts).orElse(0);
+        return worn.stream().mapToInt(used -> used.hearts).sum();
     }
 }
