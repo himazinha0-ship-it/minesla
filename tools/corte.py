@@ -256,7 +256,7 @@ TEXT = {
     "gui.minesla.goodbye": ("Até logo.", "Farewell."), "gui.minesla.knights_only": ("Só Cavaleiro", "Knights only"),
     "standing.minesla.wanted": ("Procurado", "Wanted"), "standing.minesla.stranger": ("Forasteiro", "Stranger"), "standing.minesla.knight": ("Cavaleiro Honorário", "Honorary Knight"),
     "standing.minesla.friend": ("Amigo", "Friend"), "standing.minesla.lord": ("Lorde", "Lord"),
-    "title.minesla.effect": ("+%1$s%% de %2$s", "+%1$s%% %2$s"), "title.minesla.effect_all": ("+%1$s%% em cinco status e +%2$s corações", "+%1$s%% to five stats and +%2$s hearts"),
+    "title.minesla.effect_every": ("+%s%% em todos os status", "+%s%% to all stats"), "title.minesla.effect": ("+%1$s%% de %2$s", "+%1$s%% %2$s"), "title.minesla.effect_all": ("+%1$s%% em cinco status e +%2$s corações", "+%1$s%% to five stats and +%2$s hearts"),
     "title.minesla.how": ("%1$s de reputação em %2$s", "%1$s reputation in %2$s"),
     "title.minesla.nevaria_friend": ("Amigo da Lareira", "Friend of the Hearth"), "title.minesla.nevaria_lord": ("Guardião do Inverno", "Guardian of Winter"),
     "title.minesla.trovalia_friend": ("Aprendiz da Tempestade", "Storm Apprentice"), "title.minesla.trovalia_lord": ("Senhor dos Raios", "Lord of Lightning"),

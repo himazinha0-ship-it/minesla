@@ -9,11 +9,13 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -32,6 +34,8 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonMode
 
     public PersonRenderer(EntityRendererProvider.Context context) {
         super(context, new PersonModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        addLayer(new HumanoidArmorLayer<>(this, new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
+                new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
         addLayer(new AttireLayer(this));
     }
 
@@ -65,6 +69,13 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonMode
             FormattedCharSequence line = speech.lines.get(i);
             font.drawInBatch(line, -font.width(line) / 2.0F, i * 10, Ui.TEXT, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL,
                     0xC0181424, LightTexture.FULL_BRIGHT);
+        }
+        // O jogo põe o fundo na frente das letras, então elas são escritas de novo um pouco mais perto da câmera.
+        pose.translate(0, 0, 0.6F);
+        for (int i = 0; i < speech.lines.size(); i++) {
+            FormattedCharSequence line = speech.lines.get(i);
+            font.drawInBatch(line, -font.width(line) / 2.0F, i * 10, Ui.TEXT, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL,
+                    0, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();
     }

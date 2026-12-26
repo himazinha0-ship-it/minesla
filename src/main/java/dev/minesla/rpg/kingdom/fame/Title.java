@@ -3,6 +3,7 @@ package dev.minesla.rpg.kingdom.fame;
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.stats.Stat;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -32,7 +33,7 @@ public enum Title implements StringRepresentable {
     /** O reino que dá o título, ou {@code null}. */
     public final Country country;
     public final Standing standing;
-    /** Pontos percentuais a mais em cada um de {@link #stats}. */
+    /** Quanto multiplica o valor final de cada um de {@link #stats}, em %. */
     public final int percent;
     public final int hearts;
     public final Set<Stat> stats;
@@ -42,7 +43,7 @@ public enum Title implements StringRepresentable {
         this.standing = standing;
         this.percent = percent;
         this.hearts = 0;
-        this.stats = Set.of(statOf(country));
+        this.stats = EnumSet.allOf(Stat.class);
     }
 
     Title(int percent, int hearts, Stat... stats) {
@@ -51,16 +52,6 @@ public enum Title implements StringRepresentable {
         this.percent = percent;
         this.hearts = hearts;
         this.stats = Set.copyOf(List.of(stats));
-    }
-
-    /** O que cada reino ensina melhor. */
-    public static Stat statOf(Country country) {
-        return switch (country) {
-            case NEVARIA -> Stat.DEFENSE;
-            case TROVALIA -> Stat.DEXTERITY;
-            case SOLARIA -> Stat.STRENGTH;
-            case UMBRALIA -> Stat.MAGIC;
-        };
     }
 
     public static Title of(Country country, Standing standing) {
@@ -78,7 +69,7 @@ public enum Title implements StringRepresentable {
 
     /** Por exemplo "+20% de Defesa". */
     public Component effect() {
-        return stats.size() == 1 ? Component.translatable("title.minesla.effect", percent, stats.iterator().next().displayName())
+        return country != null ? Component.translatable("title.minesla.effect_every", percent) : stats.size() == 1 ? Component.translatable("title.minesla.effect", percent, stats.iterator().next().displayName())
                 : Component.translatable("title.minesla.effect_all", percent, hearts);
     }
 

@@ -3,7 +3,6 @@ package dev.minesla.rpg.stats;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.fame.Fame;
-import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,6 +25,7 @@ public final class StatService {
     /** Meio coração vale 1: os 20 pontos vanilla menos 10 dão 5 corações. */
     private static final double STARTING_HEALTH_PENALTY = -10.0;
     private static final ResourceLocation STARTING_HEALTH_ID = Minesla.id("starting_health");
+    private static final ResourceLocation HEARTS_ID = Minesla.id("title_hearts");
 
     private StatService() {}
 
@@ -55,7 +55,6 @@ public final class StatService {
      */
     public static void applyModifiers(ServerPlayer player) {
         PlayerStats stats = get(player);
-        GuildRank rank = Journey.get(player).guildRank();
         Fame fame = Journey.get(player).fame();
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
@@ -69,26 +68,30 @@ public final class StatService {
                 if (instance == null) {
                     continue;
                 }
-                double amount = Math.min(bonus.atMax(), bonus.amount(points) + extra(rank, fame, stat, bonus));
-                if (amount == 0) {
-                    instance.removeModifier(stat.modifierId());
-                } else {
-                    instance.addOrReplacePermanentModifier(new AttributeModifier(stat.modifierId(), amount, bonus.operation()));
-                }
+                put(instance, stat.modifierId(), bonus.amount(points), bonus.operation());
+                put(instance, stat.honorId(), honor(player, stat), Operation.ADD_MULTIPLIED_TOTAL);
             }
+        }
+        if (health != null) {
+            put(health, HEARTS_ID, fame.hearts() * 2, Operation.ADD_VALUE);
         }
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
     }
 
-    /** O rank da guilda e o título em uso somam com os pontos, dentro do mesmo teto. */
-    private static double extra(GuildRank rank, Fame fame, Stat stat, Stat.Bonus bonus) {
-        if (stat == Stat.VITALITY) {
-            return (rank.hearts + fame.hearts()) * 2;
+    private static void put(AttributeInstance instance, ResourceLocation id, double amount, Operation operation) {
+        if (amount == 0) {
+            instance.removeModifier(id);
+        } else {
+            instance.addOrReplacePermanentModifier(new AttributeModifier(id, amount, operation));
         }
-        int percent = rank.bonus + fame.percent(stat);
-        return bonus.atMax() >= 100 ? percent : percent / 100.0;
+    }
+
+    /** O rank da guilda e o título em uso, juntos, multiplicam o resultado dos pontos e do equipamento, sem respeitar o teto dos pontos. */
+    public static double honor(Player player, Stat stat) {
+        Journey journey = Journey.get(player);
+        return (journey.guildRank().bonus + journey.fame().percent(stat)) / 100.0;
     }
 
     private static void celebrate(ServerPlayer player, PlayerStats stats) {

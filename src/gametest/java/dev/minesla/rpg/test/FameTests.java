@@ -89,6 +89,11 @@ public final class FameTests {
             Reputation.add(player, country, -2000);
         }
         helper.assertTrue(Reputation.of(player).titles().contains(Title.PUBLIC_ENEMY), "procurado em tres reinos");
+        Fame forgiven = Reputation.of(player);
+        for (Country country : Country.values()) {
+            forgiven = forgiven.with(country, 50);
+        }
+        helper.assertTrue(forgiven.wantedIn() == 0 && forgiven.titles().equals(java.util.Set.of(Title.PUBLIC_ENEMY)), "quem foi Inimigo Publico e lembrado para sempre");
         near(helper, Reputation.of(player).on(1).on(4).in(NEVARIA), Fame.LOWEST + 3 * Fame.DAILY_PARDON, "o tempo perdoa um pouco");
         near(helper, Fame.NONE.with(NEVARIA, -5).on(1).on(90).in(NEVARIA), 0, "mas nunca passa de zero");
         Fame fame = Reputation.of(player).using(Optional.of(Title.PUBLIC_ENEMY)).withFeat("x", 3);
@@ -113,6 +118,10 @@ public final class FameTests {
         Reputation.use(player, "dungeon_lord");
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.15, "+15% de Forca");
         near(helper, player.getMaxHealth() - health, 4, "dois coracoes");
+        Reputation.add(player, NEVARIA, 320);
+        Reputation.use(player, "nevaria_knight");
+        near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) / before, 1.2, "o titulo de um reino vale para tudo");
+        near(helper, player.getMaxHealth() / health, 1.2, "vida tambem");
         Reputation.use(player, "");
         near(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE), before, "sem titulo");
         near(helper, player.getMaxHealth(), health, "vida sem titulo");

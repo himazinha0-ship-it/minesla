@@ -1,24 +1,24 @@
 package dev.minesla.rpg.network;
 
 import dev.minesla.rpg.Minesla;
-import dev.minesla.rpg.kingdom.city.ShopKind;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
-/** Abre ou atualiza uma loja. {@code sells} é o que ela vende e {@code buys} o que ela compra. */
-public record ShopPayload(int keeper, String name, ShopKind kind, List<Row> sells, List<Row> buys) implements CustomPacketPayload {
+/** Abre ou atualiza uma loja, ou a bolsa de um aventureiro. {@code sells} é o que ela vende e {@code buys} o que ela compra. */
+public record ShopPayload(int keeper, Component title, Component note, List<Row> sells, List<Row> buys) implements CustomPacketPayload {
     /** No lugar de quantas trocas restam: só um Cavaleiro Honorário pode comprar. */
     public static final int RESERVED = -1;
 
     public static final Type<ShopPayload> TYPE = new Type<>(Minesla.id("shop"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ShopPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, ShopPayload::keeper, ByteBufCodecs.STRING_UTF8, ShopPayload::name, NeoForgeStreamCodecs.enumCodec(ShopKind.class),
-            ShopPayload::kind, Row.STREAM_CODEC.apply(ByteBufCodecs.list()), ShopPayload::sells, Row.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            ByteBufCodecs.VAR_INT, ShopPayload::keeper, ComponentSerialization.STREAM_CODEC, ShopPayload::title,
+            ComponentSerialization.STREAM_CODEC, ShopPayload::note, Row.STREAM_CODEC.apply(ByteBufCodecs.list()), ShopPayload::sells, Row.STREAM_CODEC.apply(ByteBufCodecs.list()),
             ShopPayload::buys, ShopPayload::new);
 
     /**

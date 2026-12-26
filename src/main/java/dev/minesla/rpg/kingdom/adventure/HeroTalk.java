@@ -34,30 +34,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Conversas com aventureiros: comprar achados, dungeons, um favor, um duelo e o contrato por um dia. */
+/** Conversas com aventureiros: negócios, dungeons, um favor, um duelo, o contrato por um dia e o que resta depois de uma briga. */
 public final class HeroTalk {
-    /** O que um aventureiro vende, conforme o nível: item, quantidade e preço. */
-    private record Find(String item, int count, int price, int level) {
-        private ItemStack stack() {
-            ItemStack stack = Hero.item(item);
-            stack.setCount(count);
-            return stack;
-        }
-    }
-
-    private static final List<Find> FINDS = List.of(
-            new Find("minecraft:arrow", 32, 40, 0), new Find("minecraft:cooked_beef", 12, 50, 0), new Find("minecraft:torch", 32, 30, 0),
-            new Find("minecraft:iron_ingot", 8, 70, 0), new Find("minecraft:ender_pearl", 2, 90, 0), new Find("mithril_ingot", 2, 180, 20),
-            new Find("mana_crystal", 3, 180, 20), new Find("minecraft:golden_apple", 1, 160, 20), new Find("minecraft:diamond", 2, 320, 40),
-            new Find("orichalcum_ingot", 2, 380, 40), new Find("minecraft:experience_bottle", 12, 200, 40), new Find("minecraft:blaze_rod", 4, 260, 80),
-            new Find("ember_crystal", 3, 480, 80), new Find("infernite_ingot", 2, 620, 100), new Find("sangrite_ingot", 2, 620, 100),
-            new Find("arcane_core", 1, 700, 100), new Find("voidite_ingot", 2, 950, 170), new Find("star_crystal", 2, 950, 170),
-            new Find("astralite_ingot", 2, 1100, 170), new Find("minecraft:netherite_scrap", 1, 1200, 170),
-            new Find("minecraft:totem_of_undying", 1, 1800, 220), new Find("minecraft:enchanted_golden_apple", 1, 2600, 220));
-    private static final int FOR_SALE = 3;
     private static final int LINES = 2;
     /** Reputação de quem vence um duelo, uma vez por dia com cada um. */
     private static final int DUEL_RESPECT = 5;
+    private static final int SPARED = 5;
+    private static final int ROBBED = -15;
 
     private HeroTalk() {}
 
@@ -70,7 +53,7 @@ public final class HeroTalk {
         return Reputation.of(player).feat(met(hero)) > 0;
     }
 
-    private static MutableComponent voice(Hero hero, String line, Object... args) {
+    static MutableComponent voice(Hero hero, String line, Object... args) {
         return Component.translatable("hero.minesla." + hero.manner.id() + "." + line, args);
     }
 
@@ -89,7 +72,11 @@ public final class HeroTalk {
             Reputation.feat(player, met(hero), 1);
         }
         AdventureData data = AdventureData.of(player.serverLevel());
-        Component text = adventurer.state().task == Task.INJURED ? voice(hero, "injured")
+        if (adventurer.isAtMercyOf(player)) {
+            mercy(player, adventurer);
+            return;
+        }
+        Component text = isWronged(player, hero) ? voice(hero, "angry") : adventurer.state().task == Task.INJURED ? voice(hero, "injured")
                 : player.getUUID().equals(data.patrons.get(hero)) ? voice(hero, "hired")
                 : adventurer.state().quarry.startsWith(player.getUUID() + "/") ? voice(hero, "rival")
                 : first ? Component.translatable("hero.minesla.bio." + hero.id()) : voice(hero, "greet." + player.getRandom().nextInt(LINES));
@@ -105,6 +92,14 @@ public final class HeroTalk {
         Task task = adventurer.state().task;
         boolean mine = player.getUUID().equals(AdventureData.of(player.serverLevel()).patrons.get(hero));
         Dialogue dialogue = new Dialogue(adventurer, role(hero), text);
+        if (!mine && isWronged(player, hero)) {
+            dialogue.choice("sorry", "", Component.translatable("hero.minesla.sorry", apology(hero)), Journey.get(player).coins() >= apology(hero));
+            if (task != Task.INJURED) {
+                dialogue.choice("duel", "", Component.translatable("hero.minesla.ask.duel"));
+            }
+            dialogue.open(player);
+            return;
+        }
         if (mine) {
             for (Order order : Order.values()) {
                 dialogue.choice("order", order.id(), Component.translatable("hero.minesla.order." + order.id()), adventurer.order() != order);
@@ -113,7 +108,11 @@ public final class HeroTalk {
         } else {
             dialogue.choice("doing", "", Component.translatable("hero.minesla.ask.doing"));
         }
-        dialogue.choice("finds", "", Component.translatable("hero.minesla.ask.finds"));
+        dialogue.choice("trade", "", Component.translatable("hero.minesla.ask.trade"));
+        HeroTrade.Swap swap = HeroTrade.swap(player, adventurer);
+        if (swap != null) {
+            dialogue.choice("swap", "", swap.label(), HeroTrade.canSwap(player, swap));
+        }
         if (task == Task.INJURED) {
             dialogue.open(player);
             return;
@@ -132,12 +131,37 @@ public final class HeroTalk {
         if (hero == null || !adventurer.isAlive() || adventurer.getTarget() != null || adventurer.isDueling()) {
             return;
         }
+        adventurer.listen();
         boolean mine = player.getUUID().equals(AdventureData.of(player.serverLevel()).patrons.get(hero));
+        if (adventurer.isAtMercyOf(player)) {
+            decide(player, adventurer, action, detail);
+            return;
+        }
+        if (!mine && isWronged(player, hero) && !action.equals("duel") && !action.equals("sorry")) {
+            open(player, adventurer);
+            return;
+        }
         boolean injured = adventurer.state().task == Task.INJURED;
         switch (action) {
             case "doing" -> hall(player, adventurer, doing(adventurer.state()));
-            case "finds" -> finds(player, adventurer, voice(hero, "finds"));
-            case "buy" -> buy(player, adventurer, detail);
+            case "sorry" -> {
+                if (isWronged(player, hero) && Journey.get(player).coins() >= apology(hero)) {
+                    Journey.change(player, before -> before.withCoins(-apology(hero)));
+                    AdventureData.of(player.serverLevel()).pack(hero).coins += apology(hero);
+                    forgive(player, hero);
+                    hall(player, adventurer, voice(hero, "forgiven"));
+                }
+            }
+            case "trade" -> {
+                SpeechPayload.say(adventurer, voice(hero, "finds"));
+                HeroTrade.open(player, adventurer);
+            }
+            case "buy", "sell" -> HeroTrade.trade(player, adventurer, action, detail);
+            case "swap" -> {
+                if (HeroTrade.doSwap(player, adventurer)) {
+                    hall(player, adventurer, voice(hero, "sold"));
+                }
+            }
             case "order" -> {
                 if (mine) {
                     for (Order order : Order.values()) {
@@ -191,60 +215,79 @@ public final class HeroTalk {
         return Component.translatable("doing.minesla." + state.task.id(), Component.translatable(state.goal.isEmpty() ? "wild.minesla.nevaria" : state.goal));
     }
 
-    // Achados
+    // Ofensas e rendição
 
-    private static List<Integer> fitting(int owner) {
-        List<Integer> options = new ArrayList<>();
-        for (int i = 0; i < FINDS.size(); i++) {
-            int level = FINDS.get(i).level;
-            if (level <= owner && level >= owner * 0.35 - 20) {
-                options.add(i);
+    private static int today(ServerPlayer player, Hero hero, String what) {
+        return Journey.get(player).count(what + ":" + hero.id(), Journey.today(player));
+    }
+
+    /** Atacado hoje por este jogador, e ainda sem um pedido de desculpas. */
+    static boolean isWronged(ServerPlayer player, Hero hero) {
+        return today(player, hero, "wrong") > today(player, hero, "forgiven");
+    }
+
+    static void wrong(ServerPlayer player, Hero hero) {
+        if (!isWronged(player, hero)) {
+            mark(player, hero, "wrong");
+        }
+    }
+
+    private static void forgive(ServerPlayer player, Hero hero) {
+        if (isWronged(player, hero)) {
+            mark(player, hero, "forgiven");
+        }
+    }
+
+    /** Coroas para ele esquecer a briga antes do dia seguinte. */
+    private static int apology(Hero hero) {
+        return 20 + hero.level;
+    }
+
+    private static void mercy(ServerPlayer player, Adventurer adventurer) {
+        Hero hero = adventurer.hero();
+        Pack pack = AdventureData.of(player.serverLevel()).pack(hero);
+        Dialogue dialogue = new Dialogue(adventurer, role(hero), voice(hero, "yield")).choice("spare", "", Component.translatable("hero.minesla.spare"));
+        if (pack.coins > 0) {
+            dialogue.choice("rob", "coins", Component.translatable("hero.minesla.rob_coins", pack.coins));
+        }
+        pack.goods().stream().limit(4).forEach(goods -> dialogue.choice("rob", goods.item(),
+                Component.translatable("hero.minesla.rob", goods.count(), goods.stack().getHoverName())));
+        dialogue.open(player);
+    }
+
+    /** O que fazer com quem se rendeu: poupar recupera o respeito perdido; tomar algo custa mais. */
+    private static void decide(ServerPlayer player, Adventurer adventurer, String action, String detail) {
+        Hero hero = adventurer.hero();
+        AdventureData data = AdventureData.of(player.serverLevel());
+        Pack pack = data.pack(hero);
+        if (action.equals("spare")) {
+            forgive(player, hero);
+            if (once(player, hero, "spared")) {
+                mark(player, hero, "spared");
+                Reputation.add(player, hero.home, SPARED);
             }
-        }
-        return options;
-    }
-
-    /** O que alguém daquele nível levava na bolsa. */
-    static ItemStack find(int level, RandomSource random) {
-        List<Integer> options = fitting(level);
-        return FINDS.get(options.get(random.nextInt(options.size()))).stack();
-    }
-
-    /** Os achados de hoje. Os de aventureiros fortes são melhores. */
-    static List<Integer> today(ServerPlayer player, Hero hero) {
-        List<Integer> options = fitting(hero.level);
-        Collections.shuffle(options, new Random(Journey.today(player) * 131 + hero.ordinal()));
-        return options.subList(0, Math.min(FOR_SALE, options.size()));
-    }
-
-    /** Nomes da tabela que não existem no jogo. Deve ser sempre vazia. */
-    public static List<String> missingFinds() {
-        return FINDS.stream().filter(find -> find.stack().isEmpty()).map(Find::item).toList();
-    }
-
-    private static void finds(ServerPlayer player, Adventurer adventurer, Component text) {
-        Hero hero = adventurer.hero();
-        Dialogue dialogue = new Dialogue(adventurer, role(hero), text);
-        for (int index : today(player, hero)) {
-            Find find = FINDS.get(index);
-            dialogue.choice("buy", String.valueOf(index), Component.translatable("hero.minesla.buy", find.count, find.stack().getHoverName(), find.price),
-                    once(player, hero, "find" + index) && Journey.get(player).coins() >= find.price);
-        }
-        dialogue.choice("back", "", Component.translatable("hero.minesla.back")).open(player);
-    }
-
-    private static void buy(ServerPlayer player, Adventurer adventurer, String detail) {
-        Hero hero = adventurer.hero();
-        int index = detail.matches("\\d{1,2}") ? Integer.parseInt(detail) : -1;
-        if (!today(player, hero).contains(index) || !once(player, hero, "find" + index) || Journey.get(player).coins() < FINDS.get(index).price) {
+            SpeechPayload.say(adventurer, voice(hero, "spared"));
+        } else if (action.equals("rob")) {
+            Goods goods = Goods.of(detail);
+            if (detail.equals("coins") && pack.coins > 0) {
+                int coins = pack.coins;
+                pack.coins = 0;
+                Journey.change(player, before -> before.withCoins(coins));
+            } else if (goods != null && pack.lots(goods) > 0) {
+                pack.take(goods);
+                Bank.give(player, goods.stack().getItem(), goods.count());
+            } else {
+                return;
+            }
+            data.setDirty();
+            Reputation.add(player, hero.home, ROBBED);
+            SpeechPayload.say(adventurer, voice(hero, "robbed"));
+        } else {
+            mercy(player, adventurer);
             return;
         }
-        Find find = FINDS.get(index);
-        mark(player, hero, "find" + index);
-        Journey.change(player, before -> before.withCoins(-find.price));
-        Bank.give(player, find.stack().getItem(), find.count);
-        player.playNotifySound(SoundEvents.VILLAGER_TRADE, SoundSource.PLAYERS, 0.8F, 1);
-        finds(player, adventurer, voice(hero, "sold"));
+        adventurer.release();
+        close(player);
     }
 
     // Dungeons

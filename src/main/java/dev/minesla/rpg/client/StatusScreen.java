@@ -135,6 +135,11 @@ public final class StatusScreen extends Screen {
         int extra = pending(stat);
         String value = (points + extra) + "/" + Stat.MAX_POINTS;
         graphics.drawString(font, stat.displayName(), x + 23, y + 3, Ui.TEXT);
+        int honor = (int) Math.round(StatService.honor(minecraft.player, stat) * 100);
+        if (honor > 0) {
+            // O rank da guilda e o título em uso, por cima dos pontos.
+            graphics.drawString(font, "+" + honor + "%", x + 27 + font.width(stat.displayName()), y + 3, Ui.GREEN);
+        }
         graphics.drawString(font, value, rowRight - 4 - font.width(value), y + 3, extra > 0 ? Ui.GREEN : Ui.GOLD);
         graphics.drawString(font, stat.effect(points + extra), x + 23, y + 13, extra > 0 ? Ui.GREEN : Ui.TEXT_DIM);
         if (hovered) {

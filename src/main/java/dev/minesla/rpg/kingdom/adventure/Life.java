@@ -142,7 +142,13 @@ public final class Life {
             case HEADING -> someone.stay(Task.WORKING, 2500 + random.nextInt(4000));
             case HUNTING -> someone.stay(Task.WORKING, 2400);
             case EXPLORING -> someone.stay(Task.DONE, 900);
-            default -> someone.stay(Task.RESTING, 2500 + random.nextInt(6000));
+            default -> {
+                someone.stay(Task.RESTING, 2500 + random.nextInt(6000));
+                String bought = data.pack(hero).shop(hero);
+                if (bought != null) {
+                    data.tell(today.getAsLong(), "gear", hero.fullName, "#" + Hero.item(bought).getDescriptionId());
+                }
+            }
         }
         data.setDirty();
     }
@@ -165,6 +171,7 @@ public final class Life {
                 } else if (random.nextFloat() < 0.14F * (1.1F - skill)) {
                     fall(hero, someone.goal.startsWith("dungeon") ? "fell_dungeon" : "fell_work");
                 } else {
+                    data.pack(hero).earn(hero, someone.goal.startsWith("dungeon"), random);
                     data.tell(today.getAsLong(), someone.goal.startsWith("dungeon") ? "dungeon" : "work", hero.fullName, "#" + someone.goal);
                     someone.stay(Task.DONE, 400);
                 }
@@ -197,6 +204,7 @@ public final class Life {
             data.tell(today.getAsLong(), news, hero.fullName, "#" + (someone.goal.isEmpty() ? inn.name() : someone.goal), "#" + inn.name());
         }
         data.patrons.remove(hero);
+        data.pack(hero).lose();
         someone.quarry = "";
         someone.x = inn.x();
         someone.z = inn.z();

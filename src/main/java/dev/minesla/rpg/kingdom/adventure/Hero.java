@@ -88,6 +88,11 @@ public enum Hero {
                 : level < 160 ? GuildRank.B : level < 220 ? GuildRank.A : GuildRank.S;
     }
 
+    /** Se os acessórios dele já cobrem a cabeça, então ele não usa elmo. */
+    public boolean wearsHat() {
+        return this != NILO && this != ORLO && this != BRUNA && this != MAGNUS;
+    }
+
     /** Coroas por dia de contrato. */
     public int price() {
         return 30 + 2 * level;

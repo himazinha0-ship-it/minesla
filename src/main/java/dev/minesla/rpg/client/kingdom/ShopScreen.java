@@ -22,7 +22,7 @@ final class ShopScreen extends Screen {
     private final int[] scroll = new int[2];
 
     ShopScreen(ShopPayload shop) {
-        super(shop.kind().displayName());
+        super(shop.title());
         this.shop = shop;
     }
 
@@ -65,7 +65,7 @@ final class ShopScreen extends Screen {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
         Ui.panel(graphics, left, top, WIDTH, HEIGHT);
         graphics.drawString(font, title, left + 10, top + 9, Ui.GOLD);
-        graphics.drawString(font, Component.translatable("gui.minesla.served_by", shop.name()), left + 10, top + 20, Ui.TEXT_DIM);
+        graphics.drawString(font, shop.note(), left + 10, top + 20, Ui.TEXT_DIM);
         KingdomClient.price(graphics, Journey.get(minecraft.player).coins(), left + WIDTH - 10, top + 10, Ui.GOLD);
         ItemStack tip = ItemStack.EMPTY;
         for (int side = 0; side < 2; side++) {

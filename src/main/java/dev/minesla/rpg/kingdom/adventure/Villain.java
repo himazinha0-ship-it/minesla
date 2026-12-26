@@ -32,6 +32,7 @@ public final class Villain extends Fighter implements Enemy {
     private Journeyer state;
     /** Quem um caçador de recompensas persegue. */
     private @Nullable UUID prey;
+    private int flasks;
     private boolean ran;
     private int running;
     private Vec3 away = Vec3.ZERO;
@@ -46,6 +47,7 @@ public final class Villain extends Fighter implements Enemy {
         this.state = state;
         train(outlaw.level, outlaw.style, outlaw.weapon(), outlaw.signature);
         setHealth(getMaxHealth() * Math.max(0.2F, state.health));
+        flasks = outlaw.level >= 110 ? 1 : 0;
         setSkin("outlaw_" + outlaw.id());
         setCustomName(Component.translatable("name.minesla.level", outlaw.fullName, outlaw.level).withStyle(ChatFormatting.RED));
         setCustomNameVisible(true);
@@ -60,6 +62,16 @@ public final class Villain extends Fighter implements Enemy {
         setSkin("hunter_" + number);
         setCustomName(Component.translatable("name.minesla.bounty_hunter", level).withStyle(ChatFormatting.RED));
         setTarget(player);
+    }
+
+    @Override
+    protected int potions() {
+        return flasks;
+    }
+
+    @Override
+    protected void usePotion() {
+        flasks--;
     }
 
     public @Nullable Outlaw outlaw() {
@@ -179,7 +191,7 @@ public final class Villain extends Fighter implements Enemy {
             if (bags > 0) {
                 spawnAtLocation(new ItemStack(ModItems.CROWN_BAG.get(), bags));
             }
-            spawnAtLocation(HeroTalk.find(fighterLevel(), random));
+            spawnAtLocation(Goods.find(fighterLevel(), random).stack());
         }
     }
 

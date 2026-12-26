@@ -105,7 +105,7 @@ public record Fame(Map<Country, Integer> reputation, Set<Title> titles, Optional
         return new Fame(changed, titles, title, feats, today);
     }
 
-    /** Pontos percentuais que o título em uso soma a um status. */
+    /** Quanto o título em uso multiplica um status, em %. */
     public int percent(Stat stat) {
         return title.filter(used -> used.stats.contains(stat)).map(used -> used.percent).orElse(0);
     }

@@ -47,6 +47,11 @@ public enum Stat implements StringRepresentable {
         return Minesla.id("stat/" + name);
     }
 
+    /** O multiplicador do rank da guilda e do título em uso. */
+    public ResourceLocation honorId() {
+        return Minesla.id("honor/" + name);
+    }
+
     public ResourceLocation icon() {
         return Minesla.id("textures/gui/stat/" + name + ".png");
     }

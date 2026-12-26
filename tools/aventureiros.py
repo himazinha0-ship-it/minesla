@@ -47,6 +47,11 @@ BIOS = {
 # O jeito de falar de cada temperamento.
 VOICES = {
     "brave": {
+        "warn": ("Ei! Foi sem querer, não foi?", "Hey! That was an accident, right?"), "fight": ("Se é briga que você quer, em guarda!", "If it's a fight you want, on guard!"),
+        "flee": ("Isto não acabou!", "This isn't over!"), "yield": ("Basta. Você venceu. Decida o meu destino.", "Enough. You won. Decide my fate."),
+        "betrayed": ("Eu baixei a arma! Que assim seja: até o fim!", "I lowered my weapon! So be it: to the end!"), "spared": ("Você tem honra. Não vou esquecer.", "You have honour. I won't forget it."),
+        "robbed": ("Leve. Mas o reino vai saber.", "Take it. But the kingdom will know."), "angry": ("Você me atacou. Peça desculpas direito ou vá embora.", "You attacked me. Apologise properly or leave."),
+        "forgiven": ("Águas passadas. Boa estrada!", "Water under the bridge. Safe roads!"), "truce": ("Vamos parar por aqui.", "Let's stop here."),
         "greet.0": ("Boa estrada! Precisa de uma mão?", "Safe roads! Need a hand?"), "greet.1": ("Bom ver você inteiro. Continue assim!", "Good to see you in one piece. Keep it that way!"),
         "injured": ("Só um arranhão. Três dias e volto para a estrada.", "Just a scratch. Three days and I'm back on the road."),
         "hired": ("Estou com você. Para onde?", "I'm with you. Where to?"), "rival": ("Então é você que quer o mesmo contrato! Que vença o melhor.", "So you're after the same contract! May the best one win."),
@@ -61,6 +66,11 @@ VOICES = {
         "join": ("Até amanhã a esta hora, minha arma é sua.", "Until this time tomorrow, my weapon is yours."), "victory": ("Mais um! O caminho está livre!", "One more! The road is clear!"),
         "duel": ("Com respeito. Em guarda!", "With respect. On guard!"), "won": ("Você luta bem. Descanse.", "You fight well. Rest."), "lost": ("Ha! Uma bela luta. Você mereceu!", "Ha! A fine fight. You earned it!")},
     "shy": {
+        "warn": ("Ai! P-por que você fez isso?", "Ow! W-why did you do that?"), "fight": ("Eu não queria... mas vou me defender!", "I didn't want to... but I'll defend myself!"),
+        "flee": ("Socorro! Não me siga!", "Help! Don't follow me!"), "yield": ("Eu me rendo! Leve o que quiser, só não bata!", "I give up! Take what you want, just don't hit me!"),
+        "betrayed": ("Eu me rendi! Isso não é justo!", "I surrendered! That's not fair!"), "spared": ("Sério? Posso ir? Obrigado!", "Really? I can go? Thank you!"),
+        "robbed": ("Eu demorei tanto para juntar isso...", "It took me so long to save that up..."), "angry": ("F-fique longe de mim. Você me machucou.", "S-stay away from me. You hurt me."),
+        "forgiven": ("Tudo bem... mas não faça de novo, tá?", "It's fine... just don't do it again, okay?"), "truce": ("Acabou? Acabou mesmo?", "Is it over? Really over?"),
         "greet.0": ("Ah! O-oi. Você me assustou.", "Ah! H-hi. You startled me."), "greet.1": ("É... tempo bom, né? Ou ruim. O tempo está... aí.", "Um... nice weather, right? Or bad. The weather is... there."),
         "injured": ("Dói só quando respiro. Ou falo. Desculpa.", "It only hurts when I breathe. Or talk. Sorry."), "hired": ("Estou aqui! Atrás de você. Bem atrás.", "I'm here! Behind you. Well behind."),
         "rival": ("Você também quer esse contrato? Ai... eu já tinha contado para minha mãe.", "You want that contract too? Oh... I already told my mother."),
@@ -74,6 +84,11 @@ VOICES = {
         "join": ("Eu? Você quer A MIM? Vou dar o meu melhor!", "Me? You want ME? I'll do my best!"), "victory": ("Eu... eu consegui?", "I... I did it?"),
         "duel": ("P-podemos ir com calma?", "C-can we take it easy?"), "won": ("Desculpa! Machucou? Desculpa!", "Sorry! Are you hurt? Sorry!"), "lost": ("Eu sabia. Mas durei mais que da última vez!", "I knew it. But I lasted longer than last time!")},
     "boastful": {
+        "warn": ("Cuidado com a roupa! Esse foi o seu único aviso.", "Mind the outfit! That was your only warning."), "fight": ("Que honra para você, perder para mim!", "What an honour for you, losing to me!"),
+        "flee": ("Isto é uma retirada elegante!", "This is an elegant retreat!"), "yield": ("Está bem, está bem! Você ganhou. Não conte a ninguém.", "All right, all right! You won. Tell no one."),
+        "betrayed": ("Contra alguém rendido? Agora eu fiquei com raiva!", "Against someone who yielded? Now I'm angry!"), "spared": ("Eu já esperava a sua admiração.", "I expected no less than your admiration."),
+        "robbed": ("Isso era edição limitada!", "That was a limited edition!"), "angry": ("Não falo com quem amassa a minha armadura.", "I don't talk to people who dent my armour."),
+        "forgiven": ("Desculpas aceitas. Pode me admirar de novo.", "Apology accepted. You may admire me again."), "truce": ("Vou deixar você ir. De nada.", "I'll let you go. You're welcome."),
         "greet.0": ("Pode chegar mais perto. O brilho é natural.", "You may come closer. The shine is natural."), "greet.1": ("Autógrafos só depois do almoço.", "Autographs only after lunch."),
         "injured": ("Você devia ver como ficou o outro. O outro era uma montanha.", "You should see the other one. The other one was a mountain."),
         "hired": ("Relaxe. Você contratou a melhor escolha possível: eu.", "Relax. You hired the best possible choice: me."), "rival": ("Aquele contrato já é meu. Avise a guilda para ir separando as moedas.", "That contract is already mine. Tell the guild to start counting the coins."),
@@ -87,6 +102,11 @@ VOICES = {
         "join": ("Decisão brilhante. A segunda melhor do dia, depois de eu acordar.", "Brilliant decision. The second best today, after me waking up."), "victory": ("Alguém viu isso? ALGUÉM VIU ISSO?", "Did anyone see that? DID ANYONE SEE THAT?"),
         "duel": ("Prometo não estragar o seu rosto.", "I promise not to ruin your face."), "won": ("Como previsto. Por mim.", "As predicted. By me."), "lost": ("O sol estava nos meus olhos! Os dois sóis!", "The sun was in my eyes! Both suns!")},
     "grumpy": {
+        "warn": ("Faça isso de novo. Vai.", "Do that again. Go on."), "fight": ("Chega.", "That's it."),
+        "flee": ("Tenho mais o que fazer.", "I've got better things to do."), "yield": ("Tá. Você ganhou. Ande logo.", "Fine. You won. Get on with it."),
+        "betrayed": ("Eu parei. Você não. Agora aguente.", "I stopped. You didn't. Now deal with it."), "spared": ("Hm. Obrigado. Não se acostume.", "Hm. Thanks. Don't get used to it."),
+        "robbed": ("Ladrão.", "Thief."), "angry": ("Não.", "No."),
+        "forgiven": ("Tá. Esqueci.", "Fine. Forgotten."), "truce": ("Cansei de você.", "I'm tired of you."),
         "greet.0": ("Quê?", "What?"), "greet.1": ("Seja rápido.", "Make it quick."), "injured": ("Não. Não quero sopa. Não quero visita.", "No. I don't want soup. I don't want visitors."),
         "hired": ("Você pagou. Eu vim. Vamos logo.", "You paid. I came. Let's go."), "rival": ("Esse contrato é meu. Saia da frente.", "That contract is mine. Get out of the way."),
         "finds": ("Compre ou não compre. Só não mexa.", "Buy or don't. Just don't touch."), "sold": ("Hm. Vendido.", "Hm. Sold."), "order": ("Tá.", "Fine."), "farewell": ("Até que enfim.", "Finally."),
@@ -96,6 +116,11 @@ VOICES = {
         "refuse_busy": ("Mais gente? Não.", "More people? No."), "refuse_poor": ("Volte com dinheiro.", "Come back with money."), "join": ("Um dia. Nem um minuto a mais.", "One day. Not a minute more."),
         "victory": ("Perda de tempo.", "Waste of time."), "duel": ("Você pediu.", "You asked for it."), "won": ("Eu avisei.", "I warned you."), "lost": ("... Nada mal.", "... Not bad.")},
     "wise": {
+        "warn": ("Pense bem no próximo golpe. O primeiro eu perdoo.", "Think hard about the next blow. The first I forgive."), "fight": ("Que pena. Então aprenderemos do jeito difícil.", "A pity. Then we learn the hard way."),
+        "flee": ("Saber parar também é vencer.", "Knowing when to stop is also winning."), "yield": ("Reconheço quando perdi. A escolha agora é sua.", "I know when I have lost. The choice is yours now."),
+        "betrayed": ("Você escolheu mal. Eu não vou errar por você.", "You chose poorly. I will not make the same mistake."), "spared": ("A piedade pesa menos que o remorso. Obrigado.", "Mercy weighs less than regret. Thank you."),
+        "robbed": ("Coisas voltam. O bom nome, nem sempre.", "Things return. A good name, not always."), "angry": ("Ainda sinto o seu golpe. Volte com humildade.", "I still feel your blow. Return with humility."),
+        "forgiven": ("Todos tropeçam. Seguimos.", "Everyone stumbles. We go on."), "truce": ("Nenhum de nós precisa cair hoje.", "Neither of us needs to fall today."),
         "greet.0": ("Toda estrada encontra outra. Hoje a sua encontrou a minha.", "Every road meets another. Today yours met mine."), "greet.1": ("Sente-se um pouco. A pressa cansa mais que o caminho.", "Sit a while. Haste tires more than the road."),
         "injured": ("O corpo cobra o que a coragem gasta. Estou pagando.", "The body bills what courage spends. I am paying."), "hired": ("Seus passos, meus olhos. Siga.", "Your steps, my eyes. Go on."),
         "rival": ("Queremos a mesma coisa. Isso não precisa nos fazer inimigos.", "We want the same thing. It need not make us enemies."), "finds": ("Coisas velhas que ainda têm histórias para viver.", "Old things that still have stories left in them."),
@@ -107,6 +132,11 @@ VOICES = {
         "join": ("Por um dia, os seus problemas são meus.", "For one day, your troubles are mine."), "victory": ("Descanse. Acabou.", "Rest. It is over."), "duel": ("Vejamos o que a sua lâmina sabe dizer.", "Let us see what your blade has to say."),
         "won": ("Perder ensina. Você aprendeu bastante hoje.", "Losing teaches. You learned plenty today."), "lost": ("Ah. Então ainda tenho o que aprender.", "Ah. Then I still have things to learn.")},
     "joker": {
+        "warn": ("Ui! Isso foi um oi?", "Ouch! Was that a hello?"), "fight": ("Certo, agora a piada é você!", "Right, now the joke's on you!"),
+        "flee": ("Olha ali, um dragão! Tchau!", "Look over there, a dragon! Bye!"), "yield": ("Rendição! Bandeira branca! Está na outra calça, mas imagine.", "I surrender! White flag! It's in my other trousers, but picture it."),
+        "betrayed": ("Ei! Eu estava de mãos para cima! Isso é trapaça!", "Hey! My hands were up! That's cheating!"), "spared": ("Você é legal! Um pouco violento, mas legal!", "You're nice! A bit violent, but nice!"),
+        "robbed": ("Pode levar. Eu também achei no bolso de alguém.", "Take it. I found it in someone's pocket too."), "angry": ("Hoje não tem piada para você. Doeu!", "No jokes for you today. That hurt!"),
+        "forgiven": ("Perdoado! Só não vira hábito, hein?", "Forgiven! Don't make a habit of it, eh?"), "truce": ("Empate? Empate!", "A draw? A draw!"),
         "greet.0": ("Olha só, alguém que não é um zumbi! Você não é, é?", "Look, someone who isn't a zombie! You aren't, are you?"), "greet.1": ("Sabe o que é verde e explode? Eu também só descobri tarde.", "Know what's green and explodes? I found out late too."),
         "injured": ("A escada ganhou. De novo.", "The stairs won. Again."), "hired": ("Aluguel por dia, piadas de graça.", "Rented by the day, jokes for free."), "rival": ("O mesmo alvo? Que coincidência! Vou chegar antes, mas que coincidência!", "Same target? What a coincidence! I'll get there first, but what a coincidence!"),
         "finds": ("Tudo achado. Metade antes de estar perdido.", "All of it found. Half of it before it was lost."), "sold": ("Sem devolução! Nem se morder.", "No refunds! Not even if it bites."), "order": ("Sim, chefe! Chefinho? Chefe.", "Yes, boss! Bossy? Boss."),
@@ -151,6 +181,7 @@ BOSSES = {
 }
 
 NEWS = {
+    "gear": ("%1$s foi visto com equipamento novo: %2$s.", "%1$s was seen with new gear: %2$s."),
     "fell_road": ("%1$s caiu em uma emboscada na estrada e se recupera em %3$s.", "%1$s fell in an ambush on the road and is recovering in %3$s."),
     "fell_dungeon": ("%1$s saiu carregado de %2$s. Está de cama em %3$s.", "%1$s was carried out of %2$s and is in bed in %3$s."),
     "fell_work": ("%1$s tentou %2$s e se feriu. Descansa em %3$s.", "%1$s was hurt while trying to %2$s and is resting in %3$s."),
@@ -184,11 +215,16 @@ TASKS = {
 TEXT = {
     "name.minesla.level": ("%1$s, nível %2$s", "%1$s, level %2$s"), "name.minesla.bounty_hunter": ("Caçador de recompensas, nível %s", "Bounty hunter, level %s"),
     "entity.minesla.villain": ("Procurado", "Outlaw"), "hero.minesla.role": ("%1$s, %2$s", "%1$s, %2$s"),
-    "hero.minesla.ask.doing": ("O que está fazendo por aqui?", "What are you doing here?"), "hero.minesla.ask.finds": ("Tem algo à venda?", "Anything for sale?"),
+    "hero.minesla.ask.doing": ("O que está fazendo por aqui?", "What are you doing here?"), "hero.minesla.ask.trade": ("Vamos negociar?", "Shall we trade?"),
+    "hero.minesla.swap": ("Troca do dia: %1$s× %2$s por %3$s× %4$s seus", "Swap of the day: %1$s× %2$s for your %3$s× %4$s"),
+    "hero.minesla.sorry": ("Desculpe pela briga (%s Coroas)", "Sorry about the fight (%s Crowns)"), "hero.minesla.spare": ("Pode ir. Acabou.", "You may go. It's over."),
+    "hero.minesla.rob": ("Entregue: %1$s× %2$s", "Hand over: %1$s× %2$s"), "hero.minesla.rob_coins": ("Entregue as suas %s Coroas", "Hand over your %s Crowns"),
+    "gui.minesla.hero_bag": ("Bolsa de %s", "%s's bag"), "gui.minesla.hero_purse": ("Leva %1$s Coroas e %2$s poções de cura", "Carries %1$s Crowns and %2$s healing potions"),
+    "message.minesla.yielded": ("%s se rendeu. Converse para decidir o que fazer.", "%s has yielded. Talk to decide what to do."),
     "hero.minesla.ask.dungeon": ("Conhece alguma dungeon?", "Know of any dungeon?"), "hero.minesla.ask.favor": ("Precisa de ajuda com algo?", "Need help with something?"),
     "hero.minesla.ask.duel": ("Aceita um duelo?", "Care for a duel?"), "hero.minesla.ask.hire": ("Venha comigo por um dia (%s Coroas)", "Come with me for a day (%s Crowns)"),
     "hero.minesla.order.follow": ("Venha comigo", "Follow me"), "hero.minesla.order.wait": ("Espere aqui", "Wait here"), "hero.minesla.order.attack": ("Ataque tudo o que ameaçar", "Attack anything hostile"),
-    "hero.minesla.dismiss": ("Pode ir, obrigado.", "You may go, thank you."), "hero.minesla.buy": ("%1$s× %2$s por %3$s Coroas", "%1$s× %2$s for %3$s Crowns"), "hero.minesla.back": ("Outra coisa...", "Something else..."),
+    "hero.minesla.dismiss": ("Pode ir, obrigado.", "You may go, thank you."),
     "outlaw.minesla.cornered": ("Me encurralou. Então vai ter de me vencer.", "You cornered me. Then you'll have to beat me."), "outlaw.minesla.flee": ("Hoje não!", "Not today!"),
     "marker.minesla.rival": ("Rival: %1$s, a %2$s blocos do alvo", "Rival: %1$s, %2$s blocks from the target"), "marker.minesla.hero": ("%1$s (%2$s)", "%1$s (%2$s)"), "marker.minesla.house": ("Sua casa", "Your house"),
     "message.minesla.rival": ("%1$s, nível %2$s, também aceitou o contrato: %3$s. O Atlas mostra a distância até o alvo.", "%1$s, level %2$s, took the same contract: %3$s. The Atlas shows the distance to the target."),

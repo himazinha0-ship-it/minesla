@@ -9,6 +9,7 @@ import dev.minesla.rpg.kingdom.adventure.AdventureData;
 import dev.minesla.rpg.kingdom.adventure.Adventurer;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Contracts;
+import dev.minesla.rpg.kingdom.adventure.Goods;
 import dev.minesla.rpg.kingdom.adventure.Hero;
 import dev.minesla.rpg.kingdom.adventure.HeroTalk;
 import dev.minesla.rpg.kingdom.adventure.Journeyer;
@@ -23,6 +24,11 @@ import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
 import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.city.ShopKind;
+import dev.minesla.rpg.kingdom.trade.ShopStock;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -47,6 +53,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("minesla_tests")
 @PrefixGameTestTemplate(false)
 public final class AdventureTests {
+    private static net.minecraft.world.item.Item voidPlate() {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(dev.minesla.rpg.Minesla.id("voidite_war_chestplate"));
+    }
+
     private static final String PLATFORM = "platform";
 
     /** Um mundo de mentira: uma guilda no centro de cada país, um mar redondo entre elas e uma dungeon. */
@@ -206,7 +216,7 @@ public final class AdventureTests {
             missing.add("hero.minesla.bio." + hero.id());
             missing.add("style.minesla." + hero.style.name().toLowerCase(java.util.Locale.ROOT));
             for (String line : new String[] {"greet.0", "greet.1", "injured", "hired", "rival", "finds", "sold", "order", "farewell", "dungeon", "no_dungeon", "favor",
-                    "no_favor", "refuse_rival", "refuse_wanted", "refuse_busy", "refuse_poor", "join", "victory", "duel", "won", "lost"}) {
+                    "no_favor", "refuse_rival", "refuse_wanted", "refuse_busy", "refuse_poor", "join", "victory", "duel", "won", "lost", "warn", "fight", "flee", "yield", "betrayed", "spared", "robbed", "angry", "forgiven", "truce"}) {
                 missing.add("hero.minesla." + hero.manner.id() + "." + line);
             }
             helper.assertTrue(!hero.weapon().isEmpty(), hero + " sem arma");
@@ -223,7 +233,7 @@ public final class AdventureTests {
     /** Os achados vêm de uma tabela com nomes escritos à mão: todos precisam existir. */
     @GameTest(template = PLATFORM)
     public static void findsExist(GameTestHelper helper) {
-        helper.assertTrue(HeroTalk.missingFinds().isEmpty(), "achados que nao existem: " + HeroTalk.missingFinds());
+        helper.assertTrue(Goods.missing().isEmpty(), "achados que nao existem: " + Goods.missing());
         helper.succeed();
     }
 
@@ -317,6 +327,149 @@ public final class AdventureTests {
                 helper.assertTrue(!zombie.isAlive(), "o bandido ainda tem " + zombie.getHealth() + "; " + hero.getTarget() + " " + hero.move() + " " + hero.position() + " " + hero.tickCount + " " + zombie.position());
                 helper.assertTrue(hero.isAlive() && player.isAlive(), "alguem errado caiu");
                 leave(helper, player, hero, zombie);
+            });
+        }));
+    }
+
+    /** Longe de todos, a bolsa enche com o trabalho, a cidade compra o que sobra e a armadura melhora. Tudo é salvo. */
+    @GameTest(template = PLATFORM)
+    public static void bagsLiveWithoutPlayers(GameTestHelper helper) {
+        AdventureData data = new AdventureData();
+        Life life = life(data, new Race());
+        life.settle();
+        Map<Hero, Integer> before = new EnumMap<>(Hero.class);
+        for (Hero hero : Hero.values()) {
+            before.put(hero, defense(data, hero));
+            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                helper.assertTrue(!data.pack(hero).armor(slot).isEmpty(), hero + " sem armadura em " + slot);
+            }
+        }
+        for (int day = 0; day < 30; day++) {
+            for (Hero hero : Hero.values()) {
+                life.pass(hero, Life.DAY);
+            }
+        }
+        int better = 0;
+        for (Hero hero : Hero.values()) {
+            helper.assertTrue(data.pack(hero).coins() >= 0 && data.pack(hero).coins() <= 5000, hero + " com " + data.pack(hero).coins());
+            better += defense(data, hero) > before.get(hero) ? 1 : 0;
+        }
+        helper.assertTrue(better >= 5, "so " + better + " melhoraram a armadura em 30 dias");
+        CompoundTag saved = data.save(new CompoundTag(), helper.getLevel().registryAccess());
+        CompoundTag again = AdventureData.load(saved, helper.getLevel().registryAccess()).save(new CompoundTag(), helper.getLevel().registryAccess());
+        helper.assertTrue(saved.equals(again), "salvar e carregar muda a bolsa de alguem");
+        helper.succeed();
+    }
+
+    private static int defense(AdventureData data, Hero hero) {
+        int total = 0;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            total += slot.isArmor() && data.pack(hero).armor(slot).getItem() instanceof ArmorItem piece ? piece.getDefense() * 10 + (int) (piece.getToughness() * 4) : 0;
+        }
+        return total;
+    }
+
+    /** Comprar em uma loja, no menor preço possível, e vender a um aventureiro nunca dá lucro. */
+    @GameTest(template = PLATFORM)
+    public static void heroesNeverOverpay(GameTestHelper helper) {
+        for (Goods goods : Goods.all()) {
+            helper.assertTrue(goods.offer() < goods.price() * 0.5, goods + " paga demais");
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(goods.stack().getItem());
+            for (ShopKind kind : ShopKind.values()) {
+                for (ShopStock.Line line : ShopStock.of(kind).sells()) {
+                    if (line.item().equals(id)) {
+                        double cheapest = line.price() * 0.7 * 0.9 / line.count();
+                        helper.assertTrue(goods.offer() / (double) goods.count() < cheapest || goods.offer() == 1, goods + " rende lucro com a loja " + kind);
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Comprar, vender e vestir um aventureiro, com o que ele tem na bolsa. */
+    @GameTest(template = PLATFORM, batch = "adventures5")
+    public static void heroesTrade(GameTestHelper helper) {
+        meet(helper, player -> {
+            AdventureData data = AdventureData.of(helper.getLevel());
+            Adventurer hero = Adventures.call(player, Hero.BRUNA);
+            Journey.change(player, journey -> journey.withCoins(5000));
+            int purse = data.pack(Hero.BRUNA).coins();
+            for (int i = 0; i < Goods.all().size(); i++) {
+                Goods goods = Goods.all().get(i);
+                int had = player.getInventory().countItem(goods.stack().getItem());
+                int coins = Journey.get(player).coins();
+                HeroTalk.act(player, hero, "buy", String.valueOf(i));
+                int got = player.getInventory().countItem(goods.stack().getItem()) - had;
+                int paid = coins - Journey.get(player).coins();
+                helper.assertTrue(got == 0 && paid == 0 || got == goods.count() && paid == goods.price(), goods + ": " + got + " por " + paid);
+            }
+            helper.assertTrue(data.pack(Hero.BRUNA).coins() > purse, "as Coroas nao chegaram a ele");
+            player.getInventory().clearContent();
+            for (int code = 1000; code < 1080; code++) {
+                HeroTalk.act(player, hero, "sell", String.valueOf(code));
+            }
+            helper.assertTrue(!hero.getItemBySlot(EquipmentSlot.CHEST).is(voidPlate()), "vestiu o que ninguem vendeu");
+            player.getInventory().add(new ItemStack(voidPlate()));
+            int before = Journey.get(player).coins();
+            for (int code = 1000; code < 1080; code++) {
+                HeroTalk.act(player, hero, "sell", String.valueOf(code));
+            }
+            helper.assertTrue(hero.getItemBySlot(EquipmentSlot.CHEST).is(voidPlate()), "nao vestiu a peca");
+            helper.assertTrue(Journey.get(player).coins() > before && data.pack(Hero.BRUNA).coins() >= 0, "o pagamento da peca");
+            helper.assertTrue(player.getInventory().isEmpty(), "a peca ficou com os dois");
+            leave(helper, player, hero);
+        });
+    }
+
+    /** O primeiro golpe só rende um aviso; quem perde se rende, e a decisão muda a reputação. */
+    @GameTest(template = PLATFORM, batch = "adventures6", timeoutTicks = 300)
+    public static void heroesWarnFightAndYield(GameTestHelper helper) {
+        BossTests.whenTicking(helper, () -> meet(helper, player -> {
+            BossTests.floor(helper, 6);
+            player.setInvulnerable(true);
+            Adventurer hero = Adventures.call(player, Hero.MAGNUS);
+            var blow = helper.getLevel().damageSources().playerAttack(player);
+            hero.hurt(blow, 5);
+            helper.assertTrue(!hero.isFoe(player), "revidou sem avisar");
+            hero.invulnerableTime = 0;
+            hero.hurt(blow, 5);
+            helper.assertTrue(hero.isFoe(player), "apanhou duas vezes e nao reagiu");
+            BossTests.later(helper, 25, () -> {
+                helper.assertTrue(hero.getTarget() == player, "nao foi lutar");
+                hero.setHealth(hero.getMaxHealth() * 0.1F);
+                AdventureData.of(helper.getLevel()).pack(Hero.MAGNUS).dropPotions();
+                BossTests.later(helper, 60, () -> {
+                    helper.assertTrue(!hero.isFoe(player) && hero.getTarget() == null, "devia ter se rendido com " + hero.getHealth());
+                    int fame = Reputation.of(player).in(Hero.MAGNUS.home);
+                    HeroTalk.act(player, hero, "rob", "coins");
+                    helper.assertTrue(Reputation.of(player).in(Hero.MAGNUS.home) == fame - 15 && Journey.get(player).coins() > 0, "roubar custa caro");
+                    int coins = Journey.get(player).coins();
+                    HeroTalk.act(player, hero, "rob", "coins");
+                    helper.assertTrue(Journey.get(player).coins() == coins, "roubou duas vezes");
+                    leave(helper, player, hero);
+                });
+            });
+        }));
+    }
+
+    /** Ferido e com uma poção, ele recua e bebe. */
+    @GameTest(template = PLATFORM, batch = "adventures7", timeoutTicks = 500)
+    public static void heroesDrinkWhenHurt(GameTestHelper helper) {
+        BossTests.whenTicking(helper, () -> meet(helper, player -> {
+            BossTests.floor(helper, 6);
+            player.setInvulnerable(true);
+            Adventurer hero = Adventures.call(player, Hero.OTTO);
+            var blow = helper.getLevel().damageSources().playerAttack(player);
+            hero.hurt(blow, 1);
+            hero.invulnerableTime = 0;
+            hero.hurt(blow, 1);
+            hero.setHealth(hero.getMaxHealth() * 0.4F);
+            int potions = AdventureData.of(helper.getLevel()).pack(Hero.OTTO).potions();
+            BossTests.later(helper, 260, () -> {
+                helper.assertTrue(AdventureData.of(helper.getLevel()).pack(Hero.OTTO).potions() < potions, "nao bebeu; vida " + hero.getHealth() + " alvo " + hero.getTarget());
+                helper.assertTrue(!hero.getOffhandItem().is(Items.POTION) || hero.move() != null, "o frasco ficou na mao");
+                leave(helper, player, hero);
             });
         }));
     }

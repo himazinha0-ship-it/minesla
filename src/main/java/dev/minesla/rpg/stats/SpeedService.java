@@ -101,8 +101,9 @@ public final class SpeedService {
         }
     }
 
+    /** O que a Destreza, o rank e o título somam juntos. */
     private static double dexterity(AttributeInstance speed) {
-        return amount(speed, Stat.DEXTERITY.modifierId());
+        return (1 + amount(speed, Stat.DEXTERITY.modifierId())) * (1 + amount(speed, Stat.DEXTERITY.honorId())) - 1;
     }
 
     private static double amount(AttributeInstance speed, ResourceLocation id) {
@@ -159,7 +160,7 @@ public final class SpeedService {
         player.setData(ModAttachments.SPEED_SETTING, after);
         limit(player, player.getData(ModAttachments.SPEED_STATE));
         String limit = String.format(Locale.ROOT, "%.2f", after.limit()).replaceAll("\\.?0+$", "");
-        player.displayClientMessage(StatService.get(player).points(Stat.DEXTERITY) == 0
+        player.displayClientMessage(dexterity(player.getAttribute(Attributes.MOVEMENT_SPEED)) == 0
                 ? Component.translatable("message.minesla.speed.none") : after.on()
                 ? Component.translatable("message.minesla.speed.on", limit) : Component.translatable("message.minesla.speed.off"), true);
     }
