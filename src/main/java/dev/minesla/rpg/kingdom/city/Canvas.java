@@ -1,0 +1,257 @@
+package dev.minesla.rpg.kingdom.city;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.ChunkAccess;
+
+/**
+ * Desenha um prédio em coordenadas próprias: {@code a} da esquerda para a direita e {@code b} da frente para o fundo, com a frente
+ * virada para o norte. O terreno gira tudo para a rua certa, e só o que cai no chunk que está sendo gerado vira bloco.
+ */
+final class Canvas {
+    private final ChunkAccess chunk;
+    private final CityPlan plan;
+    private final Lot lot;
+    private final Rotation rotation;
+    private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+    final int w;
+    final int d;
+
+    Canvas(ChunkAccess chunk, CityPlan plan, Lot lot) {
+        this.chunk = chunk;
+        this.plan = plan;
+        this.lot = lot;
+        w = lot.width();
+        d = lot.depth();
+        rotation = switch (lot.facing()) {
+            case EAST -> Rotation.CLOCKWISE_90;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    /** O sorteio recomeça igual em cada chunk que o prédio ocupa. */
+    RandomSource random() {
+        return RandomSource.create(lot.seed());
+    }
+
+    void set(int a, int y, int b, BlockState state) {
+        int x = plan.site().minX() + lot.toU(a, b);
+        int z = plan.site().minZ() + lot.toV(a, b);
+        if (x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
+            put(chunk, cursor.set(x, plan.site().y() + lot.level() + y, z), rotation == Rotation.NONE ? state : state.rotate(rotation));
+        }
+    }
+
+    static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
+        chunk.setBlockState(pos, state, false);
+        if (state.hasBlockEntity()) {
+            // O jogo cria a entidade do bloco quando o chunk fica pronto, como faz com as estruturas dele.
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("x", pos.getX());
+            tag.putInt("y", pos.getY());
+            tag.putInt("z", pos.getZ());
+            tag.putString("id", "DUMMY");
+            chunk.setBlockEntityNbt(tag);
+        }
+        // Cercas, vidros e muros só descobrem os vizinhos quando o chunk fica pronto.
+        if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock) {
+            chunk.markPosForPostprocessing(pos.immutable());
+        }
+    }
+
+    void set(int a, int y, int b, Block block) {
+        set(a, y, b, block.defaultBlockState());
+    }
+
+    void box(int a0, int y0, int b0, int a1, int y1, int b1, Block block) {
+        BlockState state = block.defaultBlockState();
+        for (int a = a0; a <= a1; a++) {
+            for (int b = b0; b <= b1; b++) {
+                for (int y = y0; y <= y1; y++) {
+                    set(a, y, b, state);
+                }
+            }
+        }
+    }
+
+    /** Só as quatro paredes. */
+    void walls(int a0, int y0, int b0, int a1, int y1, int b1, Block block) {
+        box(a0, y0, b0, a1, y1, b0, block);
+        box(a0, y0, b1, a1, y1, b1, block);
+        box(a0, y0, b0, a0, y1, b1, block);
+        box(a1, y0, b0, a1, y1, b1, block);
+    }
+
+    void stair(int a, int y, int b, Block block, Direction facing, boolean upside) {
+        set(a, y, b, block.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, upside ? Half.TOP : Half.BOTTOM));
+    }
+
+    void slab(int a, int y, int b, Block block, boolean top) {
+        set(a, y, b, block.defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM));
+    }
+
+    void log(int a, int y, int b, Block block, Direction.Axis axis) {
+        set(a, y, b, block.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis) : block.defaultBlockState());
+    }
+
+    /** Porta que abre para dentro; {@code facing} é para onde olha quem entra. */
+    void door(int a, int y, int b, Block block, Direction facing) {
+        BlockState state = block.defaultBlockState().setValue(DoorBlock.FACING, facing);
+        set(a, y, b, state);
+        set(a, y + 1, b, state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    void lantern(int a, int y, int b, boolean hanging) {
+        set(a, y, b, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, hanging));
+    }
+
+    void facing(int a, int y, int b, Block block, Direction facing) {
+        BlockState state = block.defaultBlockState();
+        if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            state = state.setValue(HorizontalDirectionalBlock.FACING, facing);
+        } else if (state.hasProperty(BlockStateProperties.FACING)) {
+            state = state.setValue(BlockStateProperties.FACING, facing);
+        }
+        set(a, y, b, state);
+    }
+
+    void shutter(int a, int y, int b, Block block, Direction facing) {
+        set(a, y, b, block.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, true));
+    }
+
+    /** Cama com a cabeceira em direção a {@code facing}. */
+    void bed(int a, int y, int b, Block block, Direction facing) {
+        BlockState state = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        set(a, y, b, state.setValue(BlockStateProperties.BED_PART, BedPart.FOOT));
+        set(a + facing.getStepX(), y, b + facing.getStepZ(),
+                state.setValue(BlockStateProperties.BED_PART, BedPart.HEAD));
+    }
+
+    /** Fundação: preenche de {@code y0} até o chão de verdade. */
+    void foundation(int a0, int b0, int a1, int b1, Block block) {
+        box(a0, -4, b0, a1, -1, b1, block);
+    }
+
+    /**
+     * Telhado de duas águas. {@code along} põe a cumeeira na largura; {@code steep} dobra a subida, como nos telhados altos de Nevária.
+     * As empenas são fechadas com {@code gable}. Devolve a altura da cumeeira.
+     */
+    int gable(int a0, int b0, int a1, int b1, int y, boolean along, boolean steep, Block stairs, Block full, Block gable, int eaves) {
+        int near = (along ? b0 : a0) - eaves;
+        int far = (along ? b1 : a1) + eaves;
+        int start = (along ? a0 : b0) - eaves;
+        int end = (along ? a1 : b1) + eaves;
+        int rise = steep ? 2 : 1;
+        int top = y;
+        Direction up = along ? Direction.SOUTH : Direction.EAST;
+        for (int i = 0; near + i <= far - i; i++) {
+            int low = y - eaves * rise + i * rise;
+            boolean ridge = near + i == far - i;
+            top = low + rise - 1;
+            for (int s = start; s <= end; s++) {
+                boolean inside = s >= start + eaves && s <= end - eaves;
+                boolean face = inside && (s == start + eaves || s == end - eaves);
+                for (int side = 0; side < (ridge ? 1 : 2); side++) {
+                    int p = side == 0 ? near + i : far - i;
+                    Direction slope = side == 0 ? up : up.getOpposite();
+                    for (int step = 0; step < rise; step++) {
+                        boolean last = step == rise - 1;
+                        if (ridge && last) {
+                            put(along, p, low + step, s, full.defaultBlockState());
+                        } else if (last) {
+                            put(along, p, low + step, s, stairs.defaultBlockState().setValue(StairBlock.FACING, slope));
+                        } else {
+                            put(along, p, low + step, s, full.defaultBlockState());
+                        }
+                    }
+                    if (face && p >= near + eaves && p <= far - eaves) {
+                        for (int fill = y; fill < low; fill++) {
+                            put(along, p, fill, s, gable.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        }
+        return top;
+    }
+
+    private void put(boolean along, int p, int y, int s, BlockState state) {
+        if (along) {
+            set(s, y, p, state);
+        } else {
+            set(p, y, s, state);
+        }
+    }
+
+    /** Telhado de quatro águas ou pináculo, conforme {@code rise}. */
+    int hip(int a0, int b0, int a1, int b1, int y, int rise, Block stairs, Block full) {
+        int i = 0;
+        while (a0 + i <= a1 - i && b0 + i <= b1 - i) {
+            for (int step = 0; step < rise; step++) {
+                boolean last = step == rise - 1;
+                for (int a = a0 + i; a <= a1 - i; a++) {
+                    for (int b = b0 + i; b <= b1 - i; b++) {
+                        boolean west = a == a0 + i;
+                        boolean east = a == a1 - i;
+                        boolean north = b == b0 + i;
+                        boolean south = b == b1 - i;
+                        if (!(west || east || north || south)) {
+                            continue;
+                        }
+                        boolean tip = a0 + i == a1 - i || b0 + i == b1 - i;
+                        if (!last || tip) {
+                            set(a, y + i * rise + step, b, full);
+                        } else {
+                            stair(a, y + i * rise + step, b, stairs,
+                                    north ? Direction.SOUTH : south ? Direction.NORTH : west ? Direction.EAST : Direction.WEST, false);
+                        }
+                    }
+                }
+            }
+            i++;
+        }
+        return y + i * rise;
+    }
+
+    /** Torre redonda, com paredes de um bloco. */
+    void cylinder(int ca, int cb, double radius, int y0, int y1, Block block, boolean solid) {
+        int reach = (int) Math.ceil(radius);
+        for (int a = -reach; a <= reach; a++) {
+            for (int b = -reach; b <= reach; b++) {
+                double distance = Math.sqrt(a * a + b * b);
+                if (distance <= radius && (solid || distance > radius - 1.15)) {
+                    box(ca + a, y0, cb + b, ca + a, y1, cb + b, block);
+                }
+            }
+        }
+    }
+
+    void cone(int ca, int cb, double radius, int y, double steepness, Block block) {
+        for (int i = 0; radius - i / steepness > 0; i++) {
+            cylinder(ca, cb, radius - i / steepness, y + i, y + i, block, i == 0);
+        }
+    }
+}

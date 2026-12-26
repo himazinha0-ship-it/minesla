@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.minesla.rpg.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["LivingEntityMixin"],
+  "mixins": ["ChunkGeneratorMixin", "LivingEntityMixin", "MultiNoiseBiomeSourceMixin"],
   "injectors": { "defaultRequire": 1 }
 }

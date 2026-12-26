@@ -1,0 +1,219 @@
+package dev.minesla.rpg.kingdom.world;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+
+/**
+ * Onde cada coisa dos reinos fica no mundo normal. Tudo sai da semente, então nada precisa ser salvo e a ordem em que o
+ * mundo é explorado não muda o resultado. Uma instância fica presa ao gerador de biomas do mundo normal.
+ */
+public final class KingdomMap {
+    /** O gerador de biomas do jogo guarda o mapa por esta interface, posta por um mixin. */
+    public interface Holds {
+        KingdomMap minesla$map();
+
+        void minesla$setMap(KingdomMap map);
+    }
+
+    public static final int CAPITAL_DISTANCE = 5000;
+    private static final int CAPITAL_WANDER = 1000;
+    private static final int TOWNS = 5;
+    private static final int PATCH = 850;
+    /** Parte das manchas que fica com biomas frios do próprio jogo. */
+    private static final double VANILLA_SHARE = 0.15;
+    private static final List<ResourceKey<Biome>> VANILLA = List.of(Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.TAIGA, Biomes.GROVE);
+
+    private final long seed;
+    private final Holder<Biome>[] biomes;
+    private final Holder<Biome>[] vanilla;
+    private final List<Site> sites;
+
+    @SuppressWarnings("unchecked")
+    private KingdomMap(long seed, HolderGetter<Biome> lookup, Climate.Sampler sampler) {
+        this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L);
+        biomes = new Holder[NevariaBiome.values().length];
+        for (NevariaBiome biome : NevariaBiome.values()) {
+            biomes[biome.ordinal()] = lookup.getOrThrow(biome.key);
+        }
+        vanilla = VANILLA.stream().map(lookup::getOrThrow).toArray(Holder[]::new);
+        sites = findSites(sampler);
+    }
+
+    /** Liga o mapa ao mundo normal, antes de qualquer pedaço ser gerado. Mundos planos e de outros geradores ficam sem reinos. */
+    public static void install(MinecraftServer server) {
+        Registry<LevelStem> stems = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM);
+        LevelStem overworld = stems.get(LevelStem.OVERWORLD);
+        if (overworld != null && overworld.generator() instanceof NoiseBasedChunkGenerator generator
+                && generator.getBiomeSource() instanceof Holds holder) {
+            long seed = server.getWorldData().worldGenOptions().seed();
+            RandomState noises = RandomState.create(generator.generatorSettings().value(),
+                    server.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            holder.minesla$setMap(new KingdomMap(seed, server.registryAccess().lookupOrThrow(Registries.BIOME), noises.sampler()));
+        }
+    }
+
+    /** O mapa daquele mundo, ou {@code null} se ele não tem reinos. */
+    public static KingdomMap of(ServerLevel level) {
+        return level.getChunkSource().getGenerator().getBiomeSource() instanceof Holds holder ? holder.minesla$map() : null;
+    }
+
+    public static List<Site> sites(ServerLevel level) {
+        KingdomMap map = of(level);
+        return map == null ? List.of() : map.sites;
+    }
+
+    public List<Holder<Biome>> added() {
+        return List.of(biomes);
+    }
+
+    public long seed() {
+        return seed;
+    }
+
+    /** O bioma dos reinos naquele ponto, ou {@code original} onde nada muda: fora dos países, no mar, nos rios e nas cavernas. */
+    public Holder<Biome> biome(int quartX, int quartZ, Holder<Biome> original) {
+        int x = QuartPos.toBlock(quartX) + 2;
+        int z = QuartPos.toBlock(quartZ) + 2;
+        if (Country.at(x, z) != Country.NEVARIA) {
+            return original;
+        }
+        for (Site site : sites) {
+            if (site.distance(x, z) < Site.MARGIN + 24) {
+                return biomes[NevariaBiome.CITY.ordinal()];
+            }
+        }
+        if (original.is(Biomes.DRIPSTONE_CAVES) || original.is(Biomes.LUSH_CAVES) || original.is(Biomes.DEEP_DARK)) {
+            return original;
+        }
+        if (original.is(BiomeTags.IS_OCEAN)) {
+            return original;
+        }
+        if (original.is(BiomeTags.IS_RIVER) || original.is(BiomeTags.IS_BEACH)) {
+            return original;
+        }
+        if (original.is(BiomeTags.IS_MOUNTAIN) && !original.is(Biomes.MEADOW) && !original.is(Biomes.CHERRY_GROVE)
+                && !original.is(Biomes.WINDSWEPT_HILLS) && !original.is(Biomes.WINDSWEPT_FOREST)) {
+            return biomes[NevariaBiome.FROZEN_PEAKS.ordinal()];
+        }
+        return patch(x, z);
+    }
+
+    /** Manchas irregulares. Vizinhas nunca repetem o bioma, e os oito aparecem em qualquer sequência de oito manchas. */
+    private Holder<Biome> patch(int x, int z) {
+        double warpX = x + (Hash.smooth(seed + 1, x, z, 180) - 0.5) * 260 + (Hash.smooth(seed + 2, x, z, 40) - 0.5) * 50;
+        double warpZ = z + (Hash.smooth(seed + 3, x, z, 180) - 0.5) * 260 + (Hash.smooth(seed + 4, x, z, 40) - 0.5) * 50;
+        long cellX = (long) Math.floor(warpX / PATCH);
+        long cellZ = (long) Math.floor(warpZ / PATCH);
+        double nearest = Double.MAX_VALUE;
+        long bestX = 0;
+        long bestZ = 0;
+        for (long i = cellX - 1; i <= cellX + 1; i++) {
+            for (long j = cellZ - 1; j <= cellZ + 1; j++) {
+                double dx = (i + 0.2 + 0.6 * Hash.unit(seed + 5, i, j)) * PATCH - warpX;
+                double dz = (j + 0.2 + 0.6 * Hash.unit(seed + 6, i, j)) * PATCH - warpZ;
+                if (dx * dx + dz * dz < nearest) {
+                    nearest = dx * dx + dz * dz;
+                    bestX = i;
+                    bestZ = j;
+                }
+            }
+        }
+        double roll = Hash.unit(seed + 7, bestX, bestZ);
+        if (roll < VANILLA_SHARE) {
+            return vanilla[(int) (roll / VANILLA_SHARE * vanilla.length)];
+        }
+        return biomes[(int) Math.floorMod(bestX + 3 * bestZ + (seed & 7), NevariaBiome.PATCHES)];
+    }
+
+    /** A capital primeiro, depois as cinco cidades. */
+    public List<Site> sites() {
+        return sites;
+    }
+
+    private List<Site> findSites(Climate.Sampler sampler) {
+        List<Site> found = new ArrayList<>();
+        found.add(best(sampler, 0, 0, -CAPITAL_DISTANCE, CAPITAL_WANDER, 125, found));
+        Site capital = found.getFirst();
+        double turn = Hash.unit(seed, 11, 0) * Math.PI * 2;
+        for (int i = 1; i <= TOWNS; i++) {
+            double angle = turn + Math.PI * 2 * i / TOWNS;
+            double reach = 2000 + 1400 * Hash.unit(seed, 12, i);
+            double x = capital.x() + Math.cos(angle) * reach;
+            double z = capital.z() + Math.sin(angle) * reach;
+            // As que cairiam fora do país ou perto demais do centro vão para dentro dele.
+            z = Math.min(z, -2100);
+            x = Mth.clamp(x, z + 1200, -z - 1200);
+            found.add(best(sampler, i, x, z, 450, 75, found));
+        }
+        return List.copyOf(found);
+    }
+
+    /** Procura em volta do ponto o quadrado mais plano, seco e longe das outras cidades. */
+    private Site best(Climate.Sampler sampler, int index, double nearX, double nearZ, int wander, int step, List<Site> others) {
+        int size = index == 0 ? Site.CAPITAL_SIZE : Site.TOWN_SIZE;
+        double bestScore = Double.MAX_VALUE;
+        Site best = null;
+        for (int dx = -wander; dx <= wander; dx += step) {
+            for (int dz = -wander; dz <= wander; dz += step) {
+                int x = Mth.floor(nearX) + dx & ~15;
+                int z = Mth.floor(nearZ) + dz & ~15;
+                if (!Country.NEVARIA.contains(x - size, z + size) || !Country.NEVARIA.contains(x + size, z + size)) {
+                    continue;
+                }
+                double score = 0;
+                for (Site other : others) {
+                    double gap = Math.hypot(x - other.x(), z - other.z());
+                    score += Math.max(0, 1500 - gap) * 4;
+                }
+                double sum = 0;
+                double squares = 0;
+                int count = 0;
+                int wet = 0;
+                for (int i = -4; i <= 4; i++) {
+                    for (int j = -4; j <= 4; j++) {
+                        double height = height(sampler, x + i * size / 8, z + j * size / 8);
+                        if (height < 63) {
+                            wet++;
+                        }
+                        height = Math.max(height, 58);
+                        sum += height;
+                        squares += height * height;
+                        count++;
+                    }
+                }
+                double mean = sum / count;
+                score += (squares / count - mean * mean) + wet * 12 + Math.max(0, mean - 95) * 6 + Math.hypot(dx, dz) * 0.02;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new Site(index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z, Hash.mix(seed, 20 + index, index));
+                }
+            }
+        }
+        if (best == null) {
+            throw new IllegalStateException("Nenhum lugar para a cidade " + index);
+        }
+        return best;
+    }
+
+    /** Altura aproximada do chão, tirada do clima e sem gerar terreno: a profundidade cai 1 a cada 128 blocos. */
+    static double height(Climate.Sampler sampler, int x, int z) {
+        Climate.TargetPoint point = sampler.sample(QuartPos.fromBlock(x), QuartPos.fromBlock(64), QuartPos.fromBlock(z));
+        return 64 + 128 * Climate.unquantizeCoord(point.depth());
+    }
+}

@@ -1,0 +1,47 @@
+package dev.minesla.rpg.kingdom.city;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+
+/**
+ * Um terreno, em coordenadas da cidade. A frente do prédio olha para {@code facing}.
+ *
+ * @param level altura do piso em relação ao nível da cidade
+ * @param landmark o prédio único, ou {@code null} em casas e lojas
+ * @param shop o tipo de loja, ou {@code null}
+ */
+public record Lot(int id, int u, int v, int width, int depth, Direction facing, int level, District district, Landmark landmark,
+        ShopKind shop, long seed) {
+    /** Tamanho no eixo leste-oeste. */
+    int sizeU() {
+        return facing.getAxis() == Direction.Axis.Z ? width : depth;
+    }
+
+    int sizeV() {
+        return facing.getAxis() == Direction.Axis.Z ? depth : width;
+    }
+
+    /** Do canto da frente à esquerda ({@code a} para a direita, {@code b} para dentro) para a cidade. */
+    int toU(int a, int b) {
+        return switch (facing) {
+            case NORTH -> u + a;
+            case SOUTH -> u + width - 1 - a;
+            case EAST -> u + depth - 1 - b;
+            default -> u + b;
+        };
+    }
+
+    int toV(int a, int b) {
+        return switch (facing) {
+            case NORTH -> v + b;
+            case SOUTH -> v + depth - 1 - b;
+            case EAST -> v + a;
+            default -> v + width - 1 - a;
+        };
+    }
+
+    /** Posição no mundo de um ponto do terreno. */
+    public BlockPos at(CityPlan plan, int a, int y, int b) {
+        return new BlockPos(plan.site().minX() + toU(a, b), plan.site().y() + level + y, plan.site().minZ() + toV(a, b));
+    }
+}
