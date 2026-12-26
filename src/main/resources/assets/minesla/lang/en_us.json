@@ -17,8 +17,8 @@
   "stat.minesla.defense.effect": "-%s%% damage taken",
   "stat.minesla.defense.desc": "Reduces damage taken before armor. Does not protect from the void.",
   "stat.minesla.dexterity": "Dexterity",
-  "stat.minesla.dexterity.effect": "+%s%% attack speed",
-  "stat.minesla.dexterity.desc": "Attacks recharge faster.",
+  "stat.minesla.dexterity.effect": "+%s%% atk., +%s%% speed",
+  "stat.minesla.dexterity.desc": "Attacks recharge faster, and you walk and run faster, up to 4x.",
   "stat.minesla.vitality": "Vitality",
   "stat.minesla.vitality.effect": "+%s hearts",
   "stat.minesla.vitality.desc": "Raises maximum health. You start with 5 hearts.",
@@ -426,5 +426,9 @@
   "entity.minesla.serpent_hatchling": "Serpent Hatchling",
   "item.minesla.serpent_hatchling_spawn_egg": "Serpent Hatchling Spawn Egg",
   "entity.minesla.crystal_crab": "Crystal Crab",
-  "item.minesla.crystal_crab_spawn_egg": "Crystal Crab Spawn Egg"
+  "item.minesla.crystal_crab_spawn_egg": "Crystal Crab Spawn Egg",
+  "key.minesla.speed": "Speed (tap, or hold and scroll)",
+  "message.minesla.speed.on": "Extra speed on, up to %sx",
+  "message.minesla.speed.off": "Extra speed off",
+  "message.minesla.speed.none": "Spend points on Dexterity to move faster"
 }

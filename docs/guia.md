@@ -1,6 +1,6 @@
 # Guia do Minesla RPG
 
-O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.5.0 do mod.
+O Minesla RPG transforma o Minecraft Java 1.21.1 em um RPG. Você começa com 5 corações, sobe de nível, monta sua build, luta com duas armas, conjura magias e enfrenta seis bosses em dungeons. Este guia vale para a versão 0.6.0 do mod.
 
 ## Instalação
 
@@ -34,6 +34,7 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Atacar com a segunda arma | Botão direito | Com uma arma de uma mão em cada mão |
 | Conjurar magia | Botão direito | Com um cajado na mão |
 | Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
+| Velocidade extra | `J` | Um toque desliga ou liga; segurar e girar a roda do mouse muda o máximo, de 1x a 4x |
 | Abrir mochila | `B` | A da mão ou a primeira do inventário |
 | Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
 
@@ -53,7 +54,7 @@ O nível máximo é 300 e cada nível dá 2 pontos. São 598 pontos para 900 vag
 | --- | --- | --- | --- |
 | Força | Dano corpo a corpo e das habilidades | +3,3% | +500% |
 | Defesa | Divide o dano recebido, antes da armadura | +3,3% de resistência | -83% de dano recebido |
-| Destreza | Velocidade de ataque | +3,3% | +500% |
+| Destreza | Velocidade de ataque e de andar e correr | +3,3% de ataque e +2% de passo | +500% de ataque e 4x a velocidade de andar |
 | Vida | Corações | +0,4 | +60 (65 no total) |
 | Magia | Mana e poder das magias | +3,3 de mana e +3,3% | +500 de mana e +500% de poder |
 | Vigor | Energia máxima | +3,3 | +500 |
@@ -61,6 +62,17 @@ O nível máximo é 300 e cada nível dá 2 pontos. São 598 pontos para 900 vag
 - Na tela de status, use `+` e `-` e depois **Confirmar**. Com `Shift`, cada clique muda 10 pontos.
 - Depois de confirmar, só o **Orbe do Esquecimento** devolve os pontos. Ele devolve todos de uma vez.
 - A Defesa não protege do vazio nem do comando `/kill`.
+
+### Velocidade
+
+Cada ponto de Destreza aumenta em 2% a velocidade de andar e correr. Com 150 pontos, você chega a 4x: uns 23 blocos por segundo correndo.
+
+- **4x é o máximo de tudo somado**, com armadura e poções.
+- Perto de um boss, até 48 blocos, o máximo é 2x.
+- Se o terreno à frente ainda não carregou, a velocidade cai aos poucos e volta quando ele aparece.
+- A partir de 1,5x, você sobe degraus de 1 bloco sem pular.
+- A tecla `J` só mexe na velocidade da Destreza. O bônus de armadura e poções continua com ela desligada.
+- A fome por bloco andado não muda, mas em 4x você anda mais e a barra desce mais rápido.
 
 ### Como ganhar XP
 
