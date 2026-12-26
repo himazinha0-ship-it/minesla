@@ -101,6 +101,8 @@ final class SmokeClient {
             backpackScript();
         } else if (script.startsWith("reino")) {
             KingdomSmoke.script(script);
+        } else if (script.startsWith("nevaria")) {
+            NevariaSmoke.script(script);
         } else if (script.equals("magias")) {
             magicScript();
         } else {
@@ -137,6 +139,14 @@ final class SmokeClient {
     private static float studioYaw;
     private static boolean followBoss;
 
+    /** Câmera parada do estúdio, para os roteiros em outros arquivos. */
+    static void camera(double x, double y, double z, float yaw) {
+        step(1, () -> {
+            studio = new Vec3(x, y, z);
+            studioYaw = yaw;
+        });
+    }
+
     private static void studioCamera(ViewportEvent.ComputeCameraAngles event) {
         if (studio == null) {
             return;
@@ -164,7 +174,7 @@ final class SmokeClient {
     }
 
     /** Leva o jogador a um lugar limpo e põe a câmera na diagonal da frente dele. */
-    private static void scene(double x, String main, String off, String... husks) {
+    static void scene(double x, String main, String off, String... husks) {
         command(1, "kill @e[type=!player]");
         command(1, "item replace entity @s weapon.mainhand with " + main);
         command(1, "item replace entity @s weapon.offhand with " + off);
@@ -181,7 +191,7 @@ final class SmokeClient {
         });
     }
 
-    private static void firstPerson() {
+    static void firstPerson() {
         step(1, () -> {
             studio = null;
             Minecraft.getInstance().options.hideGui = false;
@@ -757,11 +767,11 @@ final class SmokeClient {
                 from.x, from.y - 1.6, from.z, yaw, pitch));
     }
 
-    private static void click(KeyMapping key) {
+    static void click(KeyMapping key) {
         KeyMapping.click(key.getKey());
     }
 
-    private static void burst(String name, int frames, Runnable action) {
+    static void burst(String name, int frames, Runnable action) {
         step(25, action);
         for (int frame = 1; frame <= frames; frame++) {
             shot(2, name + "-" + (char) ('a' + frame - 1));
