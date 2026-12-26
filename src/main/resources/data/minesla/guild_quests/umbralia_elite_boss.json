@@ -2,7 +2,7 @@
   "country": "umbralia",
   "rank": "A",
   "type": "hunt",
-  "target": "#c:bosses",
+  "target": "#minesla:strong_bosses",
   "count": 2,
   "rule": "no_potion",
   "minutes": 0,

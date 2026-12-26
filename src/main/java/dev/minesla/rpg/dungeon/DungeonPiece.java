@@ -24,7 +24,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class DungeonPiece extends StructurePiece {
     enum Part {
         ENTRANCE(7, 3, 8), ROOM(7, 3, 8), TREASURE(7, 3, 8), ARENA(17, 6, 16), SHAFT(7, 2, 12),
-        TOWER_FLOOR(12, 3, 8), TOWER_TOP(18, 7, 18), RUIN(9, 6, 17);
+        TOWER_FLOOR(12, 3, 8), TOWER_TOP(18, 7, 18), RUIN(9, 6, 17),
+        /** Terreno limpo diante da entrada das dungeons de missão. */
+        PORCH(7, 9, 10);
 
         private final int half;
         private final int below;
@@ -110,11 +112,17 @@ public final class DungeonPiece extends StructurePiece {
                 }
                 furnish(brush, random, open);
             }
-            case ARENA -> arena(brush, random, open);
+            case ARENA -> {
+                arena(brush, random, open);
+                if (theme.isQuest()) {
+                    QuestDecor.arena(brush, theme);
+                }
+            }
             case SHAFT -> shaft(brush);
             case TOWER_FLOOR -> towerFloor(brush, random);
             case TOWER_TOP -> towerTop(brush, random);
             case RUIN -> Ruins.build(brush, theme, random);
+            case PORCH -> QuestDecor.porch(brush);
         }
     }
 
@@ -258,11 +266,22 @@ public final class DungeonPiece extends StructurePiece {
             brush.chest(0, 1, 0, random, true);
             brush.set(-1, 1, -1, brush.palette.accent());
             brush.set(1, 1, 1, brush.palette.accent());
+            if (theme.isQuest()) {
+                QuestDecor.trim(brush, theme);
+            }
             return;
         }
         if (open) {
             islandRoom(brush, random);
             return;
+        }
+        if (theme.isQuest()) {
+            // Metade das salas é montada só para aquela dungeon.
+            QuestDecor.trim(brush, theme);
+            if (random.nextBoolean()) {
+                QuestDecor.room(brush, theme, random);
+                return;
+            }
         }
         switch (random.nextInt(6)) {
             case 0 -> pillars(brush, random);

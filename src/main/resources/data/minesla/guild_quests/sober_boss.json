@@ -2,7 +2,7 @@
   "country": "nevaria",
   "rank": "B",
   "type": "hunt",
-  "target": "#c:bosses",
+  "target": "#minesla:strong_bosses",
   "count": 1,
   "rule": "no_potion",
   "points": 130,

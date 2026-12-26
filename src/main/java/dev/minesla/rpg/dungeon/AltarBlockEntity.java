@@ -153,7 +153,7 @@ public final class AltarBlockEntity extends BlockEntity {
 
     /** Gasta um Núcleo Arcano para enfrentar o boss de novo. */
     public boolean rekindle() {
-        if (state != State.DEFEATED || level == null || level.isClientSide) {
+        if (state != State.DEFEATED || kind.isQuest() || level == null || level.isClientSide) {
             return false;
         }
         enter(State.WAITING);

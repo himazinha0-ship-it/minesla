@@ -146,7 +146,7 @@ public final class Reputation {
             for (Player each : boss.level().players()) {
                 if (each instanceof ServerPlayer player && player.isAlive() && player.distanceToSqr(boss) < 48 * 48) {
                     feat(player, "boss:" + boss.kind().id(), of(player).feat("boss:" + boss.kind().id()) + 1);
-                    if (java.util.Arrays.stream(BossKind.values()).allMatch(kind -> of(player).feat("boss:" + kind.id()) > 0)) {
+                    if (java.util.Arrays.stream(BossKind.values()).filter(kind -> !kind.isQuest()).allMatch(kind -> of(player).feat("boss:" + kind.id()) > 0)) {
                         earn(player, Title.DUNGEON_LORD);
                     }
                 }

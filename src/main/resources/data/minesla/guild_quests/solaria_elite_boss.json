@@ -2,7 +2,7 @@
   "country": "solaria",
   "rank": "A",
   "type": "hunt",
-  "target": "#c:bosses",
+  "target": "#minesla:strong_bosses",
   "count": 2,
   "rule": "no_spell",
   "minutes": 0,

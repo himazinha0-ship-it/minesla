@@ -94,6 +94,14 @@ public enum MobKind {
         return height;
     }
 
+    public double health() {
+        return health;
+    }
+
+    public double damage() {
+        return damage;
+    }
+
     public int color() {
         return color;
     }

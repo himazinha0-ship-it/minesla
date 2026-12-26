@@ -53,7 +53,7 @@ QUESTS = {
     "stronghold": (dict(rank="C", type="camp", foes=((BANDIT, 10),)), "Os quarenta, menos trinta", "The forty, minus thirty",
                    "O maior bando do sul está perto de %2$s. São %1$s.", "The biggest gang of the south is near %2$s. There are %1$s."),
     "lions": (dict(rank="B", type="hunt", target=LION, count=2), "Reis demais", "Too many kings", "Vença %1$s Leões de Fogo.", "Defeat %1$s Fire Lions."),
-    "steel_boss": (dict(rank="B", type="hunt", target="#c:bosses", count=1, rule="no_spell", points=130, coins=550), "Só no braço", "By the blade alone",
+    "steel_boss": (dict(rank="B", type="hunt", target="#minesla:strong_bosses", count=1, rule="no_spell", points=130, coins=550), "Só no braço", "By the blade alone",
                    "Vença qualquer boss sem conjurar nenhuma magia durante a luta.", "Defeat any boss without casting a single spell during the fight."),
     "nest": (dict(rank="B", type="camp", foes=((LION, 1), (HYENA, 5), (SCORPION, 3))), "A corte do leão", "The lion's court",
              "Um Leão de Fogo e a corte dele caçam perto de %2$s. Vença os %1$s.", "A Fire Lion and its court hunt near %2$s. Defeat all %1$s."),

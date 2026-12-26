@@ -5,6 +5,7 @@ import dev.minesla.rpg.entity.Hazard;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -65,6 +66,7 @@ public final class BossMoves {
                 new Move("breath", 70, 70, 140, 0, 60, 1, BossMoves::starBreath),
                 new Move("roar", 40, 40, 160, 0, 60, 1, BossMoves::starfall),
                 new Move("coil", 120, 0, 260, 0, 60, 2, BossMoves::coil)));
+        QuestBossMoves.fill(MOVES);
     }
 
     private BossMoves() {}
@@ -75,7 +77,7 @@ public final class BossMoves {
 
     // Comuns
 
-    private static void cut(BossEntity boss, int age, int impact, boolean back, float strength) {
+    static void cut(BossEntity boss, int age, int impact, boolean back, float strength) {
         if (age == impact - 2) {
             float side = back ? -1 : 1;
             boss.trail(12 * side, 100 * side, -200 * side, 2.6F, 5.2F + boss.getBbWidth() / 2);
@@ -85,7 +87,7 @@ public final class BossMoves {
         }
     }
 
-    private static void jump(BossEntity boss, LivingEntity target, int age, Hazard.Kind ring) {
+    static void jump(BossEntity boss, LivingEntity target, int age, Hazard.Kind ring) {
         if (age == 16) {
             boss.leap(target.position(), 16);
             boss.sound(SoundEvents.ENDER_DRAGON_FLAP, 1.6F, 0.6F);
@@ -102,7 +104,7 @@ public final class BossMoves {
     }
 
     /** Gira avançando sobre o alvo. */
-    private static void whirl(BossEntity boss, LivingEntity target, int age) {
+    static void whirl(BossEntity boss, LivingEntity target, int age) {
         if (age < 12 || age > 34) {
             return;
         }
@@ -119,15 +121,15 @@ public final class BossMoves {
         }
     }
 
-    private static Vec3 around(Vec3 center, double radius, double turn) {
+    static Vec3 around(Vec3 center, double radius, double turn) {
         return center.add(Math.cos(turn * Mth.TWO_PI) * radius, 0, Math.sin(turn * Mth.TWO_PI) * radius);
     }
 
-    private static Vec3 randomSpot(BossEntity boss, double radius) {
+    static Vec3 randomSpot(BossEntity boss, double radius) {
         return around(boss.center(), Math.sqrt(boss.getRandom().nextDouble()) * radius, boss.getRandom().nextDouble());
     }
 
-    private static Vec3 chest(LivingEntity target) {
+    static Vec3 chest(LivingEntity target) {
         return target.position().add(0, target.getBbHeight() * 0.6, 0);
     }
 
@@ -158,23 +160,32 @@ public final class BossMoves {
     }
 
     private static void raiseDead(BossEntity boss, LivingEntity target, int age) {
+        if (age == 14) {
+            boss.sound(SoundEvents.WITHER_SPAWN, 0.8F, 0.8F);
+            summon(boss, target, EntityType.SKELETON, 3, minion -> {
+                minion.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+                minion.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+                minion.setDropChance(EquipmentSlot.HEAD, 0);
+                minion.setDropChance(EquipmentSlot.MAINHAND, 0);
+            });
+        }
+    }
+
+    /** Chama criaturas em volta do boss, se ainda houver poucas. */
+    static void summon(BossEntity boss, LivingEntity target, EntityType<? extends Mob> type, int count, Consumer<Mob> dress) {
         ServerLevel level = (ServerLevel) boss.level();
-        if (age != 14 || level.getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(30), BossMoves::isMinion).size() >= MAX_MINIONS) {
+        if (level.getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(30), BossMoves::isMinion).size() >= MAX_MINIONS) {
             return;
         }
-        boss.sound(SoundEvents.WITHER_SPAWN, 0.8F, 0.8F);
-        for (int i = 0; i < 3; i++) {
-            Mob minion = EntityType.SKELETON.create(level);
+        for (int i = 0; i < count; i++) {
+            Mob minion = type.create(level);
             if (minion == null) {
                 return;
             }
-            Vec3 at = boss.ground(boss.clamp(around(boss.position(), 4, i / 3.0), 1));
+            Vec3 at = boss.ground(boss.clamp(around(boss.position(), 4, (double) i / count), 1));
             minion.moveTo(at.x, at.y, at.z, boss.getYRot(), 0);
             minion.finalizeSpawn(level, level.getCurrentDifficultyAt(minion.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
-            minion.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
-            minion.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
-            minion.setDropChance(EquipmentSlot.HEAD, 0);
-            minion.setDropChance(EquipmentSlot.MAINHAND, 0);
+            dress.accept(minion);
             minion.addTag(MINION);
             minion.setTarget(target);
             level.addFreshEntity(minion);
@@ -332,7 +343,7 @@ public final class BossMoves {
 
     // Guardião do Vazio
 
-    private static void thrust(BossEntity boss, LivingEntity target, int age) {
+    static void thrust(BossEntity boss, LivingEntity target, int age) {
         if (age == 14) {
             Vec3 way = boss.forward();
             boss.setDeltaMovement(way.scale(0.9).add(0, boss.getDeltaMovement().y, 0));
