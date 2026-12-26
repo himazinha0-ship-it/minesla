@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public enum RoomShape {
     /** Sala com paredes: só as portas precisam ser fechadas. */
     ROOM(7, 7, 3),
-    /** Plataforma ao ar livre: a caixa inteira em volta dela. */
+    /** Plataforma ao ar livre: a caixa inteira em volta dela. Só existe em santuários gerados até a 0.9.4. */
     ISLAND(7, 8, 6),
     /** Andar redondo: portas, janelas e os dois vãos da escada. */
     TOWER(11, 7, 1);

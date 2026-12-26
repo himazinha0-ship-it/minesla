@@ -22,5 +22,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.9.4:** junta o rebalanceamento, os números de dano, as dungeons das missões, os artefatos e os dois títulos. Falta o Ever testar.
 - **Fase 10, Cindária e Estelária (0.10.0):** pronta para testar, em um mundo novo ou em um onde o Nether e o End ainda não foram visitados. Não conferido:
   som, multiplayer de verdade, Windows, FPS em uma placa de vídeo, equilíbrio, nascimento dos bichos ao longo do tempo. As fases 11 e 12 não foram aprovadas.
+- **Versão 0.10.1:** Santuário do Vazio com paredes e teto. Os que já nasceram continuam abertos.
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30 encantamentos em livros, nas dungeons e nas missões da guilda. Bosses, aventureiros e procurados ficaram mais
   resistentes perto do nível 300, para o Arquimago continuar caindo em 10 golpes com tudo no máximo. Não conferido: som, multiplayer de verdade e Windows.

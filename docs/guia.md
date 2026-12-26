@@ -602,6 +602,10 @@ Há seis dungeons, duas por dimensão. As salas são sorteadas, então duas do m
 
 ![Torre Arcana](imagens/torre.jpg)
 
+O Santuário do Vazio é todo fechado, com paredes e teto de obsidiana e púrpura, e uma escada leva à única porta. Até a versão 0.9.4 ele era de ilhas abertas ligadas por pontes. Os que já foram gerados continuam assim; para ver o novo, procure uma região do End que ninguém visitou.
+
+![Santuário do Vazio](imagens/santuario.jpg)
+
 ### Salas trancadas
 
 Cada sala ou andar, fora a entrada, tranca quando você entra. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
