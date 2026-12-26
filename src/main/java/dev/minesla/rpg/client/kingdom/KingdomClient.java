@@ -2,6 +2,8 @@ package dev.minesla.rpg.client.kingdom;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.client.Ui;
+import dev.minesla.rpg.client.atlas.AtlasIcon;
+import dev.minesla.rpg.client.atlas.AtlasMarkers;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.world.Country;
@@ -64,6 +66,10 @@ public final class KingdomClient {
         }
         if (minecraft.level != null && !minecraft.isPaused()) {
             Climate.tick(minecraft);
+            if (minecraft.player.tickCount % 20 == 0) {
+                AtlasMarkers.set("quests", Journey.get(minecraft.player).quests().stream().filter(quest -> quest.located() && !quest.isDone())
+                        .map(quest -> new AtlasMarkers.Marker(quest.title(), quest.x(), quest.z(), Ui.GOLD & 0xFFFFFF, AtlasIcon.QUEST)).toList());
+            }
         }
     }
 

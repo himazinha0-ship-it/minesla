@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
+/** Botão das telas do mod. Fica apagado enquanto {@code enabled} for falso. */
 public final class UiButton extends AbstractButton {
     private final Runnable action;
     private final BooleanSupplier enabled;

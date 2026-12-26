@@ -83,6 +83,9 @@ def recipes():
             for kind, pattern in shapes.items():
                 shaped(f"{ore.id}_{kind}", pattern, {"M": MOD + ore.item, "S": "minecraft:stick"}, MOD + ore.item)
     shaped("leather_backpack", ["SLS", "LCL", "LLL"], {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:chest"}, "minecraft:leather")
+    recipe("traveler_atlas", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [
+        {"item": "minecraft:map"}, {"item": "minecraft:compass"}, {"item": MOD + "mana_crystal"}],
+        "result": {"id": MOD + "traveler_atlas", "count": 1}}, MOD + "mana_crystal")
     # Na bancada de ferraria a mochila melhorada mantém o que tinha dentro.
     for name, base, crystal, ingot in (("mithril_backpack", "leather_backpack", "mana_crystal", "mithril_ingot"),
                                        ("voidite_backpack", "mithril_backpack", "star_crystal", "voidite_ingot")):
@@ -545,8 +548,46 @@ OTHER = {
 }
 
 
+ATLAS = {
+    "item.minesla.traveler_atlas": ("Atlas do Viajante", "Traveler's Atlas"),
+    "gui.minesla.atlas.me": ("Eu", "Me"),
+    "gui.minesla.atlas.overworld": ("Mundo", "World"),
+    "gui.minesla.atlas.the_nether": ("Nether", "Nether"),
+    "gui.minesla.atlas.the_end": ("End", "End"),
+    "gui.minesla.atlas.capital": ("Capital", "Capital"),
+    "gui.minesla.atlas.city": ("Cidade", "City"),
+    "gui.minesla.atlas.quarter": ("Bairro", "District"),
+    "gui.minesla.atlas.dungeon": ("Dungeon", "Dungeon"),
+    "gui.minesla.atlas.neutral": ("Terra de ninguém", "No man's land"),
+    "gui.minesla.atlas.position": ("X %s, Z %s", "X %s, Z %s"),
+    "message.minesla.atlas.discovered": ("Marcada no Atlas", "Marked on the Atlas"),
+}
+COUNTRIES = {"nevaria": ("Nevária", "Nevaria"), "trovalia": ("Trovália", "Trovalia"), "solaria": ("Solária", "Solaria"),
+             "umbralia": ("Umbrália", "Umbralia")}
+# Na ordem de Site.index: a capital e, depois, mina, porto, serraria, águas termais e refúgio de caça.
+CITIES = {"nevaria": [("Capital de Nevária", "Capital of Nevaria"), ("Pedra Funda", "Deepstone"), ("Porto Gelado", "Frostharbor"),
+                      ("Serra Branca", "Whitesaw"), ("Águas Mornas", "Warmwater"), ("Refúgio do Lobo", "Wolf's Rest")]}
+DISTRICTS = {
+    "mages": ("Bairro dos Magos", "Mages' Quarter"), "temple": ("Bairro do Templo", "Temple Quarter"),
+    "castle": ("Castelo", "Castle"), "nobles": ("Bairro Nobre", "Nobles' Quarter"), "university": ("Universidade", "University"),
+    "gardens": ("Jardins", "Gardens"), "theater": ("Bairro do Teatro", "Theater Quarter"), "barracks": ("Quartel", "Barracks"),
+    "crafts": ("Bairro dos Artesãos", "Craftsmen's Quarter"), "market": ("Mercado", "Market"), "taverns": ("Tavernas", "Taverns"),
+    "forges": ("Forjas", "Forges"), "farms": ("Plantações", "Farms"), "common": ("Bairro Comum", "Commons"),
+    "station": ("Estação", "Station"), "poor": ("Bairro Pobre", "Poor Quarter"), "town": ("Cidade", "Town"),
+}
+DUNGEON_NAMES = {
+    "forgotten_crypt": ("Cripta Esquecida", "Forgotten Crypt"), "arcane_tower": ("Torre Arcana", "Arcane Tower"),
+    "infernal_forge": ("Forja Infernal", "Infernal Forge"), "cathedral_of_ashes": ("Catedral das Cinzas", "Cathedral of Ashes"),
+    "void_sanctuary": ("Santuário do Vazio", "Void Sanctuary"), "broken_observatory": ("Observatório Partido", "Broken Observatory"),
+}
+
+
 def lang():
-    text = dict(OTHER)
+    text = {**OTHER, **ATLAS}
+    for prefix, table in (("country", COUNTRIES), ("district", DISTRICTS), ("dungeon", DUNGEON_NAMES)):
+        text.update({f"{prefix}.minesla.{name}": value for name, value in table.items()})
+    for country, names in CITIES.items():
+        text.update({f"city.minesla.{country}.{index}": value for index, value in enumerate(names)})
     for ore in ORES:
         text[f"block.minesla.{ore.id}_ore"] = (f"Minério de {ore.pt}", f"{ore.en} Ore")
         if ore in OVERWORLD:

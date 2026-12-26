@@ -6,6 +6,7 @@ import dev.minesla.rpg.boss.BossKind;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
@@ -79,6 +80,15 @@ public enum DungeonTheme implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return id;
+    }
+
+    /** Falso para as ruínas. */
+    public boolean isDungeon() {
+        return layout != Layout.RUIN;
+    }
+
+    public Component displayName() {
+        return Component.translatable("dungeon.minesla." + id);
     }
 
     /** Baús comuns; os do tesouro ficam no fim dos corredores e valem mais. */

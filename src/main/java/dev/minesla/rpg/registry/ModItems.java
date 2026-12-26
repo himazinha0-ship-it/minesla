@@ -15,6 +15,7 @@ import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
 import dev.minesla.rpg.kingdom.wild.WildKind;
+import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.magic.School;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
@@ -120,6 +121,7 @@ public final class ModItems {
                 properties -> new DeferredSpawnEggItem(type, 0x1A1620, kind.color(), properties)));
         ModEntities.MOBS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x3A3644, kind.color(), properties)));
+        ITEMS.registerItem("traveler_atlas", TravelerAtlasItem::new);
         ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, properties));
         ITEMS.registerItem("mithril_backpack", properties -> new BackpackItem(4, properties), new Item.Properties().rarity(Rarity.UNCOMMON));
         ITEMS.registerItem("voidite_backpack", properties -> new BackpackItem(6, properties),
@@ -180,6 +182,7 @@ public final class ModItems {
                 case StaffItem staff -> MAGIC;
                 case DiggerItem tool -> UTILITY;
                 case BackpackItem backpack -> UTILITY;
+                case TravelerAtlasItem atlas -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;

@@ -176,7 +176,8 @@ final class KingdomSmoke {
         var server = minecraft.getSingleplayerServer();
         server.execute(() -> {
             var player = server.getPlayerList().getPlayers().getFirst();
-            dev.minesla.rpg.kingdom.Journey.change(player, before -> before.visit(sites.get(5).key()));
+            player.setData(dev.minesla.rpg.registry.ModAttachments.DISCOVERIES, player.getData(dev.minesla.rpg.registry.ModAttachments.DISCOVERIES)
+                    .with(dev.minesla.rpg.kingdom.atlas.Discoveries.City.of(sites.get(5))));
             player.serverLevel().getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(9)).stream()
                     .filter(person -> person.resident().job() == Job.COACHMAN).findFirst()
                     .ifPresent(driver -> dev.minesla.rpg.kingdom.travel.Travel.ride(player, driver, sites.get(5).key() + ":0"));

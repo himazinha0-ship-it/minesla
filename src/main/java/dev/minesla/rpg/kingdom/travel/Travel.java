@@ -1,6 +1,8 @@
 package dev.minesla.rpg.kingdom.travel;
 
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.atlas.Discoveries;
+import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.people.Carriage;
 import dev.minesla.rpg.kingdom.people.Citizen;
@@ -16,6 +18,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -99,7 +102,7 @@ public final class Travel {
         }
         List<DestinationsPayload.Destination> list = new ArrayList<>();
         Site here = driver.resident().site();
-        List<String> visited = Journey.get(player).visited();
+        Set<Discoveries.City> visited = player.getData(ModAttachments.DISCOVERIES).cities();
         for (Site site : KingdomMap.sites(player.serverLevel())) {
             if (site.equals(here)) {
                 for (CityPlan.Stop stop : CityPlan.of(site).stops()) {
@@ -107,7 +110,7 @@ public final class Travel {
                         list.add(new DestinationsPayload.Destination(site.key() + ":" + stop.id(), site, stop.id(), price(here, driver, site, stop)));
                     }
                 }
-            } else if (visited.contains(site.key())) {
+            } else if (visited.contains(Discoveries.City.of(site))) {
                 CityPlan.Stop stop = CityPlan.of(site).stops().getFirst();
                 list.add(new DestinationsPayload.Destination(site.key() + ":" + stop.id(), site, stop.id(), price(here, driver, site, stop)));
             }
@@ -131,7 +134,7 @@ public final class Travel {
         Site here = driver.resident().site();
         for (Site site : KingdomMap.sites(player.serverLevel())) {
             for (CityPlan.Stop stop : CityPlan.of(site).stops()) {
-                boolean known = site.equals(here) || stop.id() == 0 && Journey.get(player).visited().contains(site.key());
+                boolean known = site.equals(here) || stop.id() == 0 && player.getData(ModAttachments.DISCOVERIES).cities().contains(Discoveries.City.of(site));
                 if (known && place.equals(site.key() + ":" + stop.id())) {
                     int price = price(here, driver, site, stop);
                     Carriage carriage = CityLife.carriage(here, driver.resident().stop());
@@ -237,7 +240,7 @@ public final class Travel {
     }
 
     private static void pay(Ride ride) {
-        Journey.change(ride.player, before -> before.withCoins(-ride.price).visit(ride.to.key()));
+        Journey.change(ride.player, before -> before.withCoins(-ride.price));
         ride.player.swing(InteractionHand.MAIN_HAND, true);
         ride.player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.4F);
         ride.player.displayClientMessage(Component.translatable("message.minesla.ride_paid", ride.price), true);

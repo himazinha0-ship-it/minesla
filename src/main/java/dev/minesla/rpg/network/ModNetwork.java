@@ -1,5 +1,6 @@
 package dev.minesla.rpg.network;
 
+import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.kingdom.RideScene;
@@ -36,6 +37,8 @@ public final class ModNetwork {
                 .playToClient(ImpactPayload.TYPE, ImpactPayload.STREAM_CODEC,
                         (payload, context) -> ClientCombat.onImpact(payload))
                 .playToClient(ArcPayload.TYPE, ArcPayload.STREAM_CODEC,
-                        (payload, context) -> ClientCombat.onArc(payload));
+                        (payload, context) -> ClientCombat.onArc(payload))
+                .playToClient(AtlasWorldPayload.TYPE, AtlasWorldPayload.STREAM_CODEC,
+                        (payload, context) -> AtlasRecorder.onWorld(payload));
     }
 }
