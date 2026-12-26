@@ -607,11 +607,19 @@ O Santuário do Vazio é todo fechado, com paredes e teto de obsidiana e púrpur
 
 ![Santuário do Vazio](imagens/santuario.jpg)
 
+### Andares
+
+- **Cripta, Forja, Catedral e Santuário** têm 2 ou 3 andares, um embaixo do outro, com 24 a 28 salas cada, ligados por escadas em caracol. O boss fica no último.
+- **Torre Arcana e Observatório** têm 4 ou 5 andares redondos, com 2,5 vezes a área que tinham, e o boss no topo.
+- **Para não se perder:** uma luz sobre a porta e uma faixa no chão marcam o caminho direto até a escada seguinte, ou até o boss. Fora dele ficam os baús de tesouro, até 3 por andar.
+
+Isso vale para as dungeons geradas depois da versão 0.11.0. As que já existem no seu mundo ficam do tamanho antigo.
+
 ### Salas trancadas
 
-Cada sala ou andar, fora a entrada, tranca quando você entra. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
+Nas torres, todo andar tranca quando você entra. Nas outras, trancam as salas de tesouro e cerca de 4 em cada 10 das comuns; as demais são só de passagem. Portões fecham todas as saídas, e só abrem depois que você vencer duas ondas de inimigos.
 
-- Cada onda tem 3 inimigos. A última onda de cada andar das torres tem 1 a mais, e cada jogador extra na sala soma 1, até 4.
+- Cada onda tem 3 inimigos. Nos andares das torres são 5, e 6 na última onda. Cada jogador extra na sala soma 1, até 4.
 - Nas salas de tesouro, a última onda traz um campeão: maior e com o dobro da vida.
 - A mensagem acima da barra mostra a onda e quantos inimigos faltam. Se a luta parar por 15 segundos, os que faltam brilham através das paredes; aos 30 segundos, voltam para o meio da sala.
 - Enquanto está trancada, não dá para quebrar as paredes nem sair com pérola do Ender ou fruta do coro.
@@ -655,7 +663,7 @@ Cada dungeon tem quatro mobs próprios. Eles anunciam os golpes, que podem ser d
 
 Todos soltam materiais da dimensão deles.
 
-Muitas salas têm um baú. Nas dungeons de salas, os becos sem saída guardam o baú do tesouro. Nas torres, o tesouro fica nos andares de cima.
+A maioria das salas que trancam tem um baú, e algumas das de passagem também. Nas dungeons de salas, becos sem saída guardam o baú do tesouro. Nas torres, cada andar tem dois baús, e o tesouro fica do terceiro andar em diante.
 
 ### Baús
 

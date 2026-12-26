@@ -14,8 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -38,6 +41,7 @@ public final class DungeonStructure extends Structure {
     private static final int[][] STEPS = {{0, -1, NORTH, SOUTH}, {1, 0, EAST, WEST}, {0, 1, SOUTH, NORTH}, {-1, 0, WEST, EAST}};
     /** Quantas salas o caminho direto entre duas escadas pode ter, por maior que seja o andar. */
     private static final int LONGEST_WAY = 10;
+    private static final int CLEARANCE = 10;
     /** Folga entre o último andar e o fundo do mundo. */
     private static final int BOTTOM_MARGIN = 12;
     /**
@@ -103,6 +107,17 @@ public final class DungeonStructure extends Structure {
                 context.heightAccessor(), context.randomState());
         // Nada no fundo do mar nem no vazio entre as ilhas do End.
         return water > height || height <= context.heightAccessor().getMinBuildHeight() + 20 ? Integer.MIN_VALUE : height;
+    }
+
+    /** Durante a geração do mundo: se há uma peça de dungeon a menos de {@link #CLEARANCE} blocos. */
+    public static boolean isNear(WorldGenLevel level, BlockPos pos) {
+        if (!(level instanceof WorldGenRegion region)) {
+            return false;
+        }
+        return region.getLevel().structureManager().forWorldGenRegion(region)
+                .startsForStructure(new ChunkPos(pos), structure -> structure instanceof DungeonStructure dungeon && dungeon.theme.isDungeon()).stream()
+                .flatMap(start -> start.getPieces().stream())
+                .anyMatch(piece -> piece.getBoundingBox().inflatedBy(CLEARANCE).isInside(pos));
     }
 
     /** O meio da entrada de uma dungeon já planejada. */

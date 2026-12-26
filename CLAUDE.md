@@ -19,7 +19,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `-Proteiro=cindaria` (ou `:fila`, `:lava`, `:golpes`, `:itens`), os de Cindária.
   `-Proteiro=missao` (ou `missao:<tema>`, `missao:fuga:<tema>`), as dungeons das missões; `bosses:missao`, os 12 bosses e armas delas.
   `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses; `dano`, os números de dano e o texto dos conjuntos. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
-  golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
+  golpes dos bosses; `-Proteiro=dungeons` (ou `dungeons:infernal_forge`), as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
   Para imagens em português, `runs/smoke/options.txt` precisa de `lang:pt_br`.
 - `python3 tools/gerar_texturas.py`: recria as texturas. Edite o script, não os PNGs.
@@ -125,7 +125,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   no gerador do mundo.
 - **Andares (pedido do Ever em 26/12/2026):** `DungeonTheme.size()` diz andares, salas por andar e fração que tranca; `DungeonStructure.rooms` faz a planta. `STAIRS` é uma
   peça só com a sala de baixo e a de cima, e `doors` guarda portas, caminho marcado (`WAY`) e o andar de cima (`UPSTAIRS`). A sala do boss fica a leste de tudo, porque é
-  mais alta que um andar. As de missão são construídas em até 5 ms por tick. Nas que nascem com o mundo, o jogo ignora peças a mais de 8 chunks do início.
+  mais alta que um andar. As de missão são construídas em até 5 ms por tick. Nas que nascem com o mundo, o jogo ignora peças a mais de 8 chunks do início
+  (`WEST_SHIFT` centraliza a planta). As duas torres ficam em `Towers`. As do Nether e o Santuário são construídos no último passo da geração, e `NetherFeatureMixin` impede basalto e fungos de nascer nas salas.
 - **Quebra-selos** (`SealBreakerItem`): marca a dungeon como `unsealed`, e cada selo abre sozinho. O tesouro que ninguém ganhou fica trancado, para não virar saque de graça.
 - **XP das missões (pedido do Ever em 26/12/2026):** `GuildRank.questXp`, pago só em `Guild.claim`. Missões do trono e testes de rank não dão XP.
 - **Saque das missões:** é sorteado e gravado em `Spoils` (data attachment, mantido na morte) no instante em que o boss cai, antes de qualquer cena. A tela só mostra o

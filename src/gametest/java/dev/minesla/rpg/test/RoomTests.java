@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -91,6 +93,7 @@ public final class RoomTests {
         chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
         waitFor(helper, () -> chunks.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getMiddleBlockPosition(0))), () -> {
             List<SealBlockEntity> seals = new ArrayList<>();
+            long before = System.nanoTime();
             for (ChunkPos chunk : chunks) {
                 BoundingBox part = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
                         chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ());
@@ -98,15 +101,20 @@ public final class RoomTests {
                         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(0),
                                 part, chunk, start));
             }
+            double millis = (System.nanoTime() - before) / 1e6;
+            int chests = 0;
             for (ChunkPos chunk : chunks) {
                 for (BlockEntity entity : level.getChunk(chunk.x, chunk.z).getBlockEntities().values()) {
                     if (entity instanceof SealBlockEntity seal) {
                         seals.add(seal);
                     }
+                    chests += entity instanceof RandomizableContainerBlockEntity ? 1 : 0;
                     helper.assertTrue(entity.getBlockState().getBlock() != Blocks.SPAWNER, theme + " ainda tem gerador de mobs");
                 }
             }
             seals.sort(Comparator.<SealBlockEntity>comparingInt(seal -> seal.getBlockPos().getY()).thenComparingInt(seal -> seal.getBlockPos().getX()));
+            System.out.printf(Locale.ROOT, "[peso] %s: %d pecas, %d lutas, %d baus, %d chunks, %.0f ms (%.1f por chunk)%n", theme, plan.pieces().size(),
+                    seals.size(), chests, chunks.size(), millis, millis / chunks.size());
             helper.assertTrue(seals.size() >= 4, theme + " so tem " + seals.size() + " salas com selo");
             then.accept(seals);
         });

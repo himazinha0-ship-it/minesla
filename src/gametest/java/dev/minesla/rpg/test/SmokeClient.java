@@ -1,9 +1,5 @@
 package dev.minesla.rpg.test;
 
-import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
-import dev.minesla.rpg.dungeon.DungeonStructure;
-import dev.minesla.rpg.dungeon.DungeonPiece;
-import java.util.ArrayList;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.boss.BossKind;
@@ -14,6 +10,8 @@ import dev.minesla.rpg.client.SpeedKey;
 import dev.minesla.rpg.client.StatusScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.magic.SpellWheelScreen;
+import dev.minesla.rpg.dungeon.DungeonPiece;
+import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
 import dev.minesla.rpg.dungeon.SealBlockEntity;
 import dev.minesla.rpg.magic.Spell;
@@ -29,6 +27,7 @@ import dev.minesla.rpg.stats.Stat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.Comparator;
 import java.util.List;
@@ -69,6 +68,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -1052,7 +1052,7 @@ final class SmokeClient {
                 for (int room = 1; i <= 2 && room <= 7; room++) {
                     int index = room;
                     step(2, () -> lookInside(index));
-                    shot(25, name + "-sala-" + room);
+                    shot(room == 7 ? 120 : 25, name + "-sala-" + room);
                 }
             }
         }

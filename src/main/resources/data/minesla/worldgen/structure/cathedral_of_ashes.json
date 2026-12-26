@@ -3,6 +3,6 @@
   "theme": "cathedral_of_ashes",
   "biomes": "#minesla:has_structure/cathedral_of_ashes",
   "spawn_overrides": {},
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "terrain_adaptation": "none"
 }
