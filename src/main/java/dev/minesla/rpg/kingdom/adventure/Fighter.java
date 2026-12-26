@@ -56,8 +56,11 @@ import org.jetbrains.annotations.Nullable;
  * recompensa mudam só quem eles atacam. Nenhum deles é salvo como criatura.
  */
 public abstract class Fighter extends Person implements Foes.Striker {
-    /** No nível 300, o dano recebido de jogadores é dividido por 1 + isto. */
+    /** O dano recebido de jogadores é dividido por 1 + isto vezes o nível, de 0 a 1, e mais um tanto no fim ({@link #LATE_TOUGHNESS}). */
     private static final float TOUGHNESS_AT_MAX_LEVEL = 4;
+    /** Quanto mais o dano é dividido perto do nível máximo, onde os jogadores têm bons artefatos, como nos bosses. Até o nível 150, quase nada. */
+    private static final float LATE_TOUGHNESS = 13;
+    private static final double LATE_CURVE = 5;
     private static final int HEALTH = 40;
     private static final float HEALTH_PER_LEVEL = 2;
     private static final int DAMAGE = 5;
@@ -139,7 +142,7 @@ public abstract class Fighter extends Person implements Foes.Striker {
         return other == this;
     }
 
-    /** Quanto o dano de jogadores é dividido no nível máximo, além de 1. */
+    /** Quanto o dano de jogadores é dividido no nível máximo, além de 1 e de {@link #LATE_TOUGHNESS}. */
     protected float toughness() {
         return TOUGHNESS_AT_MAX_LEVEL;
     }
@@ -459,7 +462,8 @@ public abstract class Fighter extends Person implements Foes.Striker {
                 return false;
             }
             if (source.getEntity() instanceof Player) {
-                amount /= 1 + toughness() * fighterLevel / PlayerStats.MAX_LEVEL;
+                float level = (float) fighterLevel / PlayerStats.MAX_LEVEL;
+                amount /= 1 + toughness() * level + LATE_TOUGHNESS * (float) Math.pow(level, LATE_CURVE);
             }
             if (guardTicks > 0 && source.getEntity() != null) {
                 amount *= 0.25F;
