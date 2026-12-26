@@ -125,6 +125,7 @@ final class KingdomSmoke {
                 }
             }
             case "moveis" -> furniture();
+            case "casas" -> homes();
             case "guilda" -> guildhall();
             case "castelo" -> {
                 command(1, "time set 8000");
@@ -968,6 +969,48 @@ final class KingdomSmoke {
         inside("guilda-5-dentro", Landmark.GUILD_HQ, null, 19, 3.2, 10, 19, 2, 30);
         inside("guilda-6-mestre", Landmark.GUILD_HQ, null, 19, 2.8, 23, 19, 2, 30);
         inside("guilda-7-quadro", Landmark.GUILD_HQ, null, 21, 2.8, 9, 24, 2, 3);
+    }
+
+    /** Uma casa de cada bairro: a frente, os fundos, a sala e o andar de cima. */
+    private static void homes() {
+        command(1, "time set 4000");
+        String[] districts = {"NOBLES", "TAVERNS", "COMMON", "POOR"};
+        // Uma rua de casas, para ver as fachadas juntas.
+        look(1, () -> street(sites.getFirst()));
+        settle();
+        shot(20, "casa-" + country.id() + "-0-rua");
+        for (int i = 0; i < districts.length; i++) {
+            String district = districts[i];
+            boolean tall = i < 2;
+            home(district, "a-frente", -3, 6, -8, 0.6, 3, 2);
+            home(district, "b-sala", -2, 2.7, 4.3, 0.75, 1, 10);
+            home(district, "c-porta", 1, 2.7, 9, 0.2, 1, 3);
+            if (tall) {
+                home(district, "d-quarto", 0, 6.7, 5.5, 0.85, 5, 2);
+                home(district, "e-fundo", 0, 6.7, 4, 0.2, 5, 9);
+            }
+            if (i < 3) {
+                home(district, "f-quintal", 7, 7, 25, 0.4, 1, 14);
+            }
+        }
+    }
+
+    private static void home(String district, String name, double a, double y, double b, double toA, int toY, int toB) {
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.landmark() == null && each.shop() == null && each.district().name().equals(district))
+                    .sorted(java.util.Comparator.comparingInt(each -> Math.abs(each.width() - 13))).skip(3).findFirst().orElseThrow();
+            Vec3 corner = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 0));
+            Vec3 right = Vec3.atBottomCenterOf(lot.at(plan, 1, 0, 0)).subtract(corner);
+            Vec3 deep = Vec3.atBottomCenterOf(lot.at(plan, 0, 0, 1)).subtract(corner);
+            SmokeClient.view(corner.add(right.scale(a + (lot.width() - 1) / 2)).add(deep.scale(b)).add(0, y, 0),
+                    lot.at(plan, (int) (toA * lot.width()), toY, toB));
+        });
+        // Só a primeira foto de cada casa espera o mundo carregar; as outras são a poucos passos dela.
+        if (name.startsWith("a-")) {
+            settle();
+        }
+        shot(30, "casa-" + country.id() + "-" + district.toLowerCase(Locale.ROOT) + "-" + name);
     }
 
     /** Os móveis e enfeites dentro dos prédios da capital, na hora em que as tavernas enchem. */
