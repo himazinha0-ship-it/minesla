@@ -1,7 +1,9 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Site;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec2;
 
 /** Os bairros. O estilo diz como são as casas; os números, quantas lojas ficam em volta do prédio principal. */
 public enum District {
@@ -23,6 +25,9 @@ public enum District {
             {MAGES, TEMPLE, CASTLE, NOBLES}, {UNIVERSITY, GARDENS, THEATER, BARRACKS},
             {CRAFTS, MARKET, TAVERNS, FORGES}, {FARMS, COMMON, STATION, POOR}};
 
+    /** Largura da muralha com a rua de dentro, como em {@link CityPlan}. */
+    private static final int INSIDE = 18;
+
     final Style style;
     final Landmark landmark;
     final int lotWidth;
@@ -33,6 +38,19 @@ public enum District {
         this.landmark = landmark;
         this.lotWidth = lotWidth;
         this.shops = shops;
+    }
+
+    /** O meio do bairro, em x e z, ou {@code null} se ele não existe na capital. */
+    public Vec2 center(Site capital) {
+        float cell = (capital.size() - 2 * INSIDE) / 4F;
+        for (int row = 0; row < 4; row++) {
+            for (int column = 0; column < 4; column++) {
+                if (CAPITAL[row][column] == this) {
+                    return new Vec2(capital.minX() + INSIDE + (column + 0.5F) * cell, capital.minZ() + INSIDE + (row + 0.5F) * cell);
+                }
+            }
+        }
+        return null;
     }
 
     public Component displayName() {

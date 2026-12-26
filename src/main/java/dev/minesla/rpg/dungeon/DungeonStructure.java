@@ -43,6 +43,10 @@ public final class DungeonStructure extends Structure {
         this.theme = theme;
     }
 
+    public DungeonTheme theme() {
+        return theme;
+    }
+
     @Override
     public StructureType<?> type() {
         return ModStructures.DUNGEON.get();

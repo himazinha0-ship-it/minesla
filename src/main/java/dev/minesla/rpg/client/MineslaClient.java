@@ -2,6 +2,7 @@ package dev.minesla.rpg.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.boss.BossRenderer;
 import dev.minesla.rpg.client.boss.BossShotRenderer;
@@ -85,8 +86,12 @@ public final class MineslaClient {
             CombatHud.tick();
             ClientMagic.tick();
             MagicHud.tick();
+            AtlasRecorder.tick();
         });
         NeoForge.EVENT_BUS.addListener(CombatAnimations::warmUp);
+        NeoForge.EVENT_BUS.addListener(AtlasRecorder::onChunk);
+        NeoForge.EVENT_BUS.addListener(AtlasRecorder::onLeave);
+        NeoForge.EVENT_BUS.addListener(AtlasRecorder::onShutdown);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ClientCombat::onMouseAction);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ClientCombat::onRightClickItem);

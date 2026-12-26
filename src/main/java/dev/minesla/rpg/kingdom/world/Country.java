@@ -11,7 +11,7 @@ public enum Country {
     UMBRALIA(-1, 0, 0xA070D8, false);
 
     /** Metade da faixa neutra de 500 blocos, medida na diagonal entre dois países. */
-    private static final double HALF_STRIP = 250 * Math.sqrt(2);
+    public static final double HALF_STRIP = 250 * Math.sqrt(2);
     /** A região em volta do centro não é de ninguém. */
     public static final int NEUTRAL_RADIUS = 1000;
 

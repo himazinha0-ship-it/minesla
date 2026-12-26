@@ -205,6 +205,28 @@ kygk.kooooook.kygk
 .................."""
 
 
+# Na ordem de AtlasIcon: jogador, capital, cidade, bairro, dungeon, missão, alvo e aventureiro.
+ATLAS_ICONS = [
+    "....k....|...kwk...|...kwk...|..kwwwk..|..kwwwk..|.kwwwwwk.|.kwwswwk.|kwwkkkwwk|kkk...kkk",
+    "k..kkk..k|kkkkwkkkk|kwkwwwkwk|kwwwwwwwk|kwwswswwk|kwwwwwwwk|ksswwwssk|kkkkkkkkk|.........",
+    "....k....|...kwk...|..kwwwk..|.kwwwwwk.|kkkwwwkkk|..kwswk..|..kwswk..|..kkkkk..|.........",
+    ".........|...kkk...|..kwwwk..|.kwwwwwk.|.kwwswwk.|.kwwwwwk.|..kwwwk..|...kkk...|.........",
+    "..kkkkk..|.kwwwwwk.|kwwwwwwwk|kwkkwkkwk|kwkkwkkwk|kwwwkwwwk|.kwwwwwk.|.kwkwkwk.|..kkkkk..",
+    "...kkk...|...kwk...|...kwk...|...kwk...|...kwk...|...kkk...|...kwk...|...kwk...|...kkk...",
+    "...kkk...|.kkwwwkk.|.kwkkkwk.|kwkkwkkwk|kwkwwwkwk|kwkkwkkwk|.kwkkkwk.|.kkwwwkk.|...kkk...",
+    "......kkk|.....kwwk|....kwwk.|.kkkwwk..|.kwwwk...|..kwwk...|.kwkwwk..|kwk.kkk..|kk.......",
+]
+
+
+def atlas_icons():
+    image = Image.new("RGBA", (9 * len(ATLAS_ICONS), 9))
+    for index, art in enumerate(ATLAS_ICONS):
+        for y, row in enumerate(art.split("|")):
+            for x, key in enumerate(row):
+                image.putpixel((index * 9 + x, y), COLORS[key])
+    save(image, "gui/atlas_icons.png")
+
+
 def pixels(art, size, path):
     image = Image.new("RGBA", (size, size))
     for y, row in enumerate(art.strip("\n").split("\n")[:size]):
@@ -316,6 +338,7 @@ if __name__ == "__main__":
     for icon_name, icon_art in SKILL_ICONS.items():
         pixels(icon_art, 16, f"gui/skill/{icon_name}.png")
     pixels(STUNNED, 18, "mob_effect/stunned.png")
+    atlas_icons()
     oblivion_orb()
     boss_altar()
     dungeon_seal()

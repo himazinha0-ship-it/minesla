@@ -101,6 +101,8 @@ final class SmokeClient {
             backpackScript();
         } else if (script.startsWith("reino")) {
             KingdomSmoke.script(script);
+        } else if (script.equals("atlas")) {
+            AtlasSmoke.script();
         } else if (script.equals("magias")) {
             magicScript();
         } else {
@@ -812,7 +814,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*");
+        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*|atlas");
     }
 
     private static void tick() {

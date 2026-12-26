@@ -3,6 +3,7 @@ package dev.minesla.rpg.registry;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
+import dev.minesla.rpg.kingdom.atlas.Discoveries;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
@@ -35,6 +36,14 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ManaStatus>> MANA =
             ATTACHMENTS.register("mana", () -> AttachmentType.builder(() -> ManaStatus.FULL)
                     .sync((holder, viewer) -> holder == viewer, ManaStatus.STREAM_CODEC)
+                    .build());
+
+    /** Lugares visitados, para o Atlas. Salvo, mantido após a morte e enviado apenas ao próprio dono. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Discoveries>> DISCOVERIES =
+            ATTACHMENTS.register("discoveries", () -> AttachmentType.builder(() -> Discoveries.NONE)
+                    .serialize(Discoveries.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, Discoveries.STREAM_CODEC)
                     .build());
 
     /** Escolha da tecla de velocidade, salva com o jogador. Só o servidor usa. */

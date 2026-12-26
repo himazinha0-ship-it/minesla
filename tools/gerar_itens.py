@@ -5,7 +5,7 @@ Uso: python3 tools/gerar_itens.py. As armas ficam em pé no eixo y: x é a largu
 O jogo só aceita giros de 22,5 ou 45 graus em um eixo por caixa.
 """
 from modelagem import Material, Model, held_display, noise, object_display, paint, save_image, save_json, transform
-from conteudo import (BY_ID, DARK, GOLD, LEATHER, METALS, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
+from conteudo import (BONE, BY_ID, DARK, GOLD, LEATHER, METALS, ORES, SCHOOLS, SILVER, STAFF_TIERS, WOOD, ramp)
 
 C = 8  # centro
 
@@ -492,6 +492,24 @@ def backpack(level):
     return m
 
 
+def atlas():
+    """Livro de capa de couro com cantos de ouro e uma bússola de cristal na frente."""
+    mana = BY_ID["mana_crystal"]
+    m = Model()
+    m.box((3, 1, 6.4), (13, 15, 7.4), LEATHER).box((3, 1, 9.6), (13, 15, 10.6), LEATHER).box((2.4, 1, 6.6), (3.4, 15, 10.4), LEATHER)
+    m.box((3.4, 1.6, 7.4), (12.4, 14.4, 9.6), BONE)
+    for y in (1, 12.6):
+        m.box((10.8, y - 0.2, 6), (13.2, y + 2.6, 7), GOLD).box((10.8, y - 0.2, 10), (13.2, y + 2.6, 11), GOLD)
+    for y in (3.4, 11.4):
+        m.box((2, y, 6.2), (3.6, y + 1.2, 10.8), GOLD)
+    # Bússola: aro, fundo escuro e a agulha.
+    m.center(8, 8, 6.2, 5.6, 5.6, 0.8, GOLD, ("z", 45)).center(8, 8, 6, 5.6, 5.6, 0.8, GOLD).center(8, 8, 5.7, 4.2, 4.2, 0.6, DARK)
+    m.center(8, 8, 5.4, 1, 5, 0.6, mana.glow, ("z", 45)).center(8, 8, 5.3, 1.4, 1.4, 0.6, GOLD)
+    # Fita que marca a página.
+    m.box((6, -0.6, 8.2), (7.2, 2, 8.8), BY_ID["sangrite"].cloth)
+    return m
+
+
 BUILDERS = {"sword": sword, "dagger": dagger, "katana": katana, "battle_axe": battle_axe, "hammer": hammer,
             "greatsword": greatsword, "spear": spear, "scythe": scythe, "pickaxe": pickaxe, "axe": axe, "shovel": shovel}
 GRIPS = {"greatsword": -2.0, "hammer": 0, "spear": 0, "scythe": 0, "battle_axe": 0, "katana": 1.5}
@@ -515,6 +533,8 @@ if __name__ == "__main__":
     for level, name in enumerate(("leather", "mithril", "voidite")):
         shape = backpack(level)
         shape.write_item(f"{name}_backpack", object_display(shape, 14, 0.6))
+    shape = atlas()
+    shape.write_item("traveler_atlas", object_display(shape, 14, 0.6))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))
