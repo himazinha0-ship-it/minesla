@@ -205,7 +205,7 @@ final class Houses {
         int a = random.nextBoolean() ? a0 + 1 : a1 - 1;
         int b = b1 - 2;
         c.box(a, 1, b, a, top + 1, b, Blocks.BRICKS);
-        c.set(a, 1, b, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        c.hearth(a, 1, b);
         c.set(a, 2, b, Blocks.AIR);
         if (smoke) {
             c.set(a, top + 2, b, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, true));

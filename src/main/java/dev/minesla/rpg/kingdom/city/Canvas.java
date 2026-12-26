@@ -103,6 +103,14 @@ final class Canvas {
         }
     }
 
+    /** O fogo de dentro de uma casa. Sem a entidade da fogueira ele não solta fumaça, que somava milhares de partículas na capital. */
+    void hearth(int a, int y, int b) {
+        BlockPos pos = new BlockPos(plan.site().minX() + lot.toU(a, b), plan.site().y() + lot.level() + y, plan.site().minZ() + lot.toV(a, b));
+        if (pos.getX() >> 4 == chunk.getPos().x && pos.getZ() >> 4 == chunk.getPos().z) {
+            chunk.setBlockState(pos, palette.apply(Blocks.CAMPFIRE.defaultBlockState()), false);
+        }
+    }
+
     static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
         Brush.put(chunk, pos, state);
     }

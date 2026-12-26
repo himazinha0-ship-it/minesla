@@ -34,7 +34,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`, `:corte`, `:gente`, `:estrada`, `:cacadores`)
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
-  tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
+  tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -205,6 +205,13 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Blocos decorativos (pedido do Ever em 26/12/2026):** `decor.json`, escrito por `tools/decoracao.py`, é a lista; `DecorBlocks` registra cada linha e o `kind` escolhe a classe.
   São modelos comuns, sem criatura nem desenhista, por causa do peso nas capitais; só quem mostra um item ou guarda coisas tem `BlockEntity`. Peças grandes têm a propriedade
   da parte e saem inteiras. `Canvas.decor` põe nas cidades a versão do país e `Canvas.taste` sorteia à parte, para não mudar o resto da cidade.
+- **Casas (pedido do Ever em 26/12/2026):** `Homes` mobília e enfeita todas, conforme o bairro e a família; `Room` só aceita uma peça se o chão livre continuar ligado. Usa `Canvas.taste`.
+- **Peso das capitais:** `FarRooms` não desenha os blocos decorativos de dentro das casas a mais de 4 seções da câmera (decide pela luz do céu; no Nether e no End, desenha tudo).
+  `moldes.py` tira as faces cobertas, a fogueira de dentro das casas (`Canvas.hearth`) não solta fumaça e barris só ganham entidade quando abertos. Meça com `reino:peso` antes e
+  depois de encher uma cidade, na mesma hora, porque a máquina varia.
+- **Placas (pedido do Ever em 26/12/2026):** `Signposts` acha o caminho pelas ruas, com preferência pelas avenidas, e a seta é de quem lê. Os textos (`signpost.minesla.*`) saem de
+  `decoracao.py` em duas linhas, porque uma placa corta o que não cabe. O Atlas marca a guilda e o castelo por `CityPlan.guildDoor` e `castleGate`, contas fixas, porque o cliente
+  não recebe a semente; um teste confere com a planta.
 - **Bebidas:** `Drink` diz copo, ingrediente e efeito. Shift põe na mesa, sem Shift bebe. `TIPSY` só balança a câmera.
 - **Fregueses** (`Job.PATRON`) entram por último em `Residents`, só sentam em cadeira livre (`Seat.isFree`) e não contam na população. As cadeiras vêm de `Landmarks.chairs`, que precisa bater
   com o que `Landmarks.tables` constrói.

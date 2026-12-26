@@ -58,6 +58,7 @@ public final class CityBuilder {
             } else {
                 Plazas.build(chunk, plan);
             }
+            Signposts.build(chunk, plan);
             dress(chunk, plan);
             return;
         }
@@ -189,19 +190,23 @@ public final class CityBuilder {
 
     /** Postes na beira das ruas. */
     private static void lamp(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, CityPlan plan, Ground kind, int x, int z, int u, int v, int ground) {
-        boolean sideU = plan.ground(u - 1, v) != kind || plan.ground(u + 1, v) != kind;
-        boolean sideV = plan.ground(u, v - 1) != kind || plan.ground(u, v + 1) != kind;
-        if (sideU == sideV || plan.ground(u - 1, v) == Ground.LOT && plan.ground(u + 1, v) == Ground.LOT) {
-            return;
-        }
-        int along = sideU ? v : u;
-        int spacing = kind == Ground.STREET ? 17 : 13;
-        int offset = (sideU ? u : v) * 5;
-        if (Math.floorMod(along + offset, spacing) != 0) {
+        if (!hasLamp(plan, kind, u, v)) {
             return;
         }
         DecorBlock lamp = (DecorBlock) DecorBlocks.get(plan.site().country().id() + "_street_lamp");
         lamp.build(new BlockPos(x, ground + 1, z), lamp.defaultBlockState(), (pos, state) -> Canvas.put(chunk, pos, state));
+    }
+
+    static boolean hasLamp(CityPlan plan, Ground kind, int u, int v) {
+        boolean sideU = plan.ground(u - 1, v) != kind || plan.ground(u + 1, v) != kind;
+        boolean sideV = plan.ground(u, v - 1) != kind || plan.ground(u, v + 1) != kind;
+        if (sideU == sideV || plan.ground(u - 1, v) == Ground.LOT && plan.ground(u + 1, v) == Ground.LOT) {
+            return false;
+        }
+        int along = sideU ? v : u;
+        int spacing = kind == Ground.STREET ? 17 : 13;
+        int offset = (sideU ? u : v) * 5;
+        return Math.floorMod(along + offset, spacing) == 0;
     }
 
     private static void park(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, CityPlan plan, int x, int z, int u, int v, int ground) {

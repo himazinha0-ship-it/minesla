@@ -4,6 +4,8 @@ import dev.minesla.rpg.decor.DecorBlock;
 import dev.minesla.rpg.decor.JoinBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -21,8 +23,9 @@ public final class Brush {
 
     public static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
         chunk.setBlockState(pos, state, false);
-        // Estantes e pratos das cidades só ganham a entidade deles quando alguém os abre.
-        if (state.hasBlockEntity() && !(state.getBlock() instanceof DecorBlock)) {
+        // Estantes, pratos, barris e fornalhas das cidades só ganham a entidade deles quando alguém os abre.
+        if (state.hasBlockEntity() && !(state.getBlock() instanceof DecorBlock || state.getBlock() instanceof BarrelBlock
+                || state.getBlock() instanceof AbstractFurnaceBlock)) {
             // O jogo cria a entidade do bloco quando o chunk fica pronto, como faz com as estruturas dele.
             CompoundTag tag = new CompoundTag();
             tag.putInt("x", pos.getX());
@@ -30,6 +33,9 @@ public final class Brush {
             tag.putInt("z", pos.getZ());
             tag.putString("id", "DUMMY");
             chunk.setBlockEntityNbt(tag);
+        } else {
+            // O que estava aqui antes (um baú que virou enfeite, por exemplo) pode ter deixado o pedido de entidade, que o jogo não limpa.
+            chunk.removeBlockEntity(pos);
         }
         // Cercas, vidros e muros só descobrem os vizinhos quando o chunk fica pronto.
         if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof JoinBlock) {

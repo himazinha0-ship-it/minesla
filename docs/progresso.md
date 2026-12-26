@@ -34,3 +34,6 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Blocos decorativos, bebidas e baús das dungeons (pedidos do Ever em 26/12/2026):** 288 blocos em seis estilos, canecas e taças que vão para a mesa, barracas em
   peças, 18 baús com animação própria, e tudo isso nas cidades, com fregueses sentados. Não conferido: som, multiplayer de verdade, Windows e FPS no computador do Ever.
 - **Versão 0.13.0 (pedidos do Ever em 26/12/2026):** junta os blocos decorativos, as bebidas, as barracas e os baús das dungeons. Falta o Ever testar.
+- **Casas decoradas, placas e Atlas (pedidos do Ever em 26/12/2026):** todas as casas mobiliadas e enfeitadas nos seis reinos, placas de direção nas ruas, guilda e castelo
+  no Atlas. Na nuvem, a capital de Nevária ficou entre 9% mais leve e 4% mais pesada que na 0.13.0. Corrige o erro de `armor_display` nos registros. Só aparece em cidades que
+  ainda não foram geradas; as marcas do Atlas valem em todas. Não conferido: FPS no computador do Ever, com Sodium, e multiplayer de verdade.

@@ -486,8 +486,42 @@ def finish():
         path = ASSETS / f"lang/{language}.json"
         values = json.loads(path.read_text(encoding="utf-8"))
         values.update({key: value[index] for key, value in {**TEXT, **OTHER}.items()})
+        values.update(sign_texts(values, index))
         path.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (DATA / "minesla/decor.json").write_text("[\n" + ",\n".join(json.dumps(block, separators=(",", ":")) for block in BLOCKS) + "\n]\n", encoding="utf-8")
+
+
+# O que as placas das ruas indicam. Cabem uns 14 caracteres por linha.
+SIGN_GOALS = {
+    "castle": ("Castelo", "Castle"), "guild": ("Guilda", "Guild"), "market": ("Mercado", "Market"), "station": ("Estação", "Station"),
+    "mine": ("Mina", "Mine"), "harbor": ("Porto", "Harbor"), "sawmill": ("Serraria", "Sawmill"), "hot_springs": ("Termas", "Hot Springs"),
+    "lodge": ("Pouso", "Lodge"), "copper_foundry": ("Fundição", "Foundry"), "storm_tower": ("Torre", "Tower"), "wind_farm": ("Moinhos", "Windmills"),
+    "water_mill": ("Roda d'Água", "Water Mill"), "horse_track": ("Hipódromo", "Racetrack"), "caravanserai": ("Caravanas", "Caravans"),
+    "pyramid": ("Pirâmide", "Pyramid"), "glassworks": ("Vidraria", "Glassworks"), "pearl_harbor": ("Porto", "Harbor"), "arena": ("Arena", "Arena"),
+    "mushroom_farm": ("Cogumelos", "Mushrooms"), "observatory": ("Observatório", "Observatory"), "night_market": ("Feira", "Night Market"),
+    "cauldrons": ("Caldeirões", "Cauldrons"), "great_tree": ("Grande Árvore", "Great Tree"),
+}
+
+
+def two_lines(name):
+    """Divide um nome em duas linhas de placa, o mais iguais que der, porque a placa corta o que passa da largura."""
+    words = name.split()
+    if len(name) <= 13 or len(words) == 1:
+        return name, ""
+    cut = min(range(1, len(words)), key=lambda at: max(len(" ".join(words[:at])), len(" ".join(words[at:]))))
+    return " ".join(words[:cut]), " ".join(words[cut:])
+
+
+def sign_texts(values, index):
+    """As placas usam os nomes dos bairros e das cidades que os outros geradores já escreveram."""
+    texts = {f"signpost.minesla.to.{key}": name[index] for key, name in SIGN_GOALS.items()}
+    for key, name in values.items():
+        for kind in ("district.minesla.", "city.minesla."):
+            if key.startswith(kind) and not key.endswith(".0"):
+                first, second = two_lines(name)
+                texts[f"signpost.minesla.{key[len(kind):]}.1"] = first
+                texts[f"signpost.minesla.{key[len(kind):]}.2"] = second
+    return texts
 
 
 def check():

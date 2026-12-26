@@ -707,6 +707,8 @@ ATLAS = {
     "gui.minesla.atlas.city": ("Cidade", "City"),
     "gui.minesla.atlas.quarter": ("Bairro", "District"),
     "gui.minesla.atlas.dungeon": ("Dungeon", "Dungeon"),
+    "gui.minesla.atlas.guild": ("Guilda", "Guild"),
+    "gui.minesla.atlas.castle": ("Castelo", "Castle"),
     "gui.minesla.atlas.neutral": ("Terra de ninguém", "No man's land"),
     "gui.minesla.atlas.position": ("X %s, Z %s", "X %s, Z %s"),
     "message.minesla.atlas.discovered": ("Marcada no Atlas", "Marked on the Atlas"),

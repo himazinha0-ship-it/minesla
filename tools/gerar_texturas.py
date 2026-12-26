@@ -206,7 +206,7 @@ kygk.kooooook.kygk
 .................."""
 
 
-# Na ordem de AtlasIcon: jogador, capital, cidade, bairro, dungeon, missão, alvo e aventureiro.
+# Na ordem de AtlasIcon: jogador, capital, cidade, bairro, dungeon, missão, alvo, aventureiro, guilda e castelo.
 ATLAS_ICONS = [
     "....k....|...kwk...|...kwk...|..kwwwk..|..kwwwk..|.kwwwwwk.|.kwwswwk.|kwwkkkwwk|kkk...kkk",
     "k..kkk..k|kkkkwkkkk|kwkwwwkwk|kwwwwwwwk|kwwswswwk|kwwwwwwwk|ksswwwssk|kkkkkkkkk|.........",
@@ -216,6 +216,8 @@ ATLAS_ICONS = [
     "...kkk...|...kwk...|...kwk...|...kwk...|...kwk...|...kkk...|...kwk...|...kwk...|...kkk...",
     "...kkk...|.kkwwwkk.|.kwkkkwk.|kwkkwkkwk|kwkwwwkwk|kwkkwkkwk|.kwkkkwk.|.kkwwwkk.|...kkk...",
     "......kkk|.....kwwk|....kwwk.|.kkkwwk..|.kwwwk...|..kwwk...|.kwkwwk..|kwk.kkk..|kk.......",
+    "kkkkkkkkk|kwwwkwwwk|kwwwkwwwk|kwkkkkkwk|kwwwkwwwk|kwwwkwwwk|.kwwkwwk.|..kwkwk..|...kkk...",
+    "k.k.k.k.k|kkkkkkkkk|kwwwwwwwk|.kwwwwwk.|.kwkwkwk.|.kwwwwwk.|.kwkkkwk.|kwwkkkwwk|kkkkkkkkk",
 ]
 
 

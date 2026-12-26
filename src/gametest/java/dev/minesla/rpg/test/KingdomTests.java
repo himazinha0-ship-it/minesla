@@ -26,6 +26,10 @@ import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.kingdom.trade.Market;
 import dev.minesla.rpg.kingdom.trade.Shop;
 import dev.minesla.rpg.kingdom.trade.ShopStock;
+import dev.minesla.rpg.kingdom.city.Signposts;
+import dev.minesla.rpg.kingdom.city.Landmark;
+import dev.minesla.rpg.kingdom.city.Lot;
+import dev.minesla.rpg.kingdom.world.Brush;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.stats.PlayerStats;
@@ -37,6 +41,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
@@ -46,6 +51,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec2;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -450,6 +456,72 @@ public final class KingdomTests {
                 helper.assertTrue(site.distance(stop.pos().getX(), stop.pos().getZ()) == 0, "parada fora da cidade: " + stop);
             }
         }
+        helper.succeed();
+    }
+
+    /** O Atlas calcula a guilda e o castelo sem a planta, então a conta dele precisa bater com ela em todas as cidades. */
+    @GameTest(template = PLATFORM)
+    public static void atlasKnowsWhereGuildAndCastleAre(GameTestHelper helper) {
+        for (Country country : Country.values()) {
+            for (int index = 0; index < (country.isLand() ? 6 : 1); index++) {
+                Site site = new Site(country, index, 300, 70, -4000, 31 + index);
+                CityPlan plan = CityPlan.of(site);
+                at(helper, plan, site.isCapital() ? Landmark.GUILD_HQ : Landmark.GUILD, CityPlan.guildDoor(site));
+                if (site.isCapital()) {
+                    at(helper, plan, Landmark.CASTLE, CityPlan.castleGate(site));
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void at(GameTestHelper helper, CityPlan plan, Landmark landmark, Vec2 where) {
+        Lot lot = plan.lots().stream().filter(each -> each.landmark() == landmark).findFirst().orElseThrow();
+        BlockPos door = lot.at(plan, lot.width() / 2, 1, 0);
+        helper.assertTrue(Math.abs(door.getX() - where.x) <= 3 && Math.abs(door.getZ() - where.y) <= 3,
+                landmark + " de " + plan.site().key() + " em " + door.toShortString() + ", Atlas em " + where.x + ", " + where.y);
+    }
+
+    /** Todo poste fica na rua, mostra todos os destinos, com a seta certa para quem lê. */
+    @GameTest(template = PLATFORM)
+    public static void signpostsPointTheWay(GameTestHelper helper) {
+        for (Country country : Country.values()) {
+            for (int index = 0; index < (country.isLand() ? 6 : 1); index++) {
+                Site site = new Site(country, index, 300, 70, -4000, 31 + index);
+                CityPlan plan = CityPlan.of(site);
+                Signposts signs = Signposts.of(plan);
+                helper.assertTrue(signs.goals().size() == (site.isCapital() ? 4 : 3), "destinos de " + site.key() + ": " + signs.goals());
+                helper.assertTrue(signs.posts().size() >= (site.isCapital() ? 18 : 4), "poucas placas em " + site.key() + ": " + signs.posts().size());
+                for (Signposts.Post post : signs.posts()) {
+                    CityPlan.Ground kind = plan.ground(post.u(), post.v());
+                    helper.assertTrue(kind == CityPlan.Ground.STREET || kind == CityPlan.Ground.PLAZA, "placa fora da rua em " + site.key() + ": " + post);
+                    helper.assertTrue(post.ways().size() == signs.goals().size(), "placa sem caminho em " + site.key() + ": " + post);
+                }
+                if (site.isCapital()) {
+                    Signposts.Goal castle = signs.goals().getFirst();
+                    helper.assertTrue(castle.key().equals("castle"), "o castelo vem primeiro");
+                    helper.assertTrue(signs.posts().stream().anyMatch(post -> Math.abs(post.u() - castle.u()) + Math.abs(post.v() - castle.v()) < 130),
+                            "nenhuma placa perto do castelo de " + site.key());
+                }
+            }
+        }
+        // Quem lê o lado sul está olhando para o norte.
+        helper.assertTrue(Signposts.arrow(Direction.SOUTH, Direction.NORTH).equals("↑") && Signposts.arrow(Direction.SOUTH, Direction.EAST).equals("→")
+                && Signposts.arrow(Direction.SOUTH, Direction.WEST).equals("←") && Signposts.arrow(Direction.EAST, Direction.EAST).equals("↓"), "setas");
+        helper.succeed();
+    }
+
+    /** Um enfeite por cima de um baú não pode deixar para trás o pedido da entidade do baú, que encheria os registros de erros. */
+    @GameTest(template = PLATFORM)
+    public static void decorLeavesNoGhostEntities(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var chunk = new net.minecraft.world.level.chunk.ProtoChunk(net.minecraft.world.level.ChunkPos.ZERO, net.minecraft.world.level.chunk.UpgradeData.EMPTY, level,
+                level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME), null);
+        BlockPos pos = new BlockPos(3, 70, 3);
+        Brush.put(chunk, pos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        helper.assertTrue(chunk.getBlockEntityNbt(pos) != null, "o bau pede a entidade");
+        Brush.put(chunk, pos, dev.minesla.rpg.decor.DecorBlocks.get("nevaria_armor_display").defaultBlockState());
+        helper.assertTrue(chunk.getBlockEntityNbt(pos) == null, "a armadura de enfeite nao pede");
         helper.succeed();
     }
 }
