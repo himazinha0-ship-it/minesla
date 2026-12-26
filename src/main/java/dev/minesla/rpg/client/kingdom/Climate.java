@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 final class Climate {
     /** Até onde se enxerga em Umbrália, em blocos. */
     private static final float MIST = 88;
+    private static final float CEILING = 105;
     private static float clouds;
     private static float mist;
     private static float mistBefore;
@@ -46,9 +47,11 @@ final class Climate {
             return;
         }
         boolean sky = event.getMode() == FogRenderer.FogMode.FOG_SKY;
+        // A névoa é baixa: quem sobe acima das casas vê mais longe.
+        float reach = MIST + 2 * Math.max(0, (float) event.getCamera().getPosition().y - CEILING);
         float far = event.getFarPlaneDistance();
         float near = event.getNearPlaneDistance();
-        event.setFarPlaneDistance(Math.min(far, far + (MIST - far) * amount));
+        event.setFarPlaneDistance(Math.min(far, far + (reach - far) * amount));
         event.setNearPlaneDistance(Math.min(near, near + ((sky ? 0 : 8) - near) * amount));
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);

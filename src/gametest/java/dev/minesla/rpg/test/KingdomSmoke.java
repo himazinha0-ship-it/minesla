@@ -38,7 +38,10 @@ final class KingdomSmoke {
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
-        command(1, "effect give @s night_vision infinite 0 true");
+        if (!name.endsWith("umbralia")) {
+            // A visão noturna clarearia a névoa.
+            command(1, "effect give @s night_vision infinite 0 true");
+        }
         step(1, () -> {
             var level = Minecraft.getInstance().getSingleplayerServer().overworld();
             country = java.util.Arrays.stream(Country.values()).filter(each -> name.endsWith(":" + each.id())).findFirst().orElse(Country.NEVARIA);
@@ -72,7 +75,8 @@ final class KingdomSmoke {
                     int each = i;
                     look(1, () -> biome(each));
                     settle();
-                    look(20, KingdomSmoke::lift);
+                    look(60, KingdomSmoke::lift);
+                    look(60, KingdomSmoke::lift);
                     settle();
                     shot(60, "bioma-" + i);
                 }
@@ -179,6 +183,10 @@ final class KingdomSmoke {
         int z = minecraft.player.getBlockZ();
         int y = minecraft.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
         int far = minecraft.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x + 40, z + 40);
+        if (Math.min(y, far) < 40) {
+            // O chão ainda não chegou.
+            return;
+        }
         SmokeClient.view(new Vec3(x, Math.max(y, far) + 12, z), new BlockPos(x + 40, far - 2, z + 40));
     }
 
@@ -202,6 +210,13 @@ final class KingdomSmoke {
         settle();
         step(60, () -> talk(Job.SHOPKEEPER));
         shot(20, "vida-3-loja");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        look(1, () -> meet(Job.BANKER));
+        settle();
+        step(60, () -> talk(Job.BANKER));
+        shot(20, "vida-3-banco");
+        step(1, () -> press(4));
+        shot(20, "vida-3-banco-depois");
         step(1, () -> Minecraft.getInstance().setScreen(null));
         look(1, () -> meet(Job.CLERK));
         settle();
