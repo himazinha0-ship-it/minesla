@@ -330,5 +330,6 @@ if __name__ == "__main__":
     for ore in ORES:
         write_set(war(ore), f"{ore.id}_war")
         write_set(arcane(ore), f"{ore.id}_arcane")
-    for build in KINGDOM_SETS:
+    from armadura_umbralia import umbralia_guard
+    for build in (*KINGDOM_SETS, umbralia_guard):
         write_set(build(), build.__name__)

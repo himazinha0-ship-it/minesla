@@ -52,12 +52,11 @@ public final class WildRenderer<T extends Mob & Wild> extends GeoEntityRenderer<
         public void setCustomAnimations(T mob, long instance, AnimationState<T> state) {
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             getBone("head").ifPresent(head -> {
-                if (mob.isHidden()) {
-                    // Dormindo ou na casca, a cabeça não segue ninguém.
-                    return;
+                // Dormindo ou na casca, a cabeça não segue ninguém.
+                if (!mob.isHidden()) {
+                    head.setRotX(head.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);
+                    head.setRotY(head.getRotY() + look.netHeadYaw() * Mth.DEG_TO_RAD);
                 }
-                head.setRotX(head.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);
-                head.setRotY(head.getRotY() + look.netHeadYaw() * Mth.DEG_TO_RAD);
                 // O modelo é o mesmo para todos, então o tamanho precisa voltar ao normal nos adultos.
                 float size = mob.isBaby() ? BABY_HEAD : 1;
                 head.setScaleX(size);

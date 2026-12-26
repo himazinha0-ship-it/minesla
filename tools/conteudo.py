@@ -63,6 +63,10 @@ ORES = [
 NEVARIA = Ore("nevaria", "Nevária", "Nevaria", "overworld", True,
               ("#4a5668", "#7a889c", "#aab8c8", "#d6e0ea", "#ffffff"), Material("nevaria_blue", ramp("#10244e", "#1c3c7c", "#2c5cac", "#4c84d4", "#8cb8f4")),
               ("#3a9ae0", "#7cccff", "#c4f0ff", "#ffffff"), ("#0e1e44", "#182f64", "#264688", "#3c64ac", "#648cd0"))
+# Umbrália: couro escuro, metal roxo e brilho do Vazio.
+UMBRALIA = Ore("umbralia", "Umbrália", "Umbralia", "overworld", True,
+               ("#241038", "#42206a", "#6a3aa0", "#9a68d0", "#d8b4f8"), Material("umbralia_dark", ramp("#0c0812", "#181020", "#281c34", "#3e2e4e", "#5a466c")),
+               ("#7a1cd0", "#ac50f8", "#dca0ff", "#fcf0ff"), ("#140c1c", "#22162e", "#342344", "#4a345e", "#66507c"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

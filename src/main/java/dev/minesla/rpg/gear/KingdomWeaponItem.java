@@ -20,7 +20,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
 /** Arma típica de um reino, vendida nas lojas dele. Não tem receita e deixa um efeito curto em quem acerta. */
-public final class KingdomWeaponItem extends Item {
+public class KingdomWeaponItem extends Item {
     private static final int DURABILITY = 2100;
 
     private final ItemLike repair;

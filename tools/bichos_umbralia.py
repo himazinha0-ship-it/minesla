@@ -341,7 +341,7 @@ STRETCHED = {"rightFront": (-58, 0, 0), "leftFront": (-66, 0, 0), "rightBack": (
 
 DEER_MOVES = {
     # Pasta, levanta a cabeça de repente e escuta.
-    "idle": animation({0: CROUCH, 14: {"head": (96, 0, 0)}, 22: {"head": (98, 5, 0), "jaw": (12, 0, 0)}, 28: {"jaw": O}, 34: {"head": (96, -5, 0), "jaw": (12, 0, 0)}, 44: {"head": (94, 0, 0), "jaw": O},
+    "idle": animation({0: CROUCH, 14: {"head": (78, 0, 0)}, 22: {"head": (80, 5, 0), "jaw": (12, 0, 0)}, 28: {"jaw": O}, 34: {"head": (78, -5, 0), "jaw": (12, 0, 0)}, 44: {"head": (76, 0, 0), "jaw": O},
                        52: {"head": (-6, 0, 0), "tail": (30, 0, 0)}, 60: {"head": (-4, 26, 0)}, 72: {"head": (-4, 24, 0), "tail": O}, 80: {"head": (-4, -22, 0)}, 92: {"head": (-2, -20, 0)}, 104: CROUCH}, loop=True),
     "walk": animation({0: stride(1, 24), 5: {"root.pos": (0, 0.6, 0), "head": (5, 0, 0)}, 10: stride(-1, 24), 15: {"root.pos": (0, 0.6, 0), "head": (5, 0, 0)}, 20: stride(1, 24)}, loop=True),
     # Saltos longos, com as quatro patas fora do chão.
@@ -443,7 +443,7 @@ PANTHER_MOVES = {
 GROWN = {**STAND, "face.pos": O, "rightArm": (-6, 0, 22), "leftArm": (-6, 0, -22), "rightFore": (-14, 0, -8), "leftFore": (-14, 0, 8), "rightHand": O, "leftHand": O,
          **{part: O for part in ("rightLeg", "leftLeg", "rightShin", "leftShin", "root", "root.pos", "body", "head")}}
 # Galhos erguidos dentro da copa e rosto recolhido: uma árvore qualquer.
-ASLEEP = {**GROWN, "face.pos": (0, 0, 3.4), "rightArm": (0, 0, 164), "leftArm": (0, 0, -164), "rightFore": O, "leftFore": O}
+ASLEEP = {**GROWN, "face.pos": (0, 0, 3.4), "rightArm": (0, 0, 164), "leftArm": (0, 0, -164), "rightFore": (0, 0, -150), "leftFore": (0, 0, 150)}
 
 
 def stomp(side):

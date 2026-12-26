@@ -697,6 +697,50 @@ Não têm receita: são vendidas nas lojas de armas e de armaduras de Nevária. 
 
 A **Armadura da Guarda de Nevária** dá 22 de proteção. Cada peça soma +4,5% de dano e +18 de energia. O conjunto completo dá +20% de resistência e +30 de energia, e qualquer peça protege do congelamento. As armas são consertadas com gelo azul e a armadura, com barras de Mithril.
 
+## Umbrália: animais, monstros e itens
+
+### Animais e monstros de Umbrália
+
+Valem as mesmas regras de Nevária: não nascem nas cidades, os monstros nascem no escuro e acompanham o seu nível, e os golpes corpo a corpo podem ser aparados.
+
+| Animal | Vida | Comida que atrai | Solta | Ao apanhar |
+| --- | --- | --- | --- | --- |
+| Cervo Violeta | 20 | Bagas doces, bagas luminosas, maçã | Carneiro, couro e, às vezes, ametista | Foge aos saltos |
+| Coruja | 10 | Coelho e galinha crus | Penas e, às vezes, galinha | Voa para longe |
+| Sapo Luminoso | 12 | Olho de aranha, bola de slime | Bolas de slime, bagas luminosas e, às vezes, tinta brilhante | Foge pulando |
+| Caracol Gigante | 30 | Cogumelos | Bolas de slime, cogumelos e, raramente, concha de náutilo | Fecha-se na casca por 5 s, e só um quinto do dano passa |
+
+| Monstro | Vida | Dano | Como luta |
+| --- | --- | --- | --- |
+| Aranha das Sombras | 26 | 5 | Some em fumaça por meio segundo, reaparece nas suas costas e morde |
+| Pantera Noturna | 32 | 6 | Dá a volta para chegar por trás; o bote pelas costas causa 80% a mais |
+| Árvore Desperta | 170 | 12 | Rara. Parece uma árvore até alguém chegar a uns 6 blocos. Braçadas, pancada no chão e raízes que saem embaixo de você: quando o chão tremer, saia do lugar, porque nem parry nem roll as seguram |
+| Zumbi Fúngico | 30 | 4 | Solta em volta de si uma nuvem de esporos que envenena, por 1 s |
+| Bruxa do Charco | 30 | 4 | Fica longe e arremessa três frascos: veneno, lama que deixa lento e névoa que cega e tira 20% da mana |
+
+A Árvore Desperta solta esmeraldas, Cristal de Mana e, às vezes, Mithril ou Sangrita.
+
+### Comidas de Umbrália
+
+Todas dão Lucidez, que aumenta a mana máxima em 5% por nível, até 15%. Comer outra não soma: vale o efeito mais forte. Lucidez e Aconchego podem estar ativos juntos.
+
+| Comida | Receita (bancada) | Fome | Lucidez |
+| --- | --- | --- | --- |
+| Sopa de Cogumelos | Tigela, cogumelo vermelho, cogumelo marrom e batata | 9 | +15% por 5 min |
+| Geleia Roxa (2) | Bola de slime, bagas doces e açúcar | 5 | +5% por 4 min |
+| Vinho de Amoras | Frasco de vidro, três bagas doces e açúcar | 2 | +10% por 3 min; não deixa tonto |
+
+### Armas e armadura da guarda de Umbrália
+
+Não têm receita: são vendidas nas lojas de Umbrália. São mais fortes que as de Mithril e mais fracas que as de Sangrita.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Foice Umbral (duas mãos) | 11 | 1,15, com +1 bloco de alcance | Colheita | Puxa um pouco o alvo |
+| Presa da Noite (uma mão) | 5,75 | 2,6, com 0,25 bloco a menos de alcance | Golpe das Sombras | 50% a mais de dano pelas costas |
+
+A **Armadura da Guarda de Umbrália** dá 18 de proteção. Cada peça soma +38 de mana e +8% de poder mágico. O conjunto completo dá mais 80 de mana e 15% de poder mágico. As armas são consertadas com blocos de ametista e a armadura, com barras de Mithril.
+
 ## Configuração
 
 | O que mudar | Onde | Valores |

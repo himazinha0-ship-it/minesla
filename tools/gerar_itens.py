@@ -621,6 +621,13 @@ if __name__ == "__main__":
     for build in (northern_stew, honey_bread, hot_tea):
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    import itens_umbralia as umbralia
+    for build, grip_at in umbralia.WEAPONS.items():
+        model, size = build()
+        model.write_item(build.__name__, held_display(model, size, size * 0.8, grip_at))
+    for build in umbralia.FOODS:
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()
     shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
     for name, war in (("war_core", True), ("arcane_core", False)):

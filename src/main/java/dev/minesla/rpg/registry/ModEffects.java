@@ -4,6 +4,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.StarlightEffect;
 import dev.minesla.rpg.combat.StunnedEffect;
 import dev.minesla.rpg.magic.GlacialShieldEffect;
+import dev.minesla.rpg.kingdom.food.LucidityEffect;
 import dev.minesla.rpg.kingdom.food.WarmthEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
@@ -35,6 +36,9 @@ public final class ModEffects {
 
     /** Calor das comidas de Nevária: 5% de resistência por nível, até 15%. */
     public static final DeferredHolder<MobEffect, WarmthEffect> WARMTH = EFFECTS.register("warmth", WarmthEffect::new);
+
+    /** Comidas de Umbrália: 5% de mana máxima por nível, até 15%. */
+    public static final DeferredHolder<MobEffect, LucidityEffect> LUCIDITY = EFFECTS.register("lucidity", LucidityEffect::new);
 
     private static final class SimpleEffect extends MobEffect {
         private SimpleEffect(MobEffectCategory category, int color) {

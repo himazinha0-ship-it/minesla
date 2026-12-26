@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 /** Os golpes dos monstros de Umbrália. Os ticks de impacto acompanham {@code bichos_umbralia.py}. */
 final class UmbraliaAttacks {
     private static final int VANISH = 8;
+    /** Muda de lugar antes de aparecer, senão o cliente a mostraria deslizando até lá. */
+    private static final int MOVE = 14;
     private static final int APPEAR = 20;
     private static final int AMBUSH = 28;
     private static final int POUNCE = 13;
@@ -79,8 +81,9 @@ final class UmbraliaAttacks {
                 smoke(fight);
                 fight.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8F, 0.7F);
                 fight.hide(true);
+            } else if (age == MOVE) {
+                moveBehind(fight.body(), target);
             } else if (age == APPEAR) {
-                appearBehind(fight.body(), target);
                 fight.hide(false);
                 smoke(fight);
                 fight.sound(SoundEvents.SPIDER_AMBIENT, 1, 0.5F);
@@ -97,7 +100,7 @@ final class UmbraliaAttacks {
     }
 
     /** Sem lugar atrás do alvo, tenta os lados e, por fim, volta onde estava. */
-    private static void appearBehind(Mob mob, LivingEntity target) {
+    private static void moveBehind(Mob mob, LivingEntity target) {
         Vec3 facing = Vec3.directionFromRotation(0, target.getYRot());
         for (int turn : new int[] {0, 45, -45, 90, -90}) {
             Vec3 spot = target.position().subtract(facing.yRot(turn * Mth.DEG_TO_RAD).scale(target.getBbWidth() / 2 + mob.getBbWidth() / 2 + 1.2));

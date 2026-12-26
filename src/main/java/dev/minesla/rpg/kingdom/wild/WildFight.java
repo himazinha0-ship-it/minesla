@@ -206,7 +206,7 @@ public final class WildFight {
         }
     }
 
-    /** Dano que não vem do corpo dele: dá para rolar, mas o parry não o atordoa. */
+    /** Dano que não vem do corpo dele: nem parry nem roll seguram, é preciso sair do lugar. */
     boolean hitFromAfar(LivingEntity target, float strength) {
         return strike(mob, target, power() * strength, new DamageSource(mob.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(MagicService.SPELL_DAMAGE), mob.position()));

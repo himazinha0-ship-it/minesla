@@ -11,6 +11,7 @@ import dev.minesla.rpg.gear.KingdomSet;
 import dev.minesla.rpg.gear.KingdomWeaponItem;
 import dev.minesla.rpg.gear.OreMaterial;
 import dev.minesla.rpg.gear.SetArmorItem;
+import dev.minesla.rpg.gear.UmbraliaWeaponItem;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
@@ -142,6 +143,14 @@ public final class ModItems {
         ITEMS.registerItem("northern_stew", KingdomFoodItem::northernStew);
         ITEMS.registerItem("honey_bread", KingdomFoodItem::honeyBread);
         ITEMS.registerItem("hot_tea", KingdomFoodItem::hotTea);
+        // Umbrália
+        ITEMS.registerItem("umbral_scythe", properties ->
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.PULL, Items.AMETHYST_BLOCK, 10, 1.15F, 1, true, properties));
+        ITEMS.registerItem("nightfang", properties ->
+                new UmbraliaWeaponItem(UmbraliaWeaponItem.Edge.BACKSTAB, Items.AMETHYST_BLOCK, 4.75F, 2.6F, -0.25F, false, properties));
+        ITEMS.registerItem("mushroom_soup", KingdomFoodItem::mushroomSoup);
+        ITEMS.registerItem("purple_jelly", KingdomFoodItem::purpleJelly);
+        ITEMS.registerItem("berry_wine", KingdomFoodItem::berryWine);
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));

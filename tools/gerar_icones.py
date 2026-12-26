@@ -181,6 +181,8 @@ SKILLS |= {
 }
 EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"],
            "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)])}
+# Umbrália: um olho aberto sobre uma gota de mana.
+EFFECTS["lucidity"] = ("void", lambda d, c, l, w: [disc(c, 8, 9.6, 5.4), poly(c, (8, 0.6), (12.4, 7.4), (3.6, 7.4)), disc(w, 8, 9.4, 4.2, 2.4), disc(d, 8, 9.4, 1.7), disc(w, 8.6, 8.8, 0.6)])
 
 
 def render(palette, recipe, size=16, background=True):
