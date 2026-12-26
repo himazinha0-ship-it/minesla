@@ -21,7 +21,7 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         int stop) {
     private static final int DAY = 24000;
     /** Blocos por tick de quem anda sem pressa. */
-    private static final double PACE = 0.11;
+    private static final double PACE = 0.13;
     private static final int ERRAND = 900;
 
     public String key() {
@@ -47,8 +47,8 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
             return null;
         }
         boolean rest = mine > 6000 && mine < 8000 || mine > 12000;
-        BlockPos center = !rest ? work : Hash.unit(site.seed() + 9, id, time / 6000) < 0.6 ? site.center() : home;
-        return around(center, rest ? 40 : 26, time / ERRAND);
+        BlockPos center = !rest || Hash.unit(site.seed() + 9, id, time / 6000) < 0.6 ? work : home;
+        return around(center, rest ? 30 : 22, time / ERRAND);
     }
 
     private BlockPos around(BlockPos center, int spread, long turn) {

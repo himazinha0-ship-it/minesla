@@ -21,6 +21,9 @@ public final class Residents {
     /** Quantas aparências existem para cada profissão. */
     public static final int LOOKS = 4;
 
+    /** Ninguém mora longe de onde passa o dia: dá para ir a pé. */
+    private static final int WALK = 110;
+
     private static final Map<Site, List<Resident>> LISTS = new ConcurrentHashMap<>();
 
     private Residents() {}
@@ -53,6 +56,7 @@ public final class Residents {
             people.add(new Resident(site, people.size(), Job.COACHMAN, random.nextInt(LOOKS), Names.pick(site.country(), random),
                     beside, beside, stop.facing().getClockWise(), null, stop.id()));
         }
+        List<BlockPos> hubs = hubs(plan);
         int total = site.isCapital() ? CAPITAL_PEOPLE : TOWN_PEOPLE;
         int weights = 0;
         for (Job job : Job.values()) {
@@ -68,17 +72,39 @@ public final class Residents {
                     break;
                 }
             }
-            Lot home = homes.get(random.nextInt(homes.size()));
             Lot place = workplace(plan, job);
-            add(people, site, random, job, front(plan, home), place == null ? site.center().above() : front(plan, place), home, -1);
+            BlockPos work = place == null || random.nextInt(3) > 0 ? hubs.get(random.nextInt(hubs.size())) : front(plan, place);
+            List<Lot> close = homes.stream().filter(lot -> front(plan, lot).closerThan(work, WALK)).toList();
+            Lot home = close.isEmpty() ? homes.get(random.nextInt(homes.size())) : close.get(random.nextInt(close.size()));
+            add(people, site, random, job, front(plan, home), work, home, -1);
         }
         int guards = site.isCapital() ? CAPITAL_GUARDS : TOWN_GUARDS;
         List<BlockPos> streets = plan.streetPoints();
         for (int i = 0; i < guards; i++) {
-            BlockPos post = streets.get((int) ((i + 0.5) * streets.size() / guards));
+            // Dois em cada cinco guardam as praças e os portões; os outros se espalham pela cidade.
+            BlockPos post = i % 5 < 2 ? hubs.get((i / 5 * 2 + i % 5) % hubs.size())
+                    : streets.get((int) ((i + 0.5) * streets.size() / guards));
             add(people, site, random, Job.GUARD, post, post, homes.get(random.nextInt(homes.size())), -1);
         }
         return List.copyOf(people);
+    }
+
+    /** Onde a cidade se junta: a praça central (que conta por quatro), as guildas e as paradas de carruagem. */
+    private static List<BlockPos> hubs(CityPlan plan) {
+        List<BlockPos> hubs = new ArrayList<>();
+        BlockPos center = plan.site().center();
+        for (int i = 0; i < 4; i++) {
+            hubs.add(plan.streetAt(center.getX(), center.getZ()));
+        }
+        for (Lot lot : plan.lots()) {
+            if (lot.landmark() == Landmark.GUILD || lot.landmark() == Landmark.GUILD_HQ) {
+                hubs.add(front(plan, lot));
+            }
+        }
+        for (CityPlan.Stop stop : plan.stops()) {
+            hubs.add(plan.streetAt(stop.pos().getX(), stop.pos().getZ()));
+        }
+        return hubs;
     }
 
     private static Lot workplace(CityPlan plan, Job job) {
