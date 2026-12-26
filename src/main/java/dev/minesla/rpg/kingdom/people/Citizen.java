@@ -72,7 +72,7 @@ public final class Citizen extends Person {
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7, 0.6F));
     }
 
-    void become(Resident resident) {
+    public void become(Resident resident) {
         this.resident = resident;
         setSkin(resident.site().country().id() + "_" + resident.job().id() + "_" + resident.look());
         setCustomName(net.minecraft.network.chat.Component.literal(resident.name()));

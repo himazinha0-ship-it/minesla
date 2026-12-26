@@ -32,7 +32,7 @@ public record ShopStock(List<Line> sells, List<Line> buys) {
                 Codec.intRange(1, 1_000_000).fieldOf("price").forGetter(Line::price), Codec.INT.optionalFieldOf("limit", 16).forGetter(Line::limit),
                 Country.CODEC.optionalFieldOf("country").forGetter(Line::country)).apply(instance, Line::new));
 
-        boolean fits(Country here) {
+        public boolean fits(Country here) {
             return country.orElse(here) == here && BuiltInRegistries.ITEM.containsKey(item);
         }
     }
