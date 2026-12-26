@@ -1,7 +1,7 @@
 package dev.minesla.rpg.mixin;
 
 import dev.minesla.rpg.kingdom.world.KingdomMap;
-import dev.minesla.rpg.kingdom.world.NevariaTerrain;
+import dev.minesla.rpg.kingdom.world.KingdomTerrain;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -26,7 +26,7 @@ abstract class ChunkGeneratorMixin {
     @Inject(method = "applyBiomeDecoration", at = @At("TAIL"))
     private void minesla$buildKingdoms(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo info) {
         if (biomeSource instanceof KingdomMap.Holds holder && holder.minesla$map() != null) {
-            NevariaTerrain.decorate(level, chunk, holder.minesla$map());
+            KingdomTerrain.decorate(level, chunk, holder.minesla$map());
         }
     }
 }

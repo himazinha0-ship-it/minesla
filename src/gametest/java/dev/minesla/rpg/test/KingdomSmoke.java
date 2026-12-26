@@ -14,6 +14,8 @@ import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Job;
 import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.people.Residents;
+import dev.minesla.rpg.kingdom.world.Country;
+import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.List;
@@ -27,6 +29,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Passeio pelos reinos: cidade vista de cima, prédios por fora e por dentro. */
 final class KingdomSmoke {
     private static List<Site> sites = List.of();
+    private static Country country = Country.NEVARIA;
 
     private KingdomSmoke() {}
 
@@ -38,27 +41,40 @@ final class KingdomSmoke {
         command(1, "effect give @s night_vision infinite 0 true");
         step(1, () -> {
             var level = Minecraft.getInstance().getSingleplayerServer().overworld();
-            sites = KingdomMap.sites(level);
+            country = java.util.Arrays.stream(Country.values()).filter(each -> name.endsWith(":" + each.id())).findFirst().orElse(Country.NEVARIA);
+            sites = KingdomMap.of(level).sites(country);
             for (Site site : sites) {
                 CityPlan plan = CityPlan.of(site);
                 System.out.printf(Locale.ROOT, "[reino] %s: %d predios, %d lojas, %d especiais%n", site, plan.lots().size(),
                         plan.lots().stream().filter(lot -> lot.shop() != null).count(), plan.lots().stream().filter(lot -> lot.landmark() != null).count());
             }
         });
-        String part = name.contains(":") ? name.substring(name.indexOf(':') + 1) : "capital";
+        String[] parts = name.split(":");
+        String part = parts.length > 1 ? parts[1] : "capital";
         switch (part) {
             case "cidades" -> {
                 for (int i = 1; i <= 5; i++) {
                     int index = i;
                     look(200, () -> above(sites.get(index), 0.5, -0.3, 95));
-                    SmokeClient.settle();
+                    settle();
                     shot(5, "cidade-" + i);
-                    look(1, () -> landmark(sites.get(index), Landmark.TOWNS[index - 1]));
-                    SmokeClient.settle();
+                    look(1, () -> landmark(sites.get(index), Landmark.ofTown(country, index)));
+                    settle();
                     shot(5, "cidade-" + i + "-especial");
                     look(1, () -> street(sites.get(index)));
-                    SmokeClient.settle();
+                    settle();
                     shot(5, "cidade-" + i + "-rua");
+                }
+            }
+            case "biomas" -> {
+                command(1, "time set 4000");
+                for (int i = 0; i < 8; i++) {
+                    int each = i;
+                    look(1, () -> biome(each));
+                    settle();
+                    look(20, KingdomSmoke::lift);
+                    settle();
+                    shot(60, "bioma-" + i);
                 }
             }
             case "vida" -> life();
@@ -69,7 +85,7 @@ final class KingdomSmoke {
                 command(1, "gamemode creative");
                 for (String id : new String[] {"camp", "treasure", "rescue", "trial_e"}) {
                     look(1, () -> quest(id));
-                    SmokeClient.settle();
+                    settle();
                     look(60, () -> above(id));
                     shot(80, "missao-" + id);
                 }
@@ -84,7 +100,7 @@ final class KingdomSmoke {
                         BlockPos from = plan.streetAt(stop.pos().getX() + 22, stop.pos().getZ() + 16);
                         SmokeClient.view(Vec3.atBottomCenterOf(from).add(0, 5, 0), stop.pos());
                     });
-                    SmokeClient.settle();
+                    settle();
                     shot(160, "rua-" + each);
                     step(1, () -> System.out.println("[reino] moradores ativos: " + CityLife.count()));
                 }
@@ -98,31 +114,72 @@ final class KingdomSmoke {
             }
             case "predios" -> {
                 for (Landmark landmark : Landmark.values()) {
-                    if (landmark != Landmark.WALL_TOWER && !List.of(Landmark.TOWNS).contains(landmark)) {
+                    if (landmark.ordinal() < Landmark.MINE.ordinal() || landmark == Landmark.BANK || landmark == Landmark.GATE) {
                         look(1, () -> landmark(sites.getFirst(), landmark));
-                        SmokeClient.settle();
+                        settle();
                         shot(5, "predio-" + landmark.name().toLowerCase(Locale.ROOT));
                     }
                 }
             }
             default -> {
                 look(1, () -> above(sites.getFirst(), 0.5, -0.12, 120));
-                SmokeClient.settle();
+                settle();
                 shot(5, "capital-1-portao");
                 look(1, () -> above(sites.getFirst(), 0.5, 0.3, 90));
-                SmokeClient.settle();
+                settle();
                 shot(5, "capital-2-centro");
                 look(1, () -> street(sites.getFirst()));
-                SmokeClient.settle();
+                settle();
                 shot(5, "capital-3-rua");
                 look(1, () -> landmark(sites.getFirst(), Landmark.CASTLE));
-                SmokeClient.settle();
+                settle();
                 shot(5, "capital-4-castelo");
                 look(1, () -> landmark(sites.getFirst(), Landmark.GUILD_HQ));
-                SmokeClient.settle();
+                settle();
                 shot(5, "capital-5-guilda");
             }
         }
+    }
+
+    /** Espera a câmera chegar antes de esperar os pedaços carregarem. */
+    private static void settle() {
+        step(25, () -> { });
+        SmokeClient.settle();
+    }
+
+    /** Leva a câmera a um lugar que tem aquele bioma em volta. */
+    private static void biome(int index) {
+        var level = Minecraft.getInstance().getSingleplayerServer().overworld();
+        KingdomBiome wanted = KingdomBiome.values()[country.ordinal() * 9 + index];
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var sampler = level.getChunkSource().randomState().sampler();
+        Site home = sites.getFirst();
+        for (int ring = 700; ring < 6000; ring += 80) {
+            for (int step = 0; step < 64; step++) {
+                int x = home.x() + (int) (Math.cos(step * Math.PI / 32) * ring);
+                int z = home.z() + (int) (Math.sin(step * Math.PI / 32) * ring);
+                boolean all = true;
+                for (int[] at : new int[][] {{0, 0}, {60, 0}, {0, 60}, {60, 60}, {-30, -30}}) {
+                    all &= source.getNoiseBiome(x + at[0] >> 2, 20, z + at[1] >> 2, sampler).is(wanted.key);
+                }
+                if (all) {
+                    System.out.println("[reino] " + wanted + " em " + x + ", " + z);
+                    SmokeClient.view(new Vec3(x, 150, z), new BlockPos(x + 40, 60, z + 40));
+                    return;
+                }
+            }
+        }
+        System.out.println("[reino] nao achei " + wanted);
+    }
+
+    /** Desce a câmera para perto do chão. */
+    private static void lift() {
+        var minecraft = Minecraft.getInstance();
+        int x = minecraft.player.getBlockX();
+        int z = minecraft.player.getBlockZ();
+        int y = minecraft.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+        int far = minecraft.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x + 40, z + 40);
+        SmokeClient.view(new Vec3(x, Math.max(y, far) + 12, z), new BlockPos(x + 40, far - 2, z + 40));
     }
 
     /** Gente na rua, uma loja, a guilda, o diário, o inventário e a viagem de carruagem. */
@@ -133,21 +190,21 @@ final class KingdomSmoke {
         command(1, "minesla guilda @s 120");
         command(1, "time set 4000");
         command(1, "minesla cidade 0");
-        SmokeClient.settle();
+        settle();
         step(60, () -> { });
         look(1, () -> SmokeClient.show(true));
         shot(100, "vida-1-estacao");
         look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
-        SmokeClient.settle();
+        settle();
         shot(200, "vida-2-praca");
         step(1, () -> System.out.println("[reino] moradores ativos: " + CityLife.count()));
         look(1, () -> meet(Job.SHOPKEEPER));
-        SmokeClient.settle();
+        settle();
         step(60, () -> talk(Job.SHOPKEEPER));
         shot(20, "vida-3-loja");
         step(1, () -> Minecraft.getInstance().setScreen(null));
         look(1, () -> meet(Job.CLERK));
-        SmokeClient.settle();
+        settle();
         step(60, () -> talk(Job.CLERK));
         shot(20, "vida-4-guilda");
         step(1, () -> press(3));
@@ -162,7 +219,7 @@ final class KingdomSmoke {
         shot(10, "vida-8-inventario");
         step(1, () -> Minecraft.getInstance().setScreen(null));
         command(1, "minesla cidade 0");
-        SmokeClient.settle();
+        settle();
         step(80, () -> talk(Job.COACHMAN));
         shot(20, "vida-9-destinos");
         step(1, () -> KingdomSmoke.ride());
@@ -241,7 +298,7 @@ final class KingdomSmoke {
         long[] start = new long[2];
         look(1, go);
         step(40, () -> { });
-        SmokeClient.settle();
+        settle();
         step(60, () -> {
             start[0] = System.nanoTime();
             start[1] = frames;

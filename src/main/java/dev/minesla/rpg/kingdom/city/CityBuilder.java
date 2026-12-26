@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.city;
 
 import dev.minesla.rpg.kingdom.city.CityPlan.Ground;
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Hash;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.List;
@@ -33,7 +34,7 @@ public final class CityBuilder {
             }
             CityPlan plan = CityPlan.of(site);
             if (distance > Site.MARGIN + 16) {
-                snow(chunk, plan);
+                dress(chunk, plan);
                 return;
             }
             for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
@@ -49,7 +50,7 @@ public final class CityBuilder {
                     Houses.build(canvas, lot);
                 }
             }
-            snow(chunk, plan);
+            dress(chunk, plan);
             return;
         }
     }
@@ -65,10 +66,11 @@ public final class CityBuilder {
         int natural = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
         int surface = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
         double level = site.y() + plan.height(u, v);
+        Palette palette = Palette.of(site.country());
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         if (distance > 0) {
             int target = Mth.floor(Hash.lerp(Hash.ease((double) distance / Site.MARGIN), level, natural));
-            level(chunk, cursor, x, z, natural, surface, target);
+            level(chunk, cursor, x, z, natural, surface, target, palette);
             if (target < SEA && surface > natural) {
                 for (int y = target + 1; y <= SEA; y++) {
                     chunk.setBlockState(cursor.set(x, y, z), Blocks.WATER.defaultBlockState(), false);
@@ -77,22 +79,23 @@ public final class CityBuilder {
             return;
         }
         int ground = Mth.floor(level);
-        level(chunk, cursor, x, z, natural, surface, ground);
+        level(chunk, cursor, x, z, natural, surface, ground, palette);
         Ground kind = plan.ground(u, v);
         BlockState top = switch (kind) {
             case AVENUE -> avenue(plan, u, v);
             case STREET -> mix(site.seed(), u, v, Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.POLISHED_ANDESITE, Blocks.GRAVEL);
             case PLAZA -> (u / 3 + v / 3) % 2 == 0 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState();
             case LOT, WALL -> Blocks.STONE_BRICKS.defaultBlockState();
-            case YARD, PARK -> Blocks.GRASS_BLOCK.defaultBlockState();
+            case YARD -> palette.soil.defaultBlockState();
+            case PARK -> Blocks.GRASS_BLOCK.defaultBlockState();
         };
-        chunk.setBlockState(cursor.set(x, ground, z), top, false);
+        chunk.setBlockState(cursor.set(x, ground, z), kind == Ground.PARK ? top : palette.apply(top), false);
         switch (kind) {
             case WALL -> wall(chunk, cursor, x, z, u, v, ground, plan);
             case AVENUE, STREET, PLAZA -> {
                 if (level - ground >= 0.5) {
                     Block slab = kind == Ground.STREET ? Blocks.COBBLESTONE_SLAB : Blocks.STONE_BRICK_SLAB;
-                    chunk.setBlockState(cursor.set(x, ground + 1, z), slab.defaultBlockState(), false);
+                    chunk.setBlockState(cursor.set(x, ground + 1, z), palette.apply(slab.defaultBlockState()), false);
                 } else {
                     lamp(chunk, cursor, plan, kind, x, z, u, v, ground);
                 }
@@ -103,7 +106,8 @@ public final class CityBuilder {
     }
 
     /** Corta ou aterra a coluna até {@code target} e deixa por cima terra e grama. */
-    private static void level(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int x, int z, int natural, int surface, int target) {
+    private static void level(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int x, int z, int natural, int surface, int target,
+            Palette palette) {
         BlockState air = Blocks.AIR.defaultBlockState();
         for (int y = target + 1; y <= Math.max(surface, natural) + 1; y++) {
             chunk.setBlockState(cursor.set(x, y, z), air, false);
@@ -112,7 +116,7 @@ public final class CityBuilder {
         for (int y = Math.min(natural, target - 6); y <= target; y++) {
             BlockState here = chunk.getBlockState(cursor.set(x, y, z));
             if (y > target - 4 || here.isAir() || !here.getFluidState().isEmpty() || !here.blocksMotion()) {
-                chunk.setBlockState(cursor, (y == target ? Blocks.GRASS_BLOCK : y > target - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), false);
+                chunk.setBlockState(cursor, (y == target ? palette.soil : y > target - 4 ? palette.under : Blocks.STONE).defaultBlockState(), false);
             }
         }
     }
@@ -130,20 +134,21 @@ public final class CityBuilder {
 
     private static void wall(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int x, int z, int u, int v, int ground, CityPlan plan) {
         int edge = Math.min(Math.min(u, v), Math.min(plan.size() - 1 - u, plan.size() - 1 - v));
+        Palette palette = Palette.of(plan.site().country());
         if (edge < CityPlan.WALL_OUTER || edge > CityPlan.WALL_INNER) {
-            chunk.setBlockState(cursor.set(x, ground, z), Blocks.GRASS_BLOCK.defaultBlockState(), false);
+            chunk.setBlockState(cursor.set(x, ground, z), palette.soil.defaultBlockState(), false);
             return;
         }
         int high = 12;
         boolean face = edge == CityPlan.WALL_OUTER || edge == CityPlan.WALL_INNER;
         for (int y = 1; y <= high; y++) {
             Block block = !face ? Blocks.COBBLESTONE : y < 4 ? Blocks.STONE_BRICKS : y == high ? Blocks.POLISHED_ANDESITE : Blocks.POLISHED_DIORITE;
-            chunk.setBlockState(cursor.set(x, ground + y, z), block.defaultBlockState(), false);
+            chunk.setBlockState(cursor.set(x, ground + y, z), palette.apply(block.defaultBlockState()), false);
         }
         if (face && (u + v) % 3 != 2) {
-            chunk.setBlockState(cursor.set(x, ground + high + 1, z), Blocks.POLISHED_DIORITE.defaultBlockState(), false);
+            chunk.setBlockState(cursor.set(x, ground + high + 1, z), palette.apply(Blocks.POLISHED_DIORITE.defaultBlockState()), false);
             if (edge == CityPlan.WALL_INNER && (u + v) % 18 == 0) {
-                chunk.setBlockState(cursor.set(x, ground + high + 2, z), Blocks.LANTERN.defaultBlockState(), false);
+                chunk.setBlockState(cursor.set(x, ground + high + 2, z), palette.apply(Blocks.LANTERN.defaultBlockState()), false);
             }
         }
     }
@@ -161,10 +166,11 @@ public final class CityBuilder {
         if (Math.floorMod(along + offset, spacing) != 0) {
             return;
         }
-        Canvas.put(chunk, cursor.set(x, ground + 1, z), Blocks.STONE_BRICK_WALL.defaultBlockState());
-        Canvas.put(chunk, cursor.set(x, ground + 2, z), Blocks.SPRUCE_FENCE.defaultBlockState());
-        Canvas.put(chunk, cursor.set(x, ground + 3, z), Blocks.SPRUCE_FENCE.defaultBlockState());
-        Canvas.put(chunk, cursor.set(x, ground + 4, z), Blocks.LANTERN.defaultBlockState());
+        Palette palette = Palette.of(plan.site().country());
+        Canvas.put(chunk, cursor.set(x, ground + 1, z), palette.apply(Blocks.STONE_BRICK_WALL.defaultBlockState()));
+        Canvas.put(chunk, cursor.set(x, ground + 2, z), palette.apply(Blocks.SPRUCE_FENCE.defaultBlockState()));
+        Canvas.put(chunk, cursor.set(x, ground + 3, z), palette.apply(Blocks.SPRUCE_FENCE.defaultBlockState()));
+        Canvas.put(chunk, cursor.set(x, ground + 4, z), palette.apply(Blocks.LANTERN.defaultBlockState()));
     }
 
     private static void park(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, CityPlan plan, int x, int z, int u, int v, int ground) {
@@ -181,8 +187,8 @@ public final class CityBuilder {
         }
     }
 
-    /** Pinheiros nos parques e neve no que não é rua. */
-    private static void snow(ChunkAccess chunk, CityPlan plan) {
+    /** Árvores nos parques e, em Nevária, neve no que não é rua. */
+    private static void dress(ChunkAccess chunk, CityPlan plan) {
         Site site = plan.site();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         ChunkPos pos = chunk.getPos();
@@ -196,9 +202,12 @@ public final class CityBuilder {
                         && plan.ground(u - 2, v) == Ground.PARK && plan.ground(u + 2, v) == Ground.PARK
                         && plan.ground(u, v - 2) == Ground.PARK && plan.ground(u, v + 2) == Ground.PARK
                         && Hash.unit(site.seed() + 3, cellX, cellZ) < 0.6) {
-                    Trees.pine(chunk, x, site.y() + plan.streetY(u, v) + 1, z, 7 + (int) (Hash.unit(site.seed() + 4, cellX, cellZ) * 5));
+                    Trees.plant(chunk, x, site.y() + plan.streetY(u, v) + 1, z, Palette.of(site.country()).tree, 7 + (int) (Hash.unit(site.seed() + 4, cellX, cellZ) * 5));
                 }
             }
+        }
+        if (site.country() != Country.NEVARIA) {
+            return;
         }
         for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
             for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {

@@ -14,7 +14,7 @@ import dev.minesla.rpg.kingdom.wild.Wild;
 import dev.minesla.rpg.kingdom.wild.WildAttack;
 import dev.minesla.rpg.kingdom.wild.WildAttacks;
 import dev.minesla.rpg.kingdom.wild.WildKind;
-import dev.minesla.rpg.kingdom.world.NevariaBiome;
+import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.ArrayList;
@@ -224,13 +224,13 @@ public final class NevariaTests {
     public static void biomesDecideWhereTheySpawn(GameTestHelper helper) {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         Set<WildKind> found = EnumSet.noneOf(WildKind.class);
-        for (NevariaBiome biome : NevariaBiome.values()) {
+        for (KingdomBiome biome : KingdomBiome.values()) {
             for (WildKind kind : WildKind.values()) {
                 EntityType<?> type = ModEntities.wild(kind);
                 MobCategory category = kind.temper().isAnimal() ? MobCategory.CREATURE : MobCategory.MONSTER;
                 helper.assertTrue(type.getCategory() == category, "categoria de " + kind);
                 if (biomes.getOrThrow(biome.key).getMobSettings().getMobs(category).unwrap().stream().anyMatch(entry -> entry.type == type)) {
-                    helper.assertTrue(biome != NevariaBiome.CITY, kind + " nasce na cidade");
+                    helper.assertTrue(!biome.isCity(), kind + " nasce na cidade");
                     found.add(kind);
                 }
             }
@@ -242,7 +242,7 @@ public final class NevariaTests {
         Holder<Biome> before = helper.getLevel().getBiome(ground.above());
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(allowed(helper, WildKind.MOOSE, ground.above()), "o alce nao aceita neve");
-            biome(helper, ground, biomes.getHolderOrThrow(NevariaBiome.CITY.key));
+            biome(helper, ground, biomes.getHolderOrThrow(KingdomBiome.NEVARIA_CITY.key));
             boolean inTheCity = allowed(helper, WildKind.MOOSE, ground.above());
             biome(helper, ground, before);
             helper.assertFalse(inTheCity, "o alce nasceu na cidade");

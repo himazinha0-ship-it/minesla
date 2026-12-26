@@ -14,6 +14,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -47,6 +48,14 @@ public final class ModBlocks {
     static {
         WITH_ITEM.put("blue_spruce_leaves", BLOCKS.register("blue_spruce_leaves",
                 () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES).mapColor(MapColor.COLOR_LIGHT_BLUE))));
+    }
+
+    /** A lanterna das ruas de Umbrália. */
+    public static final DeferredBlock<LanternBlock> VIOLET_LANTERN = BLOCKS.register("violet_lantern",
+            () -> new LanternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).mapColor(MapColor.COLOR_PURPLE).lightLevel(state -> 13)));
+
+    static {
+        WITH_ITEM.put("violet_lantern", VIOLET_LANTERN);
     }
 
     /** Altar e barreira só existem dentro das dungeons, então não têm item. */

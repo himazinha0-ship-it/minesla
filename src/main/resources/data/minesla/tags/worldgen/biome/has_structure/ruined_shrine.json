@@ -6,6 +6,9 @@
     "minecraft:plains",
     "minecraft:meadow",
     "minecraft:swamp",
-    "#minesla:nevaria"
+    "#minesla:nevaria",
+    "#minesla:trovalia",
+    "#minesla:solaria",
+    "#minesla:umbralia"
   ]
 }

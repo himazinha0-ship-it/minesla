@@ -10,6 +10,7 @@ import dev.minesla.rpg.kingdom.trade.ShopStock;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.kingdom.world.Storms;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -63,6 +64,7 @@ public final class KingdomEvents {
             CityLife.tick(level);
             QuestScenes.tick(level);
             Travel.tick(level);
+            level.players().forEach(Storms::tick);
         }
     }
 

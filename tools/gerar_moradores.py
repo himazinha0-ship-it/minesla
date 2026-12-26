@@ -310,7 +310,7 @@ def carriage():
                                                          "animation.carriage.idle": door(0.05, 0, 0)}}, "animations/carriage.animation.json")
 
 
-COUNTRIES = ("nevaria",)
+COUNTRIES = ("nevaria", "trovalia", "solaria", "umbralia")
 JOBS = ("shopkeeper", "clerk", "coachman", "guard", "smith", "farmer", "miner", "mage", "hunter", "noble")
 
 if __name__ == "__main__":

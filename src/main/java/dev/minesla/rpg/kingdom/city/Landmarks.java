@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +17,9 @@ final class Landmarks {
     private static final Look R = Look.ROYAL;
 
     private Landmarks() {}
+
+    /** Onde o banqueiro fica, a partir da frente do banco. */
+    static final int BANK_KEEPER_B = 12;
 
     static void build(Canvas c, Lot lot) {
         RandomSource random = c.random();
@@ -43,13 +47,16 @@ final class Landmarks {
             case SAWMILL -> sawmill(c, random);
             case HOT_SPRINGS -> hotSprings(c, random);
             case LODGE -> lodge(c, random);
+            case PEARL_HARBOR -> harbor(c, random);
+            case BANK -> bank(c);
             case WALL_TOWER -> roundTower(c, 8, 8, 7, 21, Blocks.POLISHED_DIORITE, R);
             case GATE -> gate(c);
+            default -> TownSpecials.build(c, lot, random);
         }
     }
 
     /** Um salão grande: paredes, janelas altas, colunas por dentro e telhado íngreme. Devolve a altura da cumeeira. */
-    private static int hall(Canvas c, Look look, int a0, int b0, int a1, int b1, int height, boolean along, boolean steep) {
+    static int hall(Canvas c, Look look, int a0, int b0, int a1, int b1, int height, boolean along, boolean steep) {
         c.foundation(a0, b0, a1, b1, look.base());
         c.box(a0, 0, b0, a1, 0, b1, look.plank());
         c.walls(a0, 0, b0, a1, 1, b1, look.base());
@@ -94,7 +101,7 @@ final class Landmarks {
         return c.gable(a0, b0, a1, b1, height + 1, along, steep, look.stairs(), look.roof(), look.wall(), 1);
     }
 
-    private static void doubleDoor(Canvas c, Look look, int middle, int b) {
+    static void doubleDoor(Canvas c, Look look, int middle, int b) {
         c.box(middle - 2, 1, b, middle + 3, 4, b, look.post());
         c.door(middle, 1, b, look.door(), Direction.SOUTH);
         c.set(middle + 1, 1, b, look.door().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)
@@ -107,7 +114,7 @@ final class Landmarks {
         }
     }
 
-    private static void roundTower(Canvas c, int a, int b, double radius, int height, Block wall, Look look) {
+    static void roundTower(Canvas c, int a, int b, double radius, int height, Block wall, Look look) {
         c.cylinder(a, b, radius, -4, 0, Blocks.STONE_BRICKS, true);
         c.cylinder(a, b, radius, 1, height, wall, false);
         c.cylinder(a, b, radius - 1, 1, height, Blocks.AIR, true);
@@ -122,13 +129,15 @@ final class Landmarks {
             c.box(a + reach, y + 2, b, a + reach, y + 3, b, look.glass());
         }
         c.cylinder(a, b, radius + 1, height + 1, height + 1, Blocks.STONE_BRICKS, true);
-        c.cone(a, b, radius + 1, height + 2, 2, look.roof());
-        int tip = height + 2 + (int) Math.ceil((radius + 1) * 2);
+        int tip = c.cone(a, b, radius + 1, height + 2, 2, look.roof());
         c.box(a, tip, b, a, tip + 2, b, look.fence());
+        if (c.palette.roof == Palette.Roof.RODS) {
+            c.set(a, tip + 3, b, Blocks.LIGHTNING_ROD);
+        }
         c.box(a + 1, tip + 1, b, a + 3, tip + 2, b, Blocks.LIGHT_BLUE_WOOL);
     }
 
-    private static void battlements(Canvas c, int a0, int b0, int a1, int b1, int y, Block block) {
+    static void battlements(Canvas c, int a0, int b0, int a1, int b1, int y, Block block) {
         for (int a = a0; a <= a1; a++) {
             if ((a - a0) % 3 != 2) {
                 c.set(a, y, b0, block);
@@ -170,12 +179,12 @@ final class Landmarks {
         c.box(middle - 2, 0, 0, middle + 2, 0, 44, Blocks.SMOOTH_QUARTZ);
         // Pátio com fonte congelada, pinheiros e luminárias.
         c.cylinder(middle, 28, 7, 0, 1, Blocks.POLISHED_DIORITE, false);
-        c.cylinder(middle, 28, 5.8, 0, 0, Blocks.BLUE_ICE, true);
+        c.cylinder(middle, 28, 5.8, 0, 0, c.palette.country == Country.NEVARIA ? Blocks.BLUE_ICE : Blocks.WATER, true);
         c.box(middle, 1, 28, middle, 5, 28, Blocks.PACKED_ICE);
         c.cylinder(middle, 28, 1.5, 6, 6, Blocks.BLUE_ICE, true);
         for (int side : new int[] {-1, 1}) {
             for (int b = 18; b <= 38; b += 10) {
-                Houses.pine(c, middle + side * 22, 1, b, 9);
+                Houses.tree(c, middle + side * 22, 1, b, 9);
                 lamp(c, middle + side * 12, 1, b);
             }
         }
@@ -345,7 +354,7 @@ final class Landmarks {
         for (int a : new int[] {3, c.w - 4}) {
             for (int b : new int[] {3, c.d - 4}) {
                 lamp(c, a, 1, b);
-                Houses.pine(c, a == 3 ? a + 4 : a - 4, 1, b, 7);
+                Houses.tree(c, a == 3 ? a + 4 : a - 4, 1, b, 7);
             }
         }
     }
@@ -371,8 +380,8 @@ final class Landmarks {
         c.box(22, 0, 2, a1 - 20, 0, b1 - 21, Blocks.GRASS_BLOCK);
         c.box(middle - 1, 0, 0, middle + 2, 0, b1 - 21, Blocks.POLISHED_ANDESITE);
         for (int b = 8; b < b1 - 24; b += 10) {
-            Houses.pine(c, middle - 9, 1, b, 8);
-            Houses.pine(c, middle + 9, 1, b, 8);
+            Houses.tree(c, middle - 9, 1, b, 8);
+            Houses.tree(c, middle + 9, 1, b, 8);
             lamp(c, middle - 4, 1, b);
         }
         c.door(11, 1, 6, R.door(), Direction.SOUTH);
@@ -433,7 +442,7 @@ final class Landmarks {
             boolean free = Math.hypot((a - m) / 1.5, b - 30.0) > 19 && Math.abs(a - m) > 6 && Math.abs(b - 50) > 6
                     && !(Math.abs(a - m) < 23 && b > 58 && b < 92);
             if (free) {
-                Houses.pine(c, a, 1, b, height);
+                Houses.tree(c, a, 1, b, height);
             }
         }
         for (int b = 6; b < c.d; b += 11) {
@@ -513,7 +522,7 @@ final class Landmarks {
         lamp(c, a1 - 16, 1, 22);
     }
 
-    private static Look timber(Block roofStairs, Block roof, Block slab) {
+    static Look timber(Block roofStairs, Block roof, Block slab) {
         return new Look(Blocks.COBBLESTONE, Blocks.WHITE_TERRACOTTA, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, roofStairs, roof, slab,
                 Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_TRAPDOOR, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_FENCE, Blocks.GLASS_PANE, Blocks.RED_CARPET, Blocks.RED_BED);
     }
@@ -557,7 +566,7 @@ final class Landmarks {
         }
     }
 
-    private static void stall(Canvas c, int a, int b, Block wool, Block goods) {
+    static void stall(Canvas c, int a, int b, Block wool, Block goods) {
         for (int da = 0; da < 6; da++) {
             for (int db = 0; db < 4; db++) {
                 c.set(a + da, 4, b + db, da % 2 == 0 ? wool : Blocks.WHITE_WOOL);
@@ -767,6 +776,32 @@ final class Landmarks {
             roundTower(c, 3, 5, 3.5, top + 6, Blocks.STONE_BRICKS, look);
             roundTower(c, a1 - 2, 5, 3.5, top + 6, Blocks.STONE_BRICKS, look);
         }
+    }
+
+    /** Banco: colunas na frente, balcão gradeado e o cofre no fundo. */
+    private static void bank(Canvas c) {
+        int a1 = c.w - 2;
+        int b1 = c.d - 2;
+        int m = c.w / 2;
+        int top = hall(c, R, 1, 4, a1, b1, 8, true, false);
+        doubleDoor(c, R, m, 4);
+        c.box(1, 0, 1, a1, 0, 3, Blocks.SMOOTH_QUARTZ);
+        for (int a = 2; a <= a1 - 1; a += (a1 - 3) / 5) {
+            c.box(a, 1, 1, a, 7, 1, Blocks.QUARTZ_PILLAR);
+        }
+        c.box(1, 8, 1, a1, 8, 4, Blocks.SMOOTH_QUARTZ);
+        c.box(m - 1, 9, 1, m + 1, Math.min(top, 11), 1, Blocks.GOLD_BLOCK);
+        for (int a = 3; a <= a1 - 2; a++) {
+            c.box(a, 1, BANK_KEEPER_B - 1, a, 1, BANK_KEEPER_B - 1, Blocks.POLISHED_ANDESITE);
+            if (Math.abs(a - m) > 2) {
+                c.box(a, 2, BANK_KEEPER_B - 1, a, 3, BANK_KEEPER_B - 1, Blocks.IRON_BARS);
+            }
+        }
+        c.box(m - 6, 1, b1 - 2, m + 6, 4, b1 - 2, Blocks.IRON_BLOCK);
+        c.box(m - 1, 1, b1 - 2, m + 1, 3, b1 - 2, Blocks.IRON_BARS);
+        c.box(m - 5, 1, b1 - 1, m + 5, 2, b1 - 1, Blocks.GOLD_BLOCK);
+        lamp(c, 3, 1, 2);
+        lamp(c, a1 - 2, 1, 2);
     }
 
     private static void mine(Canvas c, RandomSource random) {

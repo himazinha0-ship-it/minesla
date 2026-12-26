@@ -33,6 +33,7 @@ final class Canvas {
     private final CityPlan plan;
     private final Lot lot;
     private final Rotation rotation;
+    final Palette palette;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     final int w;
     final int d;
@@ -41,6 +42,7 @@ final class Canvas {
         this.chunk = chunk;
         this.plan = plan;
         this.lot = lot;
+        palette = Palette.of(plan.site().country());
         w = lot.width();
         d = lot.depth();
         rotation = switch (lot.facing()) {
@@ -57,6 +59,11 @@ final class Canvas {
     }
 
     void set(int a, int y, int b, BlockState state) {
+        raw(a, y, b, palette.apply(state));
+    }
+
+    /** Põe o bloco como ele é, sem trocar pelo do país. */
+    void raw(int a, int y, int b, BlockState state) {
         int x = plan.site().minX() + lot.toU(a, b);
         int z = plan.site().minZ() + lot.toV(a, b);
         if (x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
@@ -160,6 +167,10 @@ final class Canvas {
      * As empenas são fechadas com {@code gable}. Devolve a altura da cumeeira.
      */
     int gable(int a0, int b0, int a1, int b1, int y, boolean along, boolean steep, Block stairs, Block full, Block gable, int eaves) {
+        if (palette.roof == Palette.Roof.FLAT) {
+            return terrace(a0, b0, a1, b1, y, full, gable);
+        }
+        steep |= palette.roof == Palette.Roof.TALL && (along ? b1 - b0 : a1 - a0) <= 13;
         int near = (along ? b0 : a0) - eaves;
         int far = (along ? b1 : a1) + eaves;
         int start = (along ? a0 : b0) - eaves;
@@ -195,7 +206,49 @@ final class Canvas {
                 }
             }
         }
+        if (palette.roof == Palette.Roof.RODS) {
+            for (int s : new int[] {start + eaves, end - eaves}) {
+                put(along, (near + far) / 2, top + 1, s, Blocks.LIGHTNING_ROD.defaultBlockState());
+            }
+        }
         return top;
+    }
+
+    /** Cobertura plana com mureta. Os salões grandes ganham uma cúpula no meio. */
+    private int terrace(int a0, int b0, int a1, int b1, int y, Block full, Block gable) {
+        box(a0, y, b0, a1, y, b1, gable);
+        for (int a = a0; a <= a1; a++) {
+            for (int b : new int[] {b0, b1}) {
+                set(a, y + 1, b, (a - a0) % 4 == 0 ? full : gable);
+            }
+        }
+        for (int b = b0; b <= b1; b++) {
+            for (int a : new int[] {a0, a1}) {
+                set(a, y + 1, b, (b - b0) % 4 == 0 ? full : gable);
+            }
+        }
+        for (int[] corner : new int[][] {{a0, b0}, {a0, b1}, {a1, b0}, {a1, b1}}) {
+            set(corner[0], y + 2, corner[1], full);
+        }
+        int span = Math.min(a1 - a0, b1 - b0);
+        if (span < 18) {
+            return y + 1;
+        }
+        int radius = Math.min(span / 2 - 3, 10);
+        int middleA = (a0 + a1) / 2;
+        int middleB = (b0 + b1) / 2;
+        cylinder(middleA, middleB, radius + 1, y + 1, y + 2, gable, true);
+        return dome(middleA, middleB, radius, y + 3, Blocks.DARK_PRISMARINE);
+    }
+
+    /** Meia esfera com uma ponta dourada. Devolve a altura da ponta. */
+    int dome(int ca, int cb, double radius, int y, Block block) {
+        int high = (int) Math.floor(radius);
+        for (int i = 0; i <= high; i++) {
+            cylinder(ca, cb, Math.max(0.5, Math.sqrt(radius * radius - i * i)), y + i, y + i, block, true);
+        }
+        box(ca, y + high + 1, cb, ca, y + high + 2, cb, Blocks.GOLD_BLOCK);
+        return y + high + 3;
     }
 
     private void put(boolean along, int p, int y, int s, BlockState state) {
@@ -208,6 +261,9 @@ final class Canvas {
 
     /** Telhado de quatro águas ou pináculo, conforme {@code rise}. */
     int hip(int a0, int b0, int a1, int b1, int y, int rise, Block stairs, Block full) {
+        if (palette.roof == Palette.Roof.FLAT && a1 - a0 < 12) {
+            return dome((a0 + a1) / 2, (b0 + b1) / 2, Math.min(a1 - a0, b1 - b0) / 2.0, y, Blocks.DARK_PRISMARINE);
+        }
         int i = 0;
         while (a0 + i <= a1 - i && b0 + i <= b1 - i) {
             for (int step = 0; step < rise; step++) {
@@ -249,9 +305,16 @@ final class Canvas {
         }
     }
 
-    void cone(int ca, int cb, double radius, int y, double steepness, Block block) {
-        for (int i = 0; radius - i / steepness > 0; i++) {
-            cylinder(ca, cb, radius - i / steepness, y + i, y + i, block, i == 0);
+    /** Telhado de torre, na forma do país. Devolve a altura logo acima da ponta. */
+    int cone(int ca, int cb, double radius, int y, double steepness, Block block) {
+        if (palette.roof == Palette.Roof.FLAT && steepness >= 1) {
+            return dome(ca, cb, radius, y, block);
         }
+        double rise = palette.roof == Palette.Roof.TALL && steepness >= 1 ? steepness * 1.4 : steepness;
+        int i = 0;
+        for (; radius - i / rise > 0; i++) {
+            cylinder(ca, cb, radius - i / rise, y + i, y + i, block, i == 0);
+        }
+        return y + i;
     }
 }

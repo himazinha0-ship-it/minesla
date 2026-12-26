@@ -1,7 +1,7 @@
 package dev.minesla.rpg.kingdom.wild;
 
 import dev.minesla.rpg.entity.ModEntities;
-import dev.minesla.rpg.kingdom.world.NevariaBiome;
+import dev.minesla.rpg.kingdom.world.KingdomBiome;
 import dev.minesla.rpg.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.MobSpawnType;
@@ -33,7 +33,11 @@ public final class WildSpawns {
     }
 
     private static boolean outsideCities(LevelAccessor level, MobSpawnType reason, BlockPos pos) {
-        return !natural(reason) || !level.getBiome(pos).is(NevariaBiome.CITY.key);
+        if (!natural(reason)) {
+            return true;
+        }
+        KingdomBiome biome = KingdomBiome.of(level.getBiome(pos));
+        return biome == null || !biome.isCity();
     }
 
     private static boolean natural(MobSpawnType reason) {

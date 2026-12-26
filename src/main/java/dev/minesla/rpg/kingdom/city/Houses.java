@@ -19,7 +19,7 @@ final class Houses {
     static void build(Canvas c, Lot lot) {
         RandomSource random = c.random();
         District.Style style = lot.district().style;
-        Look look = Look.pick(style, random);
+        Look look = Look.pick(style, random, c.palette.country);
         if (lot.shop() != null) {
             Shops.build(c, lot, look, random);
             return;
@@ -77,6 +77,7 @@ final class Houses {
                 c.slab(a, 3, b0 - 1, look.slab(), true);
             }
         }
+        front(c, random, look, a0, b0, a1);
         chimney(c, random, look, a0, b0, a1, b1, top, model != Model.SHACK && random.nextInt(3) == 0);
         interior(c, random, look, a0, b0, a1, b1, floors, furnished);
     }
@@ -139,6 +140,35 @@ final class Houses {
         if (b0 > 0 && random.nextInt(3) > 0) {
             c.set(door + 1, 3, b0 - 1, look.fence());
             c.lantern(door + 1, 2, b0 - 1, true);
+        }
+    }
+
+    /** O detalhe que cada país põe na frente das casas. */
+    private static void front(Canvas c, RandomSource random, Look look, int a0, int b0, int a1) {
+        if (b0 < 1) {
+            return;
+        }
+        int door = (a0 + a1) / 2;
+        switch (c.palette.country) {
+            case SOLARIA -> {
+                Block[] colors = {Blocks.RED_WOOL, Blocks.ORANGE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.MAGENTA_WOOL, Blocks.PINK_WOOL};
+                Block color = colors[random.nextInt(colors.length)];
+                for (int a = door - 2; a <= door + 2; a++) {
+                    c.raw(a, 4, b0 - 1, (a % 2 == 0 ? color : Blocks.WHITE_WOOL).defaultBlockState());
+                }
+            }
+            case UMBRALIA -> {
+                for (int a : new int[] {a0, a1}) {
+                    c.set(a, 3, b0 - 1, look.fence());
+                    c.lantern(a, 2, b0 - 1, true);
+                }
+            }
+            case TROVALIA -> {
+                for (int a : new int[] {a0, a1}) {
+                    c.box(a, 1, b0 - 1, a, 3, b0 - 1, Blocks.CHAIN);
+                }
+            }
+            default -> { }
         }
     }
 
@@ -243,7 +273,7 @@ final class Houses {
                 }
             }
         } else if (kind == 1) {
-            pine(c, (a0 + a1) / 2, 1, b, 5 + random.nextInt(3));
+            tree(c, (a0 + a1) / 2, 1, b, 5 + random.nextInt(3));
         } else if (kind == 2) {
             for (int a = a0 + 1; a < a1; a++) {
                 c.set(a, 1, b, a % 2 == 0 ? Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(BlockStateProperties.AGE_3, 3)
@@ -257,7 +287,8 @@ final class Houses {
         }
     }
 
-    static void pine(Canvas c, int a, int y, int b, int height) {
-        Trees.pine((da, dy, db, state) -> c.set(a + da, y + dy, b + db, state), height);
+    /** A árvore que o país planta nas cidades. */
+    static void tree(Canvas c, int a, int y, int b, int height) {
+        Trees.grow((da, dy, db, state) -> c.raw(a + da, y + dy, b + db, state), c.palette.tree, height);
     }
 }

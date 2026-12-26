@@ -31,7 +31,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** A parte dos reinos que só existe no cliente: telas, balões, neve e a cena da carruagem. */
+/** A parte dos reinos que só existe no cliente: telas, balões, tempo e a cena da carruagem. */
 public final class KingdomClient {
     public static final KeyMapping QUESTS_KEY = new KeyMapping("key.minesla.quests", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.minesla");
@@ -49,6 +49,7 @@ public final class KingdomClient {
         });
         NeoForge.EVENT_BUS.addListener(KingdomClient::tick);
         NeoForge.EVENT_BUS.addListener(KingdomClient::drawPurse);
+        NeoForge.EVENT_BUS.addListener(Climate::fog);
         NeoForge.EVENT_BUS.register(RideScene.class);
     }
 

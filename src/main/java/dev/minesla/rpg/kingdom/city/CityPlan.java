@@ -59,6 +59,7 @@ public final class CityPlan {
         layDistricts(random);
         raiseWall(random);
         openGates();
+        placeBank(random);
         index();
         placeStops();
     }
@@ -199,6 +200,15 @@ public final class CityPlan {
         assignShops();
     }
 
+    /** O banco da capital, do outro lado da praça central, de frente para a sede da guilda. */
+    private void placeBank(RandomSource random) {
+        if (site.isCapital()) {
+            Landmark bank = Landmark.BANK;
+            add(random, new Rect(size / 2 - bank.width / 2, size / 2 + 42 - bank.depth, bank.width, bank.depth), Direction.NORTH,
+                    District.MARKET, bank, null);
+        }
+    }
+
     private void gateGuild(RandomSource random, Rect rect, Direction facing) {
         lots.removeIf(lot -> lot.u() < rect.u1() + 3 && lot.u() + lot.sizeU() > rect.u() - 3
                 && lot.v() < rect.v1() + 3 && lot.v() + lot.sizeV() > rect.v() - 3);
@@ -210,7 +220,7 @@ public final class CityPlan {
         Landmark landmark = district.landmark;
         if (!site.isCapital()) {
             landmark = switch (index) {
-                case 0 -> Landmark.TOWNS[site.index() - 1];
+                case 0 -> Landmark.ofTown(site.country(), site.index());
                 case 3 -> Landmark.STATION;
                 default -> null;
             };

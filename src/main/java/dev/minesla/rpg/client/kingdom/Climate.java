@@ -1,32 +1,56 @@
 package dev.minesla.rpg.client.kingdom;
 
+import com.mojang.blaze3d.shaders.FogShape;
 import dev.minesla.rpg.kingdom.world.Country;
-import dev.minesla.rpg.kingdom.world.Hash;
+import dev.minesla.rpg.kingdom.world.Weather;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** O tempo de cada país. É só visual: neva em Nevária sem que chova no resto do mundo. */
+/** O tempo de cada país, só para os olhos: neve em Nevária, chuva em Trovália, sol em Solária e névoa em Umbrália. */
 final class Climate {
-    /** Duração de cada período de tempo aberto ou neve. */
-    private static final int SPELL = 6000;
-    private static float own;
+    /** Até onde se enxerga em Umbrália, em blocos. */
+    private static final float MIST = 88;
+    private static float clouds;
+    private static float mist;
+    private static float mistBefore;
 
     private Climate() {}
 
     static void tick(Minecraft minecraft) {
         var level = minecraft.level;
+        mistBefore = mist;
         if (level.dimension() != Level.OVERWORLD || minecraft.player == null) {
-            own = 0;
+            clouds = 0;
+            mist = 0;
             return;
         }
-        boolean snowing = Country.at(minecraft.player.getX(), minecraft.player.getZ()) == Country.NEVARIA
-                && Hash.unit(41, level.getDayTime() / SPELL, 3) < 0.75;
-        float before = own;
-        own = Math.clamp(own + (snowing ? 0.01F : -0.01F), 0, 0.7F);
-        if (own > 0 || before > 0) {
+        Country country = Country.at(minecraft.player.getX(), minecraft.player.getZ());
+        float wanted = country == null ? 0 : Weather.clouds(country, level.getDayTime());
+        float before = clouds;
+        clouds += Math.clamp(wanted - clouds, -0.01F, 0.01F);
+        mist = Math.clamp(mist + (country == Country.UMBRALIA ? 0.01F : -0.01F), 0, 1);
+        if (clouds > 0 || before > 0 || country == Country.SOLARIA) {
             // O servidor só manda o valor quando ele muda, então o dele é o que sobra quando o nosso é menor.
-            float real = level.getLevelData().isRaining() ? 1 : 0;
-            level.setRainLevel(Math.max(real, own));
+            float real = level.getLevelData().isRaining() && country != Country.SOLARIA ? 1 : 0;
+            level.setRainLevel(Math.max(real, clouds));
         }
+    }
+
+    /** A névoa de Umbrália encurta a vista aos poucos, sem nunca passar do que o jogador escolheu nas opções. */
+    static void fog(ViewportEvent.RenderFog event) {
+        float amount = mistBefore + (mist - mistBefore) * (float) event.getPartialTick();
+        if (amount <= 0 || event.getType() != FogType.NONE) {
+            return;
+        }
+        boolean sky = event.getMode() == FogRenderer.FogMode.FOG_SKY;
+        float far = event.getFarPlaneDistance();
+        float near = event.getNearPlaneDistance();
+        event.setFarPlaneDistance(Math.min(far, far + (MIST - far) * amount));
+        event.setNearPlaneDistance(Math.min(near, near + ((sky ? 0 : 8) - near) * amount));
+        event.setFogShape(FogShape.SPHERE);
+        event.setCanceled(true);
     }
 }

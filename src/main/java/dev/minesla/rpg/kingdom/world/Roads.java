@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.world;
 
+import dev.minesla.rpg.kingdom.city.Palette;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -16,19 +17,22 @@ public final class Roads {
 
     private Roads() {}
 
-    static void build(ChunkAccess chunk, KingdomMap map) {
-        List<Site> sites = map.sites();
+    static void build(ChunkAccess chunk, KingdomMap map, Country country) {
+        List<Site> sites = map.sites(country);
+        Palette palette = Palette.of(country);
+        // Cada país faz as próprias curvas.
+        long seed = map.seed() + country.ordinal() * 1000L;
         ChunkPos pos = chunk.getPos();
         for (int i = 0; i < sites.size(); i++) {
             Site from = sites.getFirst();
-            double endX = i == 0 ? 0 : sites.get(i).x();
-            double endZ = i == 0 ? -Country.NEUTRAL_RADIUS : sites.get(i).z();
-            if (offset(map.seed() + i, from, endX, endZ, pos.getMiddleBlockX(), pos.getMiddleBlockZ()) < 16) {
+            double endX = i == 0 ? country.worldX(Country.NEUTRAL_RADIUS, 0) : sites.get(i).x();
+            double endZ = i == 0 ? country.worldZ(Country.NEUTRAL_RADIUS, 0) : sites.get(i).z();
+            if (offset(seed + i, from, endX, endZ, pos.getMiddleBlockX(), pos.getMiddleBlockZ()) < 16) {
                 for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
                     for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {
-                        double distance = offset(map.seed() + i, from, endX, endZ, x, z);
+                        double distance = offset(seed + i, from, endX, endZ, x, z);
                         if (distance < HALF_WIDTH) {
-                            pave(chunk, map.seed(), x, z, distance > HALF_WIDTH - 0.9);
+                            pave(chunk, palette, map.seed(), x, z, distance > HALF_WIDTH - 0.9);
                         }
                     }
                 }
@@ -51,7 +55,7 @@ public final class Roads {
         return Math.abs(side - bend);
     }
 
-    private static void pave(ChunkAccess chunk, long seed, int x, int z, boolean edge) {
+    private static void pave(ChunkAccess chunk, Palette palette, long seed, int x, int z, boolean edge) {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
         // O chão de verdade fica embaixo de troncos e copas.
@@ -64,11 +68,11 @@ public final class Roads {
             chunk.setBlockState(cursor.set(x, top + clear, z), Blocks.AIR.defaultBlockState(), false);
         }
         if (bridge) {
-            chunk.setBlockState(cursor.set(x, top, z), (edge ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState(), false);
+            chunk.setBlockState(cursor.set(x, top, z), palette.apply(edge ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState(), false);
             return;
         }
         double grain = Hash.unit(seed + 70, x, z);
-        chunk.setBlockState(cursor.set(x, top, z), (edge && grain < 0.5 ? Blocks.COARSE_DIRT : grain < 0.25 ? Blocks.GRAVEL
+        chunk.setBlockState(cursor.set(x, top, z), palette.apply(edge && grain < 0.5 ? Blocks.COARSE_DIRT : grain < 0.25 ? Blocks.GRAVEL
                 : grain < 0.4 ? Blocks.COBBLESTONE : Blocks.PACKED_MUD).defaultBlockState(), false);
     }
 

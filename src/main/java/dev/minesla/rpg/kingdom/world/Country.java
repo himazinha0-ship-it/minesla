@@ -7,10 +7,10 @@ import net.minecraft.util.StringRepresentable;
 
 /** Os quatro países do mundo normal. Cada um ocupa um lado inteiro, da região central até a borda. */
 public enum Country implements StringRepresentable {
-    NEVARIA(0, -1, 0x9CC8FF, true),
-    TROVALIA(1, 0, 0xE0A060, false),
-    SOLARIA(0, 1, 0xF0C850, false),
-    UMBRALIA(-1, 0, 0xA070D8, false);
+    NEVARIA(0, -1, 0x9CC8FF),
+    TROVALIA(1, 0, 0xE0A060),
+    SOLARIA(0, 1, 0xF0C850),
+    UMBRALIA(-1, 0, 0xA070D8);
 
     public static final Codec<Country> CODEC = StringRepresentable.fromEnum(Country::values);
     /** Metade da faixa neutra de 500 blocos, medida na diagonal entre dois países. */
@@ -21,14 +21,11 @@ public enum Country implements StringRepresentable {
     public final int dirX;
     public final int dirZ;
     public final int color;
-    /** Se o reino já foi construído. Os outros só aparecem como fronteira no Atlas. */
-    public final boolean built;
 
-    Country(int dirX, int dirZ, int color, boolean built) {
+    Country(int dirX, int dirZ, int color) {
         this.dirX = dirX;
         this.dirZ = dirZ;
         this.color = color;
-        this.built = built;
     }
 
     public String id() {
@@ -38,6 +35,23 @@ public enum Country implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return id();
+    }
+
+    /** Coluna leste-oeste de um ponto a {@code forward} blocos do centro do mundo, para dentro do país, e {@code side} para o lado. */
+    double worldX(double forward, double side) {
+        return forward * dirX - side * dirZ;
+    }
+
+    double worldZ(double forward, double side) {
+        return forward * dirZ + side * dirX;
+    }
+
+    double forward(double x, double z) {
+        return x * dirX + z * dirZ;
+    }
+
+    double side(double x, double z) {
+        return z * dirX - x * dirZ;
     }
 
     public Component displayName() {

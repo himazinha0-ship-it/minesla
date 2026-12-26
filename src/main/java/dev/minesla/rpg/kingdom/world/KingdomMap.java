@@ -1,6 +1,8 @@
 package dev.minesla.rpg.kingdom.world;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,26 +42,49 @@ public final class KingdomMap {
     private static final int CAPITAL_WANDER = 1000;
     private static final int TOWNS = 5;
     private static final int PATCH = 850;
-    /** Parte das manchas que fica com biomas frios do próprio jogo. */
+    /** Parte das manchas que fica com biomas do próprio jogo, dos que combinam com o clima do país. */
     private static final double VANILLA_SHARE = 0.15;
-    private static final List<ResourceKey<Biome>> VANILLA = List.of(Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.TAIGA, Biomes.GROVE);
+
+    private static List<ResourceKey<Biome>> vanilla(Country country) {
+        return switch (country) {
+            case NEVARIA -> List.of(Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.TAIGA, Biomes.GROVE);
+            case TROVALIA -> List.of(Biomes.PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.CHERRY_GROVE, Biomes.WINDSWEPT_HILLS);
+            case SOLARIA -> List.of(Biomes.SAVANNA, Biomes.DESERT, Biomes.JUNGLE, Biomes.BADLANDS, Biomes.SPARSE_JUNGLE);
+            case UMBRALIA -> List.of(Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.MANGROVE_SWAMP, Biomes.FLOWER_FOREST);
+        };
+    }
+
+    /** O bioma dos reinos que fica nas montanhas altas daquele país. */
+    private static KingdomBiome mountain(Country country) {
+        return switch (country) {
+            case NEVARIA -> KingdomBiome.NEVARIA_FROZEN_PEAKS;
+            case TROVALIA -> KingdomBiome.TROVALIA_STORM_CLIFFS;
+            case SOLARIA -> KingdomBiome.SOLARIA_GOLDEN_CANYON;
+            case UMBRALIA -> KingdomBiome.UMBRALIA_WILLOW_HILLS;
+        };
+    }
 
     private final long seed;
     private final Holder<Biome>[] biomes;
-    private final Holder<Biome>[] vanilla;
-    private final List<Site> sites;
+    private final Holder<Biome>[][] vanilla;
+    private final List<Site> sites = new ArrayList<>();
+    private final Map<Country, List<Site>> byCountry = new EnumMap<>(Country.class);
     /** Lugares de missão já escolhidos, para reabrir o balcão não medir o terreno de novo. */
     private final Map<String, BlockPos> spots = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
     private KingdomMap(long seed, HolderGetter<Biome> lookup, Climate.Sampler sampler) {
         this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L);
-        biomes = new Holder[NevariaBiome.values().length];
-        for (NevariaBiome biome : NevariaBiome.values()) {
+        biomes = new Holder[KingdomBiome.values().length];
+        for (KingdomBiome biome : KingdomBiome.values()) {
             biomes[biome.ordinal()] = lookup.getOrThrow(biome.key);
         }
-        vanilla = VANILLA.stream().map(lookup::getOrThrow).toArray(Holder[]::new);
-        sites = findSites(sampler);
+        vanilla = new Holder[Country.values().length][];
+        for (Country country : Country.values()) {
+            vanilla[country.ordinal()] = vanilla(country).stream().map(lookup::getOrThrow).toArray(Holder[]::new);
+            byCountry.put(country, findSites(sampler, country));
+            sites.addAll(byCountry.get(country));
+        }
     }
 
     /** Liga o mapa ao mundo normal, antes de qualquer pedaço ser gerado. Mundos planos e de outros geradores ficam sem reinos. */
@@ -82,7 +107,7 @@ public final class KingdomMap {
 
     public static List<Site> sites(ServerLevel level) {
         KingdomMap map = of(level);
-        return map == null ? List.of() : map.sites;
+        return map == null ? List.of() : map.sites();
     }
 
     public List<Holder<Biome>> added() {
@@ -97,12 +122,13 @@ public final class KingdomMap {
     public Holder<Biome> biome(int quartX, int quartZ, Holder<Biome> original) {
         int x = QuartPos.toBlock(quartX) + 2;
         int z = QuartPos.toBlock(quartZ) + 2;
-        if (Country.at(x, z) != Country.NEVARIA) {
+        Country country = Country.at(x, z);
+        if (country == null) {
             return original;
         }
-        for (Site site : sites) {
+        for (Site site : byCountry.get(country)) {
             if (site.distance(x, z) < Site.MARGIN + 24) {
-                return biomes[NevariaBiome.CITY.ordinal()];
+                return biomes[KingdomBiome.city(country).ordinal()];
             }
         }
         if (original.is(Biomes.DRIPSTONE_CAVES) || original.is(Biomes.LUSH_CAVES) || original.is(Biomes.DEEP_DARK)) {
@@ -111,18 +137,21 @@ public final class KingdomMap {
         if (original.is(BiomeTags.IS_OCEAN)) {
             return original;
         }
+        if (original.is(BiomeTags.IS_BEACH) && country == Country.SOLARIA) {
+            return biomes[KingdomBiome.SOLARIA_PALM_COAST.ordinal()];
+        }
         if (original.is(BiomeTags.IS_RIVER) || original.is(BiomeTags.IS_BEACH)) {
             return original;
         }
         if (original.is(BiomeTags.IS_MOUNTAIN) && !original.is(Biomes.MEADOW) && !original.is(Biomes.CHERRY_GROVE)
                 && !original.is(Biomes.WINDSWEPT_HILLS) && !original.is(Biomes.WINDSWEPT_FOREST)) {
-            return biomes[NevariaBiome.FROZEN_PEAKS.ordinal()];
+            return biomes[mountain(country).ordinal()];
         }
-        return patch(x, z);
+        return patch(country, x, z);
     }
 
     /** Manchas irregulares. Vizinhas nunca repetem o bioma, e os oito aparecem em qualquer sequência de oito manchas. */
-    private Holder<Biome> patch(int x, int z) {
+    private Holder<Biome> patch(Country country, int x, int z) {
         double warpX = x + (Hash.smooth(seed + 1, x, z, 180) - 0.5) * 260 + (Hash.smooth(seed + 2, x, z, 40) - 0.5) * 50;
         double warpZ = z + (Hash.smooth(seed + 3, x, z, 180) - 0.5) * 260 + (Hash.smooth(seed + 4, x, z, 40) - 0.5) * 50;
         long cellX = (long) Math.floor(warpX / PATCH);
@@ -143,36 +172,43 @@ public final class KingdomMap {
         }
         double roll = Hash.unit(seed + 7, bestX, bestZ);
         if (roll < VANILLA_SHARE) {
-            return vanilla[(int) (roll / VANILLA_SHARE * vanilla.length)];
+            Holder<Biome>[] options = vanilla[country.ordinal()];
+            return options[(int) (roll / VANILLA_SHARE * options.length)];
         }
-        return biomes[(int) Math.floorMod(bestX + 3 * bestZ + (seed & 7), NevariaBiome.PATCHES)];
+        int index = (int) Math.floorMod(bestX + 3 * bestZ + (seed & 7), KingdomBiome.PATCHES);
+        return biomes[KingdomBiome.patch(country, index).ordinal()];
     }
 
-    /** A capital primeiro, depois as cinco cidades. */
+    /** As 24 cidades, país por país: a capital primeiro, depois as cinco menores. */
     public List<Site> sites() {
-        return sites;
+        return Collections.unmodifiableList(sites);
     }
 
-    private List<Site> findSites(Climate.Sampler sampler) {
+    public List<Site> sites(Country country) {
+        return byCountry.get(country);
+    }
+
+    private List<Site> findSites(Climate.Sampler sampler, Country country) {
         List<Site> found = new ArrayList<>();
-        found.add(best(sampler, 0, 0, -CAPITAL_DISTANCE, CAPITAL_WANDER, 125, found));
+        found.add(best(sampler, country, 0, country.worldX(CAPITAL_DISTANCE, 0), country.worldZ(CAPITAL_DISTANCE, 0), CAPITAL_WANDER, 125, found));
         Site capital = found.getFirst();
-        double turn = Hash.unit(seed, 11, 0) * Math.PI * 2;
+        int salt = country.ordinal() * 100;
+        double turn = Hash.unit(seed, salt + 11, 0) * Math.PI * 2;
         for (int i = 1; i <= TOWNS; i++) {
             double angle = turn + Math.PI * 2 * i / TOWNS;
-            double reach = 2000 + 1400 * Hash.unit(seed, 12, i);
+            double reach = 2000 + 1400 * Hash.unit(seed, salt + 12, i);
             double x = capital.x() + Math.cos(angle) * reach;
             double z = capital.z() + Math.sin(angle) * reach;
             // As que cairiam fora do país ou perto demais do centro vão para dentro dele.
-            z = Math.min(z, -2100);
-            x = Mth.clamp(x, z + 1200, -z - 1200);
-            found.add(best(sampler, i, x, z, 450, 75, found));
+            double forward = Math.max(country.forward(x, z), 2100);
+            double side = Mth.clamp(country.side(x, z), 1200 - forward, forward - 1200);
+            found.add(best(sampler, country, i, country.worldX(forward, side), country.worldZ(forward, side), 450, 75, found));
         }
         return List.copyOf(found);
     }
 
     /** Procura em volta do ponto o quadrado mais plano, seco e longe das outras cidades. */
-    private Site best(Climate.Sampler sampler, int index, double nearX, double nearZ, int wander, int step, List<Site> others) {
+    private Site best(Climate.Sampler sampler, Country country, int index, double nearX, double nearZ, int wander, int step, List<Site> others) {
         int size = index == 0 ? Site.CAPITAL_SIZE : Site.TOWN_SIZE;
         double bestScore = Double.MAX_VALUE;
         Site best = null;
@@ -180,7 +216,8 @@ public final class KingdomMap {
             for (int dz = -wander; dz <= wander; dz += step) {
                 int x = Mth.floor(nearX) + dx & ~15;
                 int z = Mth.floor(nearZ) + dz & ~15;
-                if (!Country.NEVARIA.contains(x - size, z + size) || !Country.NEVARIA.contains(x + size, z + size)) {
+                if (!country.contains(x - size, z + size) || !country.contains(x + size, z + size)
+                        || !country.contains(x - size, z - size) || !country.contains(x + size, z - size)) {
                     continue;
                 }
                 double score = 0;
@@ -208,7 +245,8 @@ public final class KingdomMap {
                 score += (squares / count - mean * mean) + wet * 12 + Math.max(0, mean - 95) * 6 + Math.hypot(dx, dz) * 0.02;
                 if (score < bestScore) {
                     bestScore = score;
-                    best = new Site(Country.NEVARIA, index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z, Hash.mix(seed, 20 + index, index));
+                    best = new Site(country, index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z,
+                            Hash.mix(seed, 20 + index + country.ordinal() * 100, index));
                 }
             }
         }

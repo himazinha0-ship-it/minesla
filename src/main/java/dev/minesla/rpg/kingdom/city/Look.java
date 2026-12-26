@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,9 +24,9 @@ record Look(Block base, Block wall, Block upper, Block post, Block stairs, Block
             Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE_SLAB, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_TRAPDOOR,
             Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_FENCE, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.BLUE_CARPET, Blocks.BLUE_BED);
 
-    static Look pick(District.Style style, RandomSource random) {
+    static Look pick(District.Style style, RandomSource random, Country country) {
         int color = random.nextInt(CARPETS.length);
-        Block[] roof = ROOFS[switch (style) {
+        int kind = switch (style) {
             case PALE -> random.nextInt(2);
             case NOBLE -> random.nextBoolean() ? 1 : 6;
             case ARCANE -> random.nextBoolean() ? 4 : 1;
@@ -33,7 +34,9 @@ record Look(Block base, Block wall, Block upper, Block post, Block stairs, Block
             case TIMBER -> random.nextInt(4);
             case WOOD -> 2 + random.nextInt(2);
             case POOR -> random.nextBoolean() ? 2 : 5;
-        }];
+        };
+        // Em Trovália nem a casa mais simples tem telhado de madeira: o cobre dela só está mais velho.
+        Block[] roof = ROOFS[country == Country.TROVALIA && kind == 2 ? 4 : country == Country.TROVALIA && kind == 3 ? 0 : kind];
         Block wall = pick(random, switch (style) {
             case PALE -> new Block[] {Blocks.POLISHED_DIORITE, Blocks.CALCITE, Blocks.STONE_BRICKS};
             case NOBLE -> new Block[] {Blocks.CALCITE, Blocks.POLISHED_DIORITE, Blocks.SMOOTH_QUARTZ};

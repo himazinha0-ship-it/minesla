@@ -332,6 +332,39 @@ def blue_spruce_leaves():
     save(image, "block/blue_spruce_leaves.png")
 
 
+def violet_lantern():
+    """No desenho que o modelo de lanterna do jogo espera: corpo, tampa e corrente no mesmo quadro."""
+    metal, dark, light = (58, 50, 74, 255), (38, 32, 52, 255), (86, 76, 108, 255)
+    glow = [(120, 60, 190, 255), (160, 90, 232, 255), (204, 146, 255, 255), (238, 212, 255, 255)]
+    image = Image.new("RGBA", (16, 16))
+    for x in range(6):
+        for y in range(2, 9):
+            edge = x in (0, 5) or y in (2, 8)
+            heart = 3 - max(abs(x - 2.5) - 0.5, abs(y - 5) * 0.8)
+            image.putpixel((x, y), (light if y == 2 else dark if y == 8 else metal) if edge else glow[max(0, min(3, int(heart)))])
+        for y in range(9, 15):
+            image.putpixel((x, y), dark if x in (0, 5) or y in (9, 14) else metal)
+    for x in range(1, 5):
+        for y in range(2):
+            image.putpixel((x, y), light if y == 0 else metal)
+    for x in range(11, 14):
+        for y in range(16):
+            if (x + y) % 2 == 0 or y % 5 == 0:
+                image.putpixel((x, y), light if x == 12 else metal)
+    save(image, "block/violet_lantern.png")
+    icon = Image.new("RGBA", (16, 16))
+    for x in range(6):
+        for y in range(2, 9):
+            for dy in (0, 1):
+                icon.putpixel((5 + x, min(14, 5 + (y - 2) + (dy if y == 8 else 0))), image.getpixel((x, y)))
+    for x in range(6, 10):
+        icon.putpixel((x, 4), light)
+        icon.putpixel((x, 3), metal)
+    for x, y in ((7, 1), (8, 1), (6, 2), (9, 2)):
+        icon.putpixel((x, y), light)
+    save(icon, "item/violet_lantern.png")
+
+
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
         pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
@@ -345,3 +378,4 @@ if __name__ == "__main__":
     dungeon_gate()
     arena_barrier()
     blue_spruce_leaves()
+    violet_lantern()
