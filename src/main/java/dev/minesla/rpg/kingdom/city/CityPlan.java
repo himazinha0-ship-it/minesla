@@ -383,13 +383,37 @@ public final class CityPlan {
         int depth = northSouth ? rect.d() : rect.w();
         int doorU = Mth.clamp(rect.u() + rect.w() / 2 + facing.getStepX() * (rect.w() / 2 + 1), 0, size - 1);
         int doorV = Mth.clamp(rect.v() + rect.d() / 2 + facing.getStepZ() * (rect.d() / 2 + 1), 0, size - 1);
-        int level = Mth.floor(height(doorU, doorV) + 0.25);
+        // Na planta antiga, um quarto das portas ficava meio bloco abaixo da rua. Portões e torres seguem o chão da muralha.
+        boolean wall = landmark == Landmark.GATE || landmark == Landmark.WALL_TOWER;
+        int level = Mth.floor(height(doorU, doorV) + (site.layout() == Site.FIRST_LAYOUT || wall ? 0.25 : 0.5));
         fill(rect, Ground.LOT);
         lots.add(new Lot(lots.size(), rect.u(), rect.v(), width, depth, facing, level, district, landmark, shop, random.nextLong()));
     }
 
+    /** Tipos de loja que existiam na primeira planta. */
+    private static final int FIRST_KINDS = 12;
+    /** Lojas de cada quarto de uma cidade menor. */
+    private static final int[] TOWN_STORES = {2, 3, 3, 2};
+
+    private boolean isFirst() {
+        return site.layout() == Site.FIRST_LAYOUT;
+    }
+
+    /** Pão, comida e utilidades existem em toda cidade; o resto muda de uma para outra. */
+    private List<ShopKind> townStores() {
+        List<ShopKind> stores = new ArrayList<>(District.TOWN.stores());
+        for (int i = 0; stores.size() < java.util.Arrays.stream(TOWN_STORES).sum(); i++) {
+            ShopKind next = ShopKind.values()[(site.index() * 3 + i) % ShopKind.values().length];
+            if (!stores.contains(next)) {
+                stores.add(next);
+            }
+        }
+        return stores;
+    }
+
     /** As lojas ficam nas casas mais perto do prédio principal do bairro. */
     private void assignShops() {
+        List<ShopKind> town = townStores();
         int kind = site.isCapital() ? 0 : site.index() * 3;
         for (int index = 0; index < cells * cells; index++) {
             District district = site.isCapital() ? District.CAPITAL[index / cells][index % cells] : District.TOWN;
@@ -401,9 +425,10 @@ public final class CityPlan {
             List<Lot> candidates = lots.stream().filter(lot -> lot.landmark() == null && lot.width() >= 9 && lot.depth() >= 9
                             && column == Math.min(cells - 1, (lot.u() - INSIDE) / cell) && row == Math.min(cells - 1, (lot.v() - INSIDE) / cell))
                     .sorted(Comparator.comparingInt(lot -> Mth.square(lot.u() + lot.sizeU() / 2 - u) + Mth.square(lot.v() + lot.sizeV() / 2 - v)))
-                    .limit(district.shops).toList();
-            for (Lot lot : candidates) {
-                ShopKind shop = switch (district) {
+                    .limit(isFirst() ? district.shops : site.isCapital() ? district.stores().size() : TOWN_STORES[index]).toList();
+            for (int i = 0; i < candidates.size(); i++) {
+                Lot lot = candidates.get(i);
+                ShopKind shop = !isFirst() ? site.isCapital() ? district.stores().get(i) : town.get(kind - site.index() * 3) : switch (district) {
                     case MAGES -> kind % 2 == 0 ? ShopKind.MAGIC : ShopKind.POTIONS;
                     case FORGES -> new ShopKind[] {ShopKind.WEAPONS, ShopKind.ARMOR, ShopKind.TOOLS, ShopKind.WEAPONS}[kind % 4];
                     case TAVERNS -> kind % 2 == 0 ? ShopKind.FOOD : ShopKind.BAKERY;
@@ -411,7 +436,7 @@ public final class CityPlan {
                     case STATION -> kind % 2 == 0 ? ShopKind.TRAVEL : ShopKind.HUNTER;
                     case GARDENS -> ShopKind.FARM;
                     case UNIVERSITY -> ShopKind.MAGIC;
-                    default -> ShopKind.values()[kind % ShopKind.values().length];
+                    default -> ShopKind.values()[kind % FIRST_KINDS];
                 };
                 kind++;
                 int at = lots.indexOf(lot);
@@ -524,6 +549,18 @@ public final class CityPlan {
         int column = Mth.clamp((u - INSIDE) / cellSize(), 0, cells - 1);
         int row = Mth.clamp((v - INSIDE) / cellSize(), 0, cells - 1);
         return District.CAPITAL[row][column];
+    }
+
+    /** O terreno onde fica aquele ponto do mundo, ou {@code null} na rua. */
+    public Lot lotAt(int x, int z) {
+        int u = x - site.minX();
+        int v = z - site.minZ();
+        for (Lot lot : lotsIn(x >> 4, z >> 4)) {
+            if (u >= lot.u() && u < lot.u() + lot.sizeU() && v >= lot.v() && v < lot.v() + lot.sizeV()) {
+                return lot;
+            }
+        }
+        return null;
     }
 
     /** Relevo suave das ruas, em blocos acima do nível da cidade. O castelo da capital fica no alto de uma colina. */

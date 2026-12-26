@@ -41,6 +41,7 @@ final class Shops {
             c.decor(outside[0], a0 + 1, 1, 0, Direction.NORTH);
             c.decor(outside[1], a1 - 1, 1, 0, Direction.NORTH);
         }
+        c.path(middle);
         // Balcão e atendente.
         for (int a = a0 + 2; a <= a1 - 2; a++) {
             c.decor("counter", a, 1, KEEPER_B - 1, Direction.NORTH);
@@ -78,6 +79,7 @@ final class Shops {
             case HUNTER -> "black";
             case JEWELS -> "cyan";
             case TRAVEL -> "blue";
+            case UTILITY -> "light_gray";
         };
     }
 
@@ -88,7 +90,7 @@ final class Shops {
             case BAKERY -> new String[] {"crate_of_bread", "sacks"};
             case FARM -> new String[] {"crate_of_flowers", "sacks"};
             case HUNTER -> new String[] {"crate_of_fish", "crate"};
-            case TOOLS, BUILDING, TRAVEL -> new String[] {"crate", "crate"};
+            case TOOLS, BUILDING, TRAVEL, UTILITY -> new String[] {"crate", "crate"};
             default -> new String[0];
         };
     }
@@ -103,6 +105,7 @@ final class Shops {
             case JEWELS -> "coin_pile";
             case FARM -> "fruit_bowl";
             case TRAVEL -> "open_map";
+            case UTILITY -> "bottles";
             default -> "quill";
         };
     }
@@ -121,6 +124,7 @@ final class Shops {
             case HUNTER -> new Block[] {Blocks.WHITE_WOOL, Blocks.FLETCHING_TABLE, Blocks.BARREL};
             case JEWELS -> new Block[] {Blocks.AMETHYST_BLOCK, Blocks.GOLD_BLOCK, Blocks.BARREL};
             case TRAVEL -> new Block[] {Blocks.CARTOGRAPHY_TABLE, Blocks.BARREL, Blocks.LODESTONE};
+            case UTILITY -> new Block[] {Blocks.BARREL, Blocks.CRAFTING_TABLE, Blocks.LOOM};
         };
     }
 }

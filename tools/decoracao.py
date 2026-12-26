@@ -249,9 +249,9 @@ def kingdom(s):
 
 SIGN_NAMES = {"weapons": ("das Armas", "Weapon"), "armor": ("das Armaduras", "Armor"), "tools": ("das Ferramentas", "Tool"), "food": ("da Comida", "Food"), "bakery": ("do Pão", "Bakery"),
               "potions": ("das Poções", "Potion"), "magic": ("da Magia", "Magic"), "building": ("da Construção", "Building"), "farm": ("da Fazenda", "Farm"), "hunter": ("da Caça", "Hunter"),
-              "jewels": ("das Joias", "Jewel"), "travel": ("de Viagem", "Travel"), "guild": ("da Guilda", "Guild"), "tavern": ("da Taverna", "Tavern")}
+              "jewels": ("das Joias", "Jewel"), "travel": ("de Viagem", "Travel"), "utility": ("de Utilidades", "Utility"), "guild": ("da Guilda", "Guild"), "tavern": ("da Taverna", "Tavern")}
 SIGN_ITEM = {"weapons": "iron_sword", "armor": "iron_chestplate", "tools": "iron_pickaxe", "food": "beef", "bakery": "bread", "potions": "glass_bottle", "magic": "book",
-             "building": "brick", "farm": "wheat", "hunter": "bow", "jewels": "emerald", "travel": "compass", "guild": "paper", "tavern": MOD + "wooden_mug"}
+             "building": "brick", "farm": "wheat", "hunter": "bow", "jewels": "emerald", "travel": "compass", "utility": "tripwire_hook", "guild": "paper", "tavern": MOD + "wooden_mug"}
 COLORS = {"white": ("Branco", "White"), "orange": ("Laranja", "Orange"), "magenta": ("Magenta", "Magenta"), "light_blue": ("Azul-claro", "Light Blue"), "yellow": ("Amarelo", "Yellow"),
           "lime": ("Verde-limão", "Lime"), "pink": ("Rosa", "Pink"), "gray": ("Cinza", "Gray"), "light_gray": ("Cinza-claro", "Light Gray"), "cyan": ("Ciano", "Cyan"),
           "purple": ("Roxo", "Purple"), "blue": ("Azul", "Blue"), "brown": ("Marrom", "Brown"), "green": ("Verde", "Green"), "red": ("Vermelho", "Red"), "black": ("Preto", "Black")}

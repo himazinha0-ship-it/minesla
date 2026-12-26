@@ -77,6 +77,7 @@ final class Houses {
             }
         }
         front(c, random, look, a0, b0, a1);
+        c.path((a0 + a1) / 2);
         int hearth = chimney(c, random, look, a0, b0, a1, b1, top, model != Model.SHACK && random.nextInt(3) == 0);
         Homes home = new Homes(c, lot.district().style, look);
         home.inside(a0, b0, a1, b1, floors, spacing, hearth, over);

@@ -157,6 +157,7 @@ final class KingdomSmoke {
                 shot(20, "posto-quartel");
             }
             case "casas" -> homes();
+            case "lojas" -> shops();
             case "placas" -> signs();
             case "guilda" -> guildhall();
             case "castelo" -> {
@@ -1082,6 +1083,26 @@ final class KingdomSmoke {
             if (i < 3) {
                 home(district, "f-quintal", 7, 7, 25, 0.4, 1, 14);
             }
+        }
+    }
+
+    /** As portas das lojas em que a rua fica mais alta que o piso, de perto. */
+    private static void shops() {
+        command(1, "time set 4000");
+        for (int i = 0; i < 6; i++) {
+            int index = i;
+            look(1, () -> {
+                CityPlan plan = CityPlan.of(sites.getFirst());
+                Lot lot = plan.lots().stream().filter(each -> each.shop() != null).sorted(java.util.Comparator.comparingDouble(each -> {
+                    BlockPos out = each.at(plan, (each.width() - 1) / 2, 0, -5);
+                    return each.at(plan, 0, 0, 0).getY() - plan.site().y() - plan.height(out.getX() - plan.site().minX(), out.getZ() - plan.site().minZ());
+                })).skip(index).findFirst().orElseThrow();
+                int middle = (lot.width() - 1) / 2;
+                System.out.println("[reino] loja " + lot.shop() + " em " + lot.at(plan, middle, 1, 1).toShortString());
+                SmokeClient.view(Vec3.atBottomCenterOf(lot.at(plan, middle - 5, 3, -8)), lot.at(plan, middle, 1, 1));
+            });
+            settle();
+            shot(20, "loja-" + country.id() + "-" + i);
         }
     }
 

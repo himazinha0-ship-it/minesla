@@ -1,12 +1,16 @@
 package dev.minesla.rpg.kingdom.city;
 
+import static dev.minesla.rpg.kingdom.city.ShopKind.*;
+
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec2;
 
-/** Os bairros. O estilo diz como são as casas; os números, quantas lojas ficam em volta do prédio principal. */
+/** Os bairros. O estilo diz como são as casas; os números, quantas lojas ficavam em volta do
+ * prédio principal na primeira planta. */
 public enum District {
     MAGES(Style.ARCANE, Landmark.MAGE_TOWER, 18, 4), TEMPLE(Style.PALE, Landmark.CATHEDRAL, 18, 1),
     CASTLE(Style.PALE, Landmark.CASTLE, 20, 0), NOBLES(Style.NOBLE, Landmark.STATUE, 24, 3),
@@ -39,6 +43,29 @@ public enum District {
         this.landmark = landmark;
         this.lotWidth = lotWidth;
         this.shops = shops;
+    }
+
+    /** As lojas do bairro na planta atual, da mais perto do prédio principal para a mais longe. */
+    List<ShopKind> stores() {
+        return switch (this) {
+            case MAGES -> List.of(MAGIC, POTIONS, BAKERY, MAGIC, POTIONS);
+            case TEMPLE -> List.of(BAKERY, FARM, POTIONS);
+            case CASTLE -> List.of();
+            case NOBLES -> List.of(JEWELS, BAKERY, ARMOR, JEWELS, FOOD);
+            case UNIVERSITY -> List.of(MAGIC, BAKERY, TRAVEL);
+            case GARDENS -> List.of(FARM, BAKERY);
+            case THEATER -> List.of(FOOD, BAKERY);
+            case BARRACKS -> List.of(WEAPONS, ARMOR, FOOD);
+            case CRAFTS -> List.of(TOOLS, BUILDING, BAKERY, UTILITY, WEAPONS, BUILDING);
+            case MARKET -> List.of(FOOD, BAKERY, FARM, HUNTER, UTILITY, JEWELS, POTIONS, TRAVEL, ARMOR, TOOLS, FOOD);
+            case TAVERNS -> List.of(FOOD, BAKERY, UTILITY, FOOD, BAKERY);
+            case FORGES -> List.of(WEAPONS, ARMOR, TOOLS, WEAPONS);
+            case FARMS -> List.of(FARM, BAKERY);
+            case COMMON -> List.of(BAKERY, FOOD, HUNTER, BUILDING);
+            case STATION -> List.of(TRAVEL, BAKERY, HUNTER, UTILITY);
+            case POOR -> List.of(FOOD, UTILITY);
+            case TOWN -> List.of(BAKERY, UTILITY, FOOD);
+        };
     }
 
     /** O meio do bairro, em x e z, ou {@code null} se ele não existe na capital. */

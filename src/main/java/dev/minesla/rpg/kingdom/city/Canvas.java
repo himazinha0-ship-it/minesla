@@ -3,6 +3,7 @@ package dev.minesla.rpg.kingdom.city;
 import dev.minesla.rpg.decor.DecorBlock;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.kingdom.world.Brush;
+import dev.minesla.rpg.kingdom.world.Site;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -100,6 +101,34 @@ final class Canvas {
         int z = plan.site().minZ() + lot.toV(a, b);
         if (x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
             put(chunk, cursor.set(x, plan.site().y() + lot.level() + y, z), rotation == Rotation.NONE ? state : state.rotate(rotation));
+        }
+    }
+
+    /** Se a cidade segue a planta atual, e não a de antes da versão 0.16. */
+    boolean isCurrent() {
+        return plan.site().layout() > Site.FIRST_LAYOUT;
+    }
+
+    /** O caminho da rua até a porta, por cima da terra da frente, com meio degrau onde a rua é mais baixa. */
+    void path(int door) {
+        if (!isCurrent()) {
+            return;
+        }
+        for (int a = door - 1; a <= door + 1; a++) {
+            for (int b = -2; b < 0; b++) {
+                if (plan.ground(lot.toU(a, b), lot.toV(a, b)) != CityPlan.Ground.YARD) {
+                    continue;
+                }
+                int drop = lot.level() - plan.streetY(lot.toU(a, b), lot.toV(a, b));
+                if (drop <= 0) {
+                    set(a, -drop, b, Blocks.STONE_BRICKS);
+                } else {
+                    if (drop > 1) {
+                        box(a, 1 - drop, b, a, -1, b, Blocks.STONE_BRICKS);
+                    }
+                    slab(a, 0, b, Blocks.STONE_BRICK_SLAB, false);
+                }
+            }
         }
     }
 

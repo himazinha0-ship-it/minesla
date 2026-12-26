@@ -43,3 +43,11 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   10 golpes e quatro etapas; quatro cenas, uma arma e um título. Inclui as casas decoradas, as placas e as marcas do Atlas. Tira duas causas das travadas ao chegar a uma
   capital pelos comandos: o cálculo dos moradores e a espera pelo terreno novo. A carruagem ainda espera o terreno, com a tela preta. 291 testes passam.
   Não conferido: som, multiplayer de verdade, Windows, FPS no computador do Ever e o equilíbrio jogando.
+
+## 0.16.0, em andamento (pausado pelo Ever em 26/12/2026)
+
+- Escrito, compila, mas ainda sem teste no jogo: versão da planta de cada cidade (`Layouts`, `Site.layout`), portas na altura da rua,
+  caminho até a porta, mais lojas e padarias, e o tipo de loja `UTILITY`.
+- Falta nessa parte: rodar os geradores (placa `sign_utility`), `shops/utility.json`, o texto `shop.minesla.utility` e ajustar os testes de contagem de lojas.
+- Falta fazer: três rotinas por morador, inventário e chave, trancas e arrombamento, roubo, itens utilitários, venda nas guildas, guia e versão.
+- `ProbeTests` é só medição: apagar antes de fechar a versão.

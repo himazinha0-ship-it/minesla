@@ -93,7 +93,7 @@ public final class KingdomMap {
     private final Map<String, BlockPos> spots = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
-    private KingdomMap(long seed, HolderGetter<Biome> lookup, Climate.Sampler sampler) {
+    private KingdomMap(MinecraftServer server, long seed, HolderGetter<Biome> lookup, Climate.Sampler sampler) {
         this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L);
         biomes = new Holder[KingdomBiome.values().length];
         for (KingdomBiome biome : KingdomBiome.values()) {
@@ -105,7 +105,8 @@ public final class KingdomMap {
             vanilla[country.ordinal()] = vanilla(country).stream().map(lookup::getOrThrow).toArray(Holder[]::new);
         }
         // Um país não depende do outro, então as quatro contas rodam juntas enquanto o mundo abre.
-        List<List<Site>> found = Country.LANDS.parallelStream().map(country -> findSites(sampler, country)).toList();
+        List<List<Site>> found = Country.LANDS.parallelStream().map(country -> findSites(sampler, country)).toList()
+                .stream().map(cities -> Layouts.settle(server, cities)).toList();
         for (Country country : Country.LANDS) {
             byCountry.put(country, found.get(country.ordinal()));
             sites.addAll(found.get(country.ordinal()));
@@ -217,7 +218,7 @@ public final class KingdomMap {
 
     /** O Nether e o End: uma capital só, sempre bem no centro. */
     @SuppressWarnings("unchecked")
-    private KingdomMap(long seed, HolderGetter<Biome> lookup, Country country, int y) {
+    private KingdomMap(MinecraftServer server, long seed, HolderGetter<Biome> lookup, Country country, int y) {
         this.seed = Hash.mix(seed, 0x4D696E65L, 0x736C61L + country.ordinal());
         KingdomBiome city = KingdomBiome.city(country);
         biomes = new Holder[KingdomBiome.values().length];
@@ -225,7 +226,7 @@ public final class KingdomMap {
         vanilla = new Holder[0][];
         outposts = List.of();
         routes = List.of();
-        lone = new Site(country, 0, 0, y, 0, Hash.mix(this.seed, 20, country.ordinal()));
+        lone = Layouts.settle(server, List.of(new Site(country, 0, 0, y, 0, Hash.mix(this.seed, 20, country.ordinal())))).getFirst();
         sites.add(lone);
         byCountry.put(country, List.of(lone));
     }
@@ -239,7 +240,7 @@ public final class KingdomMap {
             long seed = server.getWorldData().worldGenOptions().seed();
             RandomState noises = RandomState.create(generator.generatorSettings().value(),
                     server.registryAccess().lookupOrThrow(Registries.NOISE), seed);
-            holder.minesla$setMap(new KingdomMap(seed, server.registryAccess().lookupOrThrow(Registries.BIOME), noises.sampler()));
+            holder.minesla$setMap(new KingdomMap(server, seed, server.registryAccess().lookupOrThrow(Registries.BIOME), noises.sampler()));
         } else {
             return;
         }
@@ -250,7 +251,7 @@ public final class KingdomMap {
     private static void lone(MinecraftServer server, LevelStem stem, Country country, int y) {
         if (stem != null && stem.generator().getBiomeSource() instanceof Holds holder && OldDimensions.settle(server, country)) {
             long seed = server.getWorldData().worldGenOptions().seed();
-            holder.minesla$setMap(new KingdomMap(seed, server.registryAccess().lookupOrThrow(Registries.BIOME), country, y));
+            holder.minesla$setMap(new KingdomMap(server, seed, server.registryAccess().lookupOrThrow(Registries.BIOME), country, y));
         }
     }
 

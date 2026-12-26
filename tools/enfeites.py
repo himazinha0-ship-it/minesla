@@ -372,7 +372,7 @@ def icon_sign(sprite):
 
 SIGNS = {"weapons": "item/iron_sword", "armor": "item/iron_chestplate", "tools": "item/iron_pickaxe", "food": "item/cooked_beef", "bakery": "item/bread",
          "potions": "item/experience_bottle", "magic": "item/enchanted_book", "building": "item/brick", "farm": "item/wheat", "hunter": "item/bow", "jewels": "item/diamond",
-         "travel": "item/compass_16", "guild": "~sign_guild", "tavern": "~sign_tavern"}
+         "travel": "item/compass_16", "utility": "item/trial_key", "guild": "~sign_guild", "tavern": "~sign_tavern"}
 
 
 # Riquezas, parede e chão
