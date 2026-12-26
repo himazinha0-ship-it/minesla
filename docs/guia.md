@@ -325,7 +325,7 @@ Duas peças do mesmo minério e do mesmo foco dão o primeiro bônus. Com quatro
 | Vazionita | +20% de poder | +150 de mana, 6% de corte | Toda 3ª magia sai com +50% de poder |
 | Cristal Estelar | +300 de mana | +12% de poder, 6% de corte | 40% do dano recebido sai da mana |
 
-A cura de cada golpe para em 3% da sua vida. O corte dos poderes também entra no limite de 50%. As quatro armaduras de guarda dos reinos seguem as mesmas regras.
+A cura de cada golpe para em 3% da sua vida. O corte dos poderes também entra no limite de 50%. As armaduras de guarda dos reinos seguem as mesmas regras.
 
 ## Cajados e magias
 
@@ -1137,6 +1137,43 @@ Não têm receita: são vendidas nas lojas de Umbrália. São mais fortes que as
 | Presa da Noite (uma mão) | 6,5 | 2,6, com 0,25 bloco a menos de alcance | Golpe das Sombras | 50% a mais de dano pelas costas |
 
 A **Armadura da Guarda de Umbrália** dá 18 de proteção. As peças valem como as de Sangrita Arcana. Com 2 peças, +100 de mana. Com 4, também +14% de poder, +30% de regeneração, e magias recarregam 20% mais rápido. As armas são consertadas com blocos de ametista e a armadura, com barras de Mithril.
+
+## Estelária: animais, monstros e itens
+
+### Animais e monstros de Estelária
+
+Vivem nas ilhas de fora do End, a mais de 1.000 blocos do centro. Na ilha do reino não nasce nenhum. Os monstros acompanham o seu nível, e os golpes corpo a corpo podem ser aparados.
+
+| Bicho | Vida | Dano | Como é |
+| --- | --- | --- | --- |
+| Medusa Flutuante | 14 | - | Pacífica, flutua e brilha. Segue fruta do coro e bagas luminosas, que também servem para reproduzi-la. Solta Néctar e, às vezes, tinta brilhante |
+| Caçador do Eclipse | 44 | 8 | Some, aparece de um lado para enganar, some de novo e golpeia pelas suas costas, o que escurece a vista por 3 s. De longe, atira uma lasca de eclipse |
+| Baleia Estelar | 260 | 14 | Rara e enorme. Só luta com quem a fere |
+
+**Como vencer a Baleia Estelar sem voar:** ela mergulha em você e fica encalhada no chão por 2,5 s, ao alcance de qualquer espada. Também desce para bater com a cauda, golpe que dá para aparar. Quando ela canta, três estrelas caem onde você estava: saia dos círculos. Ela solta ametista, ossos, esmeraldas, Astralita, Cristal Estelar e, às vezes, Vazionita. Se morrer sobre o vazio, o saque aparece onde está quem a venceu.
+
+O Caçador do Eclipse solta pérolas do End e, às vezes, membrana de phantom ou Astralita bruta.
+
+### Comidas de Estelária
+
+Todas dão Queda Lenta, boa para atravessar de uma ilha a outra.
+
+| Comida | Receita (bancada) | Fome | Queda Lenta |
+| --- | --- | --- | --- |
+| Fruta Estelar | Fruta do coro, pó de pedra luminosa e açúcar | 4 | 1 min; come-se depressa, mesmo sem fome |
+| Néctar | Frasco de vidro, fruta do coro, bagas luminosas e açúcar | 3 | 3 min; bebe-se mesmo sem fome |
+| Bolo Lunar (2) | Fruta Estelar em cima de trigo, ovo e trigo | 9 | 5 min |
+
+### Armas e armadura da guarda de Estelária
+
+Não têm receita. As armas ficam perto das de Astralita.
+
+| Arma | Dano | Golpes por segundo | Habilidade | Ao acertar |
+| --- | --- | --- | --- | --- |
+| Florete Astral (uma mão) | 11 | 2,2, com +0,5 bloco de alcance | Empalar | Você ganha Velocidade por 2 s |
+| Foice do Eclipse (duas mãos) | 17 | 1,15, com +1 bloco de alcance | Colheita | Enfraquece o alvo por 3 s |
+
+A **Armadura da Guarda de Estelária** dá 24 de proteção, e as peças valem como as de Infernita de Guerra. Com 2 peças, +12% de velocidade de andar. Com 4, também +8% de velocidade, +80 de energia, 10 blocos a mais de queda sem dano, e roll, parry e habilidades gastam 30% menos energia. O limite de 4x de velocidade continua valendo. As armas são consertadas com fragmentos de ametista.
 
 ## Configuração
 

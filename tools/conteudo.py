@@ -75,6 +75,10 @@ SOLARIA = Ore("solaria", "Solária", "Solaria", "overworld", True,
 UMBRALIA = Ore("umbralia", "Umbrália", "Umbralia", "overworld", True,
                ("#241038", "#42206a", "#6a3aa0", "#9a68d0", "#d8b4f8"), Material("umbralia_dark", ramp("#0c0812", "#181020", "#281c34", "#3e2e4e", "#5a466c")),
                ("#7a1cd0", "#ac50f8", "#dca0ff", "#fcf0ff"), ("#140c1c", "#22162e", "#342344", "#4a345e", "#66507c"))
+# Estelária: marfim, azul-noite e cristal lilás.
+ESTELARIA = Ore("estelaria", "Estelária", "Estelaria", "end", True,
+                ("#6e6478", "#a89eb0", "#d8d0d8", "#f2ecea", "#ffffff"), Material("estelaria_night", ramp("#0a0e2c", "#141c4c", "#222e74", "#3a4a9c", "#6474c4")),
+                ("#9a50e8", "#c08cff", "#e0c4ff", "#ffffff"), ("#0c1034", "#161e50", "#242e70", "#364292", "#5664b4"))
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

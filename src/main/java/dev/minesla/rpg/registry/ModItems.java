@@ -198,6 +198,15 @@ public final class ModItems {
         ITEMS.registerItem("mushroom_soup", KingdomFoodItem::mushroomSoup);
         ITEMS.registerItem("purple_jelly", KingdomFoodItem::purpleJelly);
         ITEMS.registerItem("berry_wine", KingdomFoodItem::berryWine);
+
+        // Estelária
+        ITEMS.registerItem("astral_rapier", properties -> new KingdomWeaponItem(Items.AMETHYST_SHARD, 10, 2.2F, 0.5F, false, (target, attacker) ->
+                attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false, true)), properties));
+        ITEMS.registerItem("eclipse_scythe", properties -> new KingdomWeaponItem(Items.AMETHYST_SHARD, 16, 1.15F, 1, true, () ->
+                new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, false, true, true), properties));
+        ITEMS.registerItem("star_fruit", KingdomFoodItem::starFruit);
+        ITEMS.registerItem("moon_cake", KingdomFoodItem::moonCake);
+        ITEMS.registerItem("nectar", KingdomFoodItem::nectar);
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));

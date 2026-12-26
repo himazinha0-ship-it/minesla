@@ -2099,5 +2099,22 @@
   "quest.minesla.dungeon_clockwork_reliquary": "Clockwork Reliquary",
   "quest.minesla.dungeon_clockwork_reliquary.desc": "Every clock in %2$s stopped at the same minute. The Clockmaker is winding something far larger.",
   "quest.minesla.dungeon_eclipse_sanctum": "Eclipse Sanctum",
-  "quest.minesla.dungeon_eclipse_sanctum.desc": "At noon, near %2$s, the sun blinked. The Seraph wants it never to open again."
+  "quest.minesla.dungeon_eclipse_sanctum.desc": "At noon, near %2$s, the sun blinked. The Seraph wants it never to open again.",
+  "item.minesla.star_fruit": "Star Fruit",
+  "item.minesla.moon_cake": "Moon Cake",
+  "item.minesla.nectar": "Nectar",
+  "item.minesla.astral_rapier": "Astral Rapier",
+  "item.minesla.astral_rapier.lore": "As thin as the light of a distant star.",
+  "item.minesla.eclipse_scythe": "Eclipse Scythe",
+  "item.minesla.eclipse_scythe.lore": "Where it passes, a piece of the day is missing.",
+  "item.minesla.estelaria_guard_helmet": "Estelaria Guard Helmet",
+  "item.minesla.estelaria_guard_chestplate": "Estelaria Guard Chestplate",
+  "item.minesla.estelaria_guard_leggings": "Estelaria Guard Leggings",
+  "item.minesla.estelaria_guard_boots": "Estelaria Guard Boots",
+  "entity.minesla.drifting_jellyfish": "Drifting Jellyfish",
+  "item.minesla.drifting_jellyfish_spawn_egg": "Drifting Jellyfish Spawn Egg",
+  "entity.minesla.eclipse_hunter": "Eclipse Hunter",
+  "item.minesla.eclipse_hunter_spawn_egg": "Eclipse Hunter Spawn Egg",
+  "entity.minesla.star_whale": "Star Whale",
+  "item.minesla.star_whale_spawn_egg": "Star Whale Spawn Egg"
 }

@@ -125,7 +125,7 @@ public final class ArmorSet {
         return new Bonus(Attributes.BURNING_TIME, -1, Operation.ADD_MULTIPLIED_TOTAL);
     }
 
-    private static Bonus add(Holder<Attribute> attribute, double amount) {
+    static Bonus add(Holder<Attribute> attribute, double amount) {
         return new Bonus(attribute, amount, Operation.ADD_VALUE);
     }
 

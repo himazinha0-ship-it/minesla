@@ -667,6 +667,14 @@ if __name__ == "__main__":
     for build in umbralia.FOODS:
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
+    # Estelária
+    import itens_estelaria as estelaria
+    for name, (build, hand) in estelaria.WEAPONS.items():
+        model, size = build()
+        model.write_item(name, held_display(model, size, size * 0.8, hand))
+    for build in estelaria.FOODS:
+        shape = build()
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     shape = atlas()
     shape.write_item("traveler_atlas", object_display(shape, 14, 0.42))
     for build in (crown, crown_bag):

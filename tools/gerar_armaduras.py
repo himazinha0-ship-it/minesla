@@ -335,3 +335,6 @@ if __name__ == "__main__":
     from itens_solaria import solaria_guard
     for build in (*KINGDOM_SETS, solaria_guard, umbralia_guard):
         write_set(build(), build.__name__)
+    # Estelária
+    from itens_estelaria import estelaria_guard
+    write_set(estelaria_guard(), "estelaria_guard")

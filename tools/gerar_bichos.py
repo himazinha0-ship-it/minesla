@@ -9,6 +9,7 @@ import math
 import bichos_trovalia
 import bichos_solaria
 import bichos_umbralia
+import bichos_estelaria
 from conteudo import BONE, DARK, ICE, LEATHER
 from gerar_chefes import IVORY, Rig, animation
 from gerar_mobs import BEAST, CROUCH, O, Beast
@@ -342,6 +343,8 @@ SCUTTLE = {
 if __name__ == "__main__":
     # Cada país depois de Nevária fica em um arquivo próprio.
     countries = (bichos_trovalia, bichos_solaria, bichos_umbralia)
+    # Estelária
+    countries += (bichos_estelaria,)
     creatures = {**CREATURES, **{name: build for country in countries for name, build in country.CREATURES.items()}}
     moves = {"beast": WILD_BEAST, "hare": HOP, "penguin": WADDLE, "spider": SCUTTLE, **{name: table for country in countries for name, table in country.ANIMATIONS.items()}}
     for name, build in creatures.items():

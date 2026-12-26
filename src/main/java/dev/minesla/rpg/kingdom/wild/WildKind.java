@@ -62,7 +62,13 @@ public enum WildKind {
     NIGHT_PANTHER(Temper.HOSTILE, Body.PANTHER, 0.9F, 1.1F, 32, 6, 0.33, Voice.CAT, 0.5F, 0x201A34, 0xB866FF),
     AWAKENED_TREE(Temper.TERRITORIAL, Body.TREE, 1.6F, 4.2F, 170, 12, 0.18, Voice.WOOD, 0.5F, 0x392A3C, 0x8A58C6),
     FUNGAL_ZOMBIE(Temper.HOSTILE, Body.FUNGAL, 0.6F, 1.95F, 30, 4, 0.22, Voice.ZOMBIE, 0.65F, 0x5E6C50, 0x9658C8),
-    MARSH_WITCH(Temper.HOSTILE, Body.WITCH, 0.6F, 1.95F, 30, 4, 0.24, Voice.WITCH, 0.8F, 0x283E3A, 0x86D828);
+    MARSH_WITCH(Temper.HOSTILE, Body.WITCH, 0.6F, 1.95F, 30, 4, 0.24, Voice.WITCH, 0.8F, 0x283E3A, 0x86D828),
+
+    // Estelária
+    DRIFTING_JELLYFISH(Temper.PEACEFUL, Body.JELLYFISH, 0.9F, 1.3F, 14, 0, 0.12, Voice.JELLYFISH, 1.2F, 0x463C98, 0xD8CCF2),
+    ECLIPSE_HUNTER(Temper.HOSTILE, Body.HUNTER, 0.7F, 2.5F, 44, 8, 0.31, Voice.ILLUSIONER, 0.6F, 0x101434, 0xFFBC58),
+    /** Só luta com quem a fere. */
+    STAR_WHALE(Temper.NEUTRAL, Body.WHALE, 5, 3.4F, 260, 14, 0.4, Voice.WHALE, 0.4F, 0x242C70, 0xE0C4FF);
 
     public enum Temper {
         /** Foge quando apanha. */
@@ -71,7 +77,9 @@ public enum WildKind {
         DEFENSIVE,
         /** Ataca quem chega perto e desiste de quem vai embora. */
         TERRITORIAL,
-        HOSTILE;
+        HOSTILE,
+        /** Monstro que só ataca quem o fere. */
+        NEUTRAL;
 
         /** Animais se reproduzem; os outros são monstros. */
         public boolean isAnimal() {
@@ -92,7 +100,10 @@ public enum WildKind {
 
         // Umbrália
         DEER("wild_deer"), OWL("wild_owl"), TOAD("wild_toad"), SNAIL("wild_snail"), SHADOW("wild_shadow"), PANTHER("wild_panther"), TREE("wild_tree"),
-        FUNGAL("wild_fungal"), WITCH("wild_witch");
+        FUNGAL("wild_fungal"), WITCH("wild_witch"),
+
+        // Estelária
+        JELLYFISH("wild_jellyfish"), HUNTER("wild_hunter"), WHALE("wild_whale");
 
         private final String animations;
 
@@ -146,7 +157,12 @@ public enum WildKind {
         FOX(SoundEvents.FOX_AMBIENT, SoundEvents.FOX_HURT, SoundEvents.FOX_DEATH),
         PARROT(SoundEvents.PARROT_AMBIENT, SoundEvents.PARROT_HURT, SoundEvents.PARROT_DEATH),
         SILVERFISH(SoundEvents.SILVERFISH_AMBIENT, SoundEvents.SILVERFISH_HURT, SoundEvents.SILVERFISH_DEATH),
-        HUSK(SoundEvents.HUSK_AMBIENT, SoundEvents.HUSK_HURT, SoundEvents.HUSK_DEATH);
+        HUSK(SoundEvents.HUSK_AMBIENT, SoundEvents.HUSK_HURT, SoundEvents.HUSK_DEATH),
+
+        // Estelária
+        JELLYFISH(SoundEvents.AMETHYST_BLOCK_CHIME, SoundEvents.SLIME_HURT_SMALL, SoundEvents.SLIME_DEATH_SMALL),
+        ILLUSIONER(SoundEvents.ILLUSIONER_AMBIENT, SoundEvents.ILLUSIONER_HURT, SoundEvents.ILLUSIONER_DEATH),
+        WHALE(SoundEvents.DOLPHIN_AMBIENT, SoundEvents.DOLPHIN_HURT, SoundEvents.DOLPHIN_DEATH);
 
         final @Nullable SoundEvent ambient;
         final SoundEvent hurt;
@@ -231,7 +247,17 @@ public enum WildKind {
     }
 
     boolean flies() {
-        return this == TOUCAN || this == STORM_FALCON || this == OWL;
+        return this == TOUCAN || this == STORM_FALCON || this == OWL || drifts();
+    }
+
+    /** Vive no ar e passa por cima do vazio, sem nunca pousar: veja {@link Sky}. */
+    boolean drifts() {
+        return this == DRIFTING_JELLYFISH || this == STAR_WHALE;
+    }
+
+    /** Quando se esconde, some de verdade, em vez de só mudar de pose. */
+    public boolean vanishes() {
+        return this == SHADOW_SPIDER || this == ECLIPSE_HUNTER;
     }
 
     /** Vive em bando, e todos respondem quando um apanha. */
@@ -241,7 +267,8 @@ public enum WildKind {
 
     /** O mais forte do país: raro, com saque e XP maiores. */
     boolean rare() {
-        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE;
+        return this == SNOW_TROLL || this == BROKEN_COPPER_GOLEM || this == FIRE_LION || this == AWAKENED_TREE
+                || this == STAR_WHALE;
     }
 
     public boolean fireproof() {

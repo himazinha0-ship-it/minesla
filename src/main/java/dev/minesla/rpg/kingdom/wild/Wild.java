@@ -45,7 +45,7 @@ public interface Wild extends GeoEntity {
         if (body == WildKind.Body.HERON && inTheAir) {
             return "glide";
         }
-        if (mob.isHidden() && body != WildKind.Body.SHADOW) {
+        if (mob.isHidden() && !mob.kind().vanishes()) {
             return "hide";
         }
         if ((body == WildKind.Body.TOUCAN || body == WildKind.Body.OWL) && inTheAir) {

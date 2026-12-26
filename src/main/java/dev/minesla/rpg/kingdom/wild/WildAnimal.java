@@ -65,7 +65,8 @@ public final class WildAnimal extends Animal implements Wild {
             setPathfindingMalus(PathType.WATER, 0);
         }
         if (kind.flies()) {
-            moveControl = new FlyingMoveControl(this, 12, false);
+            moveControl = new FlyingMoveControl(this, 12, kind.drifts());
+            setNoGravity(kind.drifts());
             FlyingPathNavigation wings = new FlyingPathNavigation(this, level);
             wings.setCanFloat(true);
             navigation = wings;
@@ -101,7 +102,7 @@ public final class WildAnimal extends Animal implements Wild {
             // Arisco: só deixa chegar perto quem se agacha ou traz comida.
             goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Player.class, 9, 1, 1.5, player -> !player.isDiscrete()));
         }
-        goalSelector.addGoal(5, kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) 
+        goalSelector.addGoal(5, kind.drifts() ? new DriftGoal(this, 1.5, 5, 12, 0.07) : kind.flies() ? new WaterAvoidingRandomFlyingGoal(this, 1) 
                 : swims() ? new RandomStrollGoal(this, 1, 80)
                 : new WaterAvoidingRandomStrollGoal(this, kind == WildKind.ANTELOPE ? 0.65 : 1));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6));
@@ -142,8 +143,11 @@ public final class WildAnimal extends Animal implements Wild {
         if (shell > 0 && --shell == 0) {
             entityData.set(HIDDEN, false);
         }
+        if (kind.drifts() && !level().isClientSide) {
+            Sky.keepAloft(this);
+        }
         Vec3 motion = getDeltaMovement();
-        if (glides() && !onGround() && motion.y < 0) {
+        if (glides() && !kind.drifts() && !onGround() && motion.y < 0) {
             setDeltaMovement(motion.multiply(1, 0.6, 1));
         }
     }

@@ -15,7 +15,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo;
   `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=solaria` (ou `solaria:fila`, `solaria:golpes`, `solaria:itens`), os de Solária.
-  `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália.
+  `-Proteiro=umbralia` (ou `:mobs`, `:itens`, `:escondidos`), os de Umbrália; `estelaria` (e `:mobs`, `:golpes`, `:itens`), os de Estelária.
   `-Proteiro=missao` (ou `missao:<tema>`, `missao:fuga:<tema>`), as dungeons das missões; `bosses:missao`, os 12 bosses e armas delas.
   `-Proteiro=barras` mostra os corações em cada cor e a vida dos mobs e bosses; `dano`, os números de dano e o texto dos conjuntos. `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
@@ -168,6 +168,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Umbrália:** modelos em `bichos_umbralia.py`, `armadura_umbralia.py` e `itens_umbralia.py`, chamados pelos geradores; golpes em `UmbraliaAttacks`;
   biomas de cada bicho em `nascimentos_umbralia.py`. `Wild.isHidden` vale para a árvore dormindo, o caracol na casca e a aranha sumida. A Lucidez
   (comidas) nunca passa de +15% de mana. `WitchFlask` usa o item de poção do jogo, só com outra cor.
+- **Estelária:** modelos em `bichos_estelaria.py` e `itens_estelaria.py`, textos e receitas em `dados_estelaria.py`, nascimentos (`neoforge:add_spawns` nos biomas do
+  jogo) em `nascimentos_estelaria.py`. `EstelariaSpawns` recusa a menos de 1.000 blocos do centro. O End não tem luz do céu, então `canSeeSky` é sempre falso lá: use a
+  altura do terreno. `Sky` mantém quem voa acima das ilhas. `Temper.NEUTRAL` só luta com quem o fere; a baleia fica encalhada depois do mergulho para quem não voa.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
