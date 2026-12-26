@@ -4,6 +4,7 @@
 Uso: python3 tools/gerar_armaduras.py. Medidas em pixels, com o jogador de frente para -z: cabeça de y 24 a 32,
 tronco de 12 a 24 e pernas de 0 a 12. Os conjuntos de guerra são placas; os arcanos, tecido com metal e cristal.
 """
+from itens_trovalia import trovalia_guard
 from modelagem import Model, object_display
 from conteudo import FUR, LEATHER, NEVARIA, ORES
 
@@ -303,7 +304,7 @@ def nevaria_guard():
     return m
 
 
-KINGDOM_SETS = (nevaria_guard,)
+KINGDOM_SETS = (nevaria_guard, trovalia_guard)
 
 
 def icon(model, bones):
