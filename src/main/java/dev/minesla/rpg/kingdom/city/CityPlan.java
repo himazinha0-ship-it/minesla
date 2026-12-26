@@ -520,6 +520,11 @@ public final class CityPlan {
         return hill + waves * flat;
     }
 
+    /** O chão de uma rua ou praça naquele ponto do mundo. */
+    public BlockPos floor(int x, int z) {
+        return new BlockPos(x, site.y() + streetY(x - site.minX(), z - site.minZ()), z);
+    }
+
     /** Altura do bloco de cima da rua. */
     int streetY(int u, int v) {
         return Mth.floor(height(u, v));

@@ -4,6 +4,7 @@ import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Journeyer.Task;
 import dev.minesla.rpg.kingdom.border.Borders;
 import dev.minesla.rpg.kingdom.court.LordHouses;
+import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
@@ -85,6 +86,7 @@ final class Markers {
             }
         }
         marks.addAll(Borders.marks(level, player));
+        marks.addAll(Festival.marks(player));
         return marks;
     }
 

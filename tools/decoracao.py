@@ -11,6 +11,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 import enfeites as e
+import festivais
 import gerar_dados as dados
 import moveis as m
 import texturas_decoracao
@@ -377,6 +378,12 @@ def common():
     recipe("training_dummy", [" X ", "SWS", " P "], X="hay_block")
 
 
+def keepsakes():
+    """Os prêmios dos festivais. Não têm receita: só se ganha jogando."""
+    for country, (pt, en, design, sound, light) in festivais.PRIZES.items():
+        piece(f"{country}_keepsake", pt, en, design(), sound=sound, strength=0.6, light=light, hand=0.5)
+
+
 def trophies():
     for boss in e.BOSSES:
         name = f"trophy_{boss}"
@@ -511,6 +518,7 @@ if __name__ == "__main__":
         kingdom(style)
     common()
     trophies()
+    keepsakes()
     finish()
     check()
     print("Blocos decorativos:", len(BLOCKS))

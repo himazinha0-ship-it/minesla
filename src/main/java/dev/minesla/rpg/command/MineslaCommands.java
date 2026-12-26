@@ -20,6 +20,7 @@ import dev.minesla.rpg.kingdom.border.Borders;
 import dev.minesla.rpg.kingdom.border.Caravan;
 import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.guild.GuildRank;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
@@ -42,7 +43,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -77,6 +78,7 @@ public final class MineslaCommands {
                             Wars.stop(context.getSource().getServer().overworld());
                             return 1;
                         })))
+                .then(festival())
                 .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
@@ -98,6 +100,18 @@ public final class MineslaCommands {
             }));
         }
         return names;
+    }
+
+    /** {@code festival <reino>}: a festa daquele reino passa a ser hoje, e quem usou vai até ela. */
+    private static LiteralArgumentBuilder<CommandSourceStack> festival() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("festival");
+        for (Country country : Country.values()) {
+            all.then(literal(country.id()).executes(context -> {
+                Festival.call(context.getSource().getServer(), country);
+                return Festival.visit(context.getSource().getPlayerOrException(), country) ? 1 : 0;
+            }));
+        }
+        return all;
     }
 
     /** {@code reputacao <reino> <jogadores> <valor>}: soma ou tira. */

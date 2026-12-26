@@ -10,6 +10,7 @@ import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
+import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
@@ -69,6 +70,7 @@ public final class KingdomEvents {
         GateScenes.clear();
         Adventures.clear();
         Borders.clear();
+        Festival.clear();
         Residents.clear();
         CityPlan.clear();
     }
@@ -94,6 +96,7 @@ public final class KingdomEvents {
             return;
         }
         CityLife.tick(level);
+        Festival.tick(level);
         if (level.dimension() == Level.OVERWORLD) {
             QuestScenes.tick(level);
             QuestDungeons.tick(level);

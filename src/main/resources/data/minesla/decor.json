@@ -286,5 +286,11 @@
 {"id":"trophy_thunder_herald","kind":"plain","size":[1,1,1],"sound":"wood","strength":2.0,"tab":"decor","light":[0],"shapes":[[[1,0,4,15,16,16]]]},
 {"id":"trophy_crimson_count","kind":"plain","size":[1,1,1],"sound":"wood","strength":2.0,"tab":"decor","light":[0],"shapes":[[[1,0,4,15,16,16]]]},
 {"id":"trophy_eternal_clockmaker","kind":"plain","size":[1,1,1],"sound":"wood","strength":2.0,"tab":"decor","light":[0],"shapes":[[[1,0,4,15,16,16]]]},
-{"id":"trophy_eclipse_seraph","kind":"plain","size":[1,1,1],"sound":"wood","strength":2.0,"tab":"decor","light":[0],"shapes":[[[1,0,4,15,16,16]]]}
+{"id":"trophy_eclipse_seraph","kind":"plain","size":[1,1,1],"sound":"wood","strength":2.0,"tab":"decor","light":[0],"shapes":[[[1,0,4,15,16,16]]]},
+{"id":"nevaria_keepsake","kind":"plain","size":[1,1,1],"sound":"glass","strength":0.6,"tab":"decor","light":[0],"shapes":[[[3.5,0,3.5,12.5,11,12.5]]]},
+{"id":"trovalia_keepsake","kind":"plain","size":[1,1,1],"sound":"metal","strength":0.6,"tab":"decor","light":[0],"shapes":[[[3,0,3,13,15.6,13]]]},
+{"id":"solaria_keepsake","kind":"plain","size":[1,1,1],"sound":"stone","strength":0.6,"tab":"decor","light":[0],"shapes":[[[2.5,0,2.5,13.5,9,13.5]]]},
+{"id":"umbralia_keepsake","kind":"plain","size":[1,1,1],"sound":"glass","strength":0.6,"tab":"decor","light":[8],"shapes":[[[3.5,0,3.5,12.5,11.6,12.5]]]},
+{"id":"cindaria_keepsake","kind":"plain","size":[1,1,1],"sound":"stone","strength":0.6,"tab":"decor","light":[10],"shapes":[[[2.2,0,2.2,13.8,3.4,13.8],[4.6,3.4,4.6,11.4,10,11.4]]],"flames":[[[8,11,8]]]},
+{"id":"estelaria_keepsake","kind":"plain","size":[1,1,1],"sound":"metal","strength":0.6,"tab":"decor","light":[7],"shapes":[[[2,0,2,14,14.2,14]]]}
 ]

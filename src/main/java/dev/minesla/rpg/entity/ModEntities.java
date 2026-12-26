@@ -11,6 +11,7 @@ import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.kingdom.adventure.Villain;
 import dev.minesla.rpg.kingdom.border.Soldier;
 import dev.minesla.rpg.kingdom.border.Wagon;
+import dev.minesla.rpg.kingdom.festival.Token;
 import dev.minesla.rpg.kingdom.people.Bandit;
 import dev.minesla.rpg.kingdom.people.Carriage;
 import dev.minesla.rpg.kingdom.people.Citizen;
@@ -105,6 +106,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Wagon>> WAGON = TYPES.register("wagon",
             () -> EntityType.Builder.<Wagon>of(Wagon::new, MobCategory.MISC).sized(2.2F, 2.4F).passengerAttachments(new Vec3(0, 1.05, 1.15)).noSave().noSummon()
                     .fireImmune().clientTrackingRange(7).updateInterval(1).build("wagon"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Token>> TOKEN = TYPES.register("token",
+            () -> EntityType.Builder.<Token>of(Token::new, MobCategory.MISC).sized(1.3F, 1.3F).noSave().noSummon().fireImmune()
+                    .clientTrackingRange(6).updateInterval(1).build("token"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = TYPES.register("seat",
             () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.1F, 0.1F).passengerAttachments(0).noSave().noSummon().fireImmune()

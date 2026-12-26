@@ -5,6 +5,7 @@ Uso: python3 tools/gerar_itens.py. As armas ficam em pé no eixo y: x é a largu
 O jogo só aceita giros de 22,5 ou 45 graus em um eixo por caixa.
 """
 from modelagem import Material, Model, held_display, noise, object_display, paint, save_image, save_json, transform
+import festivais
 import itens_trovalia as trovalia
 import itens_realeza
 import itens_solaria
@@ -657,8 +658,8 @@ if __name__ == "__main__":
         shape = build()
         shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     # Cada país depois de Nevária fica em um arquivo próprio.
-    for country in (itens_solaria, itens_realeza, itens_cindaria):
-        for name, (build, hand) in country.WEAPONS.items():
+    for country in (itens_solaria, itens_realeza, itens_cindaria, festivais):
+        for name, (build, hand) in getattr(country, "WEAPONS", {}).items():
             model, size = build()
             model.write_item(name, held_display(model, size, size * 0.8, hand))
         for build in getattr(country, "FOODS", ()):

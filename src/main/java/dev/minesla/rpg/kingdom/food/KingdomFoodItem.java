@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.food;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -15,6 +16,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -123,6 +125,20 @@ public final class KingdomFoodItem extends Item {
 
     private static FoodProperties.Builder ashen(int nutrition, float saturation, int minutes, int amplifier) {
         return meal(ModEffects.ASHEN_SKIN, nutrition, saturation, minutes, amplifier);
+    }
+
+    /** Só nos festivais: o efeito mais forte da comida daquele reino, por dez minutos, e um pouco de regeneração. */
+    public static KingdomFoodItem festive(Country country, Properties properties) {
+        Holder<MobEffect> effect = switch (country) {
+            case NEVARIA -> ModEffects.WARMTH;
+            case TROVALIA -> ModEffects.SECOND_WIND;
+            case SOLARIA -> ModEffects.ZEST;
+            case UMBRALIA -> ModEffects.LUCIDITY;
+            case CINDARIA -> ModEffects.ASHEN_SKIN;
+            case ESTELARIA -> MobEffects.SLOW_FALLING;
+        };
+        return new KingdomFoodItem(false, properties.stacksTo(16).rarity(Rarity.UNCOMMON).food(meal(effect, 10, 0.9F, 10, country == Country.ESTELARIA ? 0 : 2)
+                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 200, 1), 1).alwaysEdible().build()));
     }
 
     private static FoodProperties.Builder meal(Holder<MobEffect> effect, int nutrition, float saturation, int minutes, int amplifier) {

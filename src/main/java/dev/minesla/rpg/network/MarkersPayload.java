@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 /** Gente que o jogador pode acompanhar no Atlas: procurados dos contratos, rivais, aventureiros conhecidos e a casa dele. */
 public record MarkersPayload(List<Mark> marks) implements CustomPacketPayload {
-    public enum Icon { TARGET, ADVENTURER, HOME, CARAVAN, POST, WAR }
+    public enum Icon { TARGET, ADVENTURER, HOME, CARAVAN, POST, WAR, FESTIVAL }
 
     /** @param color em RGB */
     public record Mark(Icon icon, Component name, int x, int z, int color, ResourceKey<Level> dimension) {

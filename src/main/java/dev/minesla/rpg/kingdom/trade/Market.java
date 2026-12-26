@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.world.Country;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,8 +36,10 @@ public final class Market extends SavedData {
     private static final Factory<Market> FACTORY = new Factory<>(Market::new, Market::load);
 
     private final Map<String, Float> pressure = new HashMap<>();
-    /** O humor de um país depois de uma guerra ou durante uma festa, somado a todos os preços dele. */
+    /** O humor de um país depois de uma guerra, somado a todos os preços dele. */
     private final Map<Country, Mood> moods = new HashMap<>();
+    /** Quem está em festa hoje. */
+    private @Nullable Country feast;
     private long day;
 
     private record Mood(float change, long until) {}
@@ -44,6 +48,7 @@ public final class Market extends SavedData {
         ServerLevel overworld = level.getServer().overworld();
         Market market = overworld.getDataStorage().computeIfAbsent(FACTORY, "minesla_market");
         market.settle(overworld.getDayTime() / 24000);
+        market.feast = Festival.today(level.getServer());
         return market;
     }
 
@@ -106,6 +111,7 @@ public final class Market extends SavedData {
         }
         float local = rules.local.getOrDefault(country, Map.of()).getOrDefault(item, 0) / 100F;
         float mood = moods.containsKey(country) ? moods.get(country).change : 0;
+        mood += country == feast ? Festival.DISCOUNT : 0;
         return 1 + Mth.clamp(local + mood + pressure.getOrDefault(key(country, item), 0F), -SWING, SWING);
     }
 

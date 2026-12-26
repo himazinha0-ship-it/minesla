@@ -29,10 +29,12 @@ import org.jetbrains.annotations.Nullable;
 /** Gente a serviço de um país fora das cidades: guardas, comandantes, mercadores, mensageiros e soldados em batalha. Nunca é salva. */
 public final class Soldier extends Fighter {
     public enum Duty {
-        ESCORT, GARRISON, COMMANDER, MERCHANT, VENDOR, MESSENGER, WARRIOR;
+        ESCORT, GARRISON, COMMANDER, MERCHANT, VENDOR, MESSENGER, WARRIOR,
+        /** Gente dos festivais. */
+        HOST, CHEF, MUSICIAN, REVELER;
 
         boolean fights() {
-            return this != MERCHANT && this != VENDOR && this != MESSENGER;
+            return this == ESCORT || this == GARRISON || this == COMMANDER || this == WARRIOR;
         }
     }
 
@@ -69,10 +71,15 @@ public final class Soldier extends Fighter {
         Style style = duty == Duty.COMMANDER ? Style.GUARDIAN : STYLES[number % (duty == Duty.WARRIOR ? 4 : 3)];
         ItemStack weapon = !duty.fights() ? ItemStack.EMPTY : style == Style.ARCHER ? new ItemStack(Items.BOW) : new ItemStack(Arms.weapon(country, number));
         train(level, style, weapon, null);
+        if (!duty.fights()) {
+            setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }
         String look = switch (duty) {
-            case MERCHANT, VENDOR -> "shopkeeper";
+            case MERCHANT, VENDOR, CHEF -> "shopkeeper";
             case MESSENGER -> "emissary";
-            case COMMANDER -> "noble";
+            case COMMANDER, HOST -> "noble";
+            case MUSICIAN -> "mage";
+            case REVELER -> number % 2 == 0 ? "farmer" : "miner";
             default -> "guard";
         };
         setSkin(country.id() + "_" + look + "_" + number % 4);
@@ -98,7 +105,7 @@ public final class Soldier extends Fighter {
     }
 
     /** Onde ele deve ficar quando não está lutando. */
-    void stationAt(Vec3 place) {
+    public void stationAt(Vec3 place) {
         spot = place;
     }
 
@@ -166,6 +173,10 @@ public final class Soldier extends Fighter {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (duty != null && duty.ordinal() >= Duty.HOST.ordinal()) {
+            // Em festa, ninguém leva a mal um esbarrão.
+            return false;
+        }
         if (source.getEntity() instanceof Soldier other && other.duty == Duty.WARRIOR && duty == Duty.WARRIOR) {
             if (other.country == country) {
                 return false;

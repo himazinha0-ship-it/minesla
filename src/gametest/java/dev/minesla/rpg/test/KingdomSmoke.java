@@ -128,6 +128,13 @@ final class KingdomSmoke {
             case "caravanas" -> BorderSmoke.caravans();
             case "guerra" -> BorderSmoke.war();
             case "mensageiro" -> BorderSmoke.message();
+            case "festival" -> {
+                if (name.endsWith(":jogos")) {
+                    FestivalSmoke.games();
+                } else {
+                    FestivalSmoke.script(parts.length < 3, country);
+                }
+            }
             case "postos" -> {
                 command(1, "time set 4000");
                 for (int i = 0; i < 4; i++) {

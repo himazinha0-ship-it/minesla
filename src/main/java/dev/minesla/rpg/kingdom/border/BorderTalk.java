@@ -3,6 +3,7 @@ package dev.minesla.rpg.kingdom.border;
 import dev.minesla.rpg.kingdom.border.Caravan.Goods;
 import dev.minesla.rpg.kingdom.border.Soldier.Duty;
 import dev.minesla.rpg.kingdom.fame.Reputation;
+import dev.minesla.rpg.kingdom.festival.FestivalTalk;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.people.Dialogue;
 import dev.minesla.rpg.kingdom.world.Country;
@@ -23,7 +24,7 @@ public final class BorderTalk {
 
     private BorderTalk() {}
 
-    private static Component role(Soldier soldier) {
+    public static Component role(Soldier soldier) {
         return Component.translatable("border.minesla.role." + soldier.duty().name().toLowerCase(java.util.Locale.ROOT), soldier.country().displayName());
     }
 
@@ -46,12 +47,17 @@ public final class BorderTalk {
             case VENDOR -> goods(player, soldier, Stalls.of(soldier, Journey.today(player)), line(player, "vendor"));
             case MESSENGER -> war(player, soldier, role(soldier), "war", "");
             case COMMANDER -> commander(player, soldier);
+            case HOST, CHEF, MUSICIAN, REVELER -> FestivalTalk.open(player, soldier);
             default -> SpeechPayload.say(soldier, line(player, soldier.duty() == Duty.WARRIOR ? "warrior" : "guard"));
         }
     }
 
     public static void act(ServerPlayer player, Soldier soldier, String action, String detail) {
         if (!soldier.isAlive() || Reputation.isWanted(player, soldier.country()) && !action.equals("loot")) {
+            return;
+        }
+        if (soldier.duty() == Duty.HOST || soldier.duty() == Duty.CHEF) {
+            FestivalTalk.act(player, soldier, action, detail);
             return;
         }
         if (action.startsWith("war")) {
@@ -127,7 +133,8 @@ public final class BorderTalk {
         PacketDistributor.sendToPlayer(player, DialoguePayload.CLOSE);
     }
 
-    private static void goods(ServerPlayer player, Soldier seller, List<Goods> goods, Component text) {
+    /** Uma banca: cada mercadoria é uma resposta. */
+    public static void goods(ServerPlayer player, Soldier seller, List<Goods> goods, Component text) {
         Dialogue dialogue = new Dialogue(seller, role(seller), text);
         for (int i = 0; i < goods.size(); i++) {
             Goods each = goods.get(i);
@@ -140,7 +147,7 @@ public final class BorderTalk {
         dialogue.open(player);
     }
 
-    private static void buy(ServerPlayer player, Soldier seller, List<Goods> goods, String detail) {
+    public static void buy(ServerPlayer player, Soldier seller, List<Goods> goods, String detail) {
         if (detail.matches("\\d") && Integer.parseInt(detail) < goods.size()) {
             Stalls.buy(player, seller, goods.get(Integer.parseInt(detail)));
         }

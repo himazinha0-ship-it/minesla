@@ -26,8 +26,10 @@ import dev.minesla.rpg.gear.UmbraliaWeaponItem;
 import dev.minesla.rpg.gear.WeaponItem;
 import dev.minesla.rpg.gear.WeaponType;
 import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
+import dev.minesla.rpg.kingdom.festival.Fair;
 import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
 import dev.minesla.rpg.kingdom.wild.WildKind;
+import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.magic.School;
@@ -233,6 +235,9 @@ public final class ModItems {
         ITEMS.registerItem("ember_steak", KingdomFoodItem::emberSteak);
         ITEMS.registerItem("stuffed_pepper", KingdomFoodItem::stuffedPepper);
         ITEMS.registerItem("charcoal_bread", KingdomFoodItem::charcoalBread);
+        for (Country country : Country.values()) {
+            ITEMS.registerItem(Fair.food(country), properties -> KingdomFoodItem.festive(country, properties));
+        }
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
