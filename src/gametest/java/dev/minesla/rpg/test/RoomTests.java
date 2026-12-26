@@ -5,6 +5,7 @@ import static dev.minesla.rpg.test.BossTests.whenTicking;
 import static dev.minesla.rpg.test.CombatTests.withFighter;
 import static dev.minesla.rpg.test.StatTests.finish;
 
+import dev.minesla.rpg.dungeon.AltarBlockEntity;
 import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.dungeon.DungeonStructure;
 import dev.minesla.rpg.dungeon.DungeonTheme;
@@ -152,7 +153,7 @@ public final class RoomTests {
     }
 
     private static List<DungeonMob> mobs(ServerLevel level, SealBlockEntity seal) {
-        return level.getEntitiesOfClass(DungeonMob.class, new AABB(seal.getBlockPos()).inflate(14), mob -> mob.isAlive() && seal.contains(mob.position()));
+        return level.getEntitiesOfClass(DungeonMob.class, new AABB(seal.getBlockPos()).inflate(19), mob -> mob.isAlive() && seal.contains(mob.position()));
     }
 
     private static void nextRoom(GameTestHelper helper, ServerPlayer player, List<SealBlockEntity> seals, int index) {
@@ -195,7 +196,7 @@ public final class RoomTests {
 
     private static int gates(ServerLevel level, SealBlockEntity seal) {
         int count = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(seal.getBlockPos().offset(-11, 0, -11), seal.getBlockPos().offset(11, 10, 11))) {
+        for (BlockPos pos : BlockPos.betweenClosed(seal.getBlockPos().offset(-17, 0, -17), seal.getBlockPos().offset(17, 10, 17))) {
             if (level.getBlockState(pos).is(ModBlocks.DUNGEON_GATE)) {
                 count++;
             }
@@ -215,7 +216,7 @@ public final class RoomTests {
                 continue;
             }
             BlockPos way = pos.subtract(seal.getBlockPos());
-            helper.assertTrue(Math.max(Math.abs(way.getX()), Math.abs(way.getZ())) <= 11 && way.getY() >= -4 && way.getY() <= 10,
+            helper.assertTrue(Math.max(Math.abs(way.getX()), Math.abs(way.getZ())) <= 17 && way.getY() >= -4 && way.getY() <= 10,
                     name + " tem uma saida em " + way.toShortString());
             for (Direction side : Direction.values()) {
                 BlockPos to = pos.relative(side);
@@ -228,6 +229,85 @@ public final class RoomTests {
             }
         }
         helper.assertTrue(seen.size() > 60, name + ": espaco livre pequeno demais, " + seen.size());
+    }
+
+    // Dá para chegar ao boss a pé
+
+    @GameTest(template = PLATFORM, batch = "salas8", timeoutTicks = 3000)
+    public static void everyBossCanBeReached(GameTestHelper helper) {
+        whenTicking(helper, () -> walk(helper, DungeonTheme.values(), 0));
+    }
+
+    private static void walk(GameTestHelper helper, DungeonTheme[] themes, int index) {
+        if (index == themes.length) {
+            helper.succeed();
+            return;
+        }
+        DungeonTheme theme = themes[index];
+        if (theme.boss() == null || theme.isQuest()) {
+            walk(helper, themes, index + 1);
+            return;
+        }
+        build(helper, theme, 3000, seals -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos start = helper.absolutePos(BlockPos.ZERO).offset(1000 + theme.ordinal() * 400, 90, 3000);
+            Set<BlockPos> seen = reachable(level, start.offset(2, 0, 1));
+            for (SealBlockEntity seal : seals) {
+                helper.assertTrue(near(seen, seal.getBlockPos()), theme + ": nao da para chegar a sala em " + seal.getBlockPos().subtract(start));
+            }
+            helper.assertTrue(seen.stream().anyMatch(pos -> level.getBlockEntity(pos.below()) instanceof AltarBlockEntity),
+                    theme + ": nao da para chegar ao boss a pe, " + seen.size() + " lugares");
+            walk(helper, themes, index + 1);
+        });
+    }
+
+    private static boolean near(Set<BlockPos> seen, BlockPos seal) {
+        return BlockPos.betweenClosedStream(seal.offset(-4, 1, -4), seal.offset(4, 2, 4)).anyMatch(seen::contains);
+    }
+
+    /** Tudo o que se alcança andando, com pulos de um bloco e quedas de até três. */
+    private static Set<BlockPos> reachable(ServerLevel level, BlockPos from) {
+        Set<BlockPos> seen = new HashSet<>();
+        Deque<BlockPos> next = new ArrayDeque<>();
+        next.add(from);
+        while (!next.isEmpty() && seen.size() < 200_000) {
+            BlockPos pos = next.poll();
+            if (!seen.add(pos)) {
+                continue;
+            }
+            double here = footing(level, pos);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int up = 1; up >= -3; up--) {
+                    BlockPos to = pos.relative(side).above(up);
+                    double there = footing(level, to);
+                    if (!Double.isNaN(there)) {
+                        if (there - here <= 1.01) {
+                            next.add(to);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return seen;
+    }
+
+    /** A altura dos pés de quem está em pé neste bloco, ou NaN se não cabe ou não há chão. */
+    private static double footing(ServerLevel level, BlockPos pos) {
+        double inside = top(level, pos);
+        double head = top(level, pos.above());
+        if (inside > 0.5 || head > 0 || inside > 0 && top(level, pos.above(2)) > 0) {
+            return Double.NaN;
+        }
+        if (inside > 0) {
+            return pos.getY() + inside;
+        }
+        double floor = top(level, pos.below());
+        return floor > 0 ? pos.getY() - 1 + floor : Double.NaN;
+    }
+
+    private static double top(ServerLevel level, BlockPos pos) {
+        return Math.max(0, level.getBlockState(pos).getCollisionShape(level, pos).max(Direction.Axis.Y));
     }
 
     // Ninguém fica preso

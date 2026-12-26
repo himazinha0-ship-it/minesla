@@ -94,7 +94,7 @@ final class SmokeClient {
             bossScript();
         } else if (script.equals("parry")) {
             parryScript();
-        } else if (script.equals("dungeons")) {
+        } else if (script.startsWith("dungeons")) {
             dungeonScript();
         } else if (script.startsWith("mobs")) {
             mobScript();
@@ -984,6 +984,7 @@ final class SmokeClient {
 
     /** Constrói cada estrutura no mundo normal, no Nether e no End e fotografa por fora e por dentro. */
     private static void dungeonScript() {
+        String only = System.getProperty("minesla.smoke").replaceFirst("dungeons:?", "");
         prepareStudio();
         command(1, "gamemode spectator");
         command(1, "difficulty peaceful");
@@ -993,6 +994,9 @@ final class SmokeClient {
         for (String[] place : places) {
             for (int i = 1; i < place.length; i++) {
                 String name = place[i];
+                if (!only.isEmpty() && !only.equals(name)) {
+                    continue;
+                }
                 int x = 3000 * i;
                 command(5, "execute in " + place[0] + " run tp @s " + x + " 100 1200");
                 step(5, () -> locate(name));
@@ -1051,7 +1055,7 @@ final class SmokeClient {
         var pieces = built.getPieces();
         BoundingBox box = pieces.get(index == 7 ? pieces.size() - 1 : index == 6 ? Math.max(0, pieces.size() - 2) : Math.min(index, pieces.size() - 1)).getBoundingBox();
         BlockPos center = box.getCenter();
-        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 20 ? 6 : 2.5);
+        double reach = box.getXSpan() / 2.0 - (box.getXSpan() > 36 ? 10 : box.getXSpan() > 20 ? 6 : 2.5);
         view(new Vec3(center.getX() - reach, box.minY() + 8, center.getZ() - reach * 0.8), new BlockPos(center.getX(), box.minY() + 5, center.getZ()));
     }
 
@@ -1136,7 +1140,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons|salas|velocidade:mundo|reino.*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|atlas|missao.*");
     }
 
     private static void tick() {
