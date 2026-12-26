@@ -602,7 +602,7 @@ if __name__ == "__main__":
         model.write_item(build.__name__, held_display(model, size, size * 0.8, 2 if build is frostfang else 0))
     for build in (northern_stew, honey_bread, hot_tea):
         shape = build()
-        shape.write_item(build.__name__, object_display(shape, 14, 0.5))
+        shape.write_item(build.__name__, object_display(shape, 14, 0.34))
     for name, war in (("war_core", True), ("arcane_core", False)):
         shape = core(war)
         shape.write_item(name, object_display(shape))

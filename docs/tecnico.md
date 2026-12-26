@@ -26,7 +26,7 @@ Esta parte é para quem vai mexer no código. O funcionamento do jogo está no [
 
 No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas` e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
+Os roteiros são `status`, `combate`, `itens`, `magias`, `bosses` (ou um só, como `bosses:tomb_king`) `dungeons`, `mobs` (ou um tema, como `mobs:arcane_tower`), `salas`, `mochilas`, `nevaria` (ou `nevaria:mobs` e `nevaria:itens`) e `velocidade` (blocos por segundo, nas linhas `[velocidade]`; `velocidade:mundo` corre em terreno novo). O roteiro `parry` mede a duração de quadros e ticks, nas linhas `[tempo]` e `[lento]` da saída. As imagens ficam em `runs/smoke/screenshots`. `-Ppasta=runs/outra` troca a pasta. Para textos em português, crie `options.txt` nela com a linha `lang:pt_br`. Sem monitor, coloque `xvfb-run -a -s '-screen 0 1280x720x24'` na frente.
 
 ## Onde fica cada coisa
 
@@ -43,6 +43,8 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `boss` | Os seis bosses e os golpes deles | `BossKind`, `BossMoves`, `BossEntity` |
 | `dungeon` | Geração das estruturas, salas trancadas, altar e proteção da sala | `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
+| `kingdom.wild` | Animais e monstros dos biomas dos reinos | `WildKind`, `WildAttacks`, `WildSpawns` |
+| `kingdom.food` | Comidas dos reinos e o efeito Aconchego | `KingdomFoodItem` |
 | `backpack` | Mochilas | `BackpackItem`, `BackpackMenu` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
@@ -75,6 +77,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_texturas.py` | Outras texturas |
 | `gerar_animacoes.py` | Animações do jogador |
 | `gerar_mobs.py` | Modelos, animações e ovos dos mobs das dungeons |
+| `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |
 | `gerar_chefes.py` | Modelos e animações dos bosses e modelos das armas deles |
 
 ## Mudanças comuns
