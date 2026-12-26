@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.world;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -82,8 +84,12 @@ public final class KingdomMap {
         vanilla = new Holder[Country.values().length][];
         for (Country country : Country.values()) {
             vanilla[country.ordinal()] = vanilla(country).stream().map(lookup::getOrThrow).toArray(Holder[]::new);
-            byCountry.put(country, findSites(sampler, country));
-            sites.addAll(byCountry.get(country));
+        }
+        // Um país não depende do outro, então as quatro contas rodam juntas enquanto o mundo abre.
+        List<List<Site>> found = Arrays.stream(Country.values()).parallel().map(country -> findSites(sampler, country)).toList();
+        for (Country country : Country.values()) {
+            byCountry.put(country, found.get(country.ordinal()));
+            sites.addAll(found.get(country.ordinal()));
         }
     }
 
@@ -225,11 +231,16 @@ public final class KingdomMap {
                     double gap = Math.hypot(x - other.x(), z - other.z());
                     score += Math.max(0, 1500 - gap) * 4;
                 }
+                score += Math.hypot(dx, dz) * 0.02;
+                if (score >= bestScore) {
+                    continue;
+                }
                 double sum = 0;
                 double squares = 0;
                 int count = 0;
                 int wet = 0;
-                for (int i = -4; i <= 4; i++) {
+                // O que já foi medido só pode piorar a nota, então um lugar ruim é largado no meio da conta.
+                for (int i = -4; i <= 4 && score + (squares - sum * sum / Math.max(count, 1)) / 81 + wet * 12 < bestScore + 0.01; i++) {
                     for (int j = -4; j <= 4; j++) {
                         double height = height(sampler, x + i * size / 8, z + j * size / 8);
                         if (height < 63) {
@@ -241,8 +252,11 @@ public final class KingdomMap {
                         count++;
                     }
                 }
+                if (count < 81) {
+                    continue;
+                }
                 double mean = sum / count;
-                score += (squares / count - mean * mean) + wet * 12 + Math.max(0, mean - 95) * 6 + Math.hypot(dx, dz) * 0.02;
+                score += (squares / count - mean * mean) + wet * 12 + Math.max(0, mean - 95) * 6;
                 if (score < bestScore) {
                     bestScore = score;
                     best = new Site(country, index, x, Mth.clamp((int) Math.round(mean) + 1, 67, 120), z,
@@ -320,7 +334,8 @@ public final class KingdomMap {
 
     /** Altura aproximada do chão, tirada do clima e sem gerar terreno: a profundidade cai 1 a cada 128 blocos. */
     static double height(Climate.Sampler sampler, int x, int z) {
-        Climate.TargetPoint point = sampler.sample(QuartPos.fromBlock(x), QuartPos.fromBlock(64), QuartPos.fromBlock(z));
-        return 64 + 128 * Climate.unquantizeCoord(point.depth());
+        // Só a profundidade: medir o clima inteiro custaria várias vezes mais. O arredondamento é o mesmo que o jogo faz.
+        double depth = sampler.depth().compute(new DensityFunction.SinglePointContext(x >> 2 << 2, 64, z >> 2 << 2));
+        return 64 + 128 * Climate.unquantizeCoord(Climate.quantizeCoord((float) depth));
     }
 }

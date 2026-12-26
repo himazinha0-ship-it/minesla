@@ -43,8 +43,11 @@ public final class LordHouses {
     /** Em frente à casa daquele jogador na capital, ou {@code null}. */
     public static BlockPos of(ServerPlayer player, Site capital) {
         Integer owned = KingdomData.of(player.serverLevel()).house(player.getUUID(), capital.country());
+        if (owned == null) {
+            return null;
+        }
         CityPlan plan = CityPlan.of(capital);
-        return owned == null ? null : plan.lots().stream().filter(lot -> lot.id() == owned).findFirst().map(lot -> door(plan, lot)).orElse(null);
+        return plan.lots().stream().filter(lot -> lot.id() == owned).findFirst().map(lot -> door(plan, lot)).orElse(null);
     }
 
     /** Se aquele bloco fica na casa do jogador. */

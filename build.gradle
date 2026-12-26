@@ -55,6 +55,10 @@ neoForge {
             // -Proteiro=status (padrao), combate, itens, magias, bosses, dungeons, nevaria ou trovalia. -Ppasta=runs/outra roda dois ao mesmo tempo.
             systemProperty 'minesla.smoke', project.findProperty('roteiro') ?: 'status'
             loadedMods = [mods.minesla, mods.minesla_tests]
+            // -Pjfr=arquivo.jfr grava onde o tempo é gasto.
+            if (project.hasProperty('jfr')) {
+                jvmArgument "-XX:StartFlightRecording=filename=${project.jfr},settings=profile,dumponexit=true"
+            }
         }
     }
 }
