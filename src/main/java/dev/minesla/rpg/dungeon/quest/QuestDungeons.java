@@ -316,7 +316,7 @@ public final class QuestDungeons extends SavedData {
     /** Se o selo deste ponto não tranca mais: alguém usou um quebra-selos, ou a dungeon já está caindo. */
     public static boolean isUnsealed(ServerLevel level, BlockPos seal) {
         return level.dimension() == Level.OVERWORLD
-                && of(level).all.stream().anyMatch(each -> (each.unsealed || each.state != State.OPEN) && each.contains(seal));
+                && of(level).all.stream().anyMatch(each -> (each.unsealed || each.state.ordinal() > State.OPEN.ordinal()) && each.contains(seal));
     }
 
     // Vitória
