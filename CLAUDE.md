@@ -13,7 +13,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   Com `-Proteiro=combate`, passa por todos os golpes e habilidades, com uma câmera de lado.
   `-Proteiro=mobs` (ou `mobs:arcane_tower`) mostra os golpes dos mobs; `-Proteiro=salas`, uma sala trancada de cada dungeon em um mundo
   normal; `-Proteiro=velocidade` mede blocos por segundo (`velocidade:mundo`, em terreno novo); `-Proteiro=mochilas`, as mochilas e as abas do criativo;
-  `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária.
+  `-Proteiro=nevaria` (ou `nevaria:mobs`, `nevaria:itens`), os bichos e itens de Nevária; `trovalia` (e `:mobs`, `:itens`), os de Trovália.
   `-Proteiro=itens` mostra conjuntos e armas; `-Proteiro=magias`, as 24 magias; `-Proteiro=bosses` (ou `bosses:tomb_king`), os
   golpes dos bosses; `-Proteiro=dungeons`, as 12 estruturas em um mundo normal; `-Proteiro=parry` mede quadros e ticks
   (linhas `[tempo]` e `[lento]` na saída; para medir sem limite, `maxFps:260` e `enableVsync:false` no `options.txt`). `-Ppasta=runs/outra` permite rodar dois ao mesmo tempo.
@@ -118,6 +118,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `gerar_dados.py` e biomas em `gerar_reinos.py`. `WildAnimal` se reproduz; `WildMonster` é hostil e escala com o nível. Os alvos são só quem ele
   persegue e jogadores. Os objetivos da IA são criados no construtor, porque `registerGoals` roda antes de `kind` existir.
 - **Itens dos reinos:** `KingdomWeaponItem` e `KingdomSet` não têm receita, porque são vendidos. O Aconchego das comidas nunca passa de +15% de resistência.
+- **Trovália:** modelos em `bichos_trovalia.py`, itens em `itens_trovalia.py`, lidos pelos geradores de sempre. `nascimentos_trovalia.py` diz o que
+  nasce em cada bioma e entra em `gerar_reinos.py` quando os biomas existirem. O Cavalo dos Ventos (`WindHorse`) herda do cavalo do jogo, por isso não é um `WildAnimal`. O Fôlego para em +15% de energia.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
   travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
 - **Abas do criativo:** seis, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).

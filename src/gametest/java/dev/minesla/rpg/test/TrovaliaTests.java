@@ -234,7 +234,7 @@ public final class TrovaliaTests {
                 CombatTests.equip(player, InteractionHand.MAIN_HAND, item(weapon));
                 var first = CombatTests.zombie(helper, 3.5);
                 helper.assertFalse(StormWeaponItem.spark(player, first), "faisca sem outro inimigo");
-                var second = CombatTests.zombie(helper, 5.5);
+                var second = CombatTests.zombie(helper, 4.4);
                 player.attack(first);
                 helper.assertTrue(first.getHealth() < 200, weapon + " nao feriu");
                 helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, weapon + " nao gastou");
