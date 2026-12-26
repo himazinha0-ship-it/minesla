@@ -130,6 +130,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Aventureiros e procurados são números (pedido do Ever em 25/12/2026):** `Life` é uma conta pura sobre `Realm`, feita a cada 200 ticks sem carregar chunks:
   onde está, em chão seco, e a tarefa (objetivo, obstáculo, fazendo, concluído, volta à guilda, passeio). `Adventures` cria a criatura a 60 blocos de alguém, no mesmo
   ponto e tarefa, e a desfaz a 96. Ela nunca é salva; só `AdventureData` é. Uma noite dormida conta. Caravanas (fase 11) devem usar o mesmo `Realm`.
+- **Acessórios (pedido do Ever em 26/12/2026):** aventureiros têm sempre o modelo e o tamanho do jogador; capas, capuzes e afins são caixas por cima, em
+  `Attire` (forma em `Piece`, quem veste em `WARDROBE`, pelo nome da skin), desenhadas por `AttireLayer`. `-Proteiro=reino:roupas:solaria` mostra todos.
 - **Duelos** cancelam a morte dos dois lados em `Adventures.onDeath`. Quem sobrescreve `die` precisa conferir `dead`, porque o evento pode ter sido cancelado.
 - **Contratos** são missões com `contract: true` e id `contract_<alvo>`. `Contracts.where` diz ao rival onde está o alvo; quem vence primeiro tira a missão do outro.
 - **Textos e missões** dos reis ficam em `tools/corte.py`; dos aventureiros e contratos, em `tools/aventureiros.py`.

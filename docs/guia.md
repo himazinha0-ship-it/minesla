@@ -750,6 +750,8 @@ Vinte aventureiros vivem no mundo, do nível 12 ao 300. Eles pegam trabalhos, en
 | Veteranos | Magnus (115), Sibila (135), Rufo (155), Safira (178), Edgar (205) |
 | Lendários | Freya (230), Otto (255), Zaira (278), Vesper (300) |
 
+Cada um tem o corpo do tamanho do seu e acessórios próprios em 3D, como capa, capuz, chapéu, ombreiras ou aljava. Dá para reconhecer de longe: Zaira tem um halo dourado e Yrsa, orelhas de lobo no capuz. Os procurados também têm os deles.
+
 Converse para:
 
 - **Comprar achados.** Três por dia. Quanto mais forte o aventureiro, melhor a bolsa.

@@ -82,8 +82,6 @@ def face(skin, tone, hair, style, eyes, beard):
     length = (3, 5, 8, 8)[style]
     skin.fill("head", hair, (0, length), sides=("right", "left"))
     skin.fill("head", hair, (0, 8 if style else 6), sides=("back",))
-    if style < 3:
-        skin.fill("head", tone, (2, 8), sides=(), rough=4)
     for x in range(8):
         if skin.random.random() < 0.45:
             skin.dot("head", "front", x, 2, tint(rgb(hair), skin.random.randint(-8, 8)))
@@ -371,6 +369,22 @@ def hunter(number):
     return named(f"hunter_{number}", row)
 
 
+def accessories():
+    """Tecido, metal, couro e pelo em tons claros de cinza. O jogo pinta cada acessório com a cor de quem o usa."""
+    image = Image.new("RGBA", (128, 128))
+    noise = random.Random("accessories")
+    for x in range(64):
+        fold = noise.randint(-7, 7)
+        for y in range(64):
+            for (u, v), light in (((0, 0), 226 + fold + (5 if (x + y) % 2 else -5) + noise.randint(-5, 5)),
+                                  ((64, 0), 232 + (18 if (x + y) % 11 == 0 else 0) - (14 if y % 8 == 7 else 0) + noise.randint(-5, 5)),
+                                  ((0, 64), 218 + noise.randint(-18, 12)),
+                                  ((64, 64), 214 + (26 if (x + y // 3) % 3 == 0 else -14) + noise.randint(-14, 14))):
+                light = max(0, min(255, light))
+                image.putpixel((u + x, v + y), (light, light, light, 255))
+    save_image(image, "textures/entity/people/accessories.png")
+
+
 def carriage():
     wood = Material("carriage_wood", ramp("#3A1E16", "#4E281C", "#6A3624", "#82462E", "#9A5838"), "wood")
     dark = Material("carriage_dark", ramp("#1E1612", "#2A1E18", "#382A20", "#483628", "#5A4634"), "wood")
@@ -463,5 +477,6 @@ if __name__ == "__main__":
         named(name, row).save("outlaw_" + name)
     for number in range(3):
         hunter(number).save(f"hunter_{number}")
+    accessories()
     carriage()
     print("Aparências:", len(COUNTRIES) * len(JOBS) * 4 + 4 + len(HEROES) + len(OUTLAWS) + 3)

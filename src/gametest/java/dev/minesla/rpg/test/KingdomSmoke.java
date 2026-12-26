@@ -84,6 +84,7 @@ final class KingdomSmoke {
             case "vida" -> life();
             case "corte" -> court();
             case "gente" -> people();
+            case "roupas" -> wardrobe();
             case "estrada" -> road(false);
             case "cacadores" -> road(true);
             case "missoes" -> {
@@ -397,6 +398,59 @@ final class KingdomSmoke {
     }
 
     /** Oito pessoas em fila, paradas. */
+    /** Os aventureiros e procurados de perto, de frente e de costas. */
+    private static void wardrobe() {
+        command(1, "gamemode creative");
+        command(1, "time set 4000");
+        command(1, "difficulty normal");
+        look(1, () -> SmokeClient.view(Vec3.atBottomCenterOf(board().offset(0, 2, 16)), board().offset(0, 1, 22)));
+        settle();
+        String[] ids = java.util.stream.Stream.concat(java.util.Arrays.stream(dev.minesla.rpg.kingdom.adventure.Hero.values()).map(each -> "aventureiro " + each.id()),
+                java.util.Arrays.stream(dev.minesla.rpg.kingdom.adventure.Outlaw.values()).map(each -> "procurado " + each.id())).toArray(String[]::new);
+        for (int from = 0; from < ids.length; from += 5) {
+            int first = from;
+            for (float yaw : new float[] {180, 145, 20}) {
+                step(4, () -> lineup(ids, first, 5, board().offset(0, 1, 22), yaw));
+                shot(12, "roupa-" + (char) ('a' + from / 5) + "-" + (int) yaw);
+            }
+        }
+        step(4, () -> lineup(ids, 0, 20, board().offset(0, 1, 22), 180));
+        shot(15, "roupa-todos");
+        // As capas em movimento: o passo é posto à mão no cliente, para a câmera não precisar seguir ninguém.
+        step(4, () -> lineup(ids, 15, 5, board().offset(0, 1, 22), 60));
+        for (int frame = 0; frame < 40; frame++) {
+            step(1, () -> Minecraft.getInstance().level.getEntitiesOfClass(dev.minesla.rpg.kingdom.adventure.Fighter.class,
+                    Minecraft.getInstance().player.getBoundingBox().inflate(12)).forEach(person -> person.walkAnimation.update(0.9F, 0.6F)));
+            if (frame > 30 && frame % 2 == 0) {
+                shot(0, "roupa-andando-" + frame);
+            }
+        }
+    }
+
+    private static void lineup(String[] ids, int from, int count, BlockPos stage, float yaw) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.submit(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            for (var old : player.serverLevel().getEntitiesOfClass(dev.minesla.rpg.kingdom.adventure.Fighter.class, player.getBoundingBox().inflate(60))) {
+                old.discard();
+            }
+            for (int i = from; i < Math.min(ids.length, from + count); i++) {
+                String id = ids[i].split(" ")[1];
+                var person = ids[i].startsWith("a") ? dev.minesla.rpg.kingdom.adventure.Adventures.call(player, dev.minesla.rpg.kingdom.adventure.Hero.byId(id))
+                        : dev.minesla.rpg.kingdom.adventure.Adventures.call(player, dev.minesla.rpg.kingdom.adventure.Outlaw.byId(id));
+                int place = i - from;
+                person.setNoAi(true);
+                person.moveTo(stage.getX() + 0.5 + (Math.min(count, 10) / 2.0 - 0.5 - place % 10) * 1.4, stage.getY() + place / 10 * 1.1, stage.getZ() + place / 10 * 2, yaw, 0);
+                person.setNoGravity(true);
+                person.setCustomName(null);
+                person.setYHeadRot(yaw);
+                person.setYBodyRot(yaw);
+            }
+        }).join();
+        double back = count > 5 ? 8.5 : 4.2;
+        SmokeClient.view(new Vec3(stage.getX() + 0.5, stage.getY() + (count > 5 ? 2.4 : 1.7), stage.getZ() + 0.5 - back), stage.above(1));
+    }
+
     private static void parade(String[] ids, int from, BlockPos stage) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.submit(() -> {

@@ -85,6 +85,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_armaduras.py` | Modelos e texturas das armaduras |
 | `gerar_icones.py` | Ícones de habilidades e magias |
 | `gerar_texturas.py` | Outras texturas |
+| `gerar_moradores.py` (`accessories`) | O tecido, metal, couro e pelo dos acessórios 3D; as peças e quem as usa estão em `Attire.java` |
 | `gerar_animacoes.py` | Animações do jogador |
 | `gerar_mobs.py` | Modelos, animações e ovos dos mobs das dungeons |
 | `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |

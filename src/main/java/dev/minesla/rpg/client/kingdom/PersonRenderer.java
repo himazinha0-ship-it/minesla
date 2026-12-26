@@ -32,6 +32,7 @@ public final class PersonRenderer extends HumanoidMobRenderer<Person, PersonMode
 
     public PersonRenderer(EntityRendererProvider.Context context) {
         super(context, new PersonModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        addLayer(new AttireLayer(this));
     }
 
     static void say(int entity, Component text) {

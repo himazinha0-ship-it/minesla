@@ -10,4 +10,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Limpeza e animações (0.9.1):** prontas para testar. Achar as cidades ao abrir o mundo caiu de cerca de 3 s para 0,3 s na nuvem, com o mesmo resultado
   em 6 sementes. Quase não havia código morto, e o jar já estava perto do mínimo. As animações de combate têm sequência por arma, seguem a mira e deixam as
   pernas andando. Não conferido: como elas parecem em movimento a 60 quadros por segundo, só em imagens tick a tick.
+- **Acessórios 3D (0.9.2, pedido do Ever em 26/12/2026):** 20 aventureiros, 12 procurados e 3 caçadores com peças próprias, no corpo do jogador.
 - As fases 10 a 12 não foram aprovadas.
