@@ -55,6 +55,24 @@
       "limit": 1
     },
     {
+      "item": "minesla:lockpick",
+      "count": 1,
+      "price": 30,
+      "limit": 4
+    },
+    {
+      "item": "minesla:padlock",
+      "count": 1,
+      "price": 25,
+      "limit": 4
+    },
+    {
+      "item": "minesla:repair_kit",
+      "count": 1,
+      "price": 90,
+      "limit": 1
+    },
+    {
       "item": "minecraft:lava_bucket",
       "count": 1,
       "price": 35,

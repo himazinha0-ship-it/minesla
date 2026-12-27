@@ -258,6 +258,7 @@
 {"id":"sign_hunter","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
 {"id":"sign_jewels","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
 {"id":"sign_travel","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
+{"id":"sign_utility","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
 {"id":"sign_guild","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
 {"id":"sign_tavern","kind":"plain","size":[1,1,1],"sound":"wood","strength":0.8,"tab":"decor","light":[0],"shapes":[[[6.6,0,0.6,9.4,16,16]]]},
 {"id":"coin_pile","kind":"plain","size":[1,1,1],"sound":"metal","strength":0.3,"tab":"decor","light":[0],"shapes":[[[3,0,3,13,4,13]]]},

@@ -59,6 +59,10 @@ public final class StaffItem extends Item {
         return ItemStack.EMPTY;
     }
 
+    public Tier tier() {
+        return tier;
+    }
+
     public School school() {
         return school;
     }

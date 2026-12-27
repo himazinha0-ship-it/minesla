@@ -1,0 +1,90 @@
+{
+  "sells": [
+    {
+      "item": "minesla:lockpick",
+      "count": 1,
+      "price": 30,
+      "limit": 6
+    },
+    {
+      "item": "minesla:padlock",
+      "count": 1,
+      "price": 25,
+      "limit": 4
+    },
+    {
+      "item": "minesla:smoke_bomb",
+      "count": 1,
+      "price": 35,
+      "limit": 4
+    },
+    {
+      "item": "minesla:noise_maker",
+      "count": 2,
+      "price": 16,
+      "limit": 8
+    },
+    {
+      "item": "minesla:bandage",
+      "count": 2,
+      "price": 24,
+      "limit": 8
+    },
+    {
+      "item": "minesla:felt_boots",
+      "count": 1,
+      "price": 140,
+      "limit": 1
+    },
+    {
+      "item": "minesla:grappling_hook",
+      "count": 1,
+      "price": 180,
+      "limit": 1
+    },
+    {
+      "item": "minesla:return_scroll",
+      "count": 1,
+      "price": 60,
+      "limit": 3
+    },
+    {
+      "item": "minesla:repair_kit",
+      "count": 1,
+      "price": 90,
+      "limit": 2
+    },
+    {
+      "item": "minesla:arcane_key",
+      "count": 1,
+      "price": 380,
+      "limit": 1
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:tripwire_hook",
+      "count": 4,
+      "price": 4,
+      "limit": 16
+    }
+  ]
+}

@@ -31,6 +31,12 @@
       "limit": 8
     },
     {
+      "item": "minesla:bandage",
+      "count": 2,
+      "price": 24,
+      "limit": 8
+    },
+    {
       "item": "minecraft:dragon_breath",
       "count": 1,
       "price": 120,

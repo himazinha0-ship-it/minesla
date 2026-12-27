@@ -3,6 +3,7 @@ package dev.minesla.rpg.registry;
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifact;
+import dev.minesla.rpg.kingdom.crime.HouseKey;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -31,6 +32,10 @@ public final class ModComponents {
     /** Rank mais alto de dungeon em que um quebra-selos funciona. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GUILD_RANK =
             COMPONENTS.registerComponentType("guild_rank", builder -> builder.persistent(Codec.intRange(0, 6)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** A casa que uma chave abre. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<HouseKey>> HOUSE_KEY =
+            COMPONENTS.registerComponentType("house_key", builder -> builder.persistent(HouseKey.CODEC).networkSynchronized(HouseKey.STREAM_CODEC));
 
     private ModComponents() {}
 

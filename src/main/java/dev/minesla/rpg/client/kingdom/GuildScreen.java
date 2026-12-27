@@ -19,8 +19,10 @@ final class GuildScreen extends Screen {
     private static final int WIDTH = 330;
     private static final int HEIGHT = 226;
     private static final int VISIBLE = 3;
+    private static final int SALE_ROWS = 7;
+    private static final int SALE_HEIGHT = 21;
 
-    private enum Page { OFFERS, MINE, STORE, RANK }
+    private enum Page { OFFERS, MINE, SELL, STORE, RANK }
 
     private GuildPayload guild;
     private Page page = Page.OFFERS;
@@ -52,7 +54,7 @@ final class GuildScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         for (Page each : Page.values()) {
-            addRenderableWidget(new UiButton(left + 10 + each.ordinal() * 78, top + 24, 76, 16,
+            addRenderableWidget(new UiButton(left + 10 + each.ordinal() * 62, top + 24, 60, 16,
                     Component.translatable("gui.minesla.guild." + each.name().toLowerCase(java.util.Locale.ROOT)), () -> open(each), () -> page != each));
         }
         List<Quest> quests = shown();
@@ -66,6 +68,9 @@ final class GuildScreen extends Screen {
                 button(y + 4, "gui.minesla.claim", "claim", quest.id(), guild.ready().contains(quest.id()));
                 button(y + 23, "gui.minesla.abandon", "abandon", quest.id(), true);
             }
+        }
+        if (page == Page.SELL) {
+            sellButtons();
         }
         if (page == Page.STORE) {
             for (GuildRank each : GuildRank.values()) {
@@ -90,6 +95,44 @@ final class GuildScreen extends Screen {
                 KingdomClient.act(guild.clerk(), "refresh", "", 1);
             }
         }, () -> enabled));
+    }
+
+    private void sellButtons() {
+        List<GuildPayload.Sale> sales = guild.desk().sales();
+        scroll = Math.clamp(scroll, 0, Math.max(0, sales.size() - SALE_ROWS));
+        for (int i = 0; i < SALE_ROWS && i + scroll < sales.size(); i++) {
+            GuildPayload.Sale sale = sales.get(i + scroll);
+            for (int offer = 0; offer < sale.amounts().size(); offer++) {
+                int amount = sale.amounts().get(offer);
+                boolean ready = sale.ready(offer, guild.desk().lots());
+                Component label = Component.translatable(amount >= 128 && amount % 64 == 0 ? "gui.minesla.sell.packs" : "gui.minesla.sell.units",
+                        amount >= 128 && amount % 64 == 0 ? amount / 64 : amount, KingdomClient.coins(sale.prices().get(offer)));
+                addRenderableWidget(new UiButton(left + WIDTH - 12 - (sale.amounts().size() - offer) * 86, saleTop(i) + 2, 84, 16, label,
+                        () -> KingdomClient.act(guild.clerk(), "sell", sale.id(), amount), () -> ready));
+            }
+        }
+    }
+
+    private int saleTop(int row) {
+        return top + 56 + row * SALE_HEIGHT;
+    }
+
+    private void sales(GuiGraphics graphics) {
+        List<GuildPayload.Sale> sales = guild.desk().sales();
+        boolean lots = guild.desk().lots();
+        graphics.drawString(font, Component.translatable(lots ? "gui.minesla.sell.capital" : "gui.minesla.sell.town"), left + 12, top + 45, Ui.TEXT_DIM);
+        for (int i = 0; i < SALE_ROWS && i + scroll < sales.size(); i++) {
+            GuildPayload.Sale sale = sales.get(i + scroll);
+            int y = saleTop(i);
+            graphics.fill(left + 10, y, left + WIDTH - 10, y + 20, Ui.PANEL_DEEP);
+            graphics.renderItem(sale.icon(), left + 13, y + 2);
+            Component name = sale.id().equals("weapons") ? Component.translatable("gui.minesla.sell.weapons") : sale.icon().getHoverName();
+            int room = WIDTH - 60 - sale.amounts().size() * 86;
+            graphics.drawString(font, font.plainSubstrByWidth(name.getString(), room), left + 33, y + 2, sale.held() > 0 ? Ui.TEXT : Ui.TEXT_DIM);
+            graphics.drawString(font, font.plainSubstrByWidth(Component.translatable(lots ? "gui.minesla.sell.left_lots" : "gui.minesla.sell.left", sale.held(), sale.left()).getString(), room),
+                    left + 33, y + 11, Ui.TEXT_DIM);
+        }
+        graphics.drawCenteredString(font, Component.translatable("gui.minesla.sell.note", guild.desk().daysLeft()), left + WIDTH / 2, top + HEIGHT - 16, Ui.TEXT_DIM);
     }
 
     /** Altura da linha do quebra-selos daquele rank. */
@@ -132,6 +175,10 @@ final class GuildScreen extends Screen {
         graphics.drawString(font, Component.translatable("gui.minesla.your_rank", rank.displayName()), left + 150, top + 9,
                 QuestCard.RANK_COLORS[rank.ordinal()]);
         KingdomClient.price(graphics, journey().coins(), left + WIDTH - 10, top + 9, Ui.GOLD);
+        if (page == Page.SELL) {
+            sales(graphics);
+            return;
+        }
         if (page == Page.STORE) {
             store(graphics);
             return;
@@ -149,7 +196,7 @@ final class GuildScreen extends Screen {
             graphics.drawCenteredString(font, Component.translatable(page == Page.OFFERS ? "gui.minesla.no_offers" : "gui.minesla.no_quests"),
                     left + WIDTH / 2, top + 100, Ui.TEXT_DIM);
         }
-        graphics.drawCenteredString(font, Component.translatable("gui.minesla.guild_limits", guild.rewardsLeft(),
+        graphics.drawCenteredString(font, Component.translatable("gui.minesla.guild_limits", guild.desk().rewardsLeft(),
                 journey().quests().stream().filter(quest -> !quest.isTrial() && !quest.isStory()).count(), Journey.MAX_QUESTS), left + WIDTH / 2, top + HEIGHT - 16, Ui.TEXT_DIM);
     }
 

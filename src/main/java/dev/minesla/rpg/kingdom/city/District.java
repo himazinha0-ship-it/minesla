@@ -38,6 +38,10 @@ public enum District {
     final int lotWidth;
     final int shops;
 
+    public Style style() {
+        return style;
+    }
+
     District(Style style, Landmark landmark, int lotWidth, int shops) {
         this.style = style;
         this.landmark = landmark;

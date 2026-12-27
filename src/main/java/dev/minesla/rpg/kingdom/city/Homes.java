@@ -192,6 +192,10 @@ final class Homes {
         }
         room.stand("dresser", TOPS[taste.nextInt(TOPS.length)]);
         room.stand("wardrobe");
+        if (c.isCurrent()) {
+            // O baú da família, com a mesma tranca da porta.
+            room.stand("minecraft:chest");
+        }
         if (only) {
             return;
         }

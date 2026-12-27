@@ -274,7 +274,15 @@ SHOPS = {
     "travel": ([(MOD + "traveler_atlas", 1, 60, 1), (MOD + "leather_backpack", 1, 120, 1), ("compass", 1, 20, 2), ("clock", 1, 25, 2), ("saddle", 1, 60, 1), ("lead", 1, 10, 4),
                 ("spruce_boat", 1, 10, 2, "nevaria"), ("white_bed", 1, 18, 2), ("torch", 16, 8, 32)],
                [("paper", 8, 6, 24), ("leather", 4, 5, 32), ("compass", 1, 8, 8)]),
+    "utility": ([(MOD + "lockpick", 1, 30, 6), (MOD + "padlock", 1, 25, 4), (MOD + "smoke_bomb", 1, 35, 4), (MOD + "noise_maker", 2, 16, 8), (MOD + "bandage", 2, 24, 8),
+                 (MOD + "felt_boots", 1, 140, 1), (MOD + "grappling_hook", 1, 180, 1), (MOD + "return_scroll", 1, 60, 3), (MOD + "repair_kit", 1, 90, 2), (MOD + "arcane_key", 1, 380, 1)],
+                [("gunpowder", 4, 6, 24), ("string", 8, 5, 24), ("paper", 8, 6, 24), ("tripwire_hook", 4, 4, 16)]),
 }
+# As cidades construídas antes da loja de utilidades têm os itens dela em outras lojas.
+for kind, rows in {"tools": (("lockpick", 1, 30, 4), ("padlock", 1, 25, 4), ("repair_kit", 1, 90, 1)), "travel": (("return_scroll", 1, 60, 2), ("grappling_hook", 1, 180, 1)),
+                   "hunter": (("smoke_bomb", 1, 35, 3), ("noise_maker", 2, 16, 4), ("felt_boots", 1, 140, 1)), "potions": (("bandage", 2, 24, 8),),
+                   "magic": (("arcane_key", 1, 380, 1),)}.items():
+    SHOPS[kind][0].extend((MOD + item, *rest) for item, *rest in rows)
 
 # Missões de Nevária: rank, tipo e o resto como em QuestDef.
 NEVARIA = "nevaria"

@@ -24,12 +24,14 @@ import net.minecraft.world.entity.player.Player;
  *
  * @param day   dia a que {@code today} se refere
  * @param today contagens que zeram a cada dia: missões pegas, prêmios, compras e vendas
+ * @param week  semana de 7 dias a que {@code sold} se refere
+ * @param sold  o que cada guilda já comprou nesta semana
  */
 public record Journey(int coins, int points, int rank, List<Quest> quests, long day, Map<String, Integer> today, Bank.Account bank,
-        Fame fame) {
+        Fame fame, long week, Map<String, Integer> sold) {
     public static final int MAX_QUESTS = 5;
     public static final int MAX_COINS = 99_999_999;
-    public static final Journey NEW = new Journey(0, 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, Fame.NONE);
+    public static final Journey NEW = new Journey(0, 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, Fame.NONE, 0, Map.of());
 
     public static final Codec<Journey> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, MAX_COINS).optionalFieldOf("coins", 0).forGetter(Journey::coins),
@@ -39,13 +41,16 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
             Codec.LONG.optionalFieldOf("day", 0L).forGetter(Journey::day),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("today", Map.of()).forGetter(Journey::today),
             Bank.Account.CODEC.optionalFieldOf("bank", Bank.Account.NONE).forGetter(Journey::bank),
-            Fame.CODEC.optionalFieldOf("fame", Fame.NONE).forGetter(Journey::fame)
+            Fame.CODEC.optionalFieldOf("fame", Fame.NONE).forGetter(Journey::fame),
+            Codec.LONG.optionalFieldOf("week", 0L).forGetter(Journey::week),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("sold", Map.of()).forGetter(Journey::sold)
     ).apply(instance, Journey::new));
     public static final StreamCodec<ByteBuf, Journey> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
     public Journey {
         quests = List.copyOf(quests);
         today = Map.copyOf(today);
+        sold = Map.copyOf(sold);
     }
 
     public static Journey get(Player player) {
@@ -73,27 +78,27 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
     }
 
     public Journey withCoins(long amount) {
-        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, day, today, bank, fame);
+        return new Journey((int) Math.clamp(coins + amount, 0, MAX_COINS), points, rank, quests, day, today, bank, fame, week, sold);
     }
 
     public Journey withBank(Bank.Account account) {
-        return new Journey(coins, points, rank, quests, day, today, account, fame);
+        return new Journey(coins, points, rank, quests, day, today, account, fame, week, sold);
     }
 
     public Journey withFame(Fame changed) {
-        return new Journey(coins, points, rank, quests, day, today, bank, changed);
+        return new Journey(coins, points, rank, quests, day, today, bank, changed, week, sold);
     }
 
     public Journey withPoints(int amount) {
-        return new Journey(coins, points + amount, rank, quests, day, today, bank, fame);
+        return new Journey(coins, points + amount, rank, quests, day, today, bank, fame, week, sold);
     }
 
     public Journey withRank(GuildRank reached) {
-        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, day, today, bank, fame);
+        return new Journey(coins, points, Math.max(rank, reached.ordinal()), quests, day, today, bank, fame, week, sold);
     }
 
     public Journey withQuests(List<Quest> list) {
-        return new Journey(coins, points, rank, list, day, today, bank, fame);
+        return new Journey(coins, points, rank, list, day, today, bank, fame, week, sold);
     }
 
     public Journey with(Quest quest) {
@@ -124,6 +129,16 @@ public record Journey(int coins, int points, int rank, List<Quest> quests, long 
     public Journey counted(String what, int amount, long now) {
         Map<String, Integer> counts = day == now ? new HashMap<>(today) : new HashMap<>();
         counts.merge(what, amount, Integer::sum);
-        return new Journey(coins, points, rank, quests, now, counts, bank, fame);
+        return new Journey(coins, points, rank, quests, now, counts, bank, fame, week, sold);
+    }
+
+    public int weekly(String what, long now) {
+        return week == now ? sold.getOrDefault(what, 0) : 0;
+    }
+
+    public Journey countedWeekly(String what, int amount, long now) {
+        Map<String, Integer> counts = week == now ? new HashMap<>(sold) : new HashMap<>();
+        counts.merge(what, amount, Integer::sum);
+        return new Journey(coins, points, rank, quests, day, today, bank, fame, now, counts);
     }
 }

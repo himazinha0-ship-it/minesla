@@ -4,6 +4,7 @@ import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.ShopKind;
 import dev.minesla.rpg.kingdom.world.Hash;
 import dev.minesla.rpg.kingdom.world.Site;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -16,25 +17,55 @@ import net.minecraft.util.Mth;
  * @param work onde trabalha; o lugar exato, para quem tem lugar fixo
  * @param shop a loja, ou {@code null}
  * @param stop a parada de carruagem, ou -1
+ * @param routines as três rotinas, ou nenhuma para quem tem lugar fixo
  */
 public record Resident(Site site, int id, Job job, int look, String name, BlockPos home, BlockPos work, Direction facing, ShopKind shop,
-        int stop) {
+        int stop, List<List<Errand>> routines) {
     private static final int DAY = 24000;
     /** Blocos por tick de quem anda sem pressa. */
     private static final double PACE = 0.16;
-    private static final int ERRAND = 900;
+    /** Quando a guarda da noite rende a do dia. */
+    private static final int DUSK = 12000;
 
     public String key() {
         return site.key() + ":" + id;
     }
 
-    private int step() {
-        return job == Job.GUARD ? 1500 : ERRAND;
+    Resident with(List<List<Errand>> days) {
+        return new Resident(site, id, job, look, name, home, work, facing, shop, stop, days);
     }
 
-    /** Há quanto tempo ele decidiu para onde ir. Cada um decide em um momento diferente, e só então olha as horas. */
-    private long since(long time) {
-        return Math.floorMod(time + (long) (Hash.unit(site.seed(), id, 5) * step()), (long) step());
+    /** O começo do dia de cada um: ao amanhecer ou, para metade da guarda, ao anoitecer. */
+    private long shift() {
+        return job == Job.GUARD && id % 2 == 0 ? DUSK : 0;
+    }
+
+    private long clock(long time) {
+        return Math.floorMod(time - shift(), (long) DAY);
+    }
+
+    /** A rotina de hoje, sorteada a cada dia. */
+    public List<Errand> routine(long time) {
+        long day = Math.floorDiv(time - shift(), (long) DAY);
+        return routines.get((int) (Hash.unit(site.seed() + 13, id, day) * routines.size()));
+    }
+
+    private static int current(List<Errand> day, long clock) {
+        int at = day.size() - 1;
+        while (at >= 0 && day.get(at).from() > clock) {
+            at--;
+        }
+        return at;
+    }
+
+    /** O que ele está fazendo, ou indo fazer; {@code null} em casa e para quem não tem rotina. */
+    public Errand errand(long time) {
+        if (routines.isEmpty()) {
+            return null;
+        }
+        List<Errand> day = routine(time);
+        int at = current(day, clock(time));
+        return at < 0 || day.get(at).doing() == Errand.Doing.HOME ? null : day.get(at);
     }
 
     /** O lugar para onde ele quer ir naquela hora, ou {@code null} se é para estar em casa. */
@@ -50,48 +81,32 @@ public record Resident(Site site, int id, Job job, int look, String name, BlockP
         if (job == Job.SHOPKEEPER) {
             return clock > 500 && clock < 15000 ? work : null;
         }
-        long decided = time - since(time);
-        long mine = Math.floorMod(decided, (long) DAY);
-        if (job == Job.GUARD) {
-            // Metade da guarda de dia e metade de noite, em voltas de quatro pontos.
-            boolean night = mine >= 12500 && mine < 23500;
-            return night == (id % 2 == 0) ? around(work, 38, decided) : null;
-        }
-        if (mine < 500 || mine > 15500) {
-            return null;
-        }
-        boolean rest = mine > 6000 && mine < 8000 || mine > 12000;
-        BlockPos center = !rest || Hash.unit(site.seed() + 9, id, decided / DAY) < 0.6 ? work : home;
-        return around(center, rest ? 30 : 22, decided);
-    }
-
-    private BlockPos around(BlockPos center, int spread, long turn) {
-        double x = center.getX() + (Hash.unit(site.seed() + 3, id, turn) - 0.5) * 2 * spread;
-        double z = center.getZ() + (Hash.unit(site.seed() + 4, id, turn) - 0.5) * 2 * spread;
-        return CityPlan.of(site).streetAt(x, z);
+        Errand errand = errand(time);
+        return errand == null ? null : errand.at();
     }
 
     /** Onde ele está agora, no meio do caminho entre o último destino e o próximo; {@code null} dentro de casa. */
     public BlockPos where(long time) {
-        BlockPos goal = goal(time);
-        if (job.staysPut()) {
-            return goal;
+        if (routines.isEmpty()) {
+            return goal(time);
         }
-        long since = since(time);
-        BlockPos before = goal(time - since - 1);
-        if (before == null && goal == null) {
+        List<Errand> day = routine(time);
+        long clock = clock(time);
+        int now = current(day, clock);
+        if (now < 0) {
             return null;
         }
-        BlockPos from = before == null ? home : before;
-        BlockPos to = goal == null ? home : goal;
-        double distance = Math.sqrt(from.distSqr(to));
-        double walked = distance < 1 ? 1 : Math.min(1, since * PACE / distance);
-        if (goal == null && walked >= 1) {
-            return null;
-        }
+        Errand errand = day.get(now);
+        BlockPos from = now == 0 ? home : day.get(now - 1).at();
+        double distance = Math.sqrt(from.distSqr(errand.at()));
+        double walked = distance < 1 ? 1 : Math.min(1, (clock - errand.from()) * PACE / distance);
         if (walked >= 1) {
-            return to;
+            return errand.doing() == Errand.Doing.HOME ? null : errand.at();
         }
-        return CityPlan.of(site).streetAt(Mth.lerp(walked, from.getX(), to.getX()), Mth.lerp(walked, from.getZ(), to.getZ()));
+        double x = Mth.lerp(walked, from.getX(), errand.at().getX());
+        double z = Mth.lerp(walked, from.getZ(), errand.at().getZ());
+        CityPlan plan = CityPlan.of(site);
+        BlockPos here = plan.standing(Mth.floor(x), Mth.floor(z));
+        return here == null ? plan.streetAt(x, z) : here;
     }
 }

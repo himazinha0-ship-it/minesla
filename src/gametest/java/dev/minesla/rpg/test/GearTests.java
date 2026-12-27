@@ -95,7 +95,7 @@ public final class GearTests {
             }
             if (!name.endsWith("_ore") && !name.endsWith("_leaves") && !name.startsWith("raw_") && !name.endsWith("_spawn_egg")
                     && !(item instanceof KingdomWeaponItem) && !(item instanceof KingdomArmorItem)
-                    && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown") && !name.equals("seal_breaker") && !name.endsWith("_chest") && !name.startsWith("trophy_")) {
+                    && !(item instanceof BossWeaponItem) && !(item instanceof ArtifactItem) && !name.equals("archmage_eye") && !name.startsWith("crown") && !name.equals("seal_breaker") && !name.equals("house_key") && !name.endsWith("_chest") && !name.startsWith("trophy_")) {
                 helper.assertTrue(made.contains(item), "sem receita: " + name);
             }
         }

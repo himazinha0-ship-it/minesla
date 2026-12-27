@@ -25,11 +25,14 @@ import net.neoforged.neoforge.common.ItemAbility;
 public class WeaponItem extends TieredItem {
     private final WeaponType type;
 
+    private final OreMaterial material;
+
     public WeaponItem(OreMaterial material, WeaponType type, Properties properties) {
         super(material.tier(), properties.attributes(attributes(type.damageBonus(material), type.speed(), type.reach()))
                 .component(DataComponents.TOOL,
                         new Tool(List.of(Tool.Rule.minesAndDrops(List.of(Blocks.COBWEB), 15.0F)), 1.0F, 2)));
         this.type = type;
+        this.material = material;
     }
 
     /** @param speed golpes por segundo */
@@ -44,6 +47,10 @@ public class WeaponItem extends TieredItem {
                     new AttributeModifier(Minesla.id("weapon_reach"), reach, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
         }
         return builder.build();
+    }
+
+    public OreMaterial material() {
+        return material;
     }
 
     public WeaponType type() {

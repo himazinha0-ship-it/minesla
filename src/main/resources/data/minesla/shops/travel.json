@@ -56,6 +56,18 @@
       "limit": 32
     },
     {
+      "item": "minesla:return_scroll",
+      "count": 1,
+      "price": 60,
+      "limit": 2
+    },
+    {
+      "item": "minesla:grappling_hook",
+      "count": 1,
+      "price": 180,
+      "limit": 1
+    },
+    {
       "item": "minecraft:birch_boat",
       "count": 1,
       "price": 10,

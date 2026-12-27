@@ -551,6 +551,38 @@ public final class CityPlan {
         return District.CAPITAL[row][column];
     }
 
+    /** Onde uma pessoa pode ficar parada naquela coluna, ou {@code null} fora da rua, em um poste, no quadro de notícias ou na vaga da carruagem. */
+    public BlockPos standing(int x, int z) {
+        int u = x - site.minX();
+        int v = z - site.minZ();
+        Ground here = ground(u, v);
+        if (here != Ground.STREET && here != Ground.AVENUE && here != Ground.PLAZA || CityBuilder.hasLamp(this, here, u, v)) {
+            return null;
+        }
+        BlockPos at = floor(x, z).above();
+        BlockPos board = newsBoard();
+        boolean busy = Math.abs(x - board.getX()) < 5 && Math.abs(z - board.getZ()) < 3
+                || stops.stream().anyMatch(stop -> Math.abs(x - stop.pos().getX()) < 6 && Math.abs(z - stop.pos().getZ()) < 6);
+        return busy ? null : at;
+    }
+
+    public boolean isPark(int x, int z) {
+        return ground(x - site.minX(), z - site.minZ()) == Ground.PARK;
+    }
+
+    /** A rua bem em frente à porta. */
+    public BlockPos doorstep(Lot lot) {
+        for (int b = -3; b > -9; b--) {
+            BlockPos front = lot.at(this, (lot.width() - 1) / 2, 1, b);
+            BlockPos at = standing(front.getX(), front.getZ());
+            if (at != null) {
+                return at;
+            }
+        }
+        BlockPos door = lot.at(this, lot.width() / 2, 1, -2);
+        return streetAt(door.getX(), door.getZ());
+    }
+
     /** O terreno onde fica aquele ponto do mundo, ou {@code null} na rua. */
     public Lot lotAt(int x, int z) {
         int u = x - site.minX();

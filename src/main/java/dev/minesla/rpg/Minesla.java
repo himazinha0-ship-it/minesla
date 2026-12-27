@@ -22,6 +22,7 @@ import dev.minesla.rpg.kingdom.KingdomEvents;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
+import dev.minesla.rpg.kingdom.crime.Locks;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.gateway.Watch;
@@ -90,6 +91,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(QuestScenes.class);
         NeoForge.EVENT_BUS.register(Challenge.class);
         NeoForge.EVENT_BUS.register(Reputation.class);
+        NeoForge.EVENT_BUS.register(Locks.class);
         NeoForge.EVENT_BUS.register(Adventures.class);
         NeoForge.EVENT_BUS.register(RoyalScenes.class);
         NeoForge.EVENT_BUS.register(Watch.class);

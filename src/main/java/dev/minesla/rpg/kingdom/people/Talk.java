@@ -11,6 +11,7 @@ import dev.minesla.rpg.kingdom.court.Court;
 import dev.minesla.rpg.kingdom.court.Emissary;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.guild.Guild;
+import dev.minesla.rpg.kingdom.guild.GuildTrade;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
 import dev.minesla.rpg.kingdom.trade.Bank;
@@ -30,6 +31,7 @@ public final class Talk {
     private static final double REACH = 8;
     private static final int LINES = 4;
     private static final int PATRON_LINES = 8;
+    private static final int DOING_LINES = 2;
 
     private Talk() {}
 
@@ -65,6 +67,10 @@ public final class Talk {
         if (person.job() == Job.PATRON && player.getRandom().nextInt(3) > 0) {
             return Component.translatable("talk.minesla.patron." + player.getRandom().nextInt(PATRON_LINES));
         }
+        Errand errand = person.errand(player.serverLevel().getDayTime());
+        if (errand != null && player.getRandom().nextInt(5) < 2) {
+            return Component.translatable("talk.minesla.doing." + errand.doing().id() + "." + player.getRandom().nextInt(DOING_LINES));
+        }
         int roll = player.getRandom().nextInt(6);
         if (roll == 0 && player.serverLevel().isNight()) {
             return Component.translatable("talk.minesla." + country + ".night." + player.getRandom().nextInt(LINES));
@@ -93,7 +99,8 @@ public final class Talk {
         int left = Guild.REWARDS_PER_DAY - Journey.get(player).count("r:" + person.site().country().id(), Journey.today(player));
         List<String> ready = Journey.get(player).quests().stream().filter(quest -> Guild.isReady(player, quest)).map(Quest::id).toList();
         PacketDistributor.sendToPlayer(player, new GuildPayload(clerk.getId(), person.site().country().id(), Guild.offers(player, person), ready,
-                trial == null ? "" : trial, Math.max(0, left)));
+                trial == null ? "" : trial,
+                new GuildPayload.Desk(Math.max(0, left), GuildTrade.daysLeft(player), person.site().isCapital(), GuildTrade.sales(player, person))));
     }
 
     /** Um pedido vindo de uma tela aberta. Só vale perto da pessoa certa. */
@@ -128,6 +135,8 @@ public final class Talk {
                     Guild.claim(player, person, detail);
                 } else if (action.equals("breaker")) {
                     Guild.buyBreaker(player, detail);
+                } else if (action.equals("sell")) {
+                    GuildTrade.sell(player, person, detail, amount);
                 }
                 openGuild(player, citizen);
             }

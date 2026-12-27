@@ -61,7 +61,7 @@ public final class Residents {
         List<Resident> people = new ArrayList<>();
         // Milhares de contas repetem as mesmas portas: cada uma é medida uma vez só.
         Map<Lot, BlockPos> doors = new IdentityHashMap<>();
-        plan.lots().forEach(lot -> doors.put(lot, front(plan, lot)));
+        plan.lots().forEach(lot -> doors.put(lot, plan.doorstep(lot)));
         List<Lot> homes = plan.lots().stream().filter(lot -> lot.landmark() == null && lot.shop() == null).toList();
         for (Lot lot : plan.lots()) {
             if (lot.shop() != null) {
@@ -79,9 +79,11 @@ public final class Residents {
             BlockPos beside = stop.pos().relative(stop.facing().getClockWise(), 3).relative(stop.facing(), 2);
             int look = random.nextInt(LOOKS);
             people.add(new Resident(site, people.size(), Job.COACHMAN, look, Names.pick(site.country(), look, random),
-                    beside, beside, stop.facing().getClockWise(), null, stop.id()));
+                    beside, beside, stop.facing().getClockWise(), null, stop.id(), List.of()));
         }
         List<BlockPos> hubs = hubs(plan);
+        List<Lot> places = plan.lots().stream().filter(lot -> lot.shop() != null || lot.landmark() != null && lot.landmark() != Landmark.WALL_TOWER
+                && lot.landmark() != Landmark.CASTLE).toList();
         int total = site.isCapital() ? CAPITAL_PEOPLE : TOWN_PEOPLE;
         int weights = 0;
         for (Job job : Job.values()) {
@@ -97,10 +99,21 @@ public final class Residents {
                     break;
                 }
             }
-            Lot place = workplace(plan, job);
-            BlockPos work = place == null || random.nextInt(3) > 0 ? hubs.get(random.nextInt(hubs.size())) : doors.get(place);
-            List<Lot> close = homes.stream().filter(lot -> doors.get(lot).closerThan(work, WALK)).toList();
-            Lot home = close.isEmpty() ? homes.stream().min(Comparator.comparingDouble(lot -> doors.get(lot).distSqr(work))).orElseThrow() : close.get(random.nextInt(close.size()));
+            // Metade mora perto do prédio do ofício; os outros se espalham pela cidade e trabalham no próprio bairro.
+            Lot place = random.nextBoolean() ? workplace(plan, job) : null;
+            Lot home;
+            if (place == null) {
+                home = homes.get(random.nextInt(homes.size()));
+                BlockPos door = doors.get(home);
+                List<Lot> close = places.stream().filter(lot -> doors.get(lot).closerThan(door, WALK)).toList();
+                place = close.isEmpty() ? home : close.get(random.nextInt(close.size()));
+            } else {
+                BlockPos door = doors.get(place);
+                List<Lot> close = homes.stream().filter(lot -> doors.get(lot).closerThan(door, WALK)).toList();
+                home = close.isEmpty() ? homes.stream().min(Comparator.comparingDouble(lot -> doors.get(lot).distSqr(door))).orElseThrow()
+                        : close.get(random.nextInt(close.size()));
+            }
+            BlockPos work = doors.get(place);
             add(people, site, random, job, doors.get(home), work, home, -1);
         }
         int guards = site.isCapital() ? CAPITAL_GUARDS : TOWN_GUARDS;
@@ -113,6 +126,8 @@ public final class Residents {
         }
         court(people, plan, random);
         patrons(people, plan, random);
+        Routines routines = new Routines(plan, doors, RandomSource.create(site.seed() + 78));
+        people.replaceAll(person -> person.job().isFixed() || person.job() == Job.SENTINEL || person.job() == Job.PATRON ? person : routines.plan(person));
         return List.copyOf(people);
     }
 
@@ -123,16 +138,16 @@ public final class Residents {
         boolean stars = site.country() == Country.ESTELARIA;
         BlockPos outside = stars ? Isles.pavilion(site) : new BlockPos(site.x() + 9, site.y() + 1, site.minZ() + site.size() + 14);
         int look = random.nextInt(LOOKS);
-        people.add(new Resident(site, people.size(), Job.EMISSARY, look, Names.pick(site.country(), look, random), outside, outside, out, null, -1));
+        people.add(new Resident(site, people.size(), Job.EMISSARY, look, Names.pick(site.country(), look, random), outside, outside, out, null, -1, List.of()));
         for (int[] post : stars ? GATE_POSTS : new int[0][]) {
             BlockPos at = new BlockPos(site.x() + post[0], Isles.deck(site) + 1, site.minZ() + site.size() + post[1]);
-            people.add(new Resident(site, people.size(), Job.SENTINEL, random.nextInt(LOOKS), Names.pick(site.country(), 0, random), at, at, out, null, -1));
+            people.add(new Resident(site, people.size(), Job.SENTINEL, random.nextInt(LOOKS), Names.pick(site.country(), 0, random), at, at, out, null, -1, List.of()));
         }
         for (Lot lot : plan.lots()) {
             if (lot.landmark() == Landmark.CASTLE) {
                 int middle = lot.width() / 2;
                 BlockPos throne = lot.at(plan, middle, 2, Landmarks.throne(lot.depth()) - 2);
-                people.add(new Resident(site, people.size(), Job.RULER, 0, Names.ruler(site.country()), throne, throne, lot.facing(), null, -1));
+                people.add(new Resident(site, people.size(), Job.RULER, 0, Names.ruler(site.country()), throne, throne, lot.facing(), null, -1, List.of()));
                 for (int[] post : new int[][] {{-8, -3}, {8, -3}, {-5, -18}, {5, -18}}) {
                     BlockPos at = lot.at(plan, middle + post[0], 1, Landmarks.throne(lot.depth()) + post[1]);
                     add(people, site, random, Job.SENTINEL, at, at, lot, -1);
@@ -150,7 +165,7 @@ public final class Residents {
                     BlockPos seat = lot.at(plan, chair.a(), 1, chair.b());
                     int look = random.nextInt(LOOKS);
                     people.add(new Resident(plan.site(), people.size(), Job.PATRON, look, Names.pick(plan.site().country(), look, random), seat, seat,
-                            lot.turn().rotate(chair.facing()), null, -1));
+                            lot.turn().rotate(chair.facing()), null, -1, List.of()));
                     empty = false;
                 }
             }
@@ -166,7 +181,7 @@ public final class Residents {
         }
         for (Lot lot : plan.lots()) {
             if (lot.landmark() == Landmark.GUILD || lot.landmark() == Landmark.GUILD_HQ) {
-                hubs.add(front(plan, lot));
+                hubs.add(plan.doorstep(lot));
             }
         }
         for (CityPlan.Stop stop : plan.stops()) {
@@ -186,15 +201,10 @@ public final class Residents {
         return null;
     }
 
-    private static BlockPos front(CityPlan plan, Lot lot) {
-        BlockPos door = lot.at(plan, lot.width() / 2, 1, -2);
-        return plan.streetAt(door.getX(), door.getZ());
-    }
-
     private static void add(List<Resident> people, Site site, RandomSource random, Job job, BlockPos home, BlockPos work, Lot lot, int stop) {
         Direction facing = lot.facing();
         int look = random.nextInt(LOOKS);
         people.add(new Resident(site, people.size(), job, look, Names.pick(site.country(), look, random), home, work, facing,
-                lot.shop(), stop));
+                lot.shop(), stop, List.of()));
     }
 }

@@ -31,7 +31,11 @@ import dev.minesla.rpg.kingdom.food.KingdomFoodItem;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
+import dev.minesla.rpg.kingdom.crime.HouseKeyItem;
 import dev.minesla.rpg.kingdom.trade.CrownItem;
+import dev.minesla.rpg.utility.FeltBootsItem;
+import dev.minesla.rpg.utility.Gadget;
+import dev.minesla.rpg.utility.GadgetItem;
 import dev.minesla.rpg.magic.School;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.stats.OblivionOrbItem;
@@ -78,6 +82,8 @@ public final class ModItems {
 
     public static final DeferredItem<SealBreakerItem> SEAL_BREAKER = ITEMS.registerItem("seal_breaker",
             SealBreakerItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<HouseKeyItem> HOUSE_KEY = ITEMS.registerItem("house_key", HouseKeyItem::new, new Item.Properties().stacksTo(1));
 
     private static final List<ArmorItem.Type> ARMOR_PIECES =
             List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
@@ -257,6 +263,9 @@ public final class ModItems {
     static {
         DecorBlocks.ALL.forEach((spec, block) -> ITEMS.register(spec.id(), () -> DecorItem.of(spec, block.get())));
         DungeonChestBlock.ALL.values().forEach(ITEMS::registerSimpleBlockItem);
+        for (Gadget gadget : Gadget.values()) {
+            ITEMS.registerItem(gadget.id(), gadget::create);
+        }
         ITEMS.registerItem("training_dummy", TrainingDummy.Kit::new, new Item.Properties().stacksTo(16));
     }
 
@@ -321,6 +330,9 @@ public final class ModItems {
                 case DecorItem piece -> piece.spec().tab().equals("furniture") ? FURNITURE : DECOR;
                 case TrainingDummy.Kit kit -> DECOR;
                 case SealBreakerItem breaker -> UTILITY;
+                case GadgetItem gadget -> UTILITY;
+                case FeltBootsItem boots -> UTILITY;
+                case HouseKeyItem key -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };
@@ -359,6 +371,11 @@ public final class ModItems {
             properties.fireResistant();
         }
         return gear && ore.rank() >= 4 ? properties.rarity(Rarity.RARE) : properties;
+    }
+
+    /** O metal como sai da mina. Cristais não têm essa forma. */
+    public static Item raw(OreMaterial ore) {
+        return BuiltInRegistries.ITEM.get(Minesla.id("raw_" + ore.id()));
     }
 
     public static Item material(OreMaterial ore) {

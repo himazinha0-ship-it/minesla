@@ -35,6 +35,24 @@
       "count": 1,
       "price": 8,
       "limit": 8
+    },
+    {
+      "item": "minesla:smoke_bomb",
+      "count": 1,
+      "price": 35,
+      "limit": 3
+    },
+    {
+      "item": "minesla:noise_maker",
+      "count": 2,
+      "price": 16,
+      "limit": 4
+    },
+    {
+      "item": "minesla:felt_boots",
+      "count": 1,
+      "price": 140,
+      "limit": 1
     }
   ],
   "buys": [

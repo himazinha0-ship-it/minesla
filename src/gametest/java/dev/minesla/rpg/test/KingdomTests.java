@@ -63,7 +63,7 @@ public final class KingdomTests {
     private static final Site TOWN = new Site(Country.NEVARIA, 2, 3000, 70, -6000, 12);
     /** A corte e o emissário, além dos moradores de cada cidade. O emissário existe em todas; o banqueiro, só na capital. */
     private static final java.util.Set<Job> COURT = java.util.Set.of(Job.RULER, Job.SENTINEL, Job.EMISSARY);
-    private static final int NOON = 5000;
+    private static final int NOON = 6000;
     private static final int MIDNIGHT = 18000;
 
     private static Resident first(Site site, Job job) {
@@ -104,7 +104,7 @@ public final class KingdomTests {
             boolean capital = site.isCapital();
             near(helper, people.stream().filter(person -> !COURT.contains(person.job()) && person.job() != Job.PATRON).count(), capital ? 500 : 75, "pessoas em " + site.key());
             near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
-            near(helper, jobs.get(Job.SHOPKEEPER), capital ? 40 : 8, "lojas em " + site.key());
+            near(helper, jobs.get(Job.SHOPKEEPER), capital ? 61 : 10, "lojas em " + site.key());
             near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());
             near(helper, jobs.getOrDefault(Job.BANKER, 0L), capital ? 1 : 0, "banco em " + site.key());
             helper.assertTrue(jobs.size() == Job.values().length - (capital ? 0 : COURT.size()), "todas as profissoes em " + site.key() + ": " + jobs);
@@ -210,7 +210,7 @@ public final class KingdomTests {
         near(helper, market.trend(Country.NEVARIA, line.item()), 0, "preco comeca normal");
         long day = helper.getLevel().getDayTime() / 24000;
         for (int today = 0; today < 3; today++) {
-            Journey.change(player, before -> new Journey(before.coins(), 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, before.fame()));
+            Journey.change(player, before -> new Journey(before.coins(), 0, 0, List.of(), 0, Map.of(), Bank.Account.NONE, before.fame(), 0, Map.of()));
             player.getInventory().clearContent();
             for (int i = 0; i < 6; i++) {
                 player.getInventory().add(new ItemStack(Items.BONE, 64));
