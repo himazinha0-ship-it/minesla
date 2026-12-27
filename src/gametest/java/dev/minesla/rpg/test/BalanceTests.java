@@ -368,12 +368,17 @@ public final class BalanceTests {
     @GameTest(template = PLATFORM, batch = "balanco1", timeoutTicks = 60000)
     public static void firstBosses(GameTestHelper helper) {
         run(helper, List.of(
-                boss(helper, BossKind.TOMB_KING, EARLY, result -> between(helper, "Rei no nivel 40", result.hits, 40, 140)),
-                boss(helper, BossKind.CORRUPTED_ARCHMAGE, EARLY, result -> between(helper, "Arquimago no nivel 40", result.hits, 40, 140)),
-                boss(helper, BossKind.MAGMA_COLOSSUS, MIDDLE, result -> between(helper, "Colosso no nivel 100", result.hits, 40, 140)),
-                boss(helper, BossKind.ASH_PRIESTESS, MIDDLE, result -> between(helper, "Sacerdotisa no nivel 100", result.hits, 40, 140)),
-                boss(helper, BossKind.VOID_GUARDIAN, LATE, result -> between(helper, "Guardiao no nivel 180", result.hits, 30, 140)),
-                boss(helper, BossKind.ASTRAL_SERPENT, LATE, result -> between(helper, "Serpente no nivel 180", result.hits, 30, 140))));
+                boss(helper, BossKind.TOMB_KING, EARLY, result -> between(helper, "Rei no nivel 40", result.hits, 20, 80)),
+                boss(helper, BossKind.CORRUPTED_ARCHMAGE, EARLY, result -> between(helper, "Arquimago no nivel 40", result.hits, 20, 90)),
+                boss(helper, BossKind.MAGMA_COLOSSUS, MIDDLE, result -> between(helper, "Colosso no nivel 100", result.hits, 0, 60)),
+                boss(helper, BossKind.ASH_PRIESTESS, MIDDLE, result -> between(helper, "Sacerdotisa no nivel 100", result.hits, 0, 60)),
+                boss(helper, BossKind.VOID_GUARDIAN, LATE, result -> between(helper, "Guardiao no nivel 180", result.hits, 0, 60)),
+                boss(helper, BossKind.ASTRAL_SERPENT, LATE, result -> between(helper, "Serpente no nivel 180", result.hits, 0, 60)),
+                boss(helper, BossKind.TOMB_KING, MIDDLE, result -> between(helper, "Rei no nivel 100", result.hits, 0, 60)),
+                boss(helper, BossKind.TOMB_KING, LATE, result -> between(helper, "Rei no nivel 180", result.hits, 0, 60)),
+                boss(helper, BossKind.TOMB_KING, TOP_CRAFTED, result -> between(helper, "Rei no maximo", result.hits, 0, 60)),
+                boss(helper, BossKind.CORRUPTED_ARCHMAGE, MIDDLE, result -> between(helper, "Arquimago no nivel 100", result.hits, 0, 60)),
+                boss(helper, BossKind.CORRUPTED_ARCHMAGE, LATE, result -> between(helper, "Arquimago no nivel 180", result.hits, 0, 60))));
     }
 
     @GameTest(template = PLATFORM, batch = "balanco2", timeoutTicks = 60000)
@@ -382,12 +387,12 @@ public final class BalanceTests {
         for (BossKind kind : BossKind.values()) {
             fights.add(boss(helper, kind, TOP.withArtifacts(), result -> {
                 if (kind == BossKind.CORRUPTED_ARCHMAGE) {
-                    between(helper, "Arquimago no maximo", result.hits, 8, 16);
+                    between(helper, "Arquimago no maximo", result.hits, 0, 60);
                 }
             }));
         }
         for (Build build : List.of(TOP.withArtifacts().withEnchants(), TOP_MAGE.withArtifacts().withEnchants(), TOP.withEnchants(), TOP, TOP_CRAFTED, TOP_CRAFTED.withArtifacts(), TOP_TANK.withArtifacts(), TOP_MAGE, TOP_MAGE.withArtifacts())) {
-            fights.add(boss(helper, BossKind.CORRUPTED_ARCHMAGE, build, result -> between(helper, "Arquimago, " + build.name, result.hits, 5, 60)));
+            fights.add(boss(helper, BossKind.CORRUPTED_ARCHMAGE, build, result -> between(helper, "Arquimago, " + build.name, result.hits, 0, 60)));
         }
         run(helper, fights);
     }
@@ -423,27 +428,27 @@ public final class BalanceTests {
     @GameTest(template = PLATFORM, batch = "balanco_missao1", timeoutTicks = 60000)
     public static void questBossesOfTheFirstRanks(GameTestHelper helper) {
         run(helper, List.of(
-                boss(helper, BossKind.RUSTED_FOREMAN, EARLY, result -> between(helper, "RUSTED_FOREMAN", result.hits, 20, 160)),
-                boss(helper, BossKind.GOBLIN_KING, EARLY, result -> between(helper, "GOBLIN_KING", result.hits, 20, 160)),
-                boss(helper, BossKind.FUNGAL_MATRON, MIDDLE, result -> between(helper, "FUNGAL_MATRON", result.hits, 20, 160)),
-                boss(helper, BossKind.HEADLESS_EXECUTIONER, MIDDLE, result -> between(helper, "HEADLESS_EXECUTIONER", result.hits, 20, 160)),
-                boss(helper, BossKind.FROST_KNIGHT, MIDDLE, result -> between(helper, "FROST_KNIGHT", result.hits, 20, 200)),
-                boss(helper, BossKind.SILK_WEAVER, MIDDLE, result -> between(helper, "SILK_WEAVER", result.hits, 20, 200))));
+                boss(helper, BossKind.RUSTED_FOREMAN, EARLY, result -> between(helper, "RUSTED_FOREMAN", result.hits, 0, 60)),
+                boss(helper, BossKind.GOBLIN_KING, EARLY, result -> between(helper, "GOBLIN_KING", result.hits, 0, 60)),
+                boss(helper, BossKind.FUNGAL_MATRON, MIDDLE, result -> between(helper, "FUNGAL_MATRON", result.hits, 0, 60)),
+                boss(helper, BossKind.HEADLESS_EXECUTIONER, MIDDLE, result -> between(helper, "HEADLESS_EXECUTIONER", result.hits, 0, 60)),
+                boss(helper, BossKind.FROST_KNIGHT, MIDDLE, result -> between(helper, "FROST_KNIGHT", result.hits, 0, 60)),
+                boss(helper, BossKind.SILK_WEAVER, MIDDLE, result -> between(helper, "SILK_WEAVER", result.hits, 0, 60))));
     }
 
     @GameTest(template = PLATFORM, batch = "balanco_missao2", timeoutTicks = 60000)
     public static void questBossesOfTheLastRanks(GameTestHelper helper) {
         run(helper, List.of(
-                boss(helper, BossKind.IRON_GENERAL, LATE, result -> between(helper, "IRON_GENERAL", result.hits, 20, 200)),
-                boss(helper, BossKind.ABYSSAL_PRIEST, LATE, result -> between(helper, "ABYSSAL_PRIEST", result.hits, 20, 200)),
-                boss(helper, BossKind.THUNDER_HERALD, LATE, result -> between(helper, "THUNDER_HERALD", result.hits, 20, 200)),
-                boss(helper, BossKind.CRIMSON_COUNT, LATE, result -> between(helper, "CRIMSON_COUNT", result.hits, 20, 260)),
-                boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, result -> between(helper, "ETERNAL_CLOCKMAKER", result.hits, 15, 200)),
-                boss(helper, BossKind.ECLIPSE_SERAPH, TOP, result -> between(helper, "ECLIPSE_SERAPH", result.hits, 15, 200)),
-                boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP.withArtifacts(), result -> between(helper, "ETERNAL_CLOCKMAKER com artefatos", result.hits, 8, 80)),
-                boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts(), result -> between(helper, "ECLIPSE_SERAPH com artefatos", result.hits, 8, 80)),
-                boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts().withEnchants(), result -> between(helper, "ECLIPSE_SERAPH com tudo", result.hits, 8, 80)),
-                boss(helper, BossKind.THUNDER_HERALD, LATE.withEnchants(), result -> between(helper, "THUNDER_HERALD com encantamentos", result.hits, 15, 200)),
+                boss(helper, BossKind.IRON_GENERAL, LATE, result -> between(helper, "IRON_GENERAL", result.hits, 0, 60)),
+                boss(helper, BossKind.ABYSSAL_PRIEST, LATE, result -> between(helper, "ABYSSAL_PRIEST", result.hits, 0, 60)),
+                boss(helper, BossKind.THUNDER_HERALD, LATE, result -> between(helper, "THUNDER_HERALD", result.hits, 0, 60)),
+                boss(helper, BossKind.CRIMSON_COUNT, LATE, result -> between(helper, "CRIMSON_COUNT", result.hits, 0, 60)),
+                boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, result -> between(helper, "ETERNAL_CLOCKMAKER", result.hits, 0, 60)),
+                boss(helper, BossKind.ECLIPSE_SERAPH, TOP, result -> between(helper, "ECLIPSE_SERAPH", result.hits, 0, 60)),
+                boss(helper, BossKind.ETERNAL_CLOCKMAKER, TOP.withArtifacts(), result -> between(helper, "ETERNAL_CLOCKMAKER com artefatos", result.hits, 0, 60)),
+                boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts(), result -> between(helper, "ECLIPSE_SERAPH com artefatos", result.hits, 0, 60)),
+                boss(helper, BossKind.ECLIPSE_SERAPH, TOP.withArtifacts().withEnchants(), result -> between(helper, "ECLIPSE_SERAPH com tudo", result.hits, 0, 60)),
+                boss(helper, BossKind.THUNDER_HERALD, LATE.withEnchants(), result -> between(helper, "THUNDER_HERALD com encantamentos", result.hits, 0, 60)),
                 punished(helper, BossKind.THUNDER_HERALD, LATE, survives -> between(helper, "THUNDER_HERALD contra LATE", survives, 2, 100_000)),
                 punished(helper, BossKind.CRIMSON_COUNT, LATE, survives -> between(helper, "CRIMSON_COUNT contra LATE", survives, 2, 100_000)),
                 punished(helper, BossKind.ETERNAL_CLOCKMAKER, TOP, survives -> between(helper, "ETERNAL_CLOCKMAKER contra TOP", survives, 3, 100_000)),
@@ -507,6 +512,6 @@ public final class BalanceTests {
 
     @GameTest(template = PLATFORM, batch = "balanco9", timeoutTicks = 60000)
     public static void theLastBattleIsTheHardest(GameTestHelper helper) {
-        run(helper, List.of(finale(helper, LATE, 240, 720), finale(helper, TOP.withArtifacts().withEnchants(), 90, 420)));
+        run(helper, List.of(finale(helper, LATE, 60, 300), finale(helper, TOP.withArtifacts().withEnchants(), 10, 120)));
     }
 }

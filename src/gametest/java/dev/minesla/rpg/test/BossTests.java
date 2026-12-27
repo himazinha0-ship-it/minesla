@@ -308,15 +308,18 @@ public final class BossTests {
         floor(helper, 6);
         whenTicking(helper, () -> withFighter(helper, Items.AIR, Items.AIR, player -> {
             BossEntity boss = boss(helper, BossKind.MAGMA_COLOSSUS, new Vec3(2.5, 1, 5));
+            BossEntity archmage = boss(helper, BossKind.CORRUPTED_ARCHMAGE, new Vec3(0.5, 1, 5));
             boss.hurt(boss.damageSources().playerAttack(player), 10);
             near(helper, boss.getHealth(), boss.getMaxHealth(), "vida durante a entrada");
             later(helper, BossEntity.INTRO_TICKS + 2, () -> {
                 float weak = damage(boss, player, 10);
                 StatService.set(player, StatService.get(player).withLevel(300));
                 float strong = damage(boss, player, 10);
-                helper.assertTrue(weak > strong * 25 && weak < strong * 38, "o nivel nao ajustou o dano: " + weak + " e " + strong);
-                float huge = damage(boss, player, boss.getMaxHealth() * 10) / boss.getMaxHealth();
-                helper.assertTrue(huge > 0.3 && huge <= 0.375F, "um golpe enorme devia tirar pouco mais de um terço da vida: " + huge);
+                near(helper, weak, strong, "o nivel do jogador nao muda o dano que o boss recebe");
+                // A armadura comum do boss tira um pouco; fora ela, só o Arquimago segura alguma coisa.
+                helper.assertTrue(strong > 9 && strong <= 10, "o boss segurou dano demais: " + strong);
+                near(helper, damage(archmage, player, 100) / damage(boss, player, 100), 0.8, "o Arquimago segura 20%");
+                archmage.discard();
                 boss.setHealth(boss.getMaxHealth() * 0.4F);
                 later(helper, 2, () -> {
                     near(helper, boss.phase(), 2, "estagio com menos da metade da vida");

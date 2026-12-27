@@ -799,9 +799,9 @@ A D A
 - Para lutar de novo depois de vencer, use um Núcleo Arcano no altar apagado.
 - Jogue no Fácil ou acima. Na dificuldade Pacífica, os mobs das dungeons não aparecem e as salas não trancam.
 
-Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. No nível 300 eles também recebem um oitavo do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
+Os bosses acompanham o seu nível, e o dano deles sobe mais depressa que ele: 6 vezes o dano base no nível 100, 13 vezes no 180 e 26 vezes no 300. A defesa deles é a mesma em qualquer nível seu: só o Arquimago Corrompido segura 20% do dano. Cada jogador a mais na sala aumenta a resistência em 50%. Não há limite de dano por golpe.
 
-Para ter uma ideia, com tudo no máximo o Arquimago cai com 10 a 15 golpes. No nível 40, com armadura e espada de Mithril, são uns 70. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
+Para ter uma ideia, o Arquimago cai com uns 45 golpes no nível 40 (armadura e espada de Mithril), 14 no 100, 8 no 180 e de 1 a 3 com tudo no máximo. No nível 300, quem não põe pontos em Defesa cai em dois a quatro golpes: desvie.
 
 | Boss | Vida | Dano base | XP | Armas que solta |
 | --- | --- | --- | --- | --- |
@@ -1222,7 +1222,7 @@ Cada um só aceita se você for **Amigo** do reino dele (100 de reputação) e s
 
 Quando Orin abre o portal, todos os jogadores a até 24 blocos dele vão juntos. **Prepare-se antes:** é a luta mais difícil do mod, pensada para nível alto, com as melhores armas e armaduras.
 
-O dragão tem 14.000 de vida e quatro etapas, cada uma com golpes novos. Ele alterna entre voar e pousar. A mordida, a patada e a cauda podem ser aparadas.
+O dragão tem 14.000 de vida, segura metade do dano e tem quatro etapas, cada uma com golpes novos. Ele alterna entre voar e pousar. A mordida, a patada e a cauda podem ser aparadas.
 
 | Governante | Como ajuda na arena |
 | --- | --- |

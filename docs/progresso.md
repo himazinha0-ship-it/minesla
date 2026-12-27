@@ -43,6 +43,8 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   10 golpes e quatro etapas; quatro cenas, uma arma e um título. Inclui as casas decoradas, as placas e as marcas do Atlas. Tira duas causas das travadas ao chegar a uma
   capital pelos comandos: o cálculo dos moradores e a espera pelo terreno novo. A carruagem ainda espera o terreno, com a tela preta. 291 testes passam.
   Não conferido: som, multiplayer de verdade, Windows, FPS no computador do Ever e o equilíbrio jogando.
+- **Defesa dos bosses (0.15.1, pedido do Ever em 27/12/2026):** a resistência que crescia com o nível do jogador saiu. O Arquimago segura 20%, o Dragão do Vazio 50% e os
+  outros, nada além da armadura. Medido sem desviar: Arquimago em 44, 14 e 8 golpes nos níveis 40, 100 e 180, e de 1 a 3 no máximo; dragão em 130 s no 180 e 29 s no máximo.
 
 ## 0.16.0, em andamento (pausado pelo Ever em 26/12/2026)
 

@@ -146,9 +146,10 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
     private Vec3 center = Vec3.ZERO;
     private double radius = 64;
     private static final float AGAINST_ALLIES = 3.5F;
-    /** Depois deste nível (de 0 a 1, como em {@link Foes#levelOf}) ele resiste mais que os outros bosses, senão quem tem tudo no máximo o venceria em menos de um minuto. */
+    /** Quanto do dano ele segura, em qualquer nível do jogador. */
+    private static final float CUT = 0.5F;
+    /** Depois deste nível (de 0 a 1, como em {@link Foes#levelOf}) ele bate mais forte que os outros bosses. */
     private static final float LATE_LEVEL = 0.6F;
-    private static final float LATE_TOUGHNESS = 4;
     private static final float LATE_DAMAGE = 1.6F;
 
     private int lastCry;
@@ -701,10 +702,7 @@ public final class VoidDragon extends Monster implements GeoEntity, Foes.Striker
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC)) {
             return false;
         }
-        List<ServerPlayer> fighters = fighters();
-        float level = source.getEntity() instanceof Player player ? Foes.levelOf(player)
-                : (float) fighters.stream().mapToDouble(Foes::levelOf).max().orElse(0);
-        amount /= BossEntity.toughness(level, fighters.size()) * late(level, LATE_TOUGHNESS);
+        amount *= (1 - CUT) / BossEntity.toughness(fighters().size());
         amount *= (mode() == Mode.DOWN ? DOWN_WEAKNESS : 1) * (isScorched() ? SCORCHED_WEAKNESS : 1);
         if (battle != null && source.getEntity() instanceof Player player) {
             amount *= battle.rally(player);

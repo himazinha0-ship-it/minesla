@@ -96,7 +96,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `SetPower`; 2+2 somam. Porcentagens usam `ADD_MULTIPLIED_BASE`. `minesla:damage_cut` age depois da Defesa e da armadura e, com tudo, nunca passa de
   50%. Título nunca dá Defesa. Chance e dano crítico não entram em arma nem armadura, só o crítico garantido da Vazionita.
 - **Equilíbrio (pedido do Ever em 26/12/2026):** bosses com o triplo da vida e sem limite por golpe (`ModAttributes.liftHealthLimit` sobe o teto de 1.024
-  do jogo); 10 a 15 golpes no Arquimago com tudo no máximo e luta longa em nível normal; armas de boss acima das feitas. `BalanceTests` luta de verdade e
+  do jogo); armas de boss acima das feitas. `BalanceTests` luta de verdade e
   escreve as linhas `[balanco]`. `DuelRules` corta pela metade o dano entre jogadores, aventureiros e procurados (`danoEmDuelos`).
 - **Números de dano:** `DamageReport` soma o dano real de cada jogador por alvo e manda um pacote por tick; `DamageNumbers` desenha. Só aparência.
 - **Troca de foco:** `smithing_transform` com molde vazio (`[]`). O jogo aceita, e a peça mantém encantamentos.
@@ -107,7 +107,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Magias:** `Spell` lista custo, recarga e gesto. `SpellEffects` roda durante a conjuração (é um `SkillCast`), `SpellProjectile` voa
   e `SpellZone` fica no mundo. Dano = base x Magia x poder do cajado, com o tipo `minesla:spell`, sem empurrão automático.
 - **Efeitos visuais** usam `Glow` (formas de luz), sem texturas. Feixes instantâneos vão por `BeamPayload`.
-- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido é dividido por até 28 (8, mais um tanto que só pesa perto do nível 300, por causa dos artefatos e encantamentos; `Fighter` faz o mesmo com aventureiros e procurados) e
+- **Bosses:** `BossMoves` lista os golpes; os ticks de impacto acompanham `gerar_chefes.py`. O dano recebido **não** depende do nível do jogador (pedido do Ever em 27/12/2026): só o Arquimago segura 20% e o Dragão do Vazio, 50%. Aventureiros e procurados (`Fighter`) ainda dividem conforme o nível, e
   o causado sobe até 26x (`damageScale`) conforme o nível de cada jogador; cada jogador a mais dá +50% de resistência.
   Um parry cancela o golpe no meio do tick dele: depois de ferir alguém, confira se `move` ainda é o mesmo.
   O boss segura o próprio item que solta. `Foes` decide quem um disparo ou perigo fere, tanto de boss quanto de jogador.
