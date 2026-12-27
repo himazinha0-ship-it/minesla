@@ -46,10 +46,9 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Defesa dos bosses (0.15.1, pedido do Ever em 27/12/2026):** a resistência que crescia com o nível do jogador saiu. O Arquimago segura 20%, o Dragão do Vazio 50% e os
   outros, nada além da armadura. Medido sem desviar: Arquimago em 44, 14 e 8 golpes nos níveis 40, 100 e 180, e de 1 a 3 no máximo; dragão em 130 s no 180 e 29 s no máximo.
 
-## 0.16.0, em andamento (pausado pelo Ever em 26/12/2026)
+## 0.16.0: rotinas, roubos e utilidades (pronta, falta o Ever testar)
 
-- Escrito, compila, mas ainda sem teste no jogo: versão da planta de cada cidade (`Layouts`, `Site.layout`), portas na altura da rua,
-  caminho até a porta, mais lojas e padarias, e o tipo de loja `UTILITY`.
-- Falta nessa parte: rodar os geradores (placa `sign_utility`), `shops/utility.json`, o texto `shop.minesla.utility` e ajustar os testes de contagem de lojas.
-- Falta fazer: três rotinas por morador, inventário e chave, trancas e arrombamento, roubo, itens utilitários, venda nas guildas, guia e versão.
-- `ProbeTests` é só medição: apagar antes de fechar a versão.
+- Três rotinas por morador, sorteadas por dia; portas na altura da rua, 61 lojas por capital e a loja de utilidades (só em cidades ainda não geradas).
+- Bolsos, furto, ameaça, trancas comuns e mágicas, chaves, arrombamento, cadeado e 10 itens utilitários.
+- Venda de minérios e armas nas guildas, com limite por semana do jogo.
+- Não conferido: som, vários jogadores, Windows, FPS no PC do Ever e equilíbrio de quem joga de verdade.

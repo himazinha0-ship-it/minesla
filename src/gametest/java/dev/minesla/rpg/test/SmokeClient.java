@@ -738,7 +738,7 @@ final class SmokeClient {
         }
     }
 
-    private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+    static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
     }

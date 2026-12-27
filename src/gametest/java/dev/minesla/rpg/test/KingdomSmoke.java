@@ -6,11 +6,14 @@ import static dev.minesla.rpg.test.SmokeClient.shot;
 import static dev.minesla.rpg.test.SmokeClient.step;
 
 import dev.minesla.rpg.client.UiButton;
+import dev.minesla.rpg.utility.Gadget;
 import dev.minesla.rpg.client.kingdom.QuestLogScreen;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Landmark;
 import dev.minesla.rpg.kingdom.city.Lot;
 import dev.minesla.rpg.kingdom.city.ShopKind;
+import dev.minesla.rpg.kingdom.crime.Locks;
+import dev.minesla.rpg.kingdom.crime.Theft;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Job;
@@ -26,6 +29,10 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -158,6 +165,8 @@ final class KingdomSmoke {
             }
             case "casas" -> homes();
             case "lojas" -> shops();
+            case "roubo" -> robbery();
+            case "rotina" -> routines();
             case "placas" -> signs();
             case "guilda" -> guildhall();
             case "castelo" -> {
@@ -1104,6 +1113,191 @@ final class KingdomSmoke {
             settle();
             shot(20, "loja-" + country.id() + "-" + i);
         }
+    }
+
+    /** Os itens utilitários, um furto, uma ameaça, uma casa trancada por fora e por dentro, a loja de utilidades e a venda na guilda. */
+    private static void robbery() {
+        var minecraft = Minecraft.getInstance();
+        command(1, "gamemode survival");
+        command(1, "minesla nivel @s 300");
+        command(1, "minesla coroas @s 5230");
+        command(1, "time set 6000");
+        for (Gadget gadget : Gadget.values()) {
+            command(1, "give @s minesla:" + gadget.id());
+        }
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
+        settle();
+        shot(200, "roubo-0-praca");
+        step(1, () -> minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player)));
+        shot(10, "roubo-1-itens");
+        step(1, () -> minecraft.setScreen(null));
+        for (String kind : new String[] {"furto", "ameaca"}) {
+            step(20, () -> SmokeClient.onServer(player -> {
+                player.setItemInHand(InteractionHand.MAIN_HAND, kind.equals("furto") ? ItemStack.EMPTY : new ItemStack(Items.IRON_SWORD));
+                Citizen victim = player.serverLevel().getEntitiesOfClass(Citizen.class, player.getBoundingBox().inflate(40), each ->
+                        !each.resident().job().staysPut() && !each.resident().job().isArmed()).getFirst();
+                victim.pauseFor(200);
+                Vec3 back = Vec3.directionFromRotation(0, victim.getYHeadRot()).scale(-2.2);
+                player.connection.teleport(victim.getX() + back.x, victim.getY(), victim.getZ() + back.z, victim.getYHeadRot(), 15);
+            }));
+            step(8, () -> SmokeClient.onServer(player -> {
+                player.setShiftKeyDown(true);
+                Citizen victim = player.serverLevel().getNearestEntity(Citizen.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), null,
+                        player.getX(), player.getY(), player.getZ(), player.getBoundingBox().inflate(4));
+                System.out.println("[reino] " + kind + " " + (victim == null ? null : victim.resident().name() + " ve " + victim.sees(player) + " comecou "
+                        + Theft.start(player, victim)));
+            }));
+            shot(15, "roubo-2-" + kind);
+            step(1, () -> { if (minecraft.screen != null) { minecraft.screen.onClose(); } });
+        }
+        command(1, "time set 18000");
+        command(1, "minesla reputacao " + country.id() + " @s 100");
+        look(1, () -> doorstep(1));
+        settle();
+        look(1, () -> doorstep(1));
+        step(40, () -> { SmokeClient.show(true); click(1); });
+        shot(4, "roubo-3-trancada");
+        step(1, () -> SmokeClient.onServer(player -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, Gadget.LOCKPICK.stack().copyWithCount(16));
+        }));
+        for (int i = 0; i < 4; i++) {
+            step(10, () -> { if (!isOpen(1)) { click(1); } });
+        }
+        shot(4, "roubo-4-gazua");
+        look(1, () -> box(false));
+        step(20, () -> box(true));
+        shot(10, "roubo-5-bau");
+        step(1, () -> { if (minecraft.screen != null) { minecraft.screen.onClose(); } });
+        command(1, "time set 4000");
+        inside("utilidades-frente", null, ShopKind.UTILITY, 3, 5.5, -8, 6, 2, 2);
+        inside("utilidades-dentro", null, ShopKind.UTILITY, 3, 3.2, 2.4, 8, 1, 6);
+        look(1, () -> {
+            Resident person = Residents.of(sites.getFirst()).stream().filter(each -> each.shop() == ShopKind.UTILITY).findFirst().orElseThrow();
+            SmokeClient.view(Vec3.atBottomCenterOf(person.work()).add(Vec3.atLowerCornerOf(person.facing().getNormal()).scale(2.6)).add(0, 1.62, 0), person.work().above());
+        });
+        step(60, () -> talk(Job.SHOPKEEPER));
+        shot(20, "roubo-6-loja");
+        step(1, () -> minecraft.setScreen(null));
+        command(1, "clear @s");
+        for (String item : new String[] {"minecraft:iron_ingot 300", "minecraft:diamond 200", "minesla:mithril_ingot 40", "minecraft:coal 500", "minecraft:diamond_sword 13",
+                "minesla:kings_ruin 1", "minesla:frostfang 1"}) {
+            command(1, "give @s " + item);
+        }
+        look(1, () -> meet(Job.CLERK));
+        settle();
+        step(60, () -> talk(Job.CLERK));
+        step(20, () -> press(2));
+        shot(10, "roubo-7-vender");
+        look(1, () -> {
+            Resident person = Residents.of(sites.get(1)).stream().filter(each -> each.job() == Job.CLERK).findFirst().orElseThrow();
+            minecraft.setScreen(null);
+            SmokeClient.view(Vec3.atBottomCenterOf(person.work()).add(Vec3.atLowerCornerOf(person.facing().getNormal()).scale(2.6)).add(0, 1.62, 0), person.work().above());
+        });
+        settle();
+        step(100, () -> talk(Job.CLERK));
+        step(20, () -> press(2));
+        shot(10, "roubo-8-vender-cidade");
+    }
+
+    /** A praça e uma rua em quatro horas do dia, e o gancho puxando o jogador até um telhado. */
+    private static void routines() {
+        for (int hour : new int[] {1500, 3500, 6500, 11500}) {
+            command(1, "time set " + hour);
+            look(1, () -> SmokeClient.view(Vec3.atCenterOf(sites.getFirst().center()).add(-34, 26, 40), sites.getFirst().center()));
+            if (hour == 1500) {
+                settle();
+            }
+            shot(140, "rotina-praca-" + hour);
+            step(1, () -> System.out.println("[reino] " + hour + ": moradores " + CityLife.count()));
+            look(1, () -> street(sites.getFirst()));
+            shot(140, "rotina-rua-" + hour);
+        }
+        command(1, "gamemode survival");
+        command(1, "give @s minesla:grappling_hook");
+        look(1, () -> {
+            CityPlan plan = CityPlan.of(sites.getFirst());
+            Lot lot = plan.lots().stream().filter(each -> each.shop() != null).findFirst().orElseThrow();
+            SmokeClient.view(Vec3.atBottomCenterOf(lot.at(plan, lot.width() / 2, 3, -9)), lot.at(plan, lot.width() / 2, 9, 0));
+        });
+        settle();
+        step(40, () -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, InteractionHand.MAIN_HAND));
+        for (int i = 0; i < 8; i++) {
+            step(5, () -> System.out.println("[gancho] " + Minecraft.getInstance().player.position()));
+        }
+        shot(5, "gancho");
+    }
+
+    /** Uma casa comum trancada, longe da praça. */
+    private static Lot lockedHome() {
+        Site site = sites.getFirst();
+        CityPlan plan = CityPlan.of(site);
+        return plan.lots().stream().filter(lot -> lot.landmark() == null && lot.shop() == null && lot.district().name().equals("COMMON")
+                && Locks.kind(site, lot, 18000) == Locks.Kind.PLAIN).skip(6).findFirst().orElseThrow();
+    }
+
+    private static BlockPos door(int up) {
+        Lot lot = lockedHome();
+        CityPlan plan = CityPlan.of(sites.getFirst());
+        var level = Minecraft.getInstance().level;
+        for (int b = 0; b < 6; b++) {
+            for (int a = 0; a < lot.width(); a++) {
+                BlockPos at = lot.at(plan, a, up, b);
+                if (level.getBlockState(at).getBlock() instanceof DoorBlock) {
+                    return at;
+                }
+            }
+        }
+        return lot.at(plan, (lot.width() - 1) / 2, up, 0);
+    }
+
+    private static void doorstep(int up) {
+        BlockPos at = door(up);
+        Vec3 out = Vec3.atLowerCornerOf(lockedHome().facing().getNormal());
+        SmokeClient.view(Vec3.atBottomCenterOf(at).add(out.scale(3)).add(0, 1.6, 0), at);
+    }
+
+    private static boolean isOpen(int up) {
+        var state = Minecraft.getInstance().level.getBlockState(door(up));
+        return state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN);
+    }
+
+    private static void click(int up) {
+        BlockPos at = door(up);
+        System.out.println("[reino] porta " + at.toShortString() + " " + Minecraft.getInstance().level.getBlockState(at));
+        press(at);
+    }
+
+    private static void press(BlockPos at) {
+        var minecraft = Minecraft.getInstance();
+        minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at),
+                net.minecraft.core.Direction.UP, at, false));
+    }
+
+    /** O baú da família: vai até ele e, na segunda vez, abre com a chave. */
+    private static void box(boolean open) {
+        Lot lot = lockedHome();
+        CityPlan plan = CityPlan.of(sites.getFirst());
+        var level = Minecraft.getInstance().level;
+        for (BlockPos at : BlockPos.betweenClosed(lot.at(plan, 0, 1, 0), lot.at(plan, lot.width() - 1, 16, lot.depth() - 1))) {
+            if (level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.CHEST)) {
+                BlockPos chest = at.immutable();
+                System.out.println("[reino] bau em " + chest.toShortString());
+                if (open) {
+                    press(chest);
+                } else {
+                    var out = level.getBlockState(chest).getValue(net.minecraft.world.level.block.ChestBlock.FACING).getNormal();
+                    SmokeClient.view(Vec3.atBottomCenterOf(chest).add(Vec3.atLowerCornerOf(out).scale(1.3)).add(0, 1.6, 0), chest);
+                    SmokeClient.onServer(player -> {
+                        ItemStack key = dev.minesla.rpg.registry.ModItems.HOUSE_KEY.toStack();
+                        key.set(dev.minesla.rpg.registry.ModComponents.HOUSE_KEY, new dev.minesla.rpg.kingdom.crime.HouseKey(sites.getFirst().key(), lot.id(), "Teste", 0, 0));
+                        player.getInventory().add(key);
+                    });
+                }
+                return;
+            }
+        }
+        System.out.println("[reino] nenhum bau na casa " + lot.id());
     }
 
     private static void home(String district, String name, double a, double y, double b, double toA, int toY, int toB) {

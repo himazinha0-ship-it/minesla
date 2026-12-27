@@ -13,6 +13,7 @@ import dev.minesla.rpg.network.GuildPayload;
 import dev.minesla.rpg.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,13 @@ public final class GuildTrade {
         return found;
     }
 
+    /** As armas iguais à daquele espaço, com o mesmo preço, para a lista não repetir a mesma linha. */
+    private static List<Integer> alike(Inventory inventory, int slot) {
+        ItemStack stack = inventory.getItem(slot);
+        return slots(inventory, isBossWeapon(stack)).stream().filter(each -> inventory.getItem(each).is(stack.getItem())
+                && weaponPrice(inventory.getItem(each)) == weaponPrice(stack)).toList();
+    }
+
     private static long week(ServerPlayer player) {
         return Journey.today(player) / WEEK;
     }
@@ -198,9 +206,18 @@ public final class GuildTrade {
         List<Integer> common = slots(inventory, false);
         int left = left(player, clerk, "weapons", capital ? LOTS : WEAPONS_PER_WEEK);
         if (!capital) {
+            Set<Integer> listed = new HashSet<>();
             for (int slot : common) {
+                if (listed.contains(slot)) {
+                    continue;
+                }
                 ItemStack stack = inventory.getItem(slot);
-                sales.add(new GuildPayload.Sale("slot:" + slot, stack.copyWithCount(1), 1, left, List.of(1), List.of(weaponPrice(stack))));
+                List<Integer> same = alike(inventory, slot);
+                listed.addAll(same);
+                int most = Math.min(same.size(), left);
+                List<Integer> amounts = most > 1 ? List.of(1, most) : List.of(1);
+                sales.add(new GuildPayload.Sale("slot:" + slot, stack.copyWithCount(1), same.size(), left, amounts,
+                        amounts.stream().map(amount -> amount * weaponPrice(stack)).toList()));
             }
             return sales;
         }
@@ -231,7 +248,8 @@ public final class GuildTrade {
         } else if (id.startsWith("slot:")) {
             int slot = Integer.parseInt(id.substring(5));
             what = isBossWeapon(inventory.getItem(slot)) ? "boss" : "weapons";
-            inventory.setItem(slot, ItemStack.EMPTY);
+            used = amount;
+            alike(inventory, slot).stream().limit(amount).forEach(each -> inventory.setItem(each, ItemStack.EMPTY));
         } else {
             Shop.remove(inventory, BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)), amount);
             used = clerk.site().isCapital() ? 1 : amount;

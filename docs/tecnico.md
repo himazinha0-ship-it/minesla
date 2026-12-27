@@ -104,6 +104,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_bichos.py` | Modelos, animações e ovos dos animais e monstros dos reinos |
 | `bichos_<país>.py`, `itens_<país>.py`, `nascimentos_<país>.py`, `pais_<país>.py` | Nada sozinhos: são as tabelas de cada país, lidas pelos outros |
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
+| `utilidades.py` | Itens utilitários, chave, trancas, roubos e venda na guilda: ícones, receitas e textos. Rode por último |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
 | `festivais.py` | Textos, comidas e prêmios dos festivais, lidos pelos outros geradores |
@@ -133,6 +134,8 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 Depois de mudar um número, atualize também a tabela dele no guia.
 
 ### Mudar preços e missões
+
+**Rotinas:** `Routines` escreve três listas de `Errand` por morador e `Resident.where` escolhe a do dia. Continua sendo só uma conta. **Plantas:** `Site.layout` diz com qual versão da planta aquela cidade nasceu (`Layouts` guarda as que já existem no mundo), então mudar lojas ou portas não estraga cidades antigas. **Roubos** ficam em `kingdom/crime`: o que cada um tem e o que é trancado sai da semente, e `CrimeData` salva só o que os jogadores mudaram.
 
 O que é igual em todos os países e o que é de Nevária fica em `SHOPS` e `QUESTS`, em `tools/gerar_reinos.py`, com os textos em `textos_reinos.py`. Trovália, Solária e Umbrália têm um arquivo cada, `tools/pais_<nome>.py`, com lojas, preços locais, missões e falas. O resultado são arquivos simples em `data/minesla/shops`, `data/minesla/market` e `data/minesla/guild_quests`, que um datapack pode trocar ou completar. `/reload` aplica na hora. Um teste impede que algo seja comprado e revendido com lucro, mesmo com os preços vivos nos extremos: por unidade, a loja precisa pagar menos de uns 53% do que cobra.
 

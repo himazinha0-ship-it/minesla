@@ -85,7 +85,7 @@ TEXTS = {
     "gui.minesla.guild.sell": ("Vender", "Sell"),
     "gui.minesla.sell.packs": ("%s packs: %s", "%s stacks: %s"), "gui.minesla.sell.units": ("%s por %s", "%s for %s"),
     "gui.minesla.sell.weapons": ("Lote de armas", "Lot of weapons"),
-    "gui.minesla.sell.left": ("tem %s, compra %s", "you have %s, buys %s"), "gui.minesla.sell.left_lots": ("tem %s, compra %s lotes", "you have %s, buys %s lots"),
+    "gui.minesla.sell.left": ("tem %s, até %s", "have %s, up to %s"), "gui.minesla.sell.left_lots": ("tem %s, lotes: %s", "have %s, lots: %s"),
     "gui.minesla.sell.capital": ("Só em lotes. Armas da barra de atalhos não entram.", "Lots only. Hotbar weapons are not included."),
     "gui.minesla.sell.town": ("Minérios e armas, até o limite da semana.", "Ores and weapons, up to the weekly limit."),
     "gui.minesla.sell.note": ("Os limites voltam em %s dias. Preços em Coroas.", "Limits reset in %s days. Prices in Crowns."),

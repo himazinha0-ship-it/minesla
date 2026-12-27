@@ -34,8 +34,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_reinos.py`: biomas, lojas, missões e textos dos reinos (`textos_reinos.py`). Rode depois de `gerar_dados.py`.
 - `python3 tools/gerar_moradores.py`: aparências dos moradores e a carruagem. `-Proteiro=reino:vida` (e `:ruas`, `:missoes`, `:cidades`, `:biomas`, `:predios`, `:peso`, `:corte`, `:gente`, `:estrada`, `:cacadores`)
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
-- `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
+- `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois (e `utilidades.py`) sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
+- `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -228,6 +229,12 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Placas (pedido do Ever em 26/12/2026):** `Signposts` acha o caminho pelas ruas, com preferência pelas avenidas, e a seta é de quem lê. Os textos (`signpost.minesla.*`) saem de
   `decoracao.py` em duas linhas, porque uma placa corta o que não cabe. O Atlas marca a guilda e o castelo por `CityPlan.guildDoor` e `castleGate`, contas fixas, porque o cliente
   não recebe a semente; um teste confere com a planta.
+- **Rotinas (pedido do Ever em 26/12/2026):** três listas de `Errand` por morador em `Routines`, uma sorteada por dia; cada compromisso tem um lugar só da pessoa, para ninguém se amontoar.
+- **Plantas com versão:** mudou loja, porta ou lote, crie outra em `Site.layout`; `Layouts` lembra a de cada cidade que já existe no mundo.
+- **Roubos e trancas (pedido do Ever em 26/12/2026):** `kingdom/crime`. Furto sem ninguém ver não custa nada, ameaça custa 15 e ser visto, 25. `Locks.attempt` testa chave, gazua, chave arcana, cajado e Força
+  (100 na porta, 150 no baú; magia só com chave ou magia). O que cada um tem sai da semente; `CrimeData` salva só o que mudou.
+- **Venda na guilda (pedido do Ever em 26/12/2026):** `GuildTrade`. Cidade menor compra solto com limite por semana e nunca arma de boss; capital, só lotes, 3 de cada por guilda. Um teste garante que comprar e
+  revender nunca dá lucro.
 - **Bebidas:** `Drink` diz copo, ingrediente e efeito. Shift põe na mesa, sem Shift bebe. `TIPSY` só balança a câmera.
 - **Fregueses** (`Job.PATRON`) entram por último em `Residents`, só sentam em cadeira livre (`Seat.isFree`) e não contam na população. As cadeiras vêm de `Landmarks.chairs`, que precisa bater
   com o que `Landmarks.tables` constrói.

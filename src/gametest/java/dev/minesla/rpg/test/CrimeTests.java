@@ -377,6 +377,13 @@ public final class CrimeTests {
         helper.assertTrue(sale(player, clerk, "slot:12") == null, "a cidade pequena ofereceu por uma arma de boss");
         GuildTrade.sell(player, clerk, "slot:13", 1);
         near(helper, Journey.get(player).coins(), coins + 60, "uma arma");
+        for (int i = 0; i < 12; i++) {
+            player.getInventory().setItem(14 + i, new ItemStack(Items.DIAMOND_SWORD));
+        }
+        near(helper, sale(player, clerk, "slot:14").held(), 12, "armas iguais em uma linha so");
+        GuildTrade.sell(player, clerk, "slot:14", 9);
+        near(helper, Journey.get(player).coins(), coins + 600, "o resto das armas da semana");
+        near(helper, player.getInventory().countItem(Items.DIAMOND_SWORD), 3, "armas que sobraram");
         finish(helper, player);
     }
 

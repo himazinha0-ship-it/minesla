@@ -926,7 +926,7 @@ O mundo novo tem 500.000 por 500.000 blocos, com o centro em 0, 0. Cada direçã
 
 Há mais dois reinos fora do mundo normal, cada um com uma capital só: [Cindária](#cindária-o-reino-do-nether), no Nether, e [Estelária](#estelária-o-reino-do-end), no End.
 
-Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 40 lojas, 5 guildas, banco, muralha e castelo. Em volta há cinco cidades menores, cada uma com 8 lojas, uma guilda e um lugar só dela.
+Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 blocos: 16 bairros, 61 lojas, 5 guildas, banco, muralha e castelo. Em volta há cinco cidades menores, cada uma com 10 lojas, uma guilda e um lugar só dela.
 
 **Para não se perder:** há placas nas praças, nas esquinas das avenidas, perto dos portões e nas curvas do caminho. A de cima diz em que bairro você está. A de baixo tem uma seta para o castelo, a guilda, o mercado e a estação; nas cidades menores, para a guilda, a estação e o lugar especial dali. A seta vale para quem está de frente para a placa: ↑ é seguir em frente e ↓ é voltar.
 
@@ -971,11 +971,58 @@ O que só existe lá:
 
 ### Moradores
 
-Cada país tem 700 moradores e 175 guardas, com nome, profissão e rotina: saem de manhã, trabalham, passam pela praça e voltam para casa à noite. As lojas abrem de dia; a guilda, o banco e a carruagem funcionam sempre. Clique com o botão direito para conversar.
+Cada país tem 700 moradores e 175 guardas, com nome, profissão e três rotinas: um dia de trabalho, um de recados e um de folga, com padaria, lojas, praça, parque, visitas e taverna. A de cada um é sorteada a cada dia, e os guardas têm três rondas. As lojas abrem de dia; a guilda, o banco e a carruagem funcionam sempre. As lojas fecham à noite. Clique com o botão direito para conversar.
 
 - Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
 - As tavernas e guildas têm fregueses sentados às mesas, que mudam ao longo do dia. Eles também conversam.
 - Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
+
+### Bolsos e roubos
+
+Cada morador leva coisas no bolso: a chave de casa, se ela tiver tranca, Coroas, algo do ofício e, às vezes, um [item utilitário](#itens-utilitários). O bolso enche de novo em 3 dias.
+
+| Jeito | Como | Reputação |
+| --- | --- | --- |
+| Furtar | Pelas costas, agachado e de mãos vazias, clique na pessoa. Cada coisa que você pega é uma tentativa | Nada, se ninguém perceber |
+| Ameaçar | Agachado, com uma arma na mão, clique na pessoa. Ela entrega tudo e foge | -15 |
+| Ser visto roubando | A vítima percebe, ou alguém por perto está olhando | -25, e os guardas atacam |
+
+- O risco de a vítima perceber é de 30% por coisa. A Destreza no máximo tira 20 pontos, as Botas de Feltro tiram 8 e estar invisível tira 15. Guardas são mais atentos: 15 a mais.
+- Guardas e quem tem lugar fixo, como lojistas, não cedem a ameaças: chamam a guarda. Governantes e emissários não podem ser roubados.
+
+### Trancas
+
+Parte das casas fica trancada, e as lojas trancam à noite. Os baús e guarda-roupas usam a mesma fechadura da casa. Uma tranca aberta fica assim até o amanhecer.
+
+| Abre com | Porta comum | Baú e guarda-roupa | Tranca mágica |
+| --- | --- | --- | --- |
+| A chave, em qualquer lugar do inventário | Sim | Sim | Sim |
+| Gazua na mão: 45% de chance, até 90% com a Destreza no máximo. Se errar, quebra | Sim | Sim | Não |
+| Chave Arcana na mão | Sim | Sim | Sim |
+| Cajado na mão, 50 pontos de Magia e 60 de mana | Sim | Sim | Sim |
+| Força, agachado e de mãos vazias | 100 pontos | 150 pontos, o máximo | Não |
+
+- A chave diz de quem é e onde fica a porta. As trancas mágicas são mais comuns nos bairros nobres e arcanos; à noite, as lojas de magia e de joias também usam uma.
+- Arrombar com Força faz barulho: quem estiver por perto ouve, mesmo de costas. Abrir os móveis dos outros à vista de alguém também conta como roubo.
+- O que há nos móveis volta em 3 dias.
+- O **Cadeado** tranca uma porta ou um baú seu; só você abre. Agache e clique de mãos vazias para tirar.
+
+### Itens utilitários
+
+São vendidos na loja de utilidades (`Utilidades`); nas cidades de mundos antigos, que não têm essa loja, estão nas de ferramentas, viagem, caça, poções e magia. Também podem ser feitos na bancada ou roubados.
+
+| Item | O que faz | Preço | Receita |
+| --- | --- | --- | --- |
+| Gazua | Abre trancas comuns | 30 | Pepita e barra de ferro (rende 3) |
+| Cadeado | Tranca uma porta ou baú seu | 25 | 5 pepitas e 1 barra de ferro |
+| Bomba de Fumaça | Você some por 6 s e quem o perseguia desiste, menos bosses | 35 | Pólvora entre 2 papéis (rende 2) |
+| Estalinho | Todos perto de onde você mira olham para lá por 7 s | 16 por 2 | Pólvora e linha (rende 4) |
+| Bandagem | Cura 20% da vida, com espera de 10 s | 24 por 2 | Linha entre 2 papéis (rende 2) |
+| Botas de Feltro | Agachado, você anda mais rápido e é mais difícil perceberem um roubo | 140 | 2 lãs cinza e 2 couros |
+| Gancho de Escalada | Puxa você até o bloco na mira, a até 28 blocos | 180 | 3 barras de ferro, 1 graveto e 1 laço |
+| Pergaminho de Retorno | Segure por 3 s para voltar à cama. Não funciona perto de bosses nem nas dungeons da guilda | 60 | Pérola do Ender entre 2 papéis (rende 2) |
+| Kit de Reparo | Conserta 30% do item da outra mão | 90 | 3 couros, 2 barras de ferro e 1 de Mithril |
+| Chave Arcana | Abre qualquer tranca, uma vez | 380 | Núcleo Arcano e barra de ouro (rende 2) |
 
 ### Coroas e lojas
 
@@ -1039,6 +1086,20 @@ Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo con
 | S | 6.000 | +100% | +30% |
 
 O bônus do rank e os dos títulos em uso se somam e valem **por cima** do que os seus pontos já deram, então passam do máximo de +500%. Quem tem 125 corações e chega ao rank S fica com 250. Título nunca aumenta a Defesa. A velocidade de andar continua parando em 4x. A tela de status (`K`) mostra o bônus em verde ao lado de cada atributo.
+
+#### Vender na guilda
+
+A aba **Vender** compra minérios e armas. Os limites são de cada guilda e voltam a cada 7 dias do jogo.
+
+| | Cidades menores | Capital (5 guildas) |
+| --- | --- | --- |
+| Minérios | Qualquer quantidade, até 256 dos mais baratos, 128 dos comuns e 64 dos mais raros, de cada um | Só em lotes de 3 ou 4 packs (192 ou 256), até 3 lotes de cada minério |
+| Armas | Uma ou mais, até 10 no total | Só 10 por vez, até 3 lotes |
+| Armas de boss | Não compram | Uma por vez, até 3 |
+
+- **Por pack de 64:** carvão 44, ferro 90, ouro 360, esmeralda 600, diamante 2.400, Mithril 700, Oricalco 1.700, Sangrita 2.600, Infernita 3.400, Astralita 4.600, Vazionita 6.000. Minério bruto vale um pouco menos.
+- **Armas de boss:** de 500 a 2.600 Coroas, conforme a força; o Crepúsculo do Dragão, 6.000. Arma gasta vale menos.
+- Armas na barra de atalhos, encantadas ou com nome nunca são vendidas, nem os presentes dos reis.
 
 ### Carruagem
 
