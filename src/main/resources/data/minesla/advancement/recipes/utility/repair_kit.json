@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "minesla:repair_kit"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "known",
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:repair_kit"
+    ]
+  }
+}

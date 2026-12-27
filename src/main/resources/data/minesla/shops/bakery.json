@@ -1,0 +1,96 @@
+{
+  "sells": [
+    {
+      "item": "minesla:honey_bread",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 2,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:cookie",
+      "count": 8,
+      "price": 6,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:cake",
+      "count": 1,
+      "price": 25,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:pumpkin_pie",
+      "count": 2,
+      "price": 9,
+      "limit": 16
+    },
+    {
+      "item": "minesla:silver_cheese",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:date_sweet",
+      "count": 1,
+      "price": 5,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:purple_jelly",
+      "count": 1,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:charcoal_bread",
+      "count": 1,
+      "price": 7,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:moon_cake",
+      "count": 1,
+      "price": 9,
+      "limit": 16,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:wheat",
+      "count": 8,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:egg",
+      "count": 8,
+      "price": 4,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:sugar",
+      "count": 8,
+      "price": 4,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 1,
+      "price": 4,
+      "limit": 16
+    }
+  ]
+}

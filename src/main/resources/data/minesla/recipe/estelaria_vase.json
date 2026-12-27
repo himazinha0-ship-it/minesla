@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RFR",
+    " A "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:quartz_bricks"
+    },
+    "F": {
+      "tag": "minecraft:small_flowers"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_vase",
+    "count": 2
+  }
+}

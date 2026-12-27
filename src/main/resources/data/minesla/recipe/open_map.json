@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " X ",
+    "OCO"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:map"
+    },
+    "O": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "minecraft:candle"
+    }
+  },
+  "result": {
+    "id": "minesla:open_map",
+    "count": 1
+  }
+}

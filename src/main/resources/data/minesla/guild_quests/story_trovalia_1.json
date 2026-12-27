@@ -1,0 +1,9 @@
+{
+  "country": "trovalia",
+  "rank": "E",
+  "coins": 150,
+  "type": "deliver",
+  "target": "minecraft:copper_block",
+  "count": 12,
+  "story": 1
+}

@@ -1,0 +1,18 @@
+{
+  "country": "solaria",
+  "rank": "B",
+  "coins": 700,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1,
+      "boost": 2.5
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 4
+    }
+  ],
+  "story": 5
+}

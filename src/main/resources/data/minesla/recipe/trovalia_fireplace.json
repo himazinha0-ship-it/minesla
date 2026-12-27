@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RAR",
+    "RXR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:tuff_bricks"
+    },
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "X": {
+      "item": "minecraft:campfire"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_fireplace",
+    "count": 1
+  }
+}

@@ -15,6 +15,8 @@ public record BeamPayload(Vec3 from, Vec3 to, School school, int style) implemen
     public static final int BOLT = 1;
     /** Raio grosso, caindo do céu. */
     public static final int STRIKE = 2;
+    /** Reto e grosso, renovado enquanto durar. */
+    public static final int BREATH = 3;
 
     public static final Type<BeamPayload> TYPE = new Type<>(Minesla.id("beam"));
     public static final StreamCodec<FriendlyByteBuf, BeamPayload> STREAM_CODEC = StreamCodec.of(

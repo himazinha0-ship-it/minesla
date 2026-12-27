@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "SAS"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stripped_crimson_stem"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:blackstone"
+    }
+  },
+  "result": {
+    "id": "minesla:cindaria_counter_gate",
+    "count": 2
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "country": "cindaria",
+  "rank": "E",
+  "coins": 150,
+  "type": "deliver",
+  "target": "minecraft:iron_block",
+  "count": 6,
+  "story": 1
+}

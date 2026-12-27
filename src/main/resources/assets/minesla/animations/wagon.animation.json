@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.wagon.roll":{"loop":true,"animation_length":1.35,"bones":{"frontWheel":{"rotation":{"0.0":[0,0,0],"1.35":[360,0,0]}},"backWheel":{"rotation":{"0.0":[0,0,0],"1.35":[360,0,0]}},"body":{"rotation":{"0.0":[0,0,0.6],"0.675":[0,0,-0.6],"1.35":[0,0,0.6]}}}}}}

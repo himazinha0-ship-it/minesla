@@ -1,0 +1,269 @@
+{
+  "sells": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 8,
+      "price": 4,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:sweet_berries",
+      "count": 8,
+      "price": 5,
+      "limit": 16
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 8,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:spruce_sapling",
+      "count": 2,
+      "price": 4,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:beehive",
+      "count": 1,
+      "price": 30,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:lead",
+      "count": 1,
+      "price": 10,
+      "limit": 4
+    },
+    {
+      "item": "minecraft:hay_block",
+      "count": 4,
+      "price": 14,
+      "limit": 8
+    },
+    {
+      "item": "minecraft:birch_sapling",
+      "count": 2,
+      "price": 4,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:apple",
+      "count": 8,
+      "price": 8,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:carrot",
+      "count": 8,
+      "price": 9,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:cactus",
+      "count": 8,
+      "price": 9,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:melon_slice",
+      "count": 16,
+      "price": 9,
+      "limit": 24,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:acacia_sapling",
+      "count": 2,
+      "price": 4,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:jungle_sapling",
+      "count": 2,
+      "price": 6,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:red_mushroom",
+      "count": 4,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:brown_mushroom",
+      "count": 4,
+      "price": 6,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:glow_berries",
+      "count": 8,
+      "price": 9,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:dark_oak_sapling",
+      "count": 4,
+      "price": 8,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:nether_wart",
+      "count": 4,
+      "price": 14,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 2,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus",
+      "count": 2,
+      "price": 8,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:soul_sand",
+      "count": 8,
+      "price": 10,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:chorus_flower",
+      "count": 1,
+      "price": 10,
+      "limit": 8,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 8,
+      "price": 10,
+      "limit": 16,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:wheat",
+      "count": 8,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:potato",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:beetroot",
+      "count": 8,
+      "price": 4,
+      "limit": 32
+    },
+    {
+      "item": "minecraft:sweet_berries",
+      "count": 16,
+      "price": 5,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:apple",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "count": 4,
+      "price": 5,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minecraft:cactus",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:melon_slice",
+      "count": 16,
+      "price": 4,
+      "limit": 24,
+      "country": "solaria"
+    },
+    {
+      "item": "minecraft:red_mushroom",
+      "count": 8,
+      "price": 5,
+      "limit": 24,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:brown_mushroom",
+      "count": 8,
+      "price": 5,
+      "limit": 24,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:glow_berries",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "umbralia"
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 4,
+      "price": 4,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:warped_fungus",
+      "count": 4,
+      "price": 4,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 16,
+      "price": 5,
+      "limit": 24,
+      "country": "estelaria"
+    },
+    {
+      "item": "minecraft:popped_chorus_fruit",
+      "count": 8,
+      "price": 4,
+      "limit": 24,
+      "country": "estelaria"
+    }
+  ]
+}

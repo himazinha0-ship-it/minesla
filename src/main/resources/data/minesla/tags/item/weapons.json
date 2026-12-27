@@ -8,6 +8,7 @@
     "#minesla:weapon/greatsword",
     "#minesla:weapon/spear",
     "#minesla:weapon/scythe",
-    "#minesla:weapon/boss"
+    "#minesla:weapon/boss",
+    "#minesla:weapon/kingdom"
   ]
 }

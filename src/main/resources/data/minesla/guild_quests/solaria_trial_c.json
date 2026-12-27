@@ -1,0 +1,16 @@
+{
+  "country": "solaria",
+  "rank": "C",
+  "type": "trial",
+  "minutes": 6,
+  "foes": [
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 3
+    }
+  ]
+}

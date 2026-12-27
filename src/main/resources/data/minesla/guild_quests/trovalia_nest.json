@@ -1,0 +1,19 @@
+{
+  "country": "trovalia",
+  "rank": "B",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:broken_copper_golem",
+      "count": 1
+    },
+    {
+      "entity": "minesla:lightning_skeleton",
+      "count": 5
+    },
+    {
+      "entity": "minesla:storm_creeper",
+      "count": 3
+    }
+  ]
+}

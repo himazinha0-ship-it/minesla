@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX",
+    "ZZZ"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "Z": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "minesla:fur_rug",
+    "count": 1
+  }
+}

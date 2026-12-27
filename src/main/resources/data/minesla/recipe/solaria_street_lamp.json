@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " K ",
+    "SAS",
+    " R "
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:lantern"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:gold_nugget"
+    },
+    "R": {
+      "item": "minecraft:cut_sandstone"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_street_lamp",
+    "count": 2
+  }
+}

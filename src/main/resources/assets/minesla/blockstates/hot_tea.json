@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/hot_tea"},"facing=east":{"model":"minesla:block/decor/hot_tea","y":90},"facing=south":{"model":"minesla:block/decor/hot_tea","y":180},"facing=west":{"model":"minesla:block/decor/hot_tea","y":270}}}

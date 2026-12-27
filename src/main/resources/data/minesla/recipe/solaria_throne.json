@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:gold_nugget"
+    },
+    "P": {
+      "item": "minecraft:acacia_planks"
+    },
+    "W": {
+      "item": "minecraft:red_wool"
+    },
+    "R": {
+      "item": "minecraft:cut_sandstone"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_throne",
+    "count": 1
+  }
+}

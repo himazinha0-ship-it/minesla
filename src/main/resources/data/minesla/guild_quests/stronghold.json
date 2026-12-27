@@ -1,0 +1,11 @@
+{
+  "country": "nevaria",
+  "rank": "C",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:bandit",
+      "count": 10
+    }
+  ]
+}

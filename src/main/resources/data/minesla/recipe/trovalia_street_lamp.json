@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " K ",
+    "SAS",
+    " R "
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:lantern"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:tuff_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_street_lamp",
+    "count": 2
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "country": "solaria",
+  "rank": "E",
+  "type": "trial",
+  "minutes": 5,
+  "foes": [
+    {
+      "entity": "minesla:mummified_zombie",
+      "count": 6
+    }
+  ]
+}

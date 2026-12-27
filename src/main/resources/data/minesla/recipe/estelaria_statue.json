@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "minecraft:quartz_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_statue",
+    "count": 1
+  }
+}

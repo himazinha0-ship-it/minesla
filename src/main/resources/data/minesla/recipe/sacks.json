@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "Y Y",
+    "XZX",
+    "ZZZ"
+  ],
+  "key": {
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "item": "minecraft:wheat"
+    },
+    "Z": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "minesla:sacks",
+    "count": 2
+  }
+}

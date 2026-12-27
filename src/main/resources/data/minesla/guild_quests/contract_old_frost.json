@@ -1,0 +1,15 @@
+{
+  "country": "nevaria",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:snow_troll",
+      "count": 1,
+      "boost": 4
+    }
+  ],
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

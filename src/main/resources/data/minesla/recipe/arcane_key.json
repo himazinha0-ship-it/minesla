@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C",
+    "G "
+  ],
+  "key": {
+    "C": {
+      "item": "minesla:arcane_core"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "minesla:arcane_key",
+    "count": 2
+  }
+}

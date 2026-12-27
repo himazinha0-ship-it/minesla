@@ -8,6 +8,9 @@ GOLD = Material("gold", ramp("#6b4312", "#a06a1c", "#d49a35", "#f3c962", "#fff0b
 SILVER = Material("silver", ramp("#4a5262", "#76808f", "#a8b2be", "#d3dbe2", "#ffffff"))
 BONE = Material("bone", ramp("#5a4a38", "#8a7658", "#b9a480", "#dccba6", "#f5ebcf"), "bone")
 
+FUR = Material("white_fur", ramp("#8e9098", "#b4b6bc", "#d4d4d6", "#ecebea", "#ffffff"), "cloth")
+ICE = Material("ice", ramp("#2c6e9e", "#4f9fd0", "#86cdf0", "#c0ecff", "#ffffff"), "crystal")
+
 
 class Ore:
     def __init__(self, ident, pt, en, dimension, metal, colors, accent, glow, cloth, pattern="metal", veins=None):
@@ -56,6 +59,30 @@ ORES = [
         ("#d8b0ff", "#ffe08c", "#fff6cc", "#ffffff"), ("#3c3466", "#5c5090", "#8072b8", "#a89cd8", "#d2caf0"),
         "crystal"),
 ]
+# Paleta da guarda e das armas de Nevária. Usa a forma de um minério, mas não é um: não entra em ORES.
+NEVARIA = Ore("nevaria", "Nevária", "Nevaria", "overworld", True,
+              ("#4a5668", "#7a889c", "#aab8c8", "#d6e0ea", "#ffffff"), Material("nevaria_blue", ramp("#10244e", "#1c3c7c", "#2c5cac", "#4c84d4", "#8cb8f4")),
+              ("#3a9ae0", "#7cccff", "#c4f0ff", "#ffffff"), ("#0e1e44", "#182f64", "#264688", "#3c64ac", "#648cd0"))
+# Paleta da guarda e das armas de Trovália, no mesmo molde.
+TROVALIA = Ore("trovalia", "Trovália", "Trovalia", "overworld", True,
+               ("#5a2616", "#8e4228", "#c86e44", "#ee9c6a", "#ffd2a8"), Material("trovalia_bronze", ramp("#3c2a14", "#664a22", "#947038", "#c09c58", "#ecd090")),
+               ("#e8b010", "#ffdc3c", "#fff490", "#ffffff"), ("#0a2a30", "#134048", "#1f5e66", "#348088", "#5cacb0"))
+# O mesmo para Solária: arenito dourado, pano vermelho e pano creme.
+SOLARIA = Ore("solaria", "Solária", "Solaria", "overworld", True,
+              ("#7a4a1a", "#aa7228", "#d8a244", "#f4cc74", "#fff0c0"), Material("solaria_red", ramp("#4c0c10", "#7a161a", "#ac2822", "#d04a34", "#ec7c5c"), "cloth"),
+              ("#d8500c", "#ff8c1c", "#ffc850", "#fff6cc"), ("#a08c68", "#c4b08a", "#e0d0ac", "#f4eacc", "#fffcf0"))
+# Umbrália: couro escuro, metal roxo e brilho do Vazio.
+UMBRALIA = Ore("umbralia", "Umbrália", "Umbralia", "overworld", True,
+               ("#241038", "#42206a", "#6a3aa0", "#9a68d0", "#d8b4f8"), Material("umbralia_dark", ramp("#0c0812", "#181020", "#281c34", "#3e2e4e", "#5a466c")),
+               ("#7a1cd0", "#ac50f8", "#dca0ff", "#fcf0ff"), ("#140c1c", "#22162e", "#342344", "#4a345e", "#66507c"))
+# Estelária: marfim, azul-noite e cristal lilás.
+ESTELARIA = Ore("estelaria", "Estelária", "Estelaria", "end", True,
+                ("#6e6478", "#a89eb0", "#d8d0d8", "#f2ecea", "#ffffff"), Material("estelaria_night", ramp("#0a0e2c", "#141c4c", "#222e74", "#3a4a9c", "#6474c4")),
+                ("#9a50e8", "#c08cff", "#e0c4ff", "#ffffff"), ("#0c1034", "#161e50", "#242e70", "#364292", "#5664b4"))
+# Cindária: pedra negra, ouro, brasa e pano vermelho-escuro.
+CINDARIA = Ore("cindaria", "Cindária", "Cindaria", "nether", True,
+               ("#0e0b10", "#1f1a21", "#352d36", "#50464f", "#73666e"), Material("cindaria_gold", ramp("#4e2c0c", "#7e4c16", "#b47a28", "#dca848", "#f8dc90")),
+               ("#d04408", "#ff7c18", "#ffb844", "#fff2c0"), ("#24080a", "#3e0f10", "#5e1a18", "#822a22", "#ac4636"), "rock")
 METALS = [ore for ore in ORES if ore.metal]
 CRYSTALS = [ore for ore in ORES if not ore.metal]
 BY_ID = {ore.id: ore for ore in ORES}

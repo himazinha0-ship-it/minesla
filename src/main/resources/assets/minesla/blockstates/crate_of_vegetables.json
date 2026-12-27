@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/crate_of_vegetables"},"facing=east":{"model":"minesla:block/decor/crate_of_vegetables","y":90},"facing=south":{"model":"minesla:block/decor/crate_of_vegetables","y":180},"facing=west":{"model":"minesla:block/decor/crate_of_vegetables","y":270}}}

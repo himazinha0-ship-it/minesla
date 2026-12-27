@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_abyssal_priest"},"facing=east":{"model":"minesla:block/decor/trophy_abyssal_priest","y":90},"facing=south":{"model":"minesla:block/decor/trophy_abyssal_priest","y":180},"facing=west":{"model":"minesla:block/decor/trophy_abyssal_priest","y":270}}}

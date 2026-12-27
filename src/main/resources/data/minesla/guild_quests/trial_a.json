@@ -1,0 +1,21 @@
+{
+  "country": "nevaria",
+  "rank": "A",
+  "type": "trial",
+  "minutes": 9,
+  "foes": [
+    {
+      "entity": "minesla:snow_troll",
+      "count": 2,
+      "boost": 1.3
+    },
+    {
+      "entity": "minesla:ice_wolf",
+      "count": 4
+    },
+    {
+      "entity": "minesla:cave_bear",
+      "count": 2
+    }
+  ]
+}

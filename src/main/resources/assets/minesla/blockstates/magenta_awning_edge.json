@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/magenta_awning_edge"},"facing=east":{"model":"minesla:block/decor/magenta_awning_edge","y":90},"facing=south":{"model":"minesla:block/decor/magenta_awning_edge","y":180},"facing=west":{"model":"minesla:block/decor/magenta_awning_edge","y":270}}}

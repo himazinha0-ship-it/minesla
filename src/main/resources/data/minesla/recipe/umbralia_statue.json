@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
+      "item": "minecraft:polished_deepslate"
+    }
+  },
+  "result": {
+    "id": "minesla:umbralia_statue",
+    "count": 1
+  }
+}

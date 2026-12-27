@@ -1,0 +1,36 @@
+{
+  "country": "cindaria",
+  "rank": "S",
+  "type": "legend",
+  "place": "abroad",
+  "points": 300,
+  "coins": 1000,
+  "foes": [
+    {
+      "entity": "minecraft:wither_skeleton",
+      "count": 5,
+      "stage": 1
+    },
+    {
+      "entity": "minecraft:wither_skeleton",
+      "count": 3,
+      "stage": 2
+    },
+    {
+      "entity": "minecraft:wither_skeleton",
+      "count": 1,
+      "stage": 2
+    },
+    {
+      "entity": "minecraft:wither_skeleton",
+      "count": 1,
+      "boost": 4,
+      "stage": 3
+    },
+    {
+      "entity": "minecraft:blaze",
+      "count": 3,
+      "stage": 3
+    }
+  ]
+}

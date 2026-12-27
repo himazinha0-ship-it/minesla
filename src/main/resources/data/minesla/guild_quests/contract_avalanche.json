@@ -1,0 +1,9 @@
+{
+  "country": "nevaria",
+  "type": "bounty",
+  "target": "avalanche",
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

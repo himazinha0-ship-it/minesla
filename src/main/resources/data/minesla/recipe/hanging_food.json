@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "Y Y",
+    "X X"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "item": "minecraft:cod"
+    }
+  },
+  "result": {
+    "id": "minesla:hanging_food",
+    "count": 2
+  }
+}

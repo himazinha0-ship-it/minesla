@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/mead"},"facing=east":{"model":"minesla:block/decor/mead","y":90},"facing=south":{"model":"minesla:block/decor/mead","y":180},"facing=west":{"model":"minesla:block/decor/mead","y":270}}}

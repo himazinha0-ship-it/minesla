@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "minesla:block/news_board_0"
+      },
+      {
+        "model": "minesla:block/news_board_1"
+      },
+      {
+        "model": "minesla:block/news_board_2"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "minesla:block/news_board_0",
+        "y": 90
+      },
+      {
+        "model": "minesla:block/news_board_1",
+        "y": 90
+      },
+      {
+        "model": "minesla:block/news_board_2",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "minesla:block/news_board_0",
+        "y": 180
+      },
+      {
+        "model": "minesla:block/news_board_1",
+        "y": 180
+      },
+      {
+        "model": "minesla:block/news_board_2",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "minesla:block/news_board_0",
+        "y": 270
+      },
+      {
+        "model": "minesla:block/news_board_1",
+        "y": 270
+      },
+      {
+        "model": "minesla:block/news_board_2",
+        "y": 270
+      }
+    ]
+  }
+}

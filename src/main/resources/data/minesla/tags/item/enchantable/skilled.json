@@ -1,0 +1,24 @@
+{
+  "values": [
+    "#minesla:skill/arcane_blade",
+    "#minesla:skill/arcane_gaze",
+    "#minesla:skill/ash_harvest",
+    "#minesla:skill/astral_fangs",
+    "#minesla:skill/backstab",
+    "#minesla:skill/blade_rush",
+    "#minesla:skill/dragon_breath",
+    "#minesla:skill/fissure",
+    "#minesla:skill/forge_heart",
+    "#minesla:skill/ground_slam",
+    "#minesla:skill/horizon",
+    "#minesla:skill/impale",
+    "#minesla:skill/kings_ruin",
+    "#minesla:skill/quake",
+    "#minesla:skill/reap",
+    "#minesla:skill/ritual",
+    "#minesla:skill/storm_dash",
+    "#minesla:skill/sword_wave",
+    "#minesla:skill/void_rift",
+    "#minesla:skill/whirlwind"
+  ]
+}

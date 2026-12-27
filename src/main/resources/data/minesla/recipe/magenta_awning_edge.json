@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minesla:magenta_awning"
+    }
+  ],
+  "result": {
+    "id": "minesla:magenta_awning_edge",
+    "count": 1
+  }
+}

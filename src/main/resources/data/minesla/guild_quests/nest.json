@@ -1,0 +1,19 @@
+{
+  "country": "nevaria",
+  "rank": "B",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:snow_troll",
+      "count": 1
+    },
+    {
+      "entity": "minesla:cave_bear",
+      "count": 2
+    },
+    {
+      "entity": "minesla:ice_wolf",
+      "count": 5
+    }
+  ]
+}

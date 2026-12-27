@@ -107,6 +107,11 @@ public enum Spell {
         return gesture;
     }
 
+    /** Se o Eco pode repeti-la. As que movem, protegem ou prendem quem conjura ficam de fora. */
+    public boolean echoes() {
+        return gesture != Gesture.DASH && gesture != Gesture.CHANNEL && this != TELEPORT && this != GLACIAL_SHIELD;
+    }
+
     SpellEffects.Effect effect() {
         return effect;
     }

@@ -1,0 +1,18 @@
+{
+  "country": "nevaria",
+  "rank": "C",
+  "coins": 350,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:bandit",
+      "count": 6
+    },
+    {
+      "entity": "minesla:bandit",
+      "count": 1,
+      "boost": 3
+    }
+  ],
+  "story": 4
+}

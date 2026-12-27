@@ -1,5 +1,6 @@
 package dev.minesla.rpg.gear;
 
+import dev.minesla.rpg.kingdom.food.AshenSkinEffect;
 import dev.minesla.rpg.registry.ModEffects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -20,6 +21,14 @@ public final class GearEvents {
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getSlot().isArmor()) {
             ArmorSet.update(player);
+        }
+    }
+
+    /** Panos de Solária, por peça, e comidas de Cindária: diminuem o dano de fogo e de lava. */
+    @SubscribeEvent
+    public static void onFireDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
+            event.setAmount(event.getAmount() * KingdomArmorItem.fireLeft(event.getEntity()) * AshenSkinEffect.fireLeft(event.getEntity()));
         }
     }
 

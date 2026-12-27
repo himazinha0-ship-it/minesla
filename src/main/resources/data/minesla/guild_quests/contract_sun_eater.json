@@ -1,0 +1,15 @@
+{
+  "country": "solaria",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1,
+      "boost": 4
+    }
+  ],
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

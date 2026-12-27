@@ -1,0 +1,12 @@
+{
+  "country": "trovalia",
+  "rank": "D",
+  "type": "trial",
+  "minutes": 5,
+  "foes": [
+    {
+      "entity": "minesla:bandit",
+      "count": 6
+    }
+  ]
+}

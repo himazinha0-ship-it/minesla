@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:campfire"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:nevaria_fireplace",
+      "minesla:trovalia_fireplace",
+      "minesla:solaria_fireplace",
+      "minesla:umbralia_fireplace",
+      "minesla:cindaria_fireplace",
+      "minesla:estelaria_fireplace"
+    ]
+  }
+}

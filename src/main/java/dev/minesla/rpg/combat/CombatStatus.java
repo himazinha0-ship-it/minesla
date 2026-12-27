@@ -1,5 +1,6 @@
 package dev.minesla.rpg.combat;
 
+import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
 import io.netty.buffer.ByteBuf;
@@ -63,16 +64,21 @@ public record CombatStatus(float energy, long spentAt, Map<WeaponSkill, Long> re
     }
 
     /** Devolve energia sem reiniciar a espera da regeneração. */
-    static void refund(Player player, float amount) {
+    public static void refund(Player player, float amount) {
         CombatStatus status = get(player);
         set(player, new CombatStatus(Math.min(maxEnergy(player), status.energy + amount), status.spentAt, status.readyAt));
+    }
+
+    /** A recarga completa da habilidade, com a Maestria da arma na mão. */
+    public static int fullCooldown(Player player, WeaponSkill skill) {
+        return Math.round(skill.cooldown() * (1 - Enchant.MASTERY.share(Enchant.MASTERY.level(player.getMainHandItem()))));
     }
 
     static void startCooldown(Player player, WeaponSkill skill) {
         CombatStatus status = get(player);
         Map<WeaponSkill, Long> ready = new EnumMap<>(WeaponSkill.class);
         ready.putAll(status.readyAt);
-        ready.put(skill, player.level().getGameTime() + skill.cooldown());
+        ready.put(skill, player.level().getGameTime() + fullCooldown(player, skill));
         set(player, new CombatStatus(status.energy, status.spentAt, ready));
     }
 

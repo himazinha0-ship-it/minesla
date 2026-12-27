@@ -179,7 +179,7 @@ public final class BackpackTests {
                 entry.getValue().getDisplayItems().forEach(item -> count.merge(item.getItem(), 1, Integer::sum));
             }
         }
-        near(helper, tabs, 6, "abas");
+        near(helper, tabs, 9, "abas");
         BuiltInRegistries.ITEM.entrySet().stream().filter(entry -> entry.getKey().location().getNamespace().equals(Minesla.MOD_ID))
                 .forEach(entry -> near(helper, count.getOrDefault(entry.getValue(), 0), 1, "abas com " + entry.getKey().location()));
         helper.succeed();

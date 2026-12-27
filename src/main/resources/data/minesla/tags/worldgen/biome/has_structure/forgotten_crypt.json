@@ -9,6 +9,10 @@
     "minecraft:snowy_plains",
     "minecraft:desert",
     "minecraft:meadow",
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "#minesla:nevaria",
+    "#minesla:trovalia",
+    "#minesla:solaria",
+    "#minesla:umbralia"
   ]
 }

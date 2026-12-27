@@ -1,0 +1,16 @@
+{
+  "country": "umbralia",
+  "rank": "C",
+  "type": "trial",
+  "minutes": 6,
+  "foes": [
+    {
+      "entity": "minesla:awakened_tree",
+      "count": 1
+    },
+    {
+      "entity": "minesla:night_panther",
+      "count": 2
+    }
+  ]
+}

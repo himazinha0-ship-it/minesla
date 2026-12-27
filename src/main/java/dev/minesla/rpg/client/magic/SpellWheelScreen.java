@@ -109,8 +109,8 @@ public final class SpellWheelScreen extends Screen {
         Spell shown = hovered >= 0 ? spells.get(hovered) : selected;
         graphics.drawCenteredString(font, shown.displayName(), width / 2, (int) (centerY + RADIUS + 28), 0xFF000000 | staff.school().light());
         graphics.drawCenteredString(font, shown.description(), width / 2, (int) (centerY + RADIUS + 39), Ui.TEXT);
-        graphics.drawCenteredString(font, Component.translatable("gui.minesla.spell.info", (int) shown.cost(),
-                String.format("%.1f", shown.cooldown() / 20F)), width / 2, (int) (centerY + RADIUS + 50), Ui.TEXT_DIM);
+        graphics.drawCenteredString(font, Component.translatable("gui.minesla.spell.info", Math.round(ManaStatus.cost(minecraft.player, shown)),
+                String.format("%.1f", ManaStatus.fullCooldown(minecraft.player, shown) / 20F)), width / 2, (int) (centerY + RADIUS + 50), Ui.TEXT_DIM);
     }
 
     private static void wedge(GuiGraphics graphics, float centerX, float centerY, float middle, float slice, float inner,

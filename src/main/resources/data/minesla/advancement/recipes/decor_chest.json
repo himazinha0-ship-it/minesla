@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chest"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:nevaria_wardrobe",
+      "minesla:nevaria_dresser",
+      "minesla:trovalia_wardrobe",
+      "minesla:trovalia_dresser",
+      "minesla:solaria_wardrobe",
+      "minesla:solaria_dresser",
+      "minesla:umbralia_wardrobe",
+      "minesla:umbralia_dresser",
+      "minesla:cindaria_wardrobe",
+      "minesla:cindaria_dresser",
+      "minesla:estelaria_wardrobe",
+      "minesla:estelaria_dresser",
+      "minesla:crate",
+      "minesla:open_treasure"
+    ]
+  }
+}

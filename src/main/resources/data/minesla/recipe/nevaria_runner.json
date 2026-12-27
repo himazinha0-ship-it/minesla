@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WAW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_runner",
+    "count": 6
+  }
+}

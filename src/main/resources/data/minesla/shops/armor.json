@@ -1,0 +1,216 @@
+{
+  "sells": [
+    {
+      "item": "minesla:nevaria_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_chestplate",
+      "count": 1,
+      "price": 400,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_leggings",
+      "count": 1,
+      "price": 340,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:nevaria_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "nevaria"
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "count": 1,
+      "price": 50,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "price": 80,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1,
+      "price": 70,
+      "limit": 2
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1,
+      "price": 45,
+      "limit": 2
+    },
+    {
+      "item": "minesla:trovalia_guard_helmet",
+      "count": 1,
+      "price": 230,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_chestplate",
+      "count": 1,
+      "price": 380,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_leggings",
+      "count": 1,
+      "price": 330,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:trovalia_guard_boots",
+      "count": 1,
+      "price": 210,
+      "limit": 1,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:solaria_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_chestplate",
+      "count": 1,
+      "price": 390,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_leggings",
+      "count": 1,
+      "price": 340,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:solaria_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:umbralia_guard_helmet",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_chestplate",
+      "count": 1,
+      "price": 390,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_leggings",
+      "count": 1,
+      "price": 330,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:umbralia_guard_boots",
+      "count": 1,
+      "price": 220,
+      "limit": 1,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:cindaria_guard_helmet",
+      "count": 1,
+      "price": 250,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_chestplate",
+      "count": 1,
+      "price": 410,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_leggings",
+      "count": 1,
+      "price": 350,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:cindaria_guard_boots",
+      "count": 1,
+      "price": 230,
+      "limit": 1,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_helmet",
+      "count": 1,
+      "price": 260,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_chestplate",
+      "count": 1,
+      "price": 420,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_leggings",
+      "count": 1,
+      "price": 360,
+      "limit": 1,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:estelaria_guard_boots",
+      "count": 1,
+      "price": 240,
+      "limit": 1,
+      "country": "estelaria"
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 4,
+      "price": 6,
+      "limit": 24
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 5,
+      "limit": 32
+    },
+    {
+      "item": "minesla:mithril_ingot",
+      "count": 1,
+      "price": 12,
+      "limit": 32
+    }
+  ]
+}

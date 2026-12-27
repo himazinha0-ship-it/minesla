@@ -1,0 +1,15 @@
+{
+  "country": "nevaria",
+  "rank": "D",
+  "type": "rescue",
+  "foes": [
+    {
+      "entity": "minesla:frozen_zombie",
+      "count": 2
+    },
+    {
+      "entity": "minesla:ice_wolf",
+      "count": 2
+    }
+  ]
+}

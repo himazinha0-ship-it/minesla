@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/sign_jewels"},"facing=east":{"model":"minesla:block/decor/sign_jewels","y":90},"facing=south":{"model":"minesla:block/decor/sign_jewels","y":180},"facing=west":{"model":"minesla:block/decor/sign_jewels","y":270}}}

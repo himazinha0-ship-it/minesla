@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/estelaria_bookcase"},"facing=east":{"model":"minesla:block/decor/estelaria_bookcase","y":90},"facing=south":{"model":"minesla:block/decor/estelaria_bookcase","y":180},"facing=west":{"model":"minesla:block/decor/estelaria_bookcase","y":270}}}

@@ -1,5 +1,9 @@
 {
   "values": [
-    "#minesla:weapon/scythe"
+    "#minesla:weapon/scythe",
+    "minesla:spore_sickle",
+    "minesla:ember_glaive",
+    "minesla:umbral_scythe",
+    "minesla:eclipse_scythe"
   ]
 }

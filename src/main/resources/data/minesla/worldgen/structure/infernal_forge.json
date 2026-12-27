@@ -3,6 +3,6 @@
   "theme": "infernal_forge",
   "biomes": "#minesla:has_structure/infernal_forge",
   "spawn_overrides": {},
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "terrain_adaptation": "none"
 }

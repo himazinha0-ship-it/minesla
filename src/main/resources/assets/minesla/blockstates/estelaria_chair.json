@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/estelaria_chair"},"facing=east":{"model":"minesla:block/decor/estelaria_chair","y":90},"facing=south":{"model":"minesla:block/decor/estelaria_chair","y":180},"facing=west":{"model":"minesla:block/decor/estelaria_chair","y":270}}}

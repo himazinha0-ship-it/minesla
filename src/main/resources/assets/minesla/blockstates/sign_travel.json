@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/sign_travel"},"facing=east":{"model":"minesla:block/decor/sign_travel","y":90},"facing=south":{"model":"minesla:block/decor/sign_travel","y":180},"facing=west":{"model":"minesla:block/decor/sign_travel","y":270}}}

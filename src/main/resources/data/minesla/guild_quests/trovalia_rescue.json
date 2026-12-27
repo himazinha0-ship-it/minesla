@@ -1,0 +1,15 @@
+{
+  "country": "trovalia",
+  "rank": "D",
+  "type": "rescue",
+  "foes": [
+    {
+      "entity": "minesla:lightning_skeleton",
+      "count": 2
+    },
+    {
+      "entity": "minesla:storm_creeper",
+      "count": 1
+    }
+  ]
+}

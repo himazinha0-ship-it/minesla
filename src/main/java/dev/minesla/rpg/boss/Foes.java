@@ -1,5 +1,6 @@
 package dev.minesla.rpg.boss;
 
+import dev.minesla.rpg.kingdom.adventure.Fighter;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.magic.MagicService;
 import dev.minesla.rpg.stats.PlayerStats;
@@ -33,6 +34,9 @@ public final class Foes {
     }
 
     public static boolean isFoe(LivingEntity owner, LivingEntity target) {
+        if (owner instanceof Fighter fighter) {
+            return target.isAlive() && fighter.isFoe(target);
+        }
         return owner instanceof ServerPlayer player ? SkillCast.isEnemy(player, target)
                 : target != owner && target.isAlive() && !(target instanceof Enemy) && !(target instanceof ArmorStand)
                         && target.canBeSeenAsEnemy();

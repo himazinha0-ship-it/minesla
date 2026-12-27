@@ -1,0 +1,19 @@
+{
+  "country": "umbralia",
+  "rank": "B",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:marsh_witch",
+      "count": 3
+    },
+    {
+      "entity": "minesla:shadow_spider",
+      "count": 3
+    },
+    {
+      "entity": "minesla:night_panther",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX ",
+    "SPS",
+    "PPP"
+  ],
+  "key": {
+    "X": {
+      "tag": "minecraft:small_flowers"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "minesla:crate_of_flowers",
+    "count": 2
+  }
+}

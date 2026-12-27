@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "SAS"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stripped_acacia_log"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "A": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_counter_gate",
+    "count": 2
+  }
+}

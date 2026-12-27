@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera as texturas em pixel art do mod. Uso: python3 tools/gerar_texturas.py (requer Pillow)."""
 import math
+import random
 from pathlib import Path
 
 from PIL import Image
@@ -205,6 +206,34 @@ kygk.kooooook.kygk
 .................."""
 
 
+# Na ordem de AtlasIcon: jogador, capital, cidade, bairro, dungeon, missão, alvo, aventureiro, caravana, posto, guerra, festival, guilda e castelo.
+ATLAS_ICONS = [
+    "....k....|...kwk...|...kwk...|..kwwwk..|..kwwwk..|.kwwwwwk.|.kwwswwk.|kwwkkkwwk|kkk...kkk",
+    "k..kkk..k|kkkkwkkkk|kwkwwwkwk|kwwwwwwwk|kwwswswwk|kwwwwwwwk|ksswwwssk|kkkkkkkkk|.........",
+    "....k....|...kwk...|..kwwwk..|.kwwwwwk.|kkkwwwkkk|..kwswk..|..kwswk..|..kkkkk..|.........",
+    ".........|...kkk...|..kwwwk..|.kwwwwwk.|.kwwswwk.|.kwwwwwk.|..kwwwk..|...kkk...|.........",
+    "..kkkkk..|.kwwwwwk.|kwwwwwwwk|kwkkwkkwk|kwkkwkkwk|kwwwkwwwk|.kwwwwwk.|.kwkwkwk.|..kkkkk..",
+    "...kkk...|...kwk...|...kwk...|...kwk...|...kwk...|...kkk...|...kwk...|...kwk...|...kkk...",
+    "...kkk...|.kkwwwkk.|.kwkkkwk.|kwkkwkkwk|kwkwwwkwk|kwkkwkkwk|.kwkkkwk.|.kkwwwkk.|...kkk...",
+    "......kkk|.....kwwk|....kwwk.|.kkkwwk..|.kwwwk...|..kwwk...|.kwkwwk..|kwk.kkk..|kk.......",
+    ".........|.kkkkk...|kwwwwwk..|kwswswkk.|kwswswkwk|kkkkkkkkk|kwkkkkwk.|.kwk.kwk.|..k...k..",
+    "..kkkkk..|..kwwwwk.|..kwwwwwk|..kwwwwk.|..kkkkk..|..kwk....|..kwk....|.kkwkk...|.kkkkk...",
+    "kk.....kk|kwk...kwk|.kwk.kwk.|..kwkwk..|...kwk...|..kwkwk..|kkwk.kwkk|.kwk.kwk.|kk.....kk",
+    "....k....|...kwk...|..kwwwk..|.kwkwkwk.|kwwkwkwwk|kkkkkkkkk|.kwwkwwk.|.kwwkwwk.|.kkkkkkk.",
+    "kkkkkkkkk|kwwwkwwwk|kwwwkwwwk|kwkkkkkwk|kwwwkwwwk|kwwwkwwwk|.kwwkwwk.|..kwkwk..|...kkk...",
+    "k.k.k.k.k|kkkkkkkkk|kwwwwwwwk|.kwwwwwk.|.kwkwkwk.|.kwwwwwk.|.kwkkkwk.|kwwkkkwwk|kkkkkkkkk",
+]
+
+
+def atlas_icons():
+    image = Image.new("RGBA", (9 * len(ATLAS_ICONS), 9))
+    for index, art in enumerate(ATLAS_ICONS):
+        for y, row in enumerate(art.split("|")):
+            for x, key in enumerate(row):
+                image.putpixel((index * 9 + x, y), COLORS[key])
+    save(image, "gui/atlas_icons.png")
+
+
 def pixels(art, size, path):
     image = Image.new("RGBA", (size, size))
     for y, row in enumerate(art.strip("\n").split("\n")[:size]):
@@ -226,6 +255,42 @@ def oblivion_orb():
         for x in range(16, 32):
             image.putpixel((x, y), (*gold[max(0, 3 - y % 4)], 255))
     save(image, "item/oblivion_orb.png")
+
+
+# k contorno, h brilho, c cor, s sombra, e olhos do modo extremo
+HEART = """
+.........
+..cc.cc..
+.chccccc.
+.cceceec.
+.ccccccc.
+..ccccc..
+...ccs...
+....s....
+........."""
+
+# As camadas de vida acima dos 10 primeiros corações, na ordem de HeartRow.
+HEART_COLORS = {
+    "orange": (255, 126, 24), "green": (62, 208, 74), "blue": (58, 116, 255), "purple": (164, 72, 246),
+    "pink": (255, 104, 196), "teal": (28, 206, 196), "white": (232, 236, 246),
+}
+
+
+def hearts():
+    rows = HEART.strip("\n").split("\n")
+    for name, color in HEART_COLORS.items():
+        for hardcore in (False, True):
+            for half in (False, True):
+                image = Image.new("RGBA", (9, 9))
+                for y, row in enumerate(rows):
+                    for x, key in enumerate(row):
+                        if key == "." or half and x > 4:
+                            continue
+                        tone = {"h": 1.0, "s": 0.62, "e": 0.28 if hardcore else 1.0}.get(key, 1.0)
+                        shade = tuple(round(part * tone) for part in color)
+                        image.putpixel((x, y), (255, 255, 255, 255) if key == "h" else (*shade, 255))
+                kind = ("_hardcore" if hardcore else "") + ("_half" if half else "_full")
+                save(image, f"gui/sprites/hud/heart/{name}{kind}.png")
 
 
 def save(image, path):
@@ -288,6 +353,26 @@ def dungeon_gate():
     save(image, "block/dungeon_gate.png")
 
 
+def star_gate():
+    """Céu estrelado que gira devagar: 24 quadros."""
+    frames = 24
+    image = Image.new("RGBA", (16, 16 * frames))
+    rng = random.Random("star_gate")
+    stars = [(rng.random() * 16, rng.random() * 16, rng.random(), rng.choice([(255, 255, 255), (255, 210, 250), (190, 220, 255)])) for _ in range(9)]
+    for frame in range(frames):
+        turn = frame / frames * math.tau
+        for y in range(16):
+            for x in range(16):
+                wave = (math.sin(math.tau * (x + y) / 16 + turn) + math.sin(math.tau * (x - 2 * y) / 16 - turn)) / 2
+                level = 0.5 + 0.5 * wave
+                image.putpixel((x, y + 16 * frame), (int(60 + 100 * level), int(24 + 50 * level), int(120 + 100 * level), int(150 + 50 * level)))
+        for x, y, phase, color in stars:
+            glow = 0.5 + 0.5 * math.sin(turn + phase * math.tau)
+            image.putpixel((int(x), int(y) + 16 * frame), (*color, int(130 + 125 * glow)))
+    save(image, "block/star_gate.png")
+    (OUT / "block/star_gate.png.mcmeta").write_text('{"animation":{"frametime":3,"interpolate":true}}\n', encoding="utf-8")
+
+
 def arena_barrier():
     image = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -297,14 +382,94 @@ def arena_barrier():
     save(image, "block/arena_barrier.png")
 
 
+def blue_spruce_leaves():
+    """Agulhas azuladas em tufos, com furos por onde se vê o céu."""
+    random = __import__("random").Random(7)
+    image = Image.new("RGBA", (16, 16))
+    tones = [(30, 66, 88), (40, 86, 112), (54, 108, 136), (78, 138, 164), (120, 176, 196)]
+    for _ in range(62):
+        x, y, tone = random.randrange(16), random.randrange(16), random.randrange(5)
+        for step in range(4):
+            image.putpixel(((x + step) % 16, (y + step // 2) % 16), (*tones[max(0, min(4, tone - step // 2))], 255))
+            image.putpixel(((x - step) % 16, (y + step // 2) % 16), (*tones[max(0, min(4, tone - 1))], 255))
+    save(image, "block/blue_spruce_leaves.png")
+
+
+def violet_lantern():
+    """No desenho que o modelo de lanterna do jogo espera: corpo, tampa e corrente no mesmo quadro."""
+    metal, dark, light = (58, 50, 74, 255), (38, 32, 52, 255), (86, 76, 108, 255)
+    glow = [(120, 60, 190, 255), (160, 90, 232, 255), (204, 146, 255, 255), (238, 212, 255, 255)]
+    image = Image.new("RGBA", (16, 16))
+    for x in range(6):
+        for y in range(2, 9):
+            edge = x in (0, 5) or y in (2, 8)
+            heart = 3 - max(abs(x - 2.5) - 0.5, abs(y - 5) * 0.8)
+            image.putpixel((x, y), (light if y == 2 else dark if y == 8 else metal) if edge else glow[max(0, min(3, int(heart)))])
+        for y in range(9, 15):
+            image.putpixel((x, y), dark if x in (0, 5) or y in (9, 14) else metal)
+    for x in range(1, 5):
+        for y in range(2):
+            image.putpixel((x, y), light if y == 0 else metal)
+    for x in range(11, 14):
+        for y in range(16):
+            if (x + y) % 2 == 0 or y % 5 == 0:
+                image.putpixel((x, y), light if x == 12 else metal)
+    save(image, "block/violet_lantern.png")
+    icon = Image.new("RGBA", (16, 16))
+    for x in range(6):
+        for y in range(2, 9):
+            for dy in (0, 1):
+                icon.putpixel((5 + x, min(14, 5 + (y - 2) + (dy if y == 8 else 0))), image.getpixel((x, y)))
+    for x in range(6, 10):
+        icon.putpixel((x, 4), light)
+        icon.putpixel((x, 3), metal)
+    for x, y in ((7, 1), (8, 1), (6, 2), (9, 2)):
+        icon.putpixel((x, y), light)
+    save(icon, "item/violet_lantern.png")
+
+
+def news_board():
+    """Madeira com papéis pregados, em três versões que ficam lado a lado sem repetir."""
+    wood = [(116, 78, 44, 255), (104, 69, 38, 255), (92, 60, 32, 255), (74, 47, 25, 255)]
+    papers = [(238, 226, 194, 255), (226, 208, 168, 255), (244, 238, 220, 255), (214, 190, 150, 255)]
+    pins = [(196, 52, 42, 255), (66, 104, 176, 255), (208, 160, 52, 255)]
+    layouts = [[(1, 1, 6, 7), (9, 2, 5, 5), (3, 10, 5, 5), (10, 9, 5, 6)], [(1, 3, 5, 6), (8, 1, 7, 8), (2, 11, 6, 4), (10, 11, 4, 4)],
+               [(2, 1, 5, 5), (9, 1, 6, 6), (1, 8, 7, 7), (10, 9, 4, 5)]]
+    for index, layout in enumerate(layouts):
+        rng = random.Random(f"news_board/{index}")
+        image = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                image.putpixel((x, y), wood[3] if y % 5 == 4 else wood[rng.choice((0, 1, 1, 2))])
+        for number, (left, top, width, height) in enumerate(layout):
+            paper = papers[(number + index) % 4]
+            for y in range(top, top + height):
+                for x in range(left, left + width):
+                    image.putpixel((x, y), paper)
+            for x in range(left, left + width):
+                if top + height < 16:
+                    image.putpixel((x, top + height), wood[3])
+            for y in range(top + 2, top + height - 1, 2):
+                for x in range(left + 1, left + rng.randint(max(2, width - 2), width - 1)):
+                    image.putpixel((x, y), (112, 92, 70, 255))
+            image.putpixel((left + width // 2, top), pins[(number + index) % 3])
+        save(image, f"block/news_board_{index}.png")
+
+
 if __name__ == "__main__":
     for icon_name, icon_art in ICONS.items():
         pixels(icon_art, 16, f"gui/stat/{icon_name}.png")
     for icon_name, icon_art in SKILL_ICONS.items():
         pixels(icon_art, 16, f"gui/skill/{icon_name}.png")
     pixels(STUNNED, 18, "mob_effect/stunned.png")
+    atlas_icons()
+    hearts()
     oblivion_orb()
     boss_altar()
     dungeon_seal()
     dungeon_gate()
     arena_barrier()
+    star_gate()
+    blue_spruce_leaves()
+    violet_lantern()
+    news_board()

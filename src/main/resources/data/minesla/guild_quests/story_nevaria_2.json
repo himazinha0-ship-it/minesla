@@ -1,0 +1,17 @@
+{
+  "country": "nevaria",
+  "rank": "D",
+  "coins": 200,
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minesla:ice_wolf",
+      "count": 5
+    },
+    {
+      "entity": "minesla:cave_bear",
+      "count": 1
+    }
+  ],
+  "story": 2
+}

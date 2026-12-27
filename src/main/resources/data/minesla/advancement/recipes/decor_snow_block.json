@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:snow_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:nevaria_chair",
+      "minesla:nevaria_stool",
+      "minesla:nevaria_bench",
+      "minesla:nevaria_armchair",
+      "minesla:nevaria_table",
+      "minesla:nevaria_counter",
+      "minesla:nevaria_counter_gate",
+      "minesla:nevaria_bookcase",
+      "minesla:nevaria_runner",
+      "minesla:nevaria_standard",
+      "minesla:nevaria_chandelier",
+      "minesla:nevaria_candelabra",
+      "minesla:nevaria_vase",
+      "minesla:nevaria_fence"
+    ]
+  }
+}

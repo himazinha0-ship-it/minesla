@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "NAN",
+    " N "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:candle"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "A": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "minesla:solaria_candelabra",
+    "count": 2
+  }
+}

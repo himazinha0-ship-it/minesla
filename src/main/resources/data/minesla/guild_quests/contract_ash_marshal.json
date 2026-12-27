@@ -1,0 +1,16 @@
+{
+  "country": "cindaria",
+  "type": "camp",
+  "foes": [
+    {
+      "entity": "minecraft:wither_skeleton",
+      "count": 1,
+      "boost": 6
+    }
+  ],
+  "place": "abroad",
+  "rank": "B",
+  "coins": 1000,
+  "points": 160,
+  "contract": true
+}

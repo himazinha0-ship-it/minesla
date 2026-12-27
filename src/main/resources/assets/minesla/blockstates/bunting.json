@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/bunting"},"facing=east":{"model":"minesla:block/decor/bunting","y":90},"facing=south":{"model":"minesla:block/decor/bunting","y":180},"facing=west":{"model":"minesla:block/decor/bunting","y":270}}}

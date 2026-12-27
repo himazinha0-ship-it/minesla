@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "minesla:block/violet_lantern"
+    },
+    "hanging=true": {
+      "model": "minesla:block/violet_lantern_hanging"
+    }
+  }
+}

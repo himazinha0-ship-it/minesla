@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/wooden_mug"},"facing=east":{"model":"minesla:block/decor/wooden_mug","y":90},"facing=south":{"model":"minesla:block/decor/wooden_mug","y":180},"facing=west":{"model":"minesla:block/decor/wooden_mug","y":270}}}

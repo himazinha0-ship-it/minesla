@@ -1,0 +1,9 @@
+{
+  "country": "solaria",
+  "type": "bounty",
+  "target": "escorpiao",
+  "rank": "C",
+  "coins": 600,
+  "points": 100,
+  "contract": true
+}

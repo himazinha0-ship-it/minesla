@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/coin_hoard"},"facing=east":{"model":"minesla:block/decor/coin_hoard","y":90},"facing=south":{"model":"minesla:block/decor/coin_hoard","y":180},"facing=west":{"model":"minesla:block/decor/coin_hoard","y":270}}}

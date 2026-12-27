@@ -64,7 +64,7 @@ public final class ClientCombat {
         offhandAge++;
         shake *= 0.8F;
         while (ROLL_KEY.consumeClick()) {
-            if (CombatService.canRoll(player) && payable(player, CombatService.ROLL_COST)) {
+            if (CombatService.canRoll(player) && payable(player, CombatService.rollCost(player))) {
                 send(CombatInputPayload.Key.ROLL, inputYaw(player));
             }
         }
@@ -129,6 +129,8 @@ public final class ClientCombat {
             if (action == CombatAction.ROLL) {
                 rollAge = 0;
                 rollYaw = payload.yaw();
+                lock(CombatService.ROLL_TICKS);
+            } else if (action == CombatAction.VOID_STEP) {
                 lock(CombatService.ROLL_TICKS);
             } else if (action.skill() != null) {
                 lock(action.skill().duration());

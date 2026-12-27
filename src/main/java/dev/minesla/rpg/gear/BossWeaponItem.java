@@ -31,6 +31,11 @@ public final class BossWeaponItem extends Item {
         this.sweeps = sweeps;
     }
 
+    /** O minério que a conserta, e que diz o quanto ela vale. */
+    public OreMaterial material() {
+        return repair;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(getDescriptionId() + ".lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:snow_block"
+    },
+    "R": {
+      "item": "minecraft:polished_diorite"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_statue",
+    "count": 1
+  }
+}

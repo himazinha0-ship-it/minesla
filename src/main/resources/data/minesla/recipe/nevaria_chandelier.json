@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "TAT",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+    "A": {
+      "item": "minecraft:snow_block"
+    }
+  },
+  "result": {
+    "id": "minesla:nevaria_chandelier",
+    "count": 1
+  }
+}

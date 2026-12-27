@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minesla:weapons",
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#minecraft:enchantable/bow",
+    "#minecraft:enchantable/crossbow",
+    "#minecraft:enchantable/trident",
+    "#minecraft:enchantable/mace"
+  ]
+}

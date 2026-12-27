@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LAL",
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:quartz_pillar"
+    },
+    "A": {
+      "item": "minecraft:quartz"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "P": {
+      "item": "minecraft:birch_planks"
+    }
+  },
+  "result": {
+    "id": "minesla:estelaria_double_bed",
+    "count": 1
+  }
+}

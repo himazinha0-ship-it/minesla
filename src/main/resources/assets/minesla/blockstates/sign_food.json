@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/sign_food"},"facing=east":{"model":"minesla:block/decor/sign_food","y":90},"facing=south":{"model":"minesla:block/decor/sign_food","y":180},"facing=west":{"model":"minesla:block/decor/sign_food","y":270}}}

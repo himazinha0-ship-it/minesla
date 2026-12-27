@@ -1,0 +1,35 @@
+{
+  "country": "solaria",
+  "rank": "S",
+  "type": "legend",
+  "points": 300,
+  "coins": 1000,
+  "foes": [
+    {
+      "entity": "minesla:hyena",
+      "count": 5,
+      "stage": 1
+    },
+    {
+      "entity": "minesla:hyena",
+      "count": 3,
+      "stage": 2
+    },
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1,
+      "stage": 2
+    },
+    {
+      "entity": "minesla:fire_lion",
+      "count": 1,
+      "boost": 4,
+      "stage": 3
+    },
+    {
+      "entity": "minesla:ember_scorpion",
+      "count": 3,
+      "stage": 3
+    }
+  ]
+}

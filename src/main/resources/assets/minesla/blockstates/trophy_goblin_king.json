@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/trophy_goblin_king"},"facing=east":{"model":"minesla:block/decor/trophy_goblin_king","y":90},"facing=south":{"model":"minesla:block/decor/trophy_goblin_king","y":180},"facing=west":{"model":"minesla:block/decor/trophy_goblin_king","y":270}}}

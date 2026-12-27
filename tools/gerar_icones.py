@@ -176,10 +176,30 @@ SKILLS |= {
                                            line(GOLD, 1.4, (10.6, 1.2), (14.4, 4.2)), disc("#ff8a96", 4.4, 6.6, 0.9)]),
     "horizon": ("void", lambda d, c, l, w: [arc(c, 1.5, 11, 5, 3.8, 0, 360), line("#3a2458", 1.6, (1, 15), (9, 7)), poly(l, (15.4, 0.6), (12.4, 6), (10, 3.6)), line(w, 0.8, (2, 10), (6, 6)), line(w, 0.8, (6, 14), (10, 10))]),
     "void_rift": ("void", lambda d, c, l, w: [spiral(c, 1.3, 2, 0.4, 7), poly(l, (8, 0.6), (11, 8), (8, 15.4), (5, 8)), poly("#05000a", (8, 2.6), (9.8, 8), (8, 13.4), (6.2, 8))]),
+    "dragon_breath": ("void", lambda d, c, l, w: [poly("#2a1040", (15.4, 2), (9, 1), (4.6, 4), (1, 9), (4, 10.4), (6, 9), (8, 11.6), (11, 9.4), (15.4, 9)), poly("#4a2478", (14, 3), (9, 2.4), (6, 4.8), (11, 6)), disc(l, 7.6, 5, 1),
+                                                 poly(c, (4.6, 10), (0.6, 15.6), (8, 15.6), (7.2, 11)), poly(w, (5.4, 11.4), (3, 15.4), (6, 15.4))]),
     "astral_fangs": ("ice", lambda d, c, l, w: [poly("#d8d4ec", (1.6, 1.6), (6, 1.6), (7.4, 13.6), (3.4, 8)), poly("#d8d4ec", (14.4, 1.6), (10, 1.6), (8.6, 13.6), (12.6, 8)),
                                                 line(w, 0.9, (3, 3), (6.4, 11)), line(w, 0.9, (13, 3), (9.6, 11)), disc("#f0f8ff", 3, 13, 1), disc("#f0f8ff", 13.4, 12.6, 0.8), disc(c, 8, 4, 1)]),
 }
-EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"]}
+EFFECTS = {"glacial_shield": ("ice", SPELLS["ice"]["glacial_shield"]), "blood_pact": SKILLS["ritual"], "starlight": SKILLS["astral_fangs"],
+           "warmth": ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 14, 1.05)]),
+           # Solária: uma pimenta em brasa.
+           "zest": ("fire", lambda d, c, l, w: [poly("#dc3420", (3, 4), (8, 3), (12, 7), (14, 14.6), (9, 12), (5, 9)), line("#f86c44", 1.2, (5, 5), (9, 7.4), (11.6, 11)), line("#489038", 1.8, (5, 3.6), (3.4, 1)),
+                                                disc(w, 6.4, 5.4, 0.8)])}
+# Trovália: uma rajada de vento com um raio no meio.
+EFFECTS["second_wind"] = ("soul", lambda d, c, l, w: [arc(c, 1.6, 9.6, 4.6, 3, 180, 90), line(c, 1.6, (1, 7), (9.6, 7)), line(l, 1.4, (2.4, 10), (13, 10)), arc(l, 1.4, 11.6, 12.2, 2.4, 270, 120),
+                                                      bolt("#f8cc20", "#fff8c0", 4.4, 5.4, 0.62)])
+# Umbrália: um olho aberto sobre uma gota de mana.
+EFFECTS["lucidity"] = ("void", lambda d, c, l, w: [disc(c, 8, 9.6, 5.4), poly(c, (8, 0.6), (12.4, 7.4), (3.6, 7.4)), disc(w, 8, 9.4, 4.2, 2.4), disc(d, 8, 9.4, 1.7), disc(w, 8.6, 8.8, 0.6)])
+
+# Cindária: uma chama atrás de uma mão de cinza fechada em escudo.
+EFFECTS["ashen_skin"] = ("fire", lambda d, c, l, w: [flame(d, c, l, w, 8, 12, 0.9), poly("#4c484c", (2, 7), (8, 9), (14, 7), (13, 12.4), (8, 15.4), (3, 12.4)),
+                                                     poly("#989094", (3.4, 8.6), (8, 10.4), (8, 14), (4.2, 11.8)), line(l, 0.9, (9.6, 11), (11, 12), (12.4, 9.4))])
+
+# Tontura: uma caneca de cerveja com espuma e bolhas.
+EFFECTS["tipsy"] = ("fire", lambda d, c, l, w: [poly("#8a5a2c", (2, 6), (10, 6), (10, 15), (2, 15)), poly("#f0b030", (3.4, 8), (8.6, 8), (8.6, 13.6), (3.4, 13.6)),
+                                                arc("#8a5a2c", 1.4, 10.4, 10.4, 2.6, 270, 90), poly(w, (1.4, 4.6), (10.6, 4.6), (10.6, 7.4), (1.4, 7.4)),
+                                                disc(l, 12.6, 3, 2.2, 1), disc(w, 7, 2.2, 0.9)])
 
 
 def render(palette, recipe, size=16, background=True):

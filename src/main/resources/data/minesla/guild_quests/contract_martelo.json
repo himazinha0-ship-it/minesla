@@ -1,0 +1,9 @@
+{
+  "country": "trovalia",
+  "type": "bounty",
+  "target": "martelo",
+  "rank": "A",
+  "coins": 1600,
+  "points": 240,
+  "contract": true
+}

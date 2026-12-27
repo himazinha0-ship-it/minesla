@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"minesla:block/decor/estelaria_chandelier"},"facing=east":{"model":"minesla:block/decor/estelaria_chandelier","y":90},"facing=south":{"model":"minesla:block/decor/estelaria_chandelier","y":180},"facing=west":{"model":"minesla:block/decor/estelaria_chandelier","y":270}}}

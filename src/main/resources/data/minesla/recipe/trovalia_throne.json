@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "UAU",
+    "PWP",
+    "RRR"
+  ],
+  "key": {
+    "U": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    },
+    "W": {
+      "item": "minecraft:orange_wool"
+    },
+    "R": {
+      "item": "minecraft:tuff_bricks"
+    }
+  },
+  "result": {
+    "id": "minesla:trovalia_throne",
+    "count": 1
+  }
+}

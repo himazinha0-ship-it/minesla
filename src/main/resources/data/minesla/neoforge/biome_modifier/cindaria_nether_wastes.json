@@ -1,0 +1,24 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "minecraft:nether_wastes",
+  "spawners": [
+    {
+      "type": "minesla:basalt_armadillo",
+      "weight": 25,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "minesla:ash_bat",
+      "weight": 25,
+      "minCount": 3,
+      "maxCount": 5
+    },
+    {
+      "type": "minesla:lava_serpent",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

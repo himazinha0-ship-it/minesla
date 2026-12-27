@@ -101,7 +101,7 @@ final class SpellEffects {
             Vec3 end = target == null ? aimedPoint(player, 24) : target.getBoundingBox().getCenter();
             beam(player, staffTip(player), end, cast.spell, BeamPayload.RAY);
             if (target != null && MagicService.hurt(player, player, target, 10 * cast.power)) {
-                SpellZone.spawn(player, cast.spell, target.position(), player.getYRot(), cast.power);
+                SpellZone.spawn(player, cast.spell, target.position(), player.getYRot(), cast.power, cast.area);
             }
             CombatService.sound(player, SoundEvents.GLASS_BREAK, 1.0F, 0.6F);
         }
@@ -158,8 +158,8 @@ final class SpellEffects {
             damage *= 0.85F;
             from = at;
             target = null;
-            double nearest = 7 * 7;
-            for (LivingEntity next : SkillCast.enemies(player, AABB.ofSize(at, 14, 10, 14))) {
+            double nearest = 7 * 7 * cast.area * cast.area;
+            for (LivingEntity next : SkillCast.enemies(player, AABB.ofSize(at, 14 * cast.area, 10, 14 * cast.area))) {
                 double distance = next.distanceToSqr(at);
                 if (!cast.hit.contains(next) && distance < nearest) {
                     nearest = distance;
@@ -189,7 +189,7 @@ final class SpellEffects {
         Vec3 look = player.getLookAngle();
         // Volta pelo caminho até achar onde o corpo inteiro cabe.
         for (double distance = 16; distance >= 1; distance -= 0.5) {
-            Vec3 to = standingRoom(player, from.add(look.scale(distance)));
+            Vec3 to = SkillCast.standingRoom(player, from.add(look.scale(distance)));
             if (to != null) {
                 SkillCast.particles(player, ParticleTypes.REVERSE_PORTAL, from.add(0, 1, 0), 50, 0.4, 0.1);
                 player.teleportTo(to.x, to.y, to.z);
@@ -203,26 +203,15 @@ final class SpellEffects {
         return false;
     }
 
-    /** Onde o jogador cabe perto do ponto, subindo um pouco se ele estiver dentro do chão. */
-    private static @Nullable Vec3 standingRoom(ServerPlayer player, Vec3 point) {
-        for (double up = 0; up <= 2; up += 0.5) {
-            Vec3 to = point.add(0, up, 0);
-            AABB body = player.getBoundingBox().move(to.subtract(player.position()));
-            if (player.level().noCollision(player, body) && clear(player, player.getEyePosition(), body.getCenter())) {
-                return to;
-            }
-        }
-        return null;
-    }
-
     static boolean pull(ServerPlayer player, SpellCast cast, int age) {
         if (age < 5) {
             return true;
         }
         Vec3 look = player.getLookAngle();
-        for (LivingEntity target : SkillCast.targets(player, player.getBoundingBox().inflate(14))) {
+        double reach = 14 * cast.area;
+        for (LivingEntity target : SkillCast.targets(player, player.getBoundingBox().inflate(reach))) {
             Vec3 away = target.position().subtract(player.position());
-            if (away.length() < 14 && away.normalize().dot(look) > 0.55 && MagicService.hurt(player, player, target, 8 * cast.power)) {
+            if (away.length() < reach && away.normalize().dot(look) > 0.55 && MagicService.hurt(player, player, target, 8 * cast.power)) {
                 beam(player, target.getBoundingBox().getCenter(), staffTip(player), cast.spell, BeamPayload.RAY);
                 SkillCast.pushAway(target.position().add(away), target, Math.min(2.2, away.horizontalDistance() * 0.22), 0.35);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
@@ -267,7 +256,7 @@ final class SpellEffects {
     private static boolean zone(ServerPlayer player, SpellCast cast, int age, Supplier<Vec3> at) {
         int release = cast.spell.duration() / 2;
         if (age == release) {
-            SpellZone.spawn(player, cast.spell, at.get(), player.getYRot(), cast.power);
+            SpellZone.spawn(player, cast.spell, at.get(), player.getYRot(), cast.power, cast.area);
         }
         return age < release;
     }
@@ -275,11 +264,11 @@ final class SpellEffects {
     // Mira e movimento
 
     private static void shoot(ServerPlayer player, SpellCast cast, double speed, float spread) {
-        SpellProjectile projectile = new SpellProjectile(player, cast.spell, cast.power);
+        SpellProjectile projectile = new SpellProjectile(player, cast.spell, cast.power, cast.area);
         Vec3 aim = aimedPoint(player, TARGET_RANGE).subtract(staffTip(player));
         // Mirando colado em uma parede, a ponta do cajado pode passar do ponto mirado.
         Vec3 direction = aim.dot(player.getLookAngle()) > 1.5 ? aim.normalize() : player.getLookAngle();
-        projectile.setPos(clear(player, player.getEyePosition(), staffTip(player)) ? staffTip(player) : player.getEyePosition());
+        projectile.setPos(SkillCast.isClear(player, player.getEyePosition(), staffTip(player)) ? staffTip(player) : player.getEyePosition());
         projectile.shoot(direction.yRot(spread * Mth.DEG_TO_RAD), speed);
         player.level().addFreshEntity(projectile);
     }
@@ -300,11 +289,6 @@ final class SpellEffects {
     private static Vec3 staffTip(ServerPlayer player) {
         Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90).scale(0.35);
         return player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(side).subtract(0, 0.2, 0);
-    }
-
-    private static boolean clear(ServerPlayer player, Vec3 from, Vec3 to) {
-        return player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
-                .getType() == HitResult.Type.MISS;
     }
 
     private static Vec3 aimedPoint(ServerPlayer player, double range) {

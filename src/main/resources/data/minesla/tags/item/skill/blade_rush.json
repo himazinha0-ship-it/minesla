@@ -1,5 +1,10 @@
 {
   "values": [
-    "#minesla:weapon/katana"
+    "#minesla:weapon/katana",
+    "minesla:crimson_rapier",
+    "minesla:stormneedle",
+    "minesla:solar_scimitar",
+    "minesla:unasked",
+    "minesla:noon_saber"
   ]
 }

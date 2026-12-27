@@ -1,6 +1,7 @@
 package dev.minesla.rpg.registry;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.artifact.ArtifactMenu;
 import dev.minesla.rpg.backpack.BackpackMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -14,6 +15,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<BackpackMenu>> BACKPACK =
             MENUS.register("backpack", () -> IMenuTypeExtension.create(BackpackMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ArtifactMenu>> ARTIFACTS =
+            MENUS.register("artifacts", () -> IMenuTypeExtension.create(ArtifactMenu::new));
 
     private ModMenus() {}
 

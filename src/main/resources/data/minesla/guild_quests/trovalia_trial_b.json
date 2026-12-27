@@ -1,0 +1,16 @@
+{
+  "country": "trovalia",
+  "rank": "B",
+  "type": "trial",
+  "minutes": 8,
+  "foes": [
+    {
+      "entity": "minesla:broken_copper_golem",
+      "count": 2
+    },
+    {
+      "entity": "minesla:storm_falcon",
+      "count": 3
+    }
+  ]
+}

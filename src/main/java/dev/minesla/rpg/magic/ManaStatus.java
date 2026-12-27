@@ -1,5 +1,7 @@
 package dev.minesla.rpg.magic;
 
+import dev.minesla.rpg.enchant.Enchant;
+import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
 import io.netty.buffer.ByteBuf;
@@ -45,6 +47,30 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
         return (int) Math.clamp(ready - player.level().getGameTime(), 0L, spell.cooldown());
     }
 
+    /** Tira mana sem conjurar nada; as recargas continuam como estão. */
+    public static void drain(Player player, float amount) {
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - amount), player.level().getGameTime(),
+                player.getData(ModAttachments.MANA).readyAt));
+    }
+
+    /** Devolve mana sem reiniciar a espera da regeneração. */
+    public static void restore(Player player, float amount) {
+        ManaStatus status = player.getData(ModAttachments.MANA);
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.min(max(player), status.mana + amount), status.spentAt, status.readyAt));
+    }
+
+    /** O que a magia gasta de verdade, com o buff da armadura e a Economia do cajado. */
+    public static float cost(Player player, Spell spell) {
+        return spell.cost() * (1 - SetPower.strength(player, SetPower.Kind.THRIFT))
+                * (1 - Enchant.THRIFT.share(Enchant.THRIFT.level(StaffItem.held(player))));
+    }
+
+    /** A recarga completa da magia, com o buff da armadura e a Conjuração Rápida do cajado. */
+    public static int fullCooldown(Player player, Spell spell) {
+        return Math.round(spell.cooldown() * (1 - SetPower.strength(player, SetPower.Kind.HASTE))
+                * (1 - Enchant.QUICK_CAST.share(Enchant.QUICK_CAST.level(StaffItem.held(player)))));
+    }
+
     static void spend(Player player, Spell spell) {
         long now = player.level().getGameTime();
         Map<Spell, Long> ready = new EnumMap<>(Spell.class);
@@ -53,7 +79,7 @@ public record ManaStatus(float mana, long spentAt, Map<Spell, Long> readyAt) {
                 ready.put(other, tick);
             }
         });
-        ready.put(spell, now + spell.cooldown());
-        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - spell.cost()), now, ready));
+        ready.put(spell, now + fullCooldown(player, spell));
+        player.setData(ModAttachments.MANA, new ManaStatus(Math.max(0, current(player) - cost(player, spell)), now, ready));
     }
 }
