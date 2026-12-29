@@ -4,6 +4,7 @@ import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.DamageNumbers;
 import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
+import dev.minesla.rpg.client.fishing.FishingHud;
 import dev.minesla.rpg.client.kingdom.EscapeScene;
 import dev.minesla.rpg.client.kingdom.FinaleScene;
 import dev.minesla.rpg.client.kingdom.GateScene;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
 
     private ModNetwork() {}
 
@@ -31,6 +32,8 @@ public final class ModNetwork {
                 .playToServer(BackpackCraftPayload.TYPE, BackpackCraftPayload.STREAM_CODEC, BackpackCraftPayload::handle)
                 .playToServer(BackpackSortPayload.TYPE, BackpackSortPayload.STREAM_CODEC, BackpackSortPayload::handle)
                 .playToClient(BackpackRecipesPayload.TYPE, BackpackRecipesPayload.STREAM_CODEC, (payload, context) -> BackpackScreen.onRecipes(payload))
+                .playToServer(FishingEndPayload.TYPE, FishingEndPayload.STREAM_CODEC, FishingEndPayload::handle)
+                .playToClient(FishingStartPayload.TYPE, FishingStartPayload.STREAM_CODEC, (payload, context) -> FishingHud.onStart(payload))
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
                 .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)
                 // Dentro de um lambda, a classe do cliente nunca é carregada em um servidor dedicado.

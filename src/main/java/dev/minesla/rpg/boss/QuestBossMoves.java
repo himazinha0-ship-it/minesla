@@ -114,6 +114,16 @@ final class QuestBossMoves {
                 new Move("channel", 72, 72, 160, 3, 40, 1, QuestBossMoves::orbs),
                 new Move("jump", 56, 16, 140, 5, 28, 1, (boss, target, age) -> jump(boss, target, age, Hazard.Kind.ECLIPSE)),
                 new Move("cast", 46, 46, 180, 0, 40, 2, QuestBossMoves::eclipse)));
+        // O boss da pesca: a mesma linha, só que ao contrário.
+        moves.put(BossKind.DROWNED_ADMIRAL, List.of(
+                new Move("combo", 52, 8, 20, 0, 6, 1, (boss, target, age) -> combo(boss, age, 0.9F)),
+                new Move("shoot", 22, 10, 90, 5, 24, 1, QuestBossMoves::hook),
+                new Move("overhead", 46, 18, 60, 0, 14, 1, QuestBossMoves::dropAnchor),
+                new Move("throw", 36, 14, 80, 6, 40, 1, (boss, target, age) -> lobs(boss, target, age, BossShot.Kind.BOMB, 3, 1.0F)),
+                new Move("stomp", 38, 18, 120, 0, 10, 1, (boss, target, age) -> stomp(boss, age, Hazard.Kind.GEYSER, 1)),
+                new Move("roar", 40, 40, 460, 0, 40, 1, (boss, target, age) -> call(boss, target, age, EntityType.DROWNED, 3)),
+                new Move("channel", 72, 72, 260, 0, 40, 2, QuestBossMoves::whirlpool),
+                new Move("cast", 46, 46, 200, 0, 40, 2, QuestBossMoves::broadside)));
     }
 
     // Peças que vários bosses dividem
@@ -410,6 +420,28 @@ final class QuestBossMoves {
         if (age == 60) {
             boss.thump(boss.position(), 1.8F, 7);
             boss.slam(boss.position(), 6, 1.6F, 0.8);
+        }
+    }
+
+    // Pesca
+
+    private static void dropAnchor(BossEntity boss, LivingEntity target, int age) {
+        if (heavy(boss, age, 4.2, 3.2, 1.5F)) {
+            lines(boss, Hazard.Kind.GEYSER, 1, 5, 2.4, 0.9F);
+        }
+    }
+
+    /** O navio dele ainda atira: uma salva de canhão cai do céu, metade em cima de quem luta. */
+    private static void broadside(BossEntity boss, LivingEntity target, int age) {
+        if (age == 10) {
+            boss.sound(SoundEvents.BELL_BLOCK, 3.0F, 0.5F);
+        }
+        if (age >= 14 && age <= 42 && age % 4 == 2) {
+            Vec3 from = boss.position().add(boss.forward().yRot((float) Math.PI + (boss.getRandom().nextFloat() - 0.5F)).scale(7)).add(0, 7, 0);
+            Vec3 to = age % 8 == 2 ? target.position() : boss.clamp(around(target.position(), 4.5, boss.getRandom().nextDouble()), 1);
+            boss.shoot(BossShot.Kind.BOMB, from, to, 1, 1.0F).lob(to, 26);
+            boss.particles(ParticleTypes.CAMPFIRE_COSY_SMOKE, from, 6, 0.3, 0.02);
+            boss.sound(SoundEvents.GENERIC_EXPLODE.value(), 1.0F, 1.5F);
         }
     }
 

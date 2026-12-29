@@ -18,6 +18,7 @@ import dev.minesla.rpg.client.decor.DecorClient;
 import dev.minesla.rpg.client.dungeon.ChestRenderer;
 import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.client.enchant.EnchantTooltip;
+import dev.minesla.rpg.client.fishing.FishingHud;
 import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.gear.TemperTooltip;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
@@ -90,6 +91,8 @@ public final class MineslaClient {
             event.registerAbove(VanillaGuiLayers.EFFECTS, Minesla.id("damage_total"), DamageNumbers::drawTotal);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("magic"), new MagicHud());
+            // Depois das fileiras de vida e fome, para saber a altura delas.
+            event.registerAbove(VanillaGuiLayers.SELECTED_ITEM_NAME, Minesla.id("fishing"), new FishingHud());
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
@@ -121,7 +124,9 @@ public final class MineslaClient {
             ClientMagic.tick();
             MagicHud.tick();
             AtlasRecorder.tick();
+            FishingHud.tick();
         });
+        NeoForge.EVENT_BUS.addListener(FishingHud::onClick);
         NeoForge.EVENT_BUS.addListener(CombatAnimations::warmUp);
         NeoForge.EVENT_BUS.addListener(AtlasRecorder::onChunk);
         NeoForge.EVENT_BUS.addListener(AtlasRecorder::onLeave);

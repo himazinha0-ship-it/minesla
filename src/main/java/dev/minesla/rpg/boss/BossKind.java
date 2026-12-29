@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Os seis bosses do mundo e os doze das missões da guilda. As armas são os próprios itens que eles soltam, então o jogador vê o
+ * Os seis bosses das dungeons do mundo, os doze das missões da guilda e o da pesca. As armas são os próprios itens que eles soltam, então o jogador vê o
  * que pode ganhar.
  */
 public enum BossKind {
@@ -31,7 +31,10 @@ public enum BossKind {
     THUNDER_HERALD(1.8F, 4.3F, 3000, 18, 0.32, 0xFFE860, BossBarColor.YELLOW, "skybreaker", null, true),
     CRIMSON_COUNT(1.4F, 3.9F, 2900, 17, 0.33, 0xFF3048, BossBarColor.RED, "crimson_rapier", null, true),
     ETERNAL_CLOCKMAKER(1.7F, 4.9F, 3400, 20, 0.29, 0xFFD070, BossBarColor.YELLOW, "minute_hand", null, true),
-    ECLIPSE_SERAPH(1.8F, 4.8F, 3500, 20, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, true);
+    ECLIPSE_SERAPH(1.8F, 4.8F, 3500, 20, 0.33, 0xFFC860, BossBarColor.PURPLE, "eclipse_blade", null, true),
+
+    /** Só sai da água, na ponta de uma linha de pesca. */
+    DROWNED_ADMIRAL(1.8F, 4.6F, 2100, 14, 0.27, 0x3CD8C0, BossBarColor.GREEN, "wreck_anchor", null);
 
     private final String id = name().toLowerCase(Locale.ROOT);
     final float width;
@@ -67,6 +70,16 @@ public enum BossKind {
     /** Só aparece nas dungeons das missões da guilda. */
     public boolean isQuest() {
         return quest;
+    }
+
+    /** Mora em uma das dungeons que nascem com o mundo. */
+    public boolean isWorld() {
+        return !quest && !isMarine();
+    }
+
+    /** Vem da pesca: anda sobre a água e a lava e vai embora se a luta acabar. */
+    public boolean isMarine() {
+        return this == DROWNED_ADMIRAL;
     }
 
     /** Quanto dano ele aguenta de um jogador no nível 1. */
