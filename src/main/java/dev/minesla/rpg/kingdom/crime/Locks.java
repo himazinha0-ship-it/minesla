@@ -70,7 +70,7 @@ public final class Locks {
     private Locks() {}
 
     static String place(String site, int lot) {
-        return site + "/" + lot;
+        return KingdomData.place(site, lot);
     }
 
     private static String place(Site site, Lot lot, boolean box) {
@@ -183,11 +183,11 @@ public final class Locks {
         }
         Site site = lord || player.isCreative() ? null : KingdomMap.sites(level).stream().filter(each -> each.isIn(level) && each.distance(at.getX(), at.getZ()) == 0)
                 .findFirst().orElse(null);
-        Lot lot = site == null ? null : CityPlan.of(site).lotAt(at.getX(), at.getZ());
+        Lot lot = site == null ? null : CityPlan.of(site).propertyAt(at.getX(), at.getZ());
         if (lot == null || lot.landmark() != null) {
             return false;
         }
-        boolean taken = site.isCapital() && KingdomData.of(level).isTaken(site.country(), lot.id());
+        boolean taken = KingdomData.of(level).owner(site, lot.id()) != null;
         long today = CrimeData.today(level);
         Kind kind = taken ? Kind.PLAIN : kind(site, lot, level.getDayTime());
         String place = place(site, lot, box);

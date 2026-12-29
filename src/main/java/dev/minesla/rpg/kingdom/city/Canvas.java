@@ -4,13 +4,16 @@ import dev.minesla.rpg.decor.DecorBlock;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.kingdom.world.Brush;
 import dev.minesla.rpg.kingdom.world.Site;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -34,7 +37,15 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * virada para o norte. O terreno gira tudo para a rua certa, e só o que cai no chunk que está sendo gerado vira bloco.
  */
 final class Canvas {
-    private final ChunkAccess chunk;
+    /** Onde os blocos vão parar: um chunk que está nascendo ou o mundo já pronto. */
+    private interface Sink {
+        void put(BlockPos pos, BlockState state);
+    }
+
+    private final ChunkPos chunk;
+    private final Sink sink;
+    /** Põe um bloco sem a entidade dele. */
+    private final Sink hearthFire;
     private final CityPlan plan;
     private final Lot lot;
     private final Rotation rotation;
@@ -44,7 +55,26 @@ final class Canvas {
     final int d;
 
     Canvas(ChunkAccess chunk, CityPlan plan, Lot lot) {
+        this(chunk.getPos(), (pos, state) -> put(chunk, pos, state), (pos, state) -> chunk.setBlockState(pos, state, false), plan, lot);
+    }
+
+    /**
+     * Constrói em um mundo já pronto, um chunk por vez. Quem depende dos vizinhos, como cercas e vidros, entra em {@code joins}, para ser
+     * acertado quando tudo estiver no lugar.
+     */
+    Canvas(ServerLevel level, ChunkPos chunk, CityPlan plan, Lot lot, Collection<BlockPos> joins) {
+        this(chunk, (pos, state) -> {
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (Brush.isJoined(state)) {
+                joins.add(pos.immutable());
+            }
+        }, (pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE), plan, lot);
+    }
+
+    private Canvas(ChunkPos chunk, Sink sink, Sink hearthFire, CityPlan plan, Lot lot) {
         this.chunk = chunk;
+        this.sink = sink;
+        this.hearthFire = hearthFire;
         this.plan = plan;
         this.lot = lot;
         palette = Palette.of(plan.site().country());
@@ -99,8 +129,8 @@ final class Canvas {
     void raw(int a, int y, int b, BlockState state) {
         int x = plan.site().minX() + lot.toU(a, b);
         int z = plan.site().minZ() + lot.toV(a, b);
-        if (x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
-            put(chunk, cursor.set(x, plan.site().y() + lot.level() + y, z), rotation == Rotation.NONE ? state : state.rotate(rotation));
+        if (x >> 4 == chunk.x && z >> 4 == chunk.z) {
+            sink.put(cursor.set(x, plan.site().y() + lot.level() + y, z), rotation == Rotation.NONE ? state : state.rotate(rotation));
         }
     }
 
@@ -135,8 +165,8 @@ final class Canvas {
     /** O fogo de dentro de uma casa. Sem a entidade da fogueira ele não solta fumaça, que somava milhares de partículas na capital. */
     void hearth(int a, int y, int b) {
         BlockPos pos = new BlockPos(plan.site().minX() + lot.toU(a, b), plan.site().y() + lot.level() + y, plan.site().minZ() + lot.toV(a, b));
-        if (pos.getX() >> 4 == chunk.getPos().x && pos.getZ() >> 4 == chunk.getPos().z) {
-            chunk.setBlockState(pos, palette.apply(Blocks.CAMPFIRE.defaultBlockState()), false);
+        if (pos.getX() >> 4 == chunk.x && pos.getZ() >> 4 == chunk.z) {
+            hearthFire.put(pos, palette.apply(Blocks.CAMPFIRE.defaultBlockState()));
         }
     }
 

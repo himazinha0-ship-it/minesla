@@ -9,6 +9,7 @@ import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.border.Borders;
 import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.city.HomeListing;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
@@ -16,6 +17,7 @@ import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Residents;
@@ -76,6 +78,8 @@ public final class KingdomEvents {
         LastBattle.clear();
         Residents.clear();
         Arrival.clear();
+        HouseTour.clear();
+        HomeListing.clear();
         CityPlan.clear();
     }
 
@@ -105,6 +109,7 @@ public final class KingdomEvents {
             QuestScenes.tick(level);
             QuestDungeons.tick(level);
             Travel.tick();
+            HouseTour.tick();
             RoyalScenes.tick();
             Adventures.tick(level);
             Borders.tick(level);

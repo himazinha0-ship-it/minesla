@@ -9,6 +9,7 @@ import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.kingdom.home.Homes;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.network.MarkersPayload;
@@ -85,6 +86,9 @@ final class Markers {
             if (house != null) {
                 marks.add(new Mark(Icon.HOME, Component.translatable("marker.minesla.house"), house.getX(), house.getZ(), GOLD, site.country().dimension));
             }
+        }
+        for (Homes.Owned home : Homes.of(player)) {
+            marks.add(new Mark(Icon.HOME, home.kind().displayName(), home.door().getX(), home.door().getZ(), GOLD, home.site().country().dimension));
         }
         marks.addAll(Borders.marks(level, player));
         marks.addAll(Festival.marks(player));

@@ -29,6 +29,7 @@ import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.gateway.Watch;
 import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
@@ -99,6 +100,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Watch.class);
         NeoForge.EVENT_BUS.register(GateScenes.class);
         NeoForge.EVENT_BUS.register(Travel.class);
+        NeoForge.EVENT_BUS.register(HouseTour.class);
         NeoForge.EVENT_BUS.register(QuestDungeons.class);
         NeoForge.EVENT_BUS.register(Escape.class);
         NeoForge.EVENT_BUS.register(LastBattle.class);

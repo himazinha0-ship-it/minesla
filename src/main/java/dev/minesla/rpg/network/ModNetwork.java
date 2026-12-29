@@ -7,6 +7,7 @@ import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.EscapeScene;
 import dev.minesla.rpg.client.kingdom.FinaleScene;
 import dev.minesla.rpg.client.kingdom.GateScene;
+import dev.minesla.rpg.client.kingdom.HouseScene;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.kingdom.RideScene;
 import dev.minesla.rpg.client.kingdom.RoyalScene;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
 
     private ModNetwork() {}
 
@@ -38,6 +39,7 @@ public final class ModNetwork {
                 .playToClient(GuildPayload.TYPE, GuildPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onGuild(payload))
                 .playToClient(ShopPayload.TYPE, ShopPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onShop(payload))
                 .playToClient(BankPayload.TYPE, BankPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onBank(payload))
+                .playToClient(HouseTourPayload.TYPE, HouseTourPayload.STREAM_CODEC, (payload, context) -> HouseScene.onStep(payload))
                 .playToClient(DestinationsPayload.TYPE, DestinationsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDestinations(payload))
                 .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, (payload, context) -> KingdomClient.onDialogue(payload))
                 .playToClient(NewsPayload.TYPE, NewsPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onNews(payload))

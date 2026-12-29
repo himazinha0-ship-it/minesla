@@ -15,7 +15,7 @@ public final class HouseKeyItem extends Item {
         super(properties);
     }
 
-    static ItemStack of(HouseKey key) {
+    public static ItemStack of(HouseKey key) {
         ItemStack stack = ModItems.HOUSE_KEY.toStack();
         stack.set(ModComponents.HOUSE_KEY, key);
         return stack;

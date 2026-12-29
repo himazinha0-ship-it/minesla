@@ -130,7 +130,7 @@ final class Homes {
         }
     }
 
-    private void living(Room room, int hearth) {
+    void living(Room room, int hearth) {
         // A cozinha começa no canto do fundo, do lado contrário ao da chaminé.
         String[] kitchen = poor ? new String[] {"minecraft:furnace", "minecraft:barrel"} : rich
                 ? new String[] {"counter", "minecraft:smoker", "counter", "minecraft:water_cauldron", "counter"}
@@ -171,7 +171,7 @@ final class Homes {
         }
     }
 
-    private void study(Room room) {
+    void study(Room room) {
         room.stack("bookcase");
         room.stack("bookcase");
         room.desk(PAPERS[taste.nextInt(PAPERS.length)]);
@@ -182,7 +182,7 @@ final class Homes {
         room.rug(look.carpet(), 2, 1);
     }
 
-    private void bedroom(Room room, boolean only) {
+    void bedroom(Room room, boolean only) {
         boolean couple = !poor && room.width() > 5 && room.depth() > 4 && taste.nextInt(4) > 0;
         if (!couple || !room.bed(null)) {
             room.bed(look.bed());

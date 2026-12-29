@@ -18,11 +18,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -170,6 +174,19 @@ public final class CityLife {
         }
     }
 
+    /** A placa do corretor, com uma luz do outro lado. */
+    private static void office(ServerLevel level, BlockPos at) {
+        BlockPos sign = at.offset(2, 0, 0);
+        if (place(level, sign, Blocks.SPRUCE_SIGN.defaultBlockState()) && level.getBlockEntity(sign) instanceof SignBlockEntity board) {
+            SignText text = new SignText().setHasGlowingText(true).setColor(DyeColor.YELLOW);
+            board.setText(text.setMessage(1, Component.translatable("sign.minesla.homes.0")).setMessage(2, Component.translatable("sign.minesla.homes.1")), true);
+            board.setWaxed(true);
+        }
+        if (place(level, at.offset(-2, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState())) {
+            place(level, at.offset(-2, 1, 0), Blocks.LANTERN.defaultBlockState());
+        }
+    }
+
     private static boolean place(ServerLevel level, BlockPos pos, BlockState state) {
         boolean free = level.getBlockState(pos).canBeReplaced() && level.getFluidState(pos).isEmpty() && state.canSurvive(level, pos);
         return free && level.setBlock(pos, state, Block.UPDATE_ALL);
@@ -234,6 +251,9 @@ public final class CityLife {
         }
         if (candidate.resident().job() == Job.EMISSARY) {
             camp(level, at);
+        }
+        if (candidate.resident().job() == Job.REALTOR) {
+            office(level, at);
         }
         ACTIVE.put(candidate.resident().key(), citizen);
         return true;

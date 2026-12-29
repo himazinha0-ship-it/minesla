@@ -85,7 +85,7 @@ public final class Pockets {
     private static int coins(Job job, RandomSource random) {
         int most = switch (job) {
             case NOBLE -> 130;
-            case SHOPKEEPER, BANKER, CLERK -> 80;
+            case SHOPKEEPER, BANKER, CLERK, REALTOR -> 80;
             case MAGE -> 35;
             case GUARD, SMITH, MINER, COACHMAN -> 25;
             default -> 16;
@@ -103,7 +103,7 @@ public final class Pockets {
             case HUNTER -> put(things, Items.ARROW, 16, Items.LEATHER, 4, Items.COOKED_BEEF, 3, Items.STRING, 6, Items.RABBIT_FOOT, 1);
             case NOBLE -> put(things, Items.EMERALD, 5, Items.GOLD_INGOT, 4, Items.DIAMOND, 1, Items.CLOCK, 1, Items.GOLDEN_CARROT, 3);
             case GUARD -> put(things, Items.TORCH, 8, Items.BREAD, 2, Items.IRON_INGOT, 2, Items.ARROW, 12);
-            case SHOPKEEPER, CLERK, BANKER -> put(things, Items.EMERALD, 3, Items.PAPER, 8, Items.INK_SAC, 3, Items.GOLD_NUGGET, 12);
+            case SHOPKEEPER, CLERK, BANKER, REALTOR -> put(things, Items.EMERALD, 3, Items.PAPER, 8, Items.INK_SAC, 3, Items.GOLD_NUGGET, 12);
             case COACHMAN -> put(things, Items.LEAD, 1, Items.CARROT, 6, Items.SUGAR, 5);
             default -> put(things, Items.BREAD, 2, Items.APPLE, 2, Items.PAPER, 3, Items.GOLD_NUGGET, 6);
         }

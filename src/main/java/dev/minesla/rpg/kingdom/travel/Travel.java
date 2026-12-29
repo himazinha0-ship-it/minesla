@@ -84,7 +84,7 @@ public final class Travel {
         return RIDES.containsKey(player.getUUID());
     }
 
-    private static boolean inCombat(ServerPlayer player) {
+    public static boolean inCombat(ServerPlayer player) {
         return player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < COMBAT_TICKS;
     }
 
