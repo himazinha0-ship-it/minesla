@@ -9,6 +9,7 @@ import dev.minesla.rpg.enchant.EnchantState;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.atlas.Discoveries;
 import dev.minesla.rpg.magic.ManaStatus;
+import dev.minesla.rpg.mount.Stable;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
 import dev.minesla.rpg.stats.SpeedState;
@@ -128,6 +129,14 @@ public final class ModAttachments {
             ATTACHMENTS.register("soulbound", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
                     .copyOnDeath()
+                    .build());
+
+    /** As montarias domadas. Salvas com o jogador, mantidas após a morte e enviadas apenas ao próprio dono. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Stable>> STABLE =
+            ATTACHMENTS.register("stable", () -> AttachmentType.builder(() -> Stable.EMPTY)
+                    .serialize(Stable.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, Stable.STREAM_CODEC)
                     .build());
 
     private ModAttachments() {}

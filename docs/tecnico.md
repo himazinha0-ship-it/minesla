@@ -64,6 +64,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `enchant` | Os 30 encantamentos: números, efeitos na luta e na sobrevivência e de onde vêm os livros | `Enchant`, `EnchantCombat`, `EnchantSurvival`, `EnchantBooks` |
 | `decor` | Móveis, enfeites, assentos, bebidas, barril, quadro de missões e boneco de treino | `DecorBlocks`, `DecorSpec`, `DecorBlock`, `Drink`, `Seat` |
 | `backpack` | Mochilas e chips: `Backpacks` guarda o conteúdo no mundo, `ChipType` tem os números, `BackpackTicker` faz os chips agirem | `Backpack`, `BackpackMenu`, `Crafting` |
+| `mount`, `client.mount` | Montarias: `Steed` e `Stable` são os dados, `Stables` é o único que os muda, `Mount` é a criatura. Tecla, painel e estábulo no cliente | `MountKind`, `Stables`, `Mount`, `MountAttacks`, `MountSpawner` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
 | `client` | Telas, HUD, teclas, animações e desenho | `MineslaClient` |
@@ -106,6 +107,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `gerar_reinos.py` | Biomas, lojas, missões e tags dos reinos |
 | `utilidades.py` | Itens utilitários, chave, trancas, roubos e venda na guilda: ícones, receitas e textos. Rode por último |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
+| `montarias.py` | Montarias: modelos, animações, ovos, comidas e textos. Rode depois de todos os que recriam textos |
 | `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
 | `festivais.py` | Textos, comidas e prêmios dos festivais, lidos pelos outros geradores |
 | `batalha_final.py`, `dragao_vazio.py` | Textos da batalha final; modelo e animações do Dragão do Vazio e a arma dele, feitos por `gerar_chefes.py` |

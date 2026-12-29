@@ -43,6 +43,9 @@ public final class SpeedService {
     private static final double STEP_FROM = 1.5;
     private static final double STEP_BONUS = 0.5;
 
+    /** Um valor de {@code MOVEMENT_SPEED} em blocos por segundo, correndo. */
+    private static final double RUNNING = 43.2 * 1.3;
+
     private static final ResourceLocation LIMIT_ID = Minesla.id("speed_limit");
     private static final ResourceLocation STEP_ID = Minesla.id("speed_step");
     private static final ResourceLocation SPRINT_ID = ResourceLocation.withDefaultNamespace("sprinting");
@@ -115,6 +118,21 @@ public final class SpeedService {
     public static double extra(Player player) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         return speed == null ? 1 : (1 + dexterity(speed)) * (1 + amount(speed, LIMIT_ID));
+    }
+
+    /** Blocos por segundo que o jogador faz correndo a pé, com todos os limites daqui. */
+    public static double running(ServerPlayer player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        return speed.getValue() / (1 + amount(speed, SPRINT_ID)) * RUNNING;
+    }
+
+    public static boolean isNearBoss(ServerPlayer player) {
+        return player.getData(ModAttachments.SPEED_STATE).nearBoss;
+    }
+
+    /** De 0, na borda do mundo pronto, a 1. As montarias também esperam o terreno. */
+    public static double landReady(ServerPlayer player) {
+        return (player.getData(ModAttachments.SPEED_STATE).terrainLimit - 1) / (MAX - 1);
     }
 
     // Terreno
