@@ -118,13 +118,13 @@ public final class SpellProjectile extends Projectile {
         if (result instanceof EntityHitResult hit && SkillCast.body(hit.getEntity()) instanceof LivingEntity target) {
             if (spell() == Spell.IGNEOUS_LANCE) {
                 pierced.add(target);
-                MagicService.hurt(owner, this, target, 24 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 24 * power);
                 target.igniteForSeconds(5);
                 sparks(at, 20);
                 return;
             }
             if (spell() == Spell.ICE_SHARDS) {
-                MagicService.hurt(owner, this, target, 5 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 5 * power);
                 chill(target);
             }
         }
@@ -160,7 +160,7 @@ public final class SpellProjectile extends Projectile {
         double radius = size * area;
         for (LivingEntity target : SkillCast.enemies(owner, AABB.ofSize(at, radius * 2, radius * 2, radius * 2))) {
             double distance = target.getBoundingBox().getCenter().distanceTo(at) - target.getBbWidth() / 2;
-            if (distance <= radius && MagicService.hurt(owner, this, target,
+            if (distance <= radius && MagicService.hurt(spell().school(), owner, this, target,
                     damage * power * (float) (1 - 0.4 * Math.max(0, distance) / radius))) {
                 effect.accept(target);
             }

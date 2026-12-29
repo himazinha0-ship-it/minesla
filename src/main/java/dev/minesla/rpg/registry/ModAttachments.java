@@ -3,6 +3,7 @@ package dev.minesla.rpg.registry;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.ArtifactState;
 import dev.minesla.rpg.artifact.Artifacts;
+import dev.minesla.rpg.bestiary.Bestiary;
 import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
 import dev.minesla.rpg.enchant.EnchantState;
@@ -128,6 +129,14 @@ public final class ModAttachments {
             ATTACHMENTS.register("soulbound", () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
                     .copyOnDeath()
+                    .build());
+
+    /** Quantas criaturas de cada tipo o jogador venceu. Salvo, mantido após a morte e enviado apenas ao próprio dono. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Bestiary>> BESTIARY =
+            ATTACHMENTS.register("bestiary", () -> AttachmentType.builder(() -> Bestiary.NEW)
+                    .serialize(Bestiary.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, viewer) -> holder == viewer, Bestiary.STREAM_CODEC)
                     .build());
 
     private ModAttachments() {}

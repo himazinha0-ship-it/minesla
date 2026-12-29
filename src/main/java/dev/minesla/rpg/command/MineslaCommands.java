@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.minesla.rpg.artifact.Artifacts;
+import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.finale.Alliance;
@@ -66,6 +67,10 @@ public final class MineslaCommands {
                 .then(literal("rank").then(players().then(amount(0, GuildRank.values().length - 1)
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
                 .then(literal("artefatos").then(players().then(amount(0, GuildRank.values().length - 1).executes(MineslaCommands::artifacts))))
+                .then(literal("bestiario").then(players().executes(context -> {
+                    EntityArgument.getPlayers(context, "jogadores").forEach(Hunting::complete);
+                    return 1;
+                })))
                 .then(literal("livros").then(players().executes(MineslaCommands::books)))
                 .then(reputation())
                 .then(literal("cidade").then(amount(0, 25).executes(MineslaCommands::visit)))

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /** Regras de conjuração. O servidor decide; o cliente mostra. */
 public final class MagicService {
@@ -67,11 +68,16 @@ public final class MagicService {
         }, 0.5F, 1.3F);
     }
 
-    /** Dano mágico: a armadura protege, mas os golpes seguidos não são ignorados. */
+    /** Dano mágico que não é de escola nenhuma, e por isso não acerta fraquezas. */
     public static boolean hurt(ServerPlayer caster, Entity direct, LivingEntity target, float amount) {
+        return hurt(null, caster, direct, target, amount);
+    }
+
+    /** Dano mágico: a armadura protege, mas os golpes seguidos não são ignorados. */
+    public static boolean hurt(@Nullable School school, ServerPlayer caster, Entity direct, LivingEntity target, float amount) {
         target.invulnerableTime = 0;
-        DamageSource source = new DamageSource(caster.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(SPELL_DAMAGE), direct, caster);
+        DamageSource source = new SpellDamageSource(caster.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(SPELL_DAMAGE), direct, caster, school);
         if (!target.hurt(source, amount)) {
             return false;
         }

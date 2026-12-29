@@ -8,6 +8,7 @@ import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.backpack.ChipItem;
 import dev.minesla.rpg.backpack.ChipTier;
 import dev.minesla.rpg.backpack.ChipType;
+import dev.minesla.rpg.bestiary.BestiaryItem;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.decor.DecorItem;
 import dev.minesla.rpg.decor.TrainingDummy;
@@ -169,6 +170,7 @@ public final class ModItems {
         ModEntities.MOBS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x3A3644, kind.color(), properties)));
         ITEMS.registerItem("traveler_atlas", TravelerAtlasItem::new);
+        ITEMS.registerItem("bestiary", BestiaryItem::new);
         ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, 3, properties));
         for (ChipType type : ChipType.values()) {
             for (ChipTier tier : type.tiers()) {
@@ -334,6 +336,7 @@ public final class ModItems {
                 case BackpackItem backpack -> UTILITY;
                 case ChipItem chip -> UTILITY;
                 case TravelerAtlasItem atlas -> UTILITY;
+                case BestiaryItem book -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case CrownItem crown -> UTILITY;
                 case BlockItem chest when chest.getBlock() instanceof DungeonChestBlock -> DECOR;
