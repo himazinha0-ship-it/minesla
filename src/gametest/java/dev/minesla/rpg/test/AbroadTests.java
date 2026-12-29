@@ -11,6 +11,7 @@ import dev.minesla.rpg.kingdom.court.Court;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Title;
+import dev.minesla.rpg.kingdom.gateway.Gateways;
 import dev.minesla.rpg.kingdom.gateway.Watch;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
@@ -21,6 +22,7 @@ import dev.minesla.rpg.kingdom.people.Resident;
 import dev.minesla.rpg.kingdom.people.Residents;
 import dev.minesla.rpg.kingdom.trade.Services;
 import dev.minesla.rpg.kingdom.trade.Shop;
+import dev.minesla.rpg.kingdom.travel.Arrival;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.registry.ModComponents;
@@ -72,6 +74,24 @@ public final class AbroadTests {
             helper.assertTrue(!CityPlan.of(site).lots().isEmpty(), "sem predios em " + site.key());
         }
         helper.succeed();
+    }
+
+    /** O portal de Cindária deixa cada um no meio da praça central, com o caminho livre. */
+    @GameTest(template = PLATFORM)
+    public static void theGatewayEndsInTheMainPlaza(GameTestHelper helper) {
+        for (Country country : Country.LANDS) {
+            for (long seed = 1; seed <= 20; seed++) {
+                Site site = new Site(country, 0, 5000, 70, -5000, seed);
+                BlockPos at = Gateways.center(site);
+                helper.assertTrue(at.equals(CityPlan.of(site).standing(at.getX(), at.getZ())), "centro ocupado em " + site);
+            }
+        }
+        ServerPlayer player = player(helper);
+        var before = player.position();
+        helper.assertTrue(Gateways.act(player, Gateways.ACTION, "nevaria"), "a acao e do portal");
+        helper.assertFalse(Arrival.isPending(player), "longe de um portal, o pedido nao vale");
+        near(helper, player.position().distanceTo(before), 0, "ficou no lugar");
+        finish(helper, player);
     }
 
     /** Dois minutos de tolerância só para quem já tinha entrado; perseguido fica perseguido. */

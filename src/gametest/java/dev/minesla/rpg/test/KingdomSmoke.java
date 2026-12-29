@@ -98,6 +98,7 @@ final class KingdomSmoke {
             case "mundo" -> dimension();
             case "fotos" -> album();
             case "portao" -> gate();
+            case "portal" -> gateway(name.contains(":ocupada"));
             case "servicos" -> services();
             case "vida" -> life();
             case "corte" -> court();
@@ -783,6 +784,58 @@ final class KingdomSmoke {
     }
 
     /** Estelária sem os títulos, com a guarda atrás, e depois com eles, com a cena da primeira entrada. */
+    /** Os portais da praça de Cindária: entra pelo mundo normal, escolhe cada reino, acha a praça ocupada e volta ao portal de casa. */
+    private static void gateway(boolean quick) {
+        look(1, () -> SmokeClient.show(true));
+        command(1, "gamemode creative");
+        command(60, "execute in minecraft:overworld run tp @s 40 200 40");
+        command(5, "fill 38 199 38 42 199 42 minecraft:obsidian");
+        command(5, "fill 40 200 41 41 202 41 minecraft:nether_portal[axis=x]");
+        command(5, "tp @s 40.5 200 41.5");
+        step(100, () -> where("chegada pelo portal"));
+        settle();
+        List<String> order = List.of("nevaria", "trovalia", "solaria", "umbralia", "home");
+        List<String> picks = quick ? List.of("nevaria", "nevaria", "home") : List.of("nevaria", "nevaria", "trovalia", "solaria", "umbralia", "home");
+        for (int i = 0; i < picks.size(); i++) {
+            int row = order.indexOf(picks.get(i));
+            String pick = (i + 1) + "-" + picks.get(i);
+            step(20, () -> {
+                BlockPos at = dev.minesla.rpg.kingdom.city.Plazas.netherArrival(sites.getFirst());
+                Minecraft.getInstance().player.connection.sendCommand("execute in minecraft:the_nether run tp @s " + (at.getX() - 2.5) + " " + at.getY() + " " + (at.getZ() + 0.5));
+            });
+            SmokeClient.until(() -> Minecraft.getInstance().screen instanceof dev.minesla.rpg.client.kingdom.GatewayScreen);
+            step(60, () -> System.out.println("[portal] tela aberta depois de 3 s: " + (Minecraft.getInstance().screen instanceof dev.minesla.rpg.client.kingdom.GatewayScreen)));
+            if (i == 0) {
+                shot(5, "portal-0-tela");
+                step(1, () -> Minecraft.getInstance().screen.onClose());
+                step(60, () -> System.out.println("[portal] fechada, nao reabre: " + (Minecraft.getInstance().screen == null)));
+                command(1, "tp @s ~8 ~ ~");
+                command(30, "tp @s ~-8 ~ ~");
+                step(30, () -> System.out.println("[portal] reabre ao entrar de novo: " + (Minecraft.getInstance().screen != null)));
+            }
+            step(5, () -> {
+                var screen = Minecraft.getInstance().screen;
+                screen.mouseClicked(screen.width / 2.0, screen.height / 2.0 - (38 + 8 + 5 * 24) / 2 + 38 + row * 24 + 10, 0);
+            });
+            settle();
+            step(20, () -> where(pick));
+            shot(10, "portal-" + pick);
+            if (i == 0) {
+                // Um jogador construiu bem no meio da praça.
+                command(5, "fill ~-1 ~ ~-1 ~1 ~3 ~1 minecraft:stone");
+            }
+        }
+    }
+
+    private static void where(String what) {
+        var player = Minecraft.getInstance().player;
+        String capital = KingdomMap.sites(Minecraft.getInstance().getSingleplayerServer().overworld()).stream().filter(Site::isCapital)
+                .filter(site -> site.distance(player.getBlockX(), player.getBlockZ()) == 0)
+                .map(site -> site.key() + " a " + (int) Math.hypot(player.getX() - site.x(), player.getZ() - site.z()) + " do centro").findFirst().orElse("fora das capitais");
+        System.out.println("[portal] " + what + ": " + player.level().dimension().location() + " " + player.position() + " " + capital
+                + ", preso: " + !player.level().noCollision(player) + ", no chao: " + player.onGround());
+    }
+
     private static void gate() {
         command(1, "gamemode survival");
         command(1, "minesla nivel @s 60");

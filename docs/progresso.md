@@ -59,6 +59,8 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   Não conferido: vários jogadores pela rede, som e Windows.
 - **Versão 0.19.0 (pedido do Ever em 29/12/2026):** corretor em cada cidade, visita às casas com a câmera girando por cima, nove tipos de casa e mansões nos parques. Vale nos mundos que já existem.
   Preços são escolha do Claude. Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
+- **Versão 0.19.1 (pedido do Ever em 29/12/2026):** os portais do Nether da praça de Cindária perguntam para qual reino ir e deixam no centro da capital. Vale nos mundos que já existem.
+  Voltar ao portal de entrada continua sendo uma das opções (escolha do Claude). Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
 - **Apoio ao JEI (pedido do Ever em 29/12/2026):** as 641 receitas e os 818 itens do mod aparecem no JEI, e o botão de mover itens funciona na mesa, na ferraria, na fornalha e na bancada da mochila.
   Não conferido: vários jogadores pela rede e Windows.
 - **Pesca (pedido do Ever em 29/12/2026):** minigame da barra acima da hotbar, 24 peixes dos reinos, pratos, recordes, Isca Abissal e o boss Almirante Afogado, com a Âncora do
