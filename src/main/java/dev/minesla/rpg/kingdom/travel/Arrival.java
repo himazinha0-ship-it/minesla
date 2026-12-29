@@ -10,8 +10,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,13 +32,16 @@ public final class Arrival {
         private final ServerLevel level;
         private final Vec3 to;
         private final float yaw;
+        /** Nas cidades um jogador pode ter construído bem no ponto de chegada. */
+        private final boolean safe;
         private int age;
 
-        private Trip(ServerPlayer player, ServerLevel level, Vec3 to, float yaw) {
+        private Trip(ServerPlayer player, ServerLevel level, Vec3 to, float yaw, boolean safe) {
             this.player = player;
             this.level = level;
             this.to = to;
             this.yaw = yaw;
+            this.safe = safe;
         }
     }
 
@@ -55,8 +60,30 @@ public final class Arrival {
         if (site != null) {
             Residents.prepare(site);
         }
-        TRIPS.put(player.getUUID(), new Trip(player, level, to, yaw));
+        TRIPS.put(player.getUUID(), new Trip(player, level, to, yaw, site != null));
         player.displayClientMessage(Component.translatable("message.minesla.arrival"), true);
+    }
+
+    /** O lugar livre mais perto, com chão e sem líquido, ou o próprio ponto se não houver nenhum. */
+    static Vec3 free(ServerPlayer player, ServerLevel level, Vec3 to) {
+        for (int reach = 0; reach <= 8; reach++) {
+            for (int up : new int[] {0, 1, -1, 2, 3}) {
+                for (int dx = -reach; dx <= reach; dx++) {
+                    for (int dz = -reach; dz <= reach; dz++) {
+                        Vec3 at = to.add(dx, up, dz);
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) == reach && fits(player, level, at)) {
+                            return at;
+                        }
+                    }
+                }
+            }
+        }
+        return to;
+    }
+
+    private static boolean fits(ServerPlayer player, ServerLevel level, Vec3 at) {
+        AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(at);
+        return level.noCollision(body) && !level.containsAnyLiquid(body) && !level.noCollision(body.move(0, -0.6, 0));
     }
 
     public static void tick() {
@@ -73,7 +100,8 @@ public final class Arrival {
             boolean ready = ChunkPos.rangeClosed(center, 1).allMatch(at -> trip.level.getChunkSource().getChunkNow(at.x, at.z) != null);
             if (++trip.age > 2 && ready || trip.age > LONGEST) {
                 each.remove();
-                trip.player.teleportTo(trip.level, trip.to.x, trip.to.y, trip.to.z, trip.yaw, 0);
+                Vec3 to = trip.safe ? free(trip.player, trip.level, trip.to) : trip.to;
+                trip.player.teleportTo(trip.level, to.x, to.y, to.z, trip.yaw, 0);
             }
         }
     }

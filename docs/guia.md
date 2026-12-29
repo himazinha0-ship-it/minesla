@@ -1128,7 +1128,7 @@ Cada capital fica a uns 5.000 blocos do centro e mede cerca de 1.000 por 1.000 b
 
 ### Cindária, o reino do Nether
 
-A capital **Bigorna Rubra** fica em 0, 0 no Nether, em uma caverna aberta com um lago de lava em volta. Quem reina é a **Rainha Rubra**. Chega-se por pontes e túneis nos quatro lados ou pelos portais da praça. Os portais da praça levam de volta ao portal por onde você entrou no Nether. Não há dungeons por perto, e a taverna tem uma âncora de renascimento.
+A capital **Bigorna Rubra** fica em 0, 0 no Nether, em uma caverna aberta com um lago de lava em volta. Quem reina é a **Rainha Rubra**. Chega-se por pontes e túneis nos quatro lados ou pelos portais da praça. Entre em um portal da praça e escolha o reino: Nevária, Trovália, Solária ou Umbrália. Você sai no centro da capital, de graça, mesmo que nunca tenha ido lá. A mesma tela tem a opção de voltar ao portal por onde você entrou no Nether. Se fechar a tela sem escolher, saia do portal e entre de novo. Não há dungeons por perto, e a taverna tem uma âncora de renascimento.
 
 Nas lojas de armas, de armaduras e de ferramentas, segure uma peça e converse com o ferreiro:
 

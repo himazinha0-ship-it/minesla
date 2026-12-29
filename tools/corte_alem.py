@@ -149,6 +149,10 @@ TEXT = {
     "message.minesla.star_watch.leave": ("Saia de Estelária: %1$s:%2$s", "Leave Estelaria: %1$s:%2$s"),
     "message.minesla.star_gate_closed": ("Os portais só levam Viajantes Estelares: 100 de reputação em Estelária.", "The gates only carry Star Travelers: 100 reputation in Estelaria."),
     "block.minesla.star_gate": ("Portal de Estrelas", "Star Gate"),
+    # Os portais do Nether da praça de Cindária
+    "gui.minesla.gateway": ("Para onde o portal leva?", "Where does the portal lead?"),
+    "gui.minesla.gateway.hint": ("Você sai no centro da capital escolhida.", "You arrive at the center of the chosen capital."),
+    "gui.minesla.gateway.home": ("Voltar ao portal por onde entrei", "Back to the portal I came through"),
     # Serviços dos balcões
     "talk.minesla.service.cindaria": ("Trouxe serviço ou veio comprar? Eu mexo no que estiver na sua mão.", "Brought work, or here to buy? I'll work on whatever is in your hand."),
     "talk.minesla.service.estelaria": ("As estrelas estão calmas hoje. Mostre o que tem na mão, ou olhe a loja.", "The stars are calm today. Show me what is in your hand, or browse the shop."),

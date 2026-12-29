@@ -10,6 +10,7 @@ import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.network.BankPayload;
 import dev.minesla.rpg.network.DestinationsPayload;
 import dev.minesla.rpg.network.DialoguePayload;
+import dev.minesla.rpg.network.GatewayPayload;
 import dev.minesla.rpg.network.GuildPayload;
 import dev.minesla.rpg.network.KingdomActionPayload;
 import dev.minesla.rpg.network.MarkersPayload;
@@ -196,6 +197,10 @@ public final class KingdomClient {
 
     public static void onDestinations(DestinationsPayload payload) {
         Minecraft.getInstance().setScreen(new DestinationsScreen(payload));
+    }
+
+    public static void onGateway(GatewayPayload payload) {
+        Minecraft.getInstance().setScreen(new GatewayScreen(payload));
     }
 
     /** Distância e para que lado, por exemplo "320 blocos, nordeste". */

@@ -219,6 +219,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `VoidDragon.late`. O maior golpe (`COLLAPSE`) só sai quando Isolda pode erguer os escudos. Textos em `tools/batalha_final.py`, modelo em `dragao_vazio.py`.
 - **Câmera das cenas:** `CameraMixin` entra no fim de `Camera.setup`, porque o evento do NeoForge roda antes de a posição ser definida. Toda cena usa `Cinema`.
 - **Dimensão extra:** `WorldDimensionsMixin` evita que ela sozinha mostre o aviso de mundo experimental.
+- **Portais de Cindária (pedido do Ever em 29/12/2026):** um portal do Nether dentro da cidade abre `GatewayScreen` em vez de levar a um lugar qualquer. `Gateways.touch` (chamado por
+  `NetherPortalBlockMixin`) pergunta e `Gateways.act` confere e leva. `-Proteiro=reino:portal:cindaria` testa tudo; `reino:portal:ocupada:cindaria`, só a praça ocupada.
 - **Ir longe sem travar:** use `Arrival.go`, que carrega os chunks antes de levar o jogador; teleportar direto para terreno novo prende o servidor por segundos. A lista de moradores
   de uma capital custa cerca de 1 s, então `Residents.prepare` a calcula em outra thread quando alguém chega a 900 blocos.
 - **Nether e End já visitados** ficam como estavam (`OldDimensions`), porque a cidade nasceria cortada.
