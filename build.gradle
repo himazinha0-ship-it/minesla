@@ -90,6 +90,13 @@ dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     jarJar "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     gametestCompileOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // JEI é opcional: só a compilação enxerga, e JeiSupport nunca é carregado sem ele. -Pjei abre o jogo com ele.
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    gametestCompileOnly "maven.modrinth:jei:${jei_version}"
+    if (project.hasProperty('jei')) {
+        runtimeOnly "maven.modrinth:jei:${jei_version}"
+        runtimeOnly "maven.modrinth:mezzconfig:${mezz_config_version}"
+    }
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

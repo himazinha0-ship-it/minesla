@@ -3463,5 +3463,8 @@
   "title.minesla.home.where": "%s in %s",
   "message.minesla.home.bought": "The house is yours, with everything inside. You got two keys, one to lend. The door is at X %s, Z %s and shows on the Atlas.",
   "sign.minesla.homes.0": "Homes",
-  "sign.minesla.homes.1": "for sale"
+  "sign.minesla.homes.1": "for sale",
+  "gui.minesla.jei.open_bench": "Open the crafting tab of the backpack",
+  "gui.minesla.jei.special": "This recipe has to be laid out by hand",
+  "gui.minesla.jei.missing": "Missing items"
 }

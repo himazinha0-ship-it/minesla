@@ -614,6 +614,12 @@ O chip de Pilha também vale para a fornalha, a comida e as curas. O filtro vale
 
 **Subir de nível:** o chip anterior com 4 do material seguinte em volta: pedra, ferro, ouro, diamante, netherita (só 1 barra, em cima), mithril, oricalco, sangrita, infernita, astralita e vazionita. A coleta vai direto do inicial para o de diamante.
 
+### JEI (opcional)
+
+Com o mod JEI (Just Enough Items) instalado, a lista ao lado do inventário mostra todos os itens e receitas do Minesla. O JEI precisa de um segundo mod, o MezzConfig. Escreva `@minesla` na busca para ver só os itens daqui. Clique em um item para ver a receita e com o botão direito para ver onde ele é usado. O botão `+` da receita põe os ingredientes na mesa, e com Shift põe o máximo.
+
+Na mochila, o `+` funciona com a aba da Bancada aberta e usa também a mochila e os baús por perto. Se a lista não couber ao lado das abas, diminua a escala da interface nas opções de vídeo.
+
 ## Móveis, enfeites e bebidas
 
 São mais de 280 blocos, em duas abas do criativo: **móveis dos reinos** e **enfeites e bebidas**. As receitas aparecem no livro de receitas conforme você pega os materiais. A loja de construção de cada reino vende os móveis de lá, e a de comida vende bebidas, canecas, taças, pratos e barris.

@@ -3463,5 +3463,8 @@
   "title.minesla.home.where": "%s em %s",
   "message.minesla.home.bought": "A casa é sua, com tudo o que há dentro. Você recebeu duas chaves: uma é para emprestar. A porta fica em X %s, Z %s e aparece no Atlas.",
   "sign.minesla.homes.0": "Casas",
-  "sign.minesla.homes.1": "à venda"
+  "sign.minesla.homes.1": "à venda",
+  "gui.minesla.jei.open_bench": "Abra a aba da bancada na mochila",
+  "gui.minesla.jei.special": "Esta receita precisa ser montada à mão",
+  "gui.minesla.jei.missing": "Faltam itens"
 }

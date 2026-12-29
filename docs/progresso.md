@@ -59,3 +59,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   Não conferido: vários jogadores pela rede, som e Windows.
 - **Versão 0.19.0 (pedido do Ever em 29/12/2026):** corretor em cada cidade, visita às casas com a câmera girando por cima, nove tipos de casa e mansões nos parques. Vale nos mundos que já existem.
   Preços são escolha do Claude. Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
+- **Apoio ao JEI (pedido do Ever em 29/12/2026):** as 641 receitas e os 818 itens do mod aparecem no JEI, e o botão de mover itens funciona na mesa, na ferraria, na fornalha e na bancada da mochila.
+  Não conferido: vários jogadores pela rede e Windows.
