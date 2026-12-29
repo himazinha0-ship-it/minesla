@@ -71,7 +71,7 @@ public final class BackpackTicker {
                 ChipType type = module.type();
                 if (type == ChipType.FURNACE && time % FURNACE_STEP == 0) {
                     changed |= smelt(player, each.data(), module);
-                } else if (type == ChipType.EAT && time % 10 == 0) {
+                } else if (type == ChipType.EAT) {
                     changed |= eat(player, module);
                 } else if (type == ChipType.POTION && time % 5 == 0) {
                     changed |= heal(player, module);
@@ -169,21 +169,34 @@ public final class BackpackTicker {
         return true;
     }
 
-    /** Come quando a fome cabe na comida, ou já está pela metade. */
+    /**
+     * Come assim que a barra de fome baixa, sem esperar (pedido do Ever em 29/12/2026). Entre as comidas do chip, prefere a maior que
+     * cabe inteira na fome; se nenhuma couber, a menor, para desperdiçar pouco.
+     */
     private static boolean eat(ServerPlayer player, Backpack.Module module) {
         int missing = 20 - player.getFoodData().getFoodLevel();
         if (missing <= 0 || player.hasInfiniteMaterials()) {
             return false;
         }
+        int best = -1;
+        int bestNutrition = 0;
         for (int i = 0; i < module.items.size(); i++) {
             ItemStack food = module.items.get(i);
             FoodProperties properties = food.getFoodProperties(player);
-            if (properties != null && (missing >= properties.nutrition() || missing >= 10) && !player.getCooldowns().isOnCooldown(food.getItem())) {
-                use(player, module, i);
-                return true;
+            if (properties == null || player.getCooldowns().isOnCooldown(food.getItem())) {
+                continue;
+            }
+            int nutrition = properties.nutrition();
+            if (best < 0 || (nutrition <= missing ? bestNutrition > missing || nutrition > bestNutrition : nutrition < bestNutrition)) {
+                best = i;
+                bestNutrition = nutrition;
             }
         }
-        return false;
+        if (best < 0) {
+            return false;
+        }
+        use(player, module, best);
+        return true;
     }
 
     private static boolean heal(ServerPlayer player, Backpack.Module module) {

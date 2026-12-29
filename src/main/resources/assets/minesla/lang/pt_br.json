@@ -3418,7 +3418,7 @@
   "item.minesla.diamond_grab_chip": "Chip de Coleta (Diamante)",
   "tooltip.minesla.chip.craft": "Bancada que usa o inventário, a mochila e os baús a até 10 blocos.",
   "item.minesla.craft_chip": "Chip de Bancada",
-  "tooltip.minesla.chip.eat": "Come sozinho o que você deixar nele, quando a fome bater.",
+  "tooltip.minesla.chip.eat": "Come sozinho o que você deixar nele, assim que a fome baixar.",
   "item.minesla.eat_chip": "Chip de Refeição",
   "tooltip.minesla.chip.sort": "Organiza a mochila por tipo ou por nome, também ao abrir.",
   "item.minesla.sort_chip": "Chip de Organização",

@@ -3418,7 +3418,7 @@
   "item.minesla.diamond_grab_chip": "Pickup Chip (Diamond)",
   "tooltip.minesla.chip.craft": "Crafting table that uses your inventory, the backpack and chests within 10 blocks.",
   "item.minesla.craft_chip": "Crafting Chip",
-  "tooltip.minesla.chip.eat": "Eats what you put in it when you get hungry.",
+  "tooltip.minesla.chip.eat": "Eats what you put in it as soon as your hunger drops.",
   "item.minesla.eat_chip": "Meal Chip",
   "tooltip.minesla.chip.sort": "Sorts the backpack by type or by name, also when opened.",
   "item.minesla.sort_chip": "Sorting Chip",

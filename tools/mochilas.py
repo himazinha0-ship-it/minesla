@@ -58,7 +58,7 @@ CHIPS = {
     "grab": ("Chip de Coleta", "Pickup Chip", "O que você pega do chão vai direto para esta mochila.", "What you pick up goes straight into this backpack.", ["basic", "diamond"], MC + "fishing_rod"),
     "craft": ("Chip de Bancada", "Crafting Chip", "Bancada que usa o inventário, a mochila e os baús a até 10 blocos.", "Crafting table that uses your inventory, the backpack and chests within 10 blocks.",
               ["diamond"], MC + "crafting_table"),
-    "eat": ("Chip de Refeição", "Meal Chip", "Come sozinho o que você deixar nele, quando a fome bater.", "Eats what you put in it when you get hungry.", ["basic"], MC + "bowl"),
+    "eat": ("Chip de Refeição", "Meal Chip", "Come sozinho o que você deixar nele, assim que a fome baixar.", "Eats what you put in it as soon as your hunger drops.", ["basic"], MC + "bowl"),
     "sort": ("Chip de Organização", "Sorting Chip", "Organiza a mochila por tipo ou por nome, também ao abrir.", "Sorts the backpack by type or by name, also when opened.", ["basic"], MC + "book"),
     "refill": ("Chip de Reposição", "Refill Chip", "Completa a sua mão quando o item acaba, e as flechas do arco.", "Refills your hand when an item runs out, and arrows for your bow.", ["basic"], MC + "arrow"),
     "soul": ("Chip de Alma Presa", "Soulbound Chip", "A mochila continua com você depois da morte.", "The backpack stays with you after death.", ["basic"], MOD + "arcane_core"),

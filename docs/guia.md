@@ -603,7 +603,7 @@ Os chips vão nos espaços à esquerda da mochila. Dá para repetir, e os efeito
 | Cura | Com menos de 40% da vida, usa uma poção de cura, de regeneração ou bandagem. Espera de 60 a 5 segundos | 12 |
 | Coleta | O que você pega vai para a mochila. O de diamante escolhe a que já tem o item, ou uma ao acaso | Inicial e diamante |
 | Bancada | Usa o inventário, a mochila e os baús a até 10 blocos. Clique em uma receita da lista para montar | Diamante |
-| Refeição | Come sozinho o que você deixar nele | Único |
+| Refeição | Come sozinho o que você deixar nele, assim que a barra de fome baixa. Entre várias comidas, escolhe a que desperdiça menos | Único |
 | Organização | Botões para organizar por tipo ou por nome, e repete ao abrir | Único |
 | Reposição | Completa a mão quando o item acaba e mantém flechas para o arco | Único |
 | Alma Presa | A mochila continua com você depois da morte | Único |

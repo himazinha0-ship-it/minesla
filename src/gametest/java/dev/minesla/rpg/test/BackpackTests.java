@@ -513,16 +513,33 @@ public final class BackpackTests {
         menu = tab(player, 1);
         menu.clicked(menu.inventoryStart() + 2, 0, ClickType.QUICK_MOVE, player);
         player.closeContainer();
-        player.getFoodData().setFoodLevel(18);
+        player.getFoodData().setFoodLevel(20);
         tick(player, 40);
         near(helper, count(backpack, Items.MUSHROOM_STEW), 1, "nao come sem precisar");
         LivingEntity boss = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 3, 1, 3);
         helper.assertTrue(Challenge.NO_FOOD.isMet(player, boss, 0) && Challenge.NO_POTION.isMet(player, boss, 0), "contrato quebrado sem comer");
-        player.getFoodData().setFoodLevel(12);
-        tick(player, 20);
-        near(helper, player.getFoodData().getFoodLevel(), 18, "fome depois do ensopado");
+        player.getFoodData().setFoodLevel(19);
+        tick(player, 1);
+        near(helper, player.getFoodData().getFoodLevel(), 20, "come no mesmo instante em que a fome baixa");
         helper.assertTrue(!Challenge.NO_FOOD.isMet(player, boss, 0) && Challenge.NO_POTION.isMet(player, boss, 0), "a comida do chip nao contou no contrato");
         near(helper, inventory.countItem(Items.BOWL), 1, "tigela devolvida");
+        // Com várias comidas, a que cabe melhor: 5 de fome pedem o pão (5), e 1 pede o biscoito (2), não o bife (8).
+        inventory.setItem(12, new ItemStack(Items.COOKED_BEEF));
+        inventory.setItem(13, new ItemStack(Items.BREAD));
+        inventory.setItem(14, new ItemStack(Items.COOKIE));
+        open(helper, player, 3);
+        menu = tab(player, 0);
+        for (int i = 3; i < 6; i++) {
+            menu.clicked(menu.inventoryStart() + i, 0, ClickType.QUICK_MOVE, player);
+        }
+        player.closeContainer();
+        player.getFoodData().setFoodLevel(15);
+        tick(player, 1);
+        near(helper, count(backpack, Items.BREAD), 0, "pao para 5 de fome");
+        player.getFoodData().setFoodLevel(19);
+        tick(player, 1);
+        near(helper, count(backpack, Items.COOKIE), 0, "biscoito para 1 de fome");
+        near(helper, count(backpack, Items.COOKED_BEEF), 1, "bife guardado");
         player.setHealth(player.getMaxHealth() * 0.6F);
         tick(player, 20);
         near(helper, count(backpack, Items.POTION), 1, "cura cedo demais");
