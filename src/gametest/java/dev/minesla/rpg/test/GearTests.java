@@ -10,6 +10,7 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.combat.OffhandCombat;
 import dev.minesla.rpg.combat.WeaponSkill;
 import dev.minesla.rpg.decor.Drink;
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.gear.ArmorPieceItem;
 import dev.minesla.rpg.gear.BossWeaponItem;
 import dev.minesla.rpg.gear.KingdomArmorItem;
@@ -73,7 +74,7 @@ public final class GearTests {
         near(helper, items.stream().filter(WeaponItem.class::isInstance).count(), 48, "armas");
         near(helper, items.stream().filter(ArmorPieceItem.class::isInstance).count(), 72, "pecas de armadura");
         near(helper, items.stream().filter(StaffItem.class::isInstance).count(), 17, "cajados, com o do Arquimago");
-        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 21, "armas de boss, sem o cajado");
+        near(helper, items.stream().filter(BossWeaponItem.class::isInstance).count(), 22, "armas de boss, sem o cajado");
         near(helper, items.stream().filter(DiggerItem.class::isInstance).count(), 18, "ferramentas");
         helper.succeed();
     }
@@ -89,6 +90,10 @@ public final class GearTests {
         }
         for (Item item : ours()) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+            // Os peixes dos reinos vêm da pesca.
+            if (Arrays.stream(FishKind.values()).anyMatch(fish -> fish.id().equals(name))) {
+                continue;
+            }
             // A comida e o prêmio de cada festival só existem na festa.
             if (name.endsWith("_feast") || name.endsWith("_keepsake")) {
                 continue;

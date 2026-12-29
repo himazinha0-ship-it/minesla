@@ -44,7 +44,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            gameDirectory = file('runs/gametest')
+            gameDirectory = file(project.findProperty('pasta') ?: 'runs/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'minesla_tests'
             // -Ptestes=expressao roda só os testes cujo nome combina com ela.
             if (project.hasProperty('testes')) {
@@ -59,6 +59,10 @@ neoForge {
             // -Proteiro=status (padrao), combate, itens, magias, bosses, dungeons, nevaria ou trovalia. -Ppasta=runs/outra roda dois ao mesmo tempo.
             systemProperty 'minesla.smoke', project.findProperty('roteiro') ?: 'status'
             loadedMods = [mods.minesla, mods.minesla_tests]
+            // -Pnome=Ana muda o nome do jogador, para dois jogos se encontrarem no roteiro do grupo.
+            if (project.hasProperty('nome')) {
+                programArguments.addAll '--username', project.nome
+            }
             // -Pjfr=arquivo.jfr grava onde o tempo é gasto.
             if (project.hasProperty('jfr')) {
                 jvmArgument "-XX:StartFlightRecording=filename=${project.jfr},settings=profile,dumponexit=true"
@@ -90,6 +94,13 @@ dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     jarJar "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     gametestCompileOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // JEI é opcional: só a compilação enxerga, e JeiSupport nunca é carregado sem ele. -Pjei abre o jogo com ele.
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    gametestCompileOnly "maven.modrinth:jei:${jei_version}"
+    if (project.hasProperty('jei')) {
+        runtimeOnly "maven.modrinth:jei:${jei_version}"
+        runtimeOnly "maven.modrinth:mezzconfig:${mezz_config_version}"
+    }
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

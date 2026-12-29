@@ -167,6 +167,7 @@ BOSS_DROPS = {
     "tomb_king": (["kings_ruin"], "overworld"), "corrupted_archmage": (["archmage_eye", "arcane_blade"], "overworld"),
     "magma_colossus": (["forge_heart"], "nether"), "ash_priestess": (["ash_reaper", "ritual_dagger"], "nether"),
     "void_guardian": (["horizon_spear", "void_fragment"], "end"), "astral_serpent": (["astral_fang"], "end"),
+    "drowned_admiral": (["wreck_anchor"], "overworld"),  # Sai da pesca.
 }
 BOSS_WEAPONS = [weapon for weapons, _ in (*BOSS_DROPS.values(), *missao.BOSS_DROPS.values()) for weapon in weapons]
 BOSS_WEAPONS.append(batalha_final.SKILL[0])
@@ -464,7 +465,7 @@ SKILL_OF = {"sword": "whirlwind", "dagger": "backstab", "katana": "blade_rush", 
             "hammer": "quake", "greatsword": "sword_wave", "spear": "impale", "scythe": "reap"}
 BOSS_SKILLS = {"kings_ruin": "kings_ruin", "archmage_eye": "arcane_gaze", "arcane_blade": "arcane_blade", "forge_heart": "forge_heart",
                "ash_reaper": "ash_harvest", "ritual_dagger": "ritual", "horizon_spear": "horizon", "void_fragment": "void_rift",
-               "astral_fang": "astral_fangs"}
+               "astral_fang": "astral_fangs", "wreck_anchor": "undertow"}
 BOSS_SKILLS |= dict([batalha_final.SKILL])
 # Armas dos reinos usam a habilidade da arma comum mais parecida.
 KINGDOM_SKILLS = {"frostfang": "whirlwind", "glacier_halberd": "fissure"}
@@ -586,6 +587,8 @@ SKILLS |= {
     "void_rift": ("Rasgo no Ar", "Abre uma fenda que suga os inimigos.", "Torn Air", "Opens a rift that sucks enemies in."),
     batalha_final.SKILL[1]: batalha_final.SKILL_TEXT,
     "astral_fangs": ("Bote Estelar", "Seis golpes rápidos que envenenam com luz.", "Star Strike", "Six quick strikes that poison with light."),
+    "undertow": ("Ressaca", "Fisga quem está à frente, puxa para perto e solta a âncora em cima, erguendo gêiseres.",
+                 "Undertow", "Hooks everyone ahead, drags them in and drops the anchor on them, raising geysers."),
 }
 # arma: nome e frase em português, nome e frase em inglês
 BOSS_TEXT = {
@@ -599,6 +602,7 @@ BOSS_TEXT = {
     "void_fragment": ("Fragmento do Vazio", "A ponta quebrou, mas não caiu.", "Void Fragment", "The tip broke, but it never fell."),
     batalha_final.SKILL[0]: batalha_final.WEAPON_TEXT,
     "astral_fang": ("Presa Astral", "Uma de um par. Use as duas.", "Astral Fang", "One of a pair. Use both."),
+    "wreck_anchor": ("Âncora do Naufrágio", "O navio afundou. Ela já estava lá embaixo.", "Wreck Anchor", "The ship sank. It was already down there."),
 }
 KINGDOM_TEXT = {
     "frostfang": ("Presa de Gelo", "Quem ela morde demora a fugir.", "Frostfang", "Whoever it bites is slow to flee."),
@@ -619,6 +623,7 @@ BOSS_NAMES = {
     "tomb_king": ("Rei Sepulcral", "Tomb King"), "corrupted_archmage": ("Arquimago Corrompido", "Corrupted Archmage"),
     "magma_colossus": ("Colosso de Magma", "Magma Colossus"), "ash_priestess": ("Sacerdotisa das Cinzas", "Priestess of Ashes"),
     "void_guardian": ("Guardião do Vazio", "Void Guardian"), "astral_serpent": ("Serpente Astral", "Astral Serpent"),
+    "drowned_admiral": ("Almirante Afogado", "Drowned Admiral"),
     **missao.BOSS_NAMES,
 }
 OTHER = {

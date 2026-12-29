@@ -18,10 +18,13 @@ import dev.minesla.rpg.kingdom.guild.QuestType;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.network.ImpactPayload;
+import dev.minesla.rpg.party.Parties;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -145,6 +148,15 @@ public final class QuestDungeons extends SavedData {
                     && dungeon.quest().equals(quest.id())).findFirst().orElse(null);
             if (won != null) {
                 credit(player, won);
+                continue;
+            }
+            QuestDungeon taken = all.stream().filter(dungeon -> dungeon.quest().equals(quest.id()) && !dungeon.owner().equals(player.getUUID())
+                    && dungeon.start().getX() == quest.x() && dungeon.start().getZ() == quest.z()).findFirst().orElse(null);
+            if (taken != null) {
+                // A de um amigo do grupo é dos dois. A de outra pessoa, ou uma que já caiu sem este jogador, não serve: a dele surge em outro lugar.
+                if (taken.state.ordinal() >= State.COLLAPSING.ordinal() || !Parties.areMates(player.server, player.getUUID(), taken.owner())) {
+                    Guild.moveElsewhere(player, quest);
+                }
             } else if (find(player.getUUID(), quest.id()) == null && player.isAlive() && !player.isSpectator()
                     && Math.hypot(player.getX() - quest.x(), player.getZ() - quest.z()) < APPEARS) {
                 appear(level, player, quest);
@@ -255,9 +267,8 @@ public final class QuestDungeons extends SavedData {
             dungeon.state = State.OPEN;
             dungeon.step = 0;
             level.getEntitiesOfClass(ItemEntity.class, AABB.of(dungeon.bounds()), item -> item.tickCount < 200).forEach(ItemEntity::discard);
-            if (level.getPlayerByUUID(dungeon.owner()) instanceof ServerPlayer owner) {
-                owner.sendSystemMessage(Component.translatable("message.minesla.dungeon.rises", dungeon.theme().displayName()).withStyle(ChatFormatting.GOLD));
-            }
+            partners(level, dungeon).forEach(player ->
+                    player.sendSystemMessage(Component.translatable("message.minesla.dungeon.rises", dungeon.theme().displayName()).withStyle(ChatFormatting.GOLD)));
         }
     }
 
@@ -276,10 +287,23 @@ public final class QuestDungeons extends SavedData {
         player.fallDistance = 0;
     }
 
+    /** O dono e os amigos do grupo que têm a missão desta dungeon e ainda não a venceram, em qualquer lugar do mundo normal. */
+    private static List<ServerPlayer> partners(ServerLevel level, QuestDungeon dungeon) {
+        return level.getPlayers(player -> (player.getUUID().equals(dungeon.owner()) || Parties.areMates(player.server, player.getUUID(), dungeon.owner()))
+                && Guild.find(player, dungeon.quest()).filter(quest -> !quest.isDone() && quest.x() == dungeon.start().getX()
+                        && quest.z() == dungeon.start().getZ()).isPresent());
+    }
+
     /** Quem desiste da missão perde a dungeon, mas só depois que todos saírem dela. */
     private void checkOwner(ServerLevel level, QuestDungeon dungeon) {
         if (level.getGameTime() % 20 != 7 || !(level.getPlayerByUUID(dungeon.owner()) instanceof ServerPlayer owner)
                 || Guild.find(owner, dungeon.quest()).isPresent() || !inside(level, dungeon).isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> heirs = partners(level, dungeon);
+        if (!heirs.isEmpty()) {
+            dungeon.owner = heirs.getFirst().getUUID();
+            setDirty();
             return;
         }
         owner.displayClientMessage(Component.translatable("message.minesla.dungeon.vanished"), true);
@@ -345,9 +369,15 @@ public final class QuestDungeons extends SavedData {
             Spoils.add(player, roll(level, boss, dungeon, player, source));
             player.giveExperiencePoints(250);
         }
+        // Os amigos do grupo só ganham a missão se estavam lá dentro.
+        Set<ServerPlayer> present = new LinkedHashSet<>(boss.fighters());
+        present.addAll(inside(level, dungeon));
+        List<ServerPlayer> partners = partners(level, dungeon);
         if (level.getPlayerByUUID(dungeon.owner()) instanceof ServerPlayer owner) {
             data.credit(owner, dungeon);
         }
+        partners.stream().filter(player -> !player.getUUID().equals(dungeon.owner()) && present.contains(player))
+                .forEach(player -> Guild.find(player, dungeon.quest()).ifPresent(quest -> Guild.deliver(player, quest)));
         for (ServerPlayer player : inside(level, dungeon)) {
             player.sendSystemMessage(Component.translatable("message.minesla.dungeon.collapse").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             Escape.send(player, Escape.Step.SHAKE, dungeon, player.position(), player.position());

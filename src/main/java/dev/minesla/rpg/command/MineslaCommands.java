@@ -10,10 +10,13 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.minesla.rpg.artifact.Artifacts;
+import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.finale.Alliance;
 import dev.minesla.rpg.finale.LastBattle;
+import dev.minesla.rpg.fishing.Angling;
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
@@ -30,13 +33,19 @@ import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.OldDimensions;
 import dev.minesla.rpg.kingdom.world.Outpost;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.mount.MountKind;
+import dev.minesla.rpg.mount.MountSpawner;
+import dev.minesla.rpg.mount.Stables;
+import dev.minesla.rpg.mount.Steed;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -46,7 +55,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|batalha|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|montaria|festival|batalha|pesca|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -66,6 +75,10 @@ public final class MineslaCommands {
                 .then(literal("rank").then(players().then(amount(0, GuildRank.values().length - 1)
                         .executes(context -> journey(context, before -> before.withRank(GuildRank.values()[value(context)]))))))
                 .then(literal("artefatos").then(players().then(amount(0, GuildRank.values().length - 1).executes(MineslaCommands::artifacts))))
+                .then(literal("bestiario").then(players().executes(context -> {
+                    EntityArgument.getPlayers(context, "jogadores").forEach(Hunting::complete);
+                    return 1;
+                })))
                 .then(literal("livros").then(players().executes(MineslaCommands::books)))
                 .then(reputation())
                 .then(literal("cidade").then(amount(0, 25).executes(MineslaCommands::visit)))
@@ -81,8 +94,10 @@ public final class MineslaCommands {
                             Wars.stop(context.getSource().getServer().overworld());
                             return 1;
                         })))
+                .then(mounts())
                 .then(festival())
                 .then(finale())
+                .then(fishing())
                 .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
@@ -106,6 +121,20 @@ public final class MineslaCommands {
         return names;
     }
 
+    /** {@code montaria <espécie> <nível>|selvagem}: dá uma já domada ou faz uma selvagem aparecer por perto. */
+    private static LiteralArgumentBuilder<CommandSourceStack> mounts() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("montaria");
+        for (MountKind kind : MountKind.values()) {
+            all.then(literal(kind.id()).then(amount(1, Steed.MAX_LEVEL).executes(context ->
+                    Stables.grant(context.getSource().getPlayerOrException(), kind, value(context)) == null ? 0 : 1)));
+        }
+        return all.then(literal("selvagem").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            MountKind kind = MountSpawner.kindAt(player.serverLevel(), player.blockPosition());
+            return kind != null && MountSpawner.spawnNear(player, kind) != null ? 1 : 0;
+        }));
+    }
+
     /** {@code festival <reino>}: a festa daquele reino passa a ser hoje, e quem usou vai até ela. */
     private static LiteralArgumentBuilder<CommandSourceStack> festival() {
         LiteralArgumentBuilder<CommandSourceStack> all = literal("festival");
@@ -115,6 +144,14 @@ public final class MineslaCommands {
                 return Festival.visit(context.getSource().getPlayerOrException(), country) ? 1 : 0;
             }));
         }
+        return all;
+    }
+
+    /** {@code pesca boss|tesouro|<peixe>}: a próxima fisgada é essa e, com a linha na água, acontece na hora. */
+    private static LiteralArgumentBuilder<CommandSourceStack> fishing() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("pesca");
+        Stream.concat(Stream.of("boss", "tesouro"), Arrays.stream(FishKind.values()).map(FishKind::id)).forEach(name ->
+                all.then(literal(name).executes(context -> Angling.force(context.getSource().getPlayerOrException(), name) ? 1 : 0)));
         return all;
     }
 

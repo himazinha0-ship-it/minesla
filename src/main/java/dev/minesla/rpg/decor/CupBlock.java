@@ -1,6 +1,6 @@
 package dev.minesla.rpg.decor;
 
-import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -27,7 +27,7 @@ public final class CupBlock extends DecorBlock {
         }
         if (!level.isClientSide) {
             // Nas tavernas das cidades o copo é servido de novo, e a dose é paga.
-            boolean tavern = KingdomEvents.isCity(level, pos);
+            boolean tavern = PlayerBlocks.isCitys(level, pos);
             if (!tavern) {
                 level.setBlock(pos, Block.byItem(drink.cup()).withPropertiesOf(state), UPDATE_ALL);
             }

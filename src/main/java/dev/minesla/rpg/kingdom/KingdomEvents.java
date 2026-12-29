@@ -9,6 +9,7 @@ import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.border.Borders;
 import dev.minesla.rpg.kingdom.border.Wars;
 import dev.minesla.rpg.kingdom.city.CityPlan;
+import dev.minesla.rpg.kingdom.city.HomeListing;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.fame.Standing;
@@ -16,6 +17,7 @@ import dev.minesla.rpg.kingdom.festival.Festival;
 import dev.minesla.rpg.kingdom.gateway.GateScenes;
 import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
+import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.CityLife;
 import dev.minesla.rpg.kingdom.people.Residents;
@@ -76,6 +78,8 @@ public final class KingdomEvents {
         LastBattle.clear();
         Residents.clear();
         Arrival.clear();
+        HouseTour.clear();
+        HomeListing.clear();
         CityPlan.clear();
     }
 
@@ -105,6 +109,7 @@ public final class KingdomEvents {
             QuestScenes.tick(level);
             QuestDungeons.tick(level);
             Travel.tick();
+            HouseTour.tick();
             RoyalScenes.tick();
             Adventures.tick(level);
             Borders.tick(level);
@@ -114,9 +119,14 @@ public final class KingdomEvents {
         }
     }
 
-    /** As cidades são dos moradores: nelas nada quebra, exceto no modo criativo. {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
+    /** As cidades são dos moradores: nelas só quebra o que um jogador colocou ({@link PlayerBlocks}). {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
     public static boolean isCity(LevelAccessor access, BlockPos pos) {
-        if (!(access instanceof ServerLevel level) || !MineslaConfig.PROTECT_CITIES.get()) {
+        return MineslaConfig.PROTECT_CITIES.get() && isTown(access, pos);
+    }
+
+    /** Se fica em uma cidade ou posto de fronteira, com a proteção ligada ou não. */
+    public static boolean isTown(LevelAccessor access, BlockPos pos) {
+        if (!(access instanceof ServerLevel level)) {
             return false;
         }
         for (Site site : KingdomMap.sites(level)) {

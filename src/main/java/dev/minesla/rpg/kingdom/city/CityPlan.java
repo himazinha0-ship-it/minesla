@@ -252,6 +252,14 @@ public final class CityPlan {
         return new BlockPos(site.minX() + u, site.y() + streetY(u, v), site.minZ() + v);
     }
 
+    /** Onde o corretor atende: na praça central, do outro lado da guilda em relação ao quadro de notícias. */
+    public BlockPos realtor() {
+        int u = size / 2 - (site.isCapital() ? Landmark.GUILD_HQ : Landmark.GUILD).width / 2 - 6;
+        int v = size / 2 - (site.isCapital() ? 6 : 1);
+        BlockPos at = standing(site.minX() + u, site.minZ() + v);
+        return at == null ? streetAt(site.minX() + u, site.minZ() + v) : at;
+    }
+
     /** O meio da Praça dos Portais de Estelária, um bloco acima do chão, ou {@code null} nas outras cidades. */
     public BlockPos portalSquare() {
         return lots.stream().filter(lot -> lot.landmark() == Landmark.PORTAL_SQUARE).findFirst()
@@ -508,6 +516,85 @@ public final class CityPlan {
                 }
             }
         }
+    }
+
+    /** O número do primeiro terreno de mansão. Os outros terrenos nunca chegam perto disso. */
+    public static final int ESTATE = 10_000;
+    private List<Lot> estates;
+
+    /** Os terrenos em que cabe uma mansão, em parques que dão para a rua. É uma conta à parte, então vale também em cidades antigas. */
+    public synchronized List<Lot> estates() {
+        if (estates == null) {
+            estates = List.copyOf(findEstates());
+        }
+        return estates;
+    }
+
+    private List<Lot> findEstates() {
+        // parks[u][v]: quantas colunas de parque há de (0, 0) até ali. Diz na hora se um retângulo é todo parque.
+        int[] parks = new int[(size + 1) * (size + 1)];
+        for (int u = 0; u < size; u++) {
+            for (int v = 0; v < size; v++) {
+                parks[(u + 1) * (size + 1) + v + 1] = parks[u * (size + 1) + v + 1] + parks[(u + 1) * (size + 1) + v] - parks[u * (size + 1) + v]
+                        + (ground(u, v) == Ground.PARK ? 1 : 0);
+            }
+        }
+        record Place(Rect rect, Direction facing, long order) {}
+        List<Place> places = new ArrayList<>();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            boolean northSouth = facing.getAxis() == Direction.Axis.Z;
+            int w = northSouth ? Mansion.WIDTH : Mansion.DEPTH;
+            int d = northSouth ? Mansion.DEPTH : Mansion.WIDTH;
+            for (int u = INSIDE; u + w < size - INSIDE; u++) {
+                for (int v = INSIDE; v + d < size - INSIDE; v++) {
+                    int doorU = u + w / 2 + facing.getStepX() * (w / 2 + 1);
+                    int doorV = v + d / 2 + facing.getStepZ() * (d / 2 + 1);
+                    Ground front = ground(doorU, doorV);
+                    int row = size + 1;
+                    if ((front == Ground.STREET || front == Ground.AVENUE) && parks[(u + w) * row + v + d] - parks[u * row + v + d]
+                            - parks[(u + w) * row + v] + parks[u * row + v] == w * d) {
+                        places.add(new Place(new Rect(u, v, w, d), facing, Hash.mix(site.seed() + 611, u * 4L + facing.get2DDataValue(), v)));
+                    }
+                }
+            }
+        }
+        places.sort(Comparator.comparingLong(Place::order));
+        List<Lot> found = new ArrayList<>();
+        for (Place place : places) {
+            Rect rect = place.rect();
+            boolean clear = found.stream().allMatch(lot -> rect.u() > lot.u() + lot.sizeU() + 8 || lot.u() > rect.u1() + 8
+                    || rect.v() > lot.v() + lot.sizeV() + 8 || lot.v() > rect.v1() + 8);
+            if (clear && found.size() < (site.isCapital() ? 3 : 1)) {
+                Direction facing = place.facing();
+                int level = Mth.floor(height(rect.u() + rect.w() / 2 + facing.getStepX() * (rect.w() / 2 + 1),
+                        rect.v() + rect.d() / 2 + facing.getStepZ() * (rect.d() / 2 + 1)) + 0.5);
+                found.add(new Lot(ESTATE + found.size(), rect.u(), rect.v(), Mansion.WIDTH, Mansion.DEPTH, facing, level, districtAt(rect.u(), rect.v()),
+                        null, null, place.order()));
+            }
+        }
+        return found;
+    }
+
+    /** O terreno ou a mansão naquele ponto do mundo, ou {@code null}. */
+    public Lot propertyAt(int x, int z) {
+        Lot lot = lotAt(x, z);
+        if (lot != null) {
+            return lot;
+        }
+        int u = x - site.minX();
+        int v = z - site.minZ();
+        for (Lot estate : estates()) {
+            if (u >= estate.u() && u < estate.u() + estate.sizeU() && v >= estate.v() && v < estate.v() + estate.sizeV()) {
+                return estate;
+            }
+        }
+        return null;
+    }
+
+    public Lot property(int id) {
+        List<Lot> list = id >= ESTATE ? estates() : lots;
+        int at = id >= ESTATE ? id - ESTATE : id;
+        return at >= 0 && at < list.size() ? list.get(at) : null;
     }
 
     private int chunks() {

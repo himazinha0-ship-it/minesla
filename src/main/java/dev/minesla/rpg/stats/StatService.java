@@ -3,6 +3,8 @@ package dev.minesla.rpg.stats;
 import dev.minesla.rpg.MineslaConfig;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifacts;
+import dev.minesla.rpg.bestiary.Bestiary;
+import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.fame.Fame;
 import dev.minesla.rpg.registry.ModAttachments;
@@ -96,10 +98,11 @@ public final class StatService {
         }
     }
 
-    /** O rank da guilda e os títulos em uso, somados, multiplicam o resultado dos pontos e do equipamento, sem respeitar o teto dos pontos. */
+    /** O rank da guilda, os títulos em uso e os capítulos completos do Bestiário, somados, multiplicam o resultado dos pontos e do equipamento, sem respeitar o teto dos pontos. */
     public static double honor(Player player, Stat stat) {
         Journey journey = Journey.get(player);
-        return (journey.guildRank().bonus + journey.fame().percent(stat)) / 100.0;
+        int chapters = stat == Stat.DEFENSE ? 0 : Bestiary.get(player).chapters() * Hunting.CHAPTER_PERCENT;
+        return (journey.guildRank().bonus + journey.fame().percent(stat) + chapters) / 100.0;
     }
 
     private static void celebrate(ServerPlayer player, PlayerStats stats) {

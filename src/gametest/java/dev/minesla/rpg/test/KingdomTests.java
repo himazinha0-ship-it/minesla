@@ -81,7 +81,7 @@ public final class KingdomTests {
     }
 
     /** Uma missão com o objetivo bem no lugar do teste. */
-    private static Quest here(GameTestHelper helper, String id) {
+    static Quest here(GameTestHelper helper, String id) {
         QuestDef def = QuestDef.get(id);
         BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
         int needed = switch (def.type()) {
@@ -102,7 +102,8 @@ public final class KingdomTests {
             List<Resident> people = Residents.of(site);
             Map<Job, Long> jobs = people.stream().collect(Collectors.groupingBy(Resident::job, Collectors.counting()));
             boolean capital = site.isCapital();
-            near(helper, people.stream().filter(person -> !COURT.contains(person.job()) && person.job() != Job.PATRON).count(), capital ? 500 : 75, "pessoas em " + site.key());
+            near(helper, people.stream().filter(person -> !COURT.contains(person.job()) && person.job() != Job.PATRON && person.job() != Job.REALTOR).count(), capital ? 500 : 75, "pessoas em " + site.key());
+            near(helper, jobs.get(Job.REALTOR), 1, "corretor em " + site.key());
             near(helper, jobs.get(Job.GUARD), capital ? 100 : 15, "guardas em " + site.key());
             near(helper, jobs.get(Job.SHOPKEEPER), capital ? 61 : 10, "lojas em " + site.key());
             near(helper, jobs.get(Job.CLERK), capital ? 5 : 1, "guildas em " + site.key());
@@ -370,7 +371,7 @@ public final class KingdomTests {
     }
 
     /** Vence quem apareceu na cena, um por vez. */
-    private static void beat(GameTestHelper helper, ServerPlayer player, int left, Runnable then) {
+    static void beat(GameTestHelper helper, ServerPlayer player, int left, Runnable then) {
         List<LivingEntity> foes = helper.getLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(40),
                 entity -> entity.getTags().contains("minesla_quest") && !(entity instanceof Lost) && entity.isAlive());
         if (foes.isEmpty() || left == 0) {

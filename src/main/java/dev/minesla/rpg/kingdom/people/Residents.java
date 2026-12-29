@@ -126,6 +126,9 @@ public final class Residents {
         }
         court(people, plan, random);
         patrons(people, plan, random);
+        BlockPos desk = plan.realtor();
+        int look = random.nextInt(LOOKS);
+        people.add(new Resident(site, people.size(), Job.REALTOR, look, Names.pick(site.country(), look, random), desk, desk, Direction.SOUTH, null, -1, List.of()));
         Routines routines = new Routines(plan, doors, RandomSource.create(site.seed() + 78));
         people.replaceAll(person -> person.job().isFixed() || person.job() == Job.SENTINEL || person.job() == Job.PATRON ? person : routines.plan(person));
         return List.copyOf(people);

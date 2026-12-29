@@ -38,9 +38,14 @@ public final class Brush {
             chunk.removeBlockEntity(pos);
         }
         // Cercas, vidros e muros só descobrem os vizinhos quando o chunk fica pronto.
-        if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof JoinBlock) {
+        if (isJoined(state)) {
             chunk.markPosForPostprocessing(pos.immutable());
         }
+    }
+
+    /** Se a forma do bloco depende dos vizinhos. */
+    public static boolean isJoined(BlockState state) {
+        return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof JoinBlock;
     }
 
     boolean holds(int x, int z) {

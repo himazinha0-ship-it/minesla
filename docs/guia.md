@@ -36,14 +36,17 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Conjurar magia | Botão direito | Com um cajado na mão |
 | Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
 | Velocidade extra | `J` | Um toque desliga ou liga; segurar e girar a roda do mouse muda o máximo, de 1x a 4x |
+| Montaria | `H` | Um toque chama e monta, ou guarda; segurar abre o estábulo |
+| Golpe da montaria | `Z` | Só montado |
 | Abrir mochila | `B` | A da mão ou a primeira do inventário |
 | Diário de missões | `L` | As missões que você aceitou |
+| Grupo de amigos | `O` | Convites, vida do time e quem lidera |
 | Pular a cena da carruagem | Segurar `Espaço` | Um pouco mais de um segundo |
 | Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
 
 As teclas podem ser trocadas em Opções > Controles, na categoria do mod.
 
-Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado.
+Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado. Montado, o painel da montaria aparece no canto inferior esquerdo.
 
 ![Energia, mana e magia escolhida ao lado da barra de itens](imagens/hud.jpg)
 
@@ -97,9 +100,11 @@ Cada ponto de Destreza aumenta em 2% a velocidade de andar e correr. Com 150 pon
 
 O XP do mod é separado do XP verde do jogo, que continua servindo para encantar.
 
-- **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
+- **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Ganha quem dá o golpe final e, em um [grupo](#grupo-de-amigos), os amigos por perto.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
+- **Bestiário:** criaturas de página completa dão 10% a mais.
 - **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
+- **Pesca:** de 8 a 160 por peixe, conforme a raridade. Veja [Pesca](#pesca).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
 | Minério | XP | Minério | XP |
@@ -113,6 +118,26 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 | Esmeralda | 25 | Vazionita | 60 |
 
 Para passar do nível `n` ao próximo, são `25 + 5 × n` de XP. No total, o nível 50 pede 7.350 de XP, o nível 100 pede 27.225 e o nível 300 pede 231.725.
+
+## Grupo de amigos
+
+Aperte `O` para ver quem está no jogo e chamar até 5 amigos: cabem 6 pessoas. Quem é chamado aceita na mesma tela ou pelo botão do chat, em até 2 minutos. O grupo continua quando alguém sai do jogo ou o mundo é fechado, e acaba quando sobra uma pessoa.
+
+- **Vida do time:** cada amigo aparece embaixo do seu nível, com a vida, a distância e uma seta para ele. Todos aparecem no Atlas do Viajante.
+- **XP:** a vitória de um vale para todos a até 96 blocos. Cada amigo a mais aumenta o total em 50%, e o total é dividido por igual: 75% para cada um em 2 pessoas, 67% em 3, 58% em 6. Quem já está no nível 300 não tira a parte de ninguém. O XP dos minérios é só de quem minera.
+- **Golpes:** armas e magias não ferem os amigos nem os animais deles. Quem lidera pode ligar o dano, para duelos.
+- **Quem lidera** tira pessoas e passa a liderança. Se sair do grupo, o mais antigo assume.
+
+### Missões em grupo
+
+No diário (`L`), aperte **Chamar grupo** em uma missão que ainda não começou. Quem aceita recebe a mesma missão, no mesmo lugar, e depois busca o próprio prêmio no balcão. Não importa o rank de cada um. Quando as missões andam juntas, o diário mostra "com" e o nome do amigo.
+
+- O que um faz vale para quem está a até 96 blocos: vencer inimigos, resgatar, desenterrar e entregar uma encomenda. Nas missões de levar itens, cada um leva os seus.
+- Nas caçadas com condição, cada um responde pela própria: se você beber a poção, só a sua não conta.
+- A dungeon da missão é uma só para o grupo. Ganha quem estava dentro dela quando o boss caiu, e cada um tem o seu saque. A de quem faltou surge em outro lugar.
+- Testes de rank e missões do trono são sempre individuais. Uma missão que você já pegou hoje não pode ser pega de novo pelo grupo, e a caçada lendária continua sendo uma por semana.
+
+Pelo chat: `/grupo convidar`, `aceitar`, `recusar`, `expulsar` e `lider`, com o nome da pessoa, e `/grupo sair`.
 
 ## Combate
 
@@ -569,6 +594,75 @@ O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e 
 
 O desenho fica no seu computador, na pasta `minesla_atlas` do jogo, separado por mundo. As marcas ficam salvas no mundo, com o seu personagem.
 
+## Bestiário
+
+Um livro que se escreve sozinho conforme você mata. Junte um livro, um osso e uma carne podre na bancada, em qualquer posição, e abra com o botão direito. São 128 criaturas em 10 capítulos: mundo comum, Nether e End, os seis reinos, dungeons e bosses.
+
+O progresso é do seu personagem, não do item: conta mesmo sem o livro no inventário e perder o livro não perde nada. O que você já matou antes desta versão também conta.
+
+![A página do Lobo de Gelo completa](imagens/bestiario.jpg)
+
+| Abates | O que aparece na página |
+| --- | --- |
+| Nenhum | Só a sombra da criatura |
+| 1 | Nome, imagem, história, vida e ataque |
+| Um quarto | Fraquezas |
+| Metade | Drops, com quantidade e chance |
+| Todos | Página completa: +10% de dano e de XP contra essa criatura, para sempre |
+
+| Criatura | Abates para completar |
+| --- | --- |
+| Animais dos reinos | 8 |
+| Monstros comuns | 20 |
+| Mobs das dungeons | 15 |
+| Os raros de cada reino | 5 (Baleia Estelar, 3) |
+| Bosses do mundo | 3 |
+| Bosses das missões e Warden | 2 |
+| Dragão do Vazio | 1 |
+| [Montarias](#montarias) | 1, e domar uma já conta |
+
+Alguns monstros mais raros ou fortes do jogo pedem de 2 a 10. O número certo está em cada página.
+
+- **Capítulo completo:** cada um dá +1% em todos os status, menos Defesa. Com os dez, são +10%.
+- **Bosses** contam para todos os jogadores a até 48 blocos quando ele cai.
+
+### Fraquezas
+
+Toda criatura do livro tem duas. Acertar uma delas causa **+20% de dano** (+10% nos bosses) e solta faíscas azuis, mesmo antes de o livro contar qual é.
+
+| Fraqueza | O que acerta |
+| --- | --- |
+| Fogo, Gelo, Raio, Vazio | Magias da escola |
+| Corte | Espadas, katanas, machados, espadas grandes e foices |
+| Perfuração | Lanças, adagas, floretes, tridentes e flechas |
+| Impacto | Martelos, maças e porretes |
+
+## Montarias
+
+Cada reino tem uma criatura que você doma, evolui e usa para viajar e lutar. Todas são bem mais rápidas que correr a pé (5,6 blocos por segundo) e ficam guardadas com você: um toque em `H` chama a sua, já montado, em quase qualquer lugar.
+
+| Montaria | Onde vive | O que come | Velocidade (nível 1 a 30) | Talento | Golpe (`Z`) |
+| --- | --- | --- | --- | --- | --- |
+| Lobo da Neve | Nevária | Carne de boi, porco, carneiro ou coelho | 14 a 23 | Corre por cima da água | **Bote Gelado:** salta e congela quem estiver em volta |
+| Grifo da Tempestade | Trovália | Peixe | 13 a 22 | Pula alto, plana e bate as asas | **Rajada de Asas:** um vendaval que empurra quem estiver à frente |
+| Raptor das Dunas | Solária | Frango, coelho ou ovo | 17 a 28 | A mais rápida em terra | **Investida do Sol:** dispara e queima todos no caminho |
+| Cervo Lunar | Umbrália | Maçã, frutas silvestres ou cenoura | 14 a 23 | Sobe degraus de 2 blocos e deixa você enxergar no escuro | **Chifrada Lunar:** ergue os inimigos e cura você |
+| Salamandra de Magma | Nether | Creme de magma, pó de blaze ou fungo carmesim | 12 a 20 | Anda sobre a lava e protege você do fogo | **Sopro de Brasas:** fogo em leque por um segundo |
+| Arraia do Vazio | End, a mais de 1.000 blocos do centro | Fruta do coro | 11 a 20 | Voa | **Pulso do Vazio:** puxa os inimigos em volta e explode |
+
+As velocidades são em blocos por segundo, correndo.
+
+- **Encontrar:** ande pelo reino, fora das cidades. De vez em quando um aviso acima da barra de itens diz que há uma por perto. Vale também em mundos que você já tinha. Quem já tem uma daquela espécie encontra bem menos.
+- **Domar:** dê a comida dela com o botão direito, umas 4 ou 5 vezes, até a confiança chegar a 100%. Cabem 12 no estábulo.
+- **Evoluir:** ela ganha XP quando você viaja (1 a cada 10 blocos) e quando você vence alguém montado. O nível máximo é 30. Nos níveis 10 e 20 ela muda de forma. Cada nível dá velocidade, vida e força.
+- **Viajar:** segure correr para ir na velocidade máxima; sem correr, ela vai a 60%. Barrancos de 2 blocos ela salta sozinha. Com muita [Destreza](#velocidade), a montaria continua pelo menos 25% mais rápida que você, até 30 blocos por segundo. Perto de um boss ela vai a no máximo 13, e diminui se o mundo ainda não carregou à frente.
+- **Voar:** a Arraia segue para onde você olha, e o pulo sobe. Fora do End, o fôlego (barra azul) dura uns 20 segundos no nível 1 e 40 no nível 30, e volta quando ela pousa. O Grifo bate as asas enquanto você segura o pulo e plana ao descer.
+- **Lutar:** montado, você usa armas, parry, cajados e o golpe da montaria. Rolar e as habilidades das armas só a pé. Correndo, ela também atropela quem estiver atacando você.
+- **Se ela cair:** ninguém perde a montaria. Ela descansa por 2 minutos e volta com a vida cheia. Dar a comida dela cura.
+- **Onde não entra:** dungeons, salas de boss e a arena da batalha final.
+
+Segure `H` para abrir o estábulo, onde você escolhe qual usar, dá um nome ou solta uma delas.
+
 ## Mochilas
 
 | Mochila | Espaços | Chips | Como fazer |
@@ -614,6 +708,12 @@ O chip de Pilha também vale para a fornalha, a comida e as curas. O filtro vale
 
 **Subir de nível:** o chip anterior com 4 do material seguinte em volta: pedra, ferro, ouro, diamante, netherita (só 1 barra, em cima), mithril, oricalco, sangrita, infernita, astralita e vazionita. A coleta vai direto do inicial para o de diamante.
 
+### JEI (opcional)
+
+Com o mod JEI (Just Enough Items) instalado, a lista ao lado do inventário mostra todos os itens e receitas do Minesla. O JEI precisa de um segundo mod, o MezzConfig. Escreva `@minesla` na busca para ver só os itens daqui. Clique em um item para ver a receita e com o botão direito para ver onde ele é usado. O botão `+` da receita põe os ingredientes na mesa, e com Shift põe o máximo.
+
+Na mochila, o `+` funciona com a aba da Bancada aberta e usa também a mochila e os baús por perto. Se a lista não couber ao lado das abas, diminua a escala da interface nas opções de vídeo.
+
 ## Móveis, enfeites e bebidas
 
 São mais de 280 blocos, em duas abas do criativo: **móveis dos reinos** e **enfeites e bebidas**. As receitas aparecem no livro de receitas conforme você pega os materiais. A loja de construção de cada reino vende os móveis de lá, e a de comida vende bebidas, canecas, taças, pratos e barris.
@@ -631,7 +731,7 @@ Cada um dos seis reinos tem o seu estilo das mesmas 27 peças: cadeira, banqueta
 | Alvo de treino | Mostra os pontos da flecha e a distância |
 | Boneco de treino | Mostra o dano do último golpe e o dano por segundo. Shift + botão direito com a mão vazia guarda |
 | Quadro de missões | Dentro de uma guilda, abre as missões sem passar pelo balcão |
-| Troféus | Um para cada um dos 18 bosses, que o soltam em 30% das vezes. Não têm receita |
+| Troféus | Um para cada um dos 19 bosses, que o soltam em 30% das vezes. Não têm receita |
 
 ### Bebidas
 
@@ -646,6 +746,53 @@ O botão direito bebe. **Shift + botão direito** coloca a caneca ou a taça na 
 | Vinho branco | Taça | Frutas brilhantes | Velocidade, 1 min |
 
 O barril guarda 8 doses de uma bebida só, e cada ingrediente vale uma dose. Clique nele com o copo vazio para encher. Nas tavernas, cada dose custa 2 Coroas. Várias doses seguidas deixam tonto, e a tela balança por até 1 minuto. O Chá Quente e o Vinho de Amoras são feitos na bancada, também vão para a mesa e não deixam tonto.
+
+## Pesca
+
+![A barra da pesca, acima da hotbar](imagens/pesca.jpg)
+
+Lance a vara e espere a boia afundar, como sempre. Ao puxar, em vez de o peixe vir na hora, aparece uma barra acima da hotbar.
+
+- **Segure o botão direito** para levar a barra verde para a direita e **solte** para ela voltar para a esquerda.
+- Com o peixe dentro da barra, a linha de baixo enche. Fora dela, esvazia. Cheia, você pescou; vazia, ele escapou.
+- No primeiro segundo e meio a linha não esvazia, para dar tempo de achar o peixe.
+- Se o peixe nunca sair da barra, é uma **pesca perfeita**: 50% a mais de XP, o dobro de XP verde e um peixe um pouco maior.
+- Trocar de item ou se afastar demais solta a linha. Lixo, como botas velhas, sobe sem minigame.
+- Destreza deixa a barra até 30% mais larga.
+
+A cor do peixe na barra conta o que é antes de você ver: azul é comum, dourado é incomum, ciano é raro e roxo é lendário. Um baú é tesouro. Uma caveira é outra coisa.
+
+### Peixes dos reinos
+
+Nas terras de um reino, pouco mais da metade das fisgadas traz um peixe de lá; o resto é o do jogo normal. No Nether, a boia flutua na **lava** e só vêm os peixes de Cindária. No End, leve água: só vêm os de Estelária.
+
+| Reino | Comum | Incomum | Raro | Lendário |
+| --- | --- | --- | --- | --- |
+| Nevária | Eperlano de Gelo | Truta Aurora | Lúcio de Cristal | Esturjão do Inverno |
+| Trovália | Carpa de Cobre | Perca do Vendaval | Enguia do Trovão | Marlim da Tempestade |
+| Solária | Tilápia das Dunas | Dourado do Oásis | Arraia-Miragem | Aruanã do Sol |
+| Umbrália | Bagre do Lodo | Carpa Fantasma | Peixe-Lanterna dos Sonhos | Regaleco da Meia-Noite |
+| Cindária (na lava) | Sardinha em Brasa | Baiacu de Magma | Garoupa de Obsidiana | Salmão Fênix |
+| Estelária | Lambari-Estrela | Tetra-Cometa | Peixe-Lua da Nebulosa | Carpa Constelação |
+
+| | Comum | Incomum | Raro | Lendário |
+| --- | --- | --- | --- | --- |
+| Chance entre os do reino | 52% | 30% | 14% | 4% |
+| Tamanho | 15 a 35 cm | 25 a 60 cm | 60 a 120 cm | 140 a 260 cm |
+| XP | 8 | 16 | 45 | 160 |
+| Preço na loja de comida do reino dele | 4 | 10 | 40 | 180 |
+| Fome | 2 | 3 | 6 | 12 |
+| Efeito do reino | Nenhum | Nível 1 por 2 min | Nível 2 por 5 min | Nível 3 por 15 min e Regeneração II por 15 s |
+
+O efeito é o das comidas daquele reino: Aconchego, Fôlego, Tempero, Lucidez ou Pele de Cinza. Os de Estelária dão Queda Lenta, sempre no nível 1. Os lendários só aparecem em água aberta, a mesma regra dos tesouros do jogo, e Sorte do Mar melhora a chance dos raros e lendários. O jogo guarda o maior tamanho que você já pescou de cada um e avisa quando você bate o recorde.
+
+Peixe comum ou incomum na fornalha, no defumador ou na fogueira vira o **peixe grelhado** do reino: 8 de fome e o efeito no nível 2 por 5 min (Estelária, nível 1).
+
+### O que mais mora lá embaixo
+
+A partir do nível 30, em água aberta e longe das cidades, há 1% de chance de a linha puxar um boss, o [Almirante Afogado](#almirante-afogado). A chance sobe um pouco a cada peixe que você pesca e volta a 1% quando ele aparece. Não acontece no Pacífico. Se a linha escapar, ele não vem.
+
+Para chamá-lo quando quiser, em qualquer nível, faça uma **Isca Abissal** (um peixe raro ou lendário, uma concha de náutilo e uma bolsa de tinta, em qualquer ordem) e segure-a com a vara na outra mão. A isca é gasta na fisgada.
 
 ## Dungeons
 
@@ -838,6 +985,7 @@ Para ter uma ideia, o Arquimago cai com uns 45 golpes no nível 40 (armadura e e
 | Sacerdotisa das Cinzas | 1.380 | 11 | 1.402 | Ceifadora de Cinzas, Adaga do Ritual |
 | Guardião do Vazio | 2.280 | 16 | 2.312 | Lança do Horizonte, Fragmento do Vazio |
 | Serpente Astral | 2.040 | 14 | 2.068 | Duas Presas Astrais |
+| Almirante Afogado | 2.100 | 14 | 2.128 | Âncora do Naufrágio |
 
 Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 Núcleos Arcanos e 1 a 3 maçãs douradas. Há 50% de chance de vir um Orbe do Esquecimento. Quem tem duas armas solta uma delas ou, em cerca de um terço das vezes, as duas.
 
@@ -889,6 +1037,16 @@ Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 N�
 - **Metade da vida:** enrola o corpo rente ao chão, apertando e abrindo o círculo.
 - **Dica:** ela mira antes de mergulhar e não muda mais de direção. Desvie com um roll. Depois da mordida, ela rasteja cansada por quase 2 s, e essa é a melhor hora de bater. Acertar qualquer parte do corpo vale.
 
+### Almirante Afogado
+
+![Almirante Afogado](imagens/almirante.jpg)
+
+Este não tem dungeon: ele sobe da água, ou da lava do Nether, na ponta da sua linha de [pesca](#pesca). Anda sobre a superfície e segue você também em terra firme.
+
+- **Golpes:** cortes de âncora, um gancho que puxa você de longe, a âncora que cai e ergue uma fileira de gêiseres, bolas de canhão, gêiseres sob os jogadores e 3 afogados de reforço.
+- **Metade da vida:** um redemoinho que suga e gira a âncora em volta, e uma salva de canhão do navio dele, que cai do céu.
+- **Dica:** lute em terra, onde o seu roll rende mais, e saia dos círculos antes que os gêiseres subam. Se ninguém lutar com ele por 2 minutos, ele volta para o fundo.
+
 ### Armas dos bosses
 
 Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que não gasta.
@@ -904,6 +1062,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Duas | 20,5 | 1,35 | +2 | Vazionita |
 | Fragmento do Vazio | Uma | 20,5 | 1,4 | +0,5 | Vazionita |
 | Presa Astral | Uma | 14 | 2,6 | -0,25 | Astralita |
+| Âncora do Naufrágio | Duas | 26 | 0,9 | +1,25 | Oricalco |
 | Crepúsculo do Dragão | Duas | 38 | 1,2 | +1,5 | Vazionita |
 
 | Arma | Habilidade | Energia | Recarga | Efeito |
@@ -917,6 +1076,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Além do Horizonte | 45 | 9 s | 170% e leva você até onde a lança cair |
 | Fragmento do Vazio | Rasgo no Ar | 50 | 11 s | 120% e uma fenda que suga por 3 s |
 | Presa Astral | Bote Estelar | 40 | 6 s | Seis golpes de 45% e veneno de luz por 5 s |
+| Âncora do Naufrágio | Ressaca | 55 | 11 s | Puxa quem está até 14 blocos à frente, cai com 170% em área e ergue três gêiseres de 70% |
 | Crepúsculo do Dragão | Sopro do Vazio | 60 | 13 s | Um sopro de 20 blocos que segue a mira e atravessa todos, com 6 acertos de 62% |
 
 O Olho do Arquimago também é um cajado do Vazio com as 6 magias e 300% de poder, mais que qualquer cajado feito. As Presas Astrais vêm em par: use uma em cada mão.
@@ -1002,7 +1162,33 @@ Cada país tem 700 moradores e 175 guardas, com nome, profissão e três rotinas
 
 - Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
 - As tavernas e guildas têm fregueses sentados às mesas, que mudam ao longo do dia. Eles também conversam.
-- Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
+- Dá para construir dentro das cidades: coloque blocos, camas, baús e portas onde houver espaço. Só se quebra o que um jogador colocou, seu ou de outro; o que é da cidade não quebra.
+- Na cidade não dá para colocar fogo, ejetores, água nem lava, e as mudas não viram árvores. Pistões só movem blocos de jogadores.
+- Uma cama sua funciona na cidade como em qualquer lugar. Em Cindária e Estelária ela explode, como sempre no Nether e no End.
+- Na casa de um jogador, comprada ou ganha como Lorde, só o dono constrói e quebra, inclusive as paredes.
+
+### Comprar uma casa
+
+Toda cidade dos seis reinos tem um **corretor de imóveis** na praça central, ao lado da placa "Casas à venda". Clique nele para visitar as casas: a câmera gira por cima de cada uma, e as setas da tela (ou as teclas `←` `→`, `A` e `D`) trocam de casa. O primeiro clique em "Comprar" só pergunta; o segundo compra.
+
+| Casa | Preço em Coroas |
+| --- | --- |
+| Casebre | 300 |
+| Casa pequena | 700 |
+| Casa com varanda | 1.000 |
+| Casa comprida | 1.400 |
+| Sobrado | 2.500 |
+| Casa de três andares | 4.000 |
+| Casa com torre | 6.000 |
+| Casa nobre | 10.000 |
+| Mansão | 30.000 |
+
+- As capitais têm os nove tipos, com até 3 mansões. As cidades menores têm os tipos simples e, às vezes, uma mansão.
+- Só são vendidas casas em que ninguém mora. A casa vem mobiliada, e o que há dentro é seu. Não há limite de casas por jogador.
+- A mansão tem três andares no meio, duas alas de dois andares, jardim com fonte e piscina. Ela é erguida em um parque na primeira visita, inclusive em mundos antigos.
+- Você recebe duas chaves da casa, uma para emprestar. A sua Chave Pessoal também abre a casa para quem a leva.
+- Dentro do terreno, só você constrói e quebra, até 40 blocos acima do chão e 6 abaixo. A casa tranca para os outros, mas é uma tranca comum: gazua, magia e Força abrem. Para fechar de vez, tranque a porta e os baús com a Chave Pessoal.
+- As casas compradas aparecem no Atlas. Durante a visita nada fere você, e ao sair você volta para onde estava. Não dá para visitar no meio de uma luta.
 
 ### Bolsos e roubos
 
@@ -1032,7 +1218,18 @@ Parte das casas fica trancada, e as lojas trancam à noite. Os baús e guarda-ro
 - A chave diz de quem é e onde fica a porta. As trancas mágicas são mais comuns nos bairros nobres e arcanos; à noite, as lojas de magia e de joias também usam uma.
 - Arrombar com Força faz barulho: quem estiver por perto ouve, mesmo de costas. Abrir os móveis dos outros à vista de alguém também conta como roubo.
 - O que há nos móveis volta em 3 dias.
-- O **Cadeado** tranca uma porta ou um baú seu; só você abre. Agache e clique de mãos vazias para tirar.
+- O **Cadeado** tranca uma porta ou um baú seu; só você abre, ou quem tiver uma chave sua. Agache e clique de mãos vazias para tirar. Ele cede a gazuas, magia e Força, como uma tranca comum.
+
+### Chave Pessoal
+
+Tranca o que é seu, na cidade ou fora dela: portas, alçapões, porteiras, baús, barris, fornalhas, caixas de shulker e os móveis que guardam coisas.
+
+- **Trancar:** com a chave na mão, clique no que quer trancar. Na primeira vez, a chave em branco ganha o seu id e passa a se chamar "Chave de" e o seu nome.
+- **Abrir:** você abre o que trancou mesmo sem a chave. Qualquer jogador que leve uma chave com o seu id no inventário abre tudo o que você trancou, inclusive portas de ferro.
+- **Dar uma chave a alguém:** clique com outra chave em branco em algo que você já trancou. Ela ganha o seu id, e você a entrega.
+- **Destrancar:** agache e clique com a sua chave ou de mãos vazias. Só o dono destranca de vez.
+- Sem a chave, nada abre: nem gazua, nem Chave Arcana, nem magia, nem Força. Ninguém quebra o que está trancado, explosões e funis não passam, e alavancas não abrem a porta. As paredes em volta não ficam protegidas.
+- Dentro da cidade, você só tranca o que um jogador colocou ou o que fica na sua casa.
 
 ### Itens utilitários
 
@@ -1042,6 +1239,7 @@ São vendidos na loja de utilidades (`Utilidades`); nas cidades de mundos antigo
 | --- | --- | --- | --- |
 | Gazua | Abre trancas comuns | 30 | Pepita e barra de ferro (rende 3) |
 | Cadeado | Tranca uma porta ou baú seu | 25 | 5 pepitas e 1 barra de ferro |
+| Chave Pessoal | Tranca suas coisas e abre as de quem tem o id dela | 40 | 2 pepitas e 1 barra de ferro (rende 2) |
 | Bomba de Fumaça | Você some por 6 s e quem o perseguia desiste, menos bosses | 35 | Pólvora entre 2 papéis (rende 2) |
 | Estalinho | Todos perto de onde você mira olham para lá por 7 s | 16 por 2 | Pólvora e linha (rende 4) |
 | Bandagem | Cura 20% da vida, com espera de 10 s | 24 por 2 | Linha entre 2 papéis (rende 2) |
@@ -1586,6 +1784,7 @@ A **Armadura da Guarda de Cindária** dá 24 de proteção, e as peças ficam en
 | Braços nos golpes em primeira pessoa | `config/minesla-client.toml`, em `golpesEmPrimeiraPessoa` | `true` ou `false` |
 | Corações em uma fileira só | `config/minesla-client.toml`, em `coracoesEmUmaFileira` | `true` ou `false` |
 | Vida em números, a sua e a dos mobs e bosses | `config/minesla-client.toml`, em `vidaDosMobs` | `true` ou `false` |
+| Vida dos amigos do grupo na tela | `config/minesla-client.toml`, em `vidaDoGrupo` | `true` ou `false` |
 | Números de dano e o total no canto | `config/minesla-client.toml`, em `numerosDeDano` | `true` ou `false` |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
 | Dano entre jogadores e contra aventureiros | `config/minesla-server.toml`, em `danoEmDuelos` | 0,5 é o normal (metade); 1 é o dano inteiro, até 5 |
@@ -1630,6 +1829,9 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla batalha etapa <1 a 4>` | Pula para uma etapa da luta |
 | `/minesla batalha vencer` | Derruba o dragão |
 | `/minesla batalha parar` | Acaba com a batalha e traz todos de volta |
+| `/minesla pesca <peixe, tesouro ou boss>` | Escolhe a sua próxima fisgada e, com a linha na água, faz morder na hora. Peixes pelo id, como `crystal_pike` |
+| `/minesla montaria <espécie> <1 a 30>` | Dá uma montaria já domada, por exemplo `dune_raptor 1`. As outras são `snow_wolf`, `storm_griffin`, `moon_stag`, `magma_salamander` e `void_ray` |
+| `/minesla montaria selvagem` | Faz aparecer por perto a montaria do reino em que você está |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).

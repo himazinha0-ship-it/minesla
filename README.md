@@ -26,6 +26,7 @@ O mod está em teste.
 - Reputação e títulos em cada reino, audiências com reis e rainhas, 20 aventureiros que vivem no mundo, negociam e lutam com juízo e 22 contratos de caça.
 - 36 animais e monstros dos reinos, com comidas, armas e armaduras de cada país.
 - 6 dungeons com salas sorteadas, 6 ruínas menores e 6 bosses, que soltam 9 armas únicas.
+- Pesca com minigame: 24 peixes dos reinos e, às vezes, um boss na ponta da linha.
 
 ## Compilar
 

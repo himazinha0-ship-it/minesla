@@ -55,3 +55,17 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.
 - **Versão 0.17.0 (pedidos do Ever em 29/12/2026):** chips de melhoria nas mochilas (12 tipos, 12 níveis), abas, busca e rolagem. Depois, a pedido dele, missões de entrega passaram a contar a mochila. Falta o Ever testar. Não conferido: som,
   vários jogadores, Windows e o equilíbrio jogando.
+- **Versão 0.18.0 (pedidos do Ever em 29/12/2026):** construir dentro das cidades, quebrando só o que jogadores colocaram, e a Chave Pessoal. Vale nos mundos que já existem. Falta o Ever testar.
+  Não conferido: vários jogadores pela rede, som e Windows.
+- **Versão 0.19.0 (pedido do Ever em 29/12/2026):** corretor em cada cidade, visita às casas com a câmera girando por cima, nove tipos de casa e mansões nos parques. Vale nos mundos que já existem.
+  Preços são escolha do Claude. Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
+- **Apoio ao JEI (pedido do Ever em 29/12/2026):** as 641 receitas e os 818 itens do mod aparecem no JEI, e o botão de mover itens funciona na mesa, na ferraria, na fornalha e na bancada da mochila.
+  Não conferido: vários jogadores pela rede e Windows.
+- **Pesca (pedido do Ever em 29/12/2026):** minigame da barra acima da hotbar, 24 peixes dos reinos, pratos, recordes, Isca Abissal e o boss Almirante Afogado, com a Âncora do
+  Naufrágio. Entra no próximo jar. Não conferido: som, vários jogadores, Windows e a dificuldade da barra com uma pessoa jogando.
+- **Bestiário (pedido do Ever em 29/12/2026, entra no próximo jar):** 121 criaturas em 10 capítulos, fraquezas que valem na luta, drops lidos das tabelas, bônus por página e por capítulo. Falta o Ever
+  testar. Não conferido: som, vários jogadores de verdade, Windows e o equilíbrio jogando.
+- **Montarias (pedido do Ever em 29/12/2026):** seis criaturas, uma por reino, para domar, evoluir até o nível 30, viajar e lutar. Medido na nuvem, correndo: lobo a 14 e 23 blocos por segundo (níveis 1 e
+  30), também sobre a água; raptor a 17 e 26; cervo a 14 e 22; arraia voando a 19. A pé são 5,6. Falta o Ever testar. Não conferido: som, vários jogadores, Windows, Nether e End de verdade e o equilíbrio jogando.
+- **Grupo de amigos (pedido do Ever em 29/12/2026):** tecla `O`, vida do time na tela, XP dividido e missões juntas. Conferido com dois jogos ligados pela rede: convite, XP,
+  dungeon, fuga, saque, sair e voltar. Entra no próximo jar. Não conferido: som, Windows, internet de verdade, servidor dedicado e mais de dois jogos ao mesmo tempo.

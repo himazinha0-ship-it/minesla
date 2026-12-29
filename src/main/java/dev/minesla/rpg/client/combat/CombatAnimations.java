@@ -139,7 +139,7 @@ public final class CombatAnimations {
             case GROUND_SLAM, FISSURE -> List.of(Swing.CHOP, Swing.RISE);
             case STORM_DASH -> List.of(Swing.THRUST, Swing.THRUST, Swing.SLASH);
             case BACKSTAB, RITUAL, ASTRAL_FANGS -> List.of(Swing.STAB, Swing.BACKHAND, Swing.STAB, Swing.SLASH);
-            case QUAKE, FORGE_HEART -> List.of(Swing.SMASH, Swing.CLEAVE_BACK, Swing.CLEAVE);
+            case QUAKE, FORGE_HEART, UNDERTOW -> List.of(Swing.SMASH, Swing.CLEAVE_BACK, Swing.CLEAVE);
             case SWORD_WAVE, KINGS_RUIN -> List.of(Swing.CLEAVE, Swing.CLEAVE_BACK, Swing.SMASH);
             case IMPALE, HORIZON -> List.of(Swing.LUNGE, Swing.LUNGE, Swing.CLEAVE);
             case REAP, ASH_HARVEST -> List.of(Swing.SCYTHE, Swing.SCYTHE_BACK);

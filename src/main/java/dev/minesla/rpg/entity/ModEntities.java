@@ -25,6 +25,8 @@ import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.wild.WildMonster;
 import dev.minesla.rpg.kingdom.wild.WildSpawns;
 import dev.minesla.rpg.kingdom.wild.WindHorse;
+import dev.minesla.rpg.mount.Mount;
+import dev.minesla.rpg.mount.MountKind;
 import dev.minesla.rpg.mob.DungeonMob;
 import dev.minesla.rpg.mob.MobKind;
 import java.util.EnumMap;
@@ -162,6 +164,18 @@ public final class ModEntities {
             () -> EntityType.Builder.<WindHorse>of(WindHorse::new, MobCategory.CREATURE).sized(WildKind.WIND_HORSE.width(), WildKind.WIND_HORSE.height())
                     .eyeHeight(1.52F).passengerAttachments(1.44375F).clientTrackingRange(10).build(WildKind.WIND_HORSE.id()));
 
+    public static final Map<MountKind, DeferredHolder<EntityType<?>, EntityType<Mount>>> MOUNTS = new EnumMap<>(MountKind.class);
+
+    static {
+        for (MountKind kind : MountKind.values()) {
+            MOUNTS.put(kind, TYPES.register(kind.id(), () -> {
+                EntityType.Builder<Mount> builder = EntityType.Builder.<Mount>of((type, level) -> new Mount(type, level, kind), MobCategory.CREATURE)
+                        .sized(kind.width, kind.height).passengerAttachments(kind.seat).clientTrackingRange(10).updateInterval(2);
+                return (kind == MountKind.MAGMA_SALAMANDER ? builder.fireImmune() : builder).build(kind.id());
+            }));
+        }
+    }
+
     public static EntityType<? extends Mob> wild(WildKind kind) {
         if (kind == WildKind.WIND_HORSE) {
             return WIND_HORSE.get();
@@ -188,6 +202,7 @@ public final class ModEntities {
             MOBS.forEach((kind, type) -> event.put(type.get(), DungeonMob.attributes(kind).build()));
             WILD_ANIMALS.forEach((kind, type) -> event.put(type.get(), WildAnimal.attributes(kind).build()));
             event.put(WIND_HORSE.get(), WindHorse.attributes().build());
+            MOUNTS.forEach((kind, type) -> event.put(type.get(), Mount.attributes(kind).build()));
             WILD_MONSTERS.forEach((kind, type) -> event.put(type.get(), WildMonster.attributes(kind).build()));
         });
     }

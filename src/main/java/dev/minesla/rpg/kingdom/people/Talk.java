@@ -14,6 +14,7 @@ import dev.minesla.rpg.kingdom.guild.Guild;
 import dev.minesla.rpg.kingdom.guild.GuildTrade;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
+import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.trade.Bank;
 import dev.minesla.rpg.kingdom.trade.Shop;
 import dev.minesla.rpg.kingdom.travel.Travel;
@@ -39,7 +40,7 @@ public final class Talk {
         Resident person = citizen.resident();
         for (Quest quest : Journey.get(player).quests()) {
             if (quest.type() == QuestType.PARCEL && !quest.isDone() && quest.place().equals(person.key())) {
-                Guild.deliver(player, quest);
+                Guild.deliverTogether(player, quest);
                 if (quest.id().equals(Wars.TRUCE)) {
                     Wars.agree(player);
                 }
@@ -58,6 +59,7 @@ public final class Talk {
             case BANKER -> Bank.open(player, citizen);
             case RULER -> Court.open(player, citizen);
             case EMISSARY -> Emissary.open(player, citizen);
+            case REALTOR -> HouseTour.open(player, citizen);
             default -> SpeechPayload.say(citizen, line(player, person));
         }
     }

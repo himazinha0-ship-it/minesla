@@ -1,7 +1,7 @@
 package dev.minesla.rpg.decor;
 
 import com.mojang.serialization.MapCodec;
-import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -220,7 +220,7 @@ public class DecorBlock extends HorizontalDirectionalBlock {
 
     /** Pega uma peça pequena de volta, com a mão vazia. */
     static InteractionResult pickUp(Level level, BlockPos pos, BlockState state, Player player) {
-        if (KingdomEvents.isCity(level, pos) || !player.mayBuild() || !player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+        if (PlayerBlocks.isCitys(level, pos) || !player.mayBuild() || !player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {

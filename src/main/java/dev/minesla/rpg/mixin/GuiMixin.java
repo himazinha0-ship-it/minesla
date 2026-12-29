@@ -1,6 +1,7 @@
 package dev.minesla.rpg.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.minesla.rpg.client.fishing.FishingHud;
 import dev.minesla.rpg.client.ClientConfig;
 import dev.minesla.rpg.client.HeartRow;
 import net.minecraft.client.gui.Gui;
@@ -14,11 +15,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Troca só o desenho dos corações: o jogo continua decidindo quando piscar, e a armadura sobe a partir de {@code leftHeight}. */
 @Mixin(Gui.class)
-abstract class GuiMixin {
+abstract class GuiMixin implements FishingHud.MessageTime {
     @Shadow
     public int leftHeight;
     @Shadow
     private int tickCount;
+    @Shadow
+    private int overlayMessageTime;
+
+    @Override
+    public int minesla$messageTime() {
+        return overlayMessageTime;
+    }
 
     @Inject(method = "renderHearts", at = @At("HEAD"), cancellable = true)
     private void minesla$singleRow(GuiGraphics graphics, Player player, int x, int y, int rowHeight, int wave, float maxHealth, int health,

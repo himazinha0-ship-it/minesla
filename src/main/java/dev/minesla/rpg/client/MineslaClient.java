@@ -18,6 +18,7 @@ import dev.minesla.rpg.client.decor.DecorClient;
 import dev.minesla.rpg.client.dungeon.ChestRenderer;
 import dev.minesla.rpg.dungeon.DungeonChestBlock;
 import dev.minesla.rpg.client.enchant.EnchantTooltip;
+import dev.minesla.rpg.client.fishing.FishingHud;
 import dev.minesla.rpg.client.gear.SetTooltip;
 import dev.minesla.rpg.client.gear.TemperTooltip;
 import dev.minesla.rpg.client.kingdom.KingdomClient;
@@ -29,6 +30,9 @@ import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
 import dev.minesla.rpg.client.magic.SpellZoneRenderer;
 import dev.minesla.rpg.client.mob.DungeonMobRenderer;
 import dev.minesla.rpg.client.mob.WildRenderer;
+import dev.minesla.rpg.client.mount.ClientMounts;
+import dev.minesla.rpg.client.party.PartyClient;
+import dev.minesla.rpg.client.party.PartyHud;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.network.OpenBackpackPayload;
@@ -66,7 +70,9 @@ public final class MineslaClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         CombatAnimations.register();
         KingdomClient.register(modBus);
+        PartyClient.register(modBus);
         DecorClient.register(modBus);
+        ClientMounts.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerBlockEntityRenderer(DungeonChestBlock.BOX.get(), context -> new ChestRenderer()));
         LevelHud hud = new LevelHud();
@@ -85,11 +91,14 @@ public final class MineslaClient {
         });
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
+            event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("party"), new PartyHud());
             event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health_start"), HealthBars::beginBossBars);
             event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health"), HealthBars::drawBossNumbers);
             event.registerAbove(VanillaGuiLayers.EFFECTS, Minesla.id("damage_total"), DamageNumbers::drawTotal);
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("combat"), new CombatHud());
             event.registerAbove(VanillaGuiLayers.HOTBAR, Minesla.id("magic"), new MagicHud());
+            // Depois das fileiras de vida e fome, para saber a altura delas.
+            event.registerAbove(VanillaGuiLayers.SELECTED_ITEM_NAME, Minesla.id("fishing"), new FishingHud());
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), SpellProjectileRenderer::new);
@@ -121,7 +130,9 @@ public final class MineslaClient {
             ClientMagic.tick();
             MagicHud.tick();
             AtlasRecorder.tick();
+            FishingHud.tick();
         });
+        NeoForge.EVENT_BUS.addListener(FishingHud::onClick);
         NeoForge.EVENT_BUS.addListener(CombatAnimations::warmUp);
         NeoForge.EVENT_BUS.addListener(AtlasRecorder::onChunk);
         NeoForge.EVENT_BUS.addListener(AtlasRecorder::onLeave);

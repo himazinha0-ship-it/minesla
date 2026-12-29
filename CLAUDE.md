@@ -37,8 +37,14 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois (e `utilidades.py`) sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
 - `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
+- `python3 tools/pesca.py`: peixes, pratos, isca, ícones da barra, receitas, preços e textos da pesca. Rode por último, depois de `mochilas.py`. `-Proteiro=pesca` joga e mostra.
+- `python3 tools/montarias.py`: modelos, animações, ovos, comidas e textos das montarias. Rode depois de `mochilas.py`. `-Proteiro=montarias:modelos` mostra as formas, `montarias:luta`, os golpes e o
+  estábulo, e `montarias:mundo` mede a velocidade nos reinos.
+- `python3 tools/grupo.py`: textos do grupo. Rode depois de `gerar_dados.py` e `gerar_reinos.py`. `tools/testar_grupo.sh` abre dois jogos ligados pela rede e joga em grupo de verdade (`PartySmoke`).
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
+
+- `python3 tools/bestiario.py`: páginas, fraquezas e textos do Bestiário. Rode por último. `-Proteiro=bestiario` mostra uma página se escrevendo; `bestiario:todas`, todas.
 
 ## Como trabalhamos
 
@@ -155,6 +161,14 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
+- **Construir nas cidades (pedido do Ever em 29/12/2026):** `PlayerBlocks` anota em cada chunk o que jogadores colocaram, e só isso quebra. `Arenas.onBreak` e `onPlace` são o ponto único da regra.
+  Para saber se algo é da cidade, use `PlayerBlocks.isCitys`, não `isCity`. `-Proteiro=reino:construir` confere em uma cidade de verdade (linhas `[construir]`).
+- **Chave Pessoal (pedido do Ever em 29/12/2026):** `OwnerKey` guarda o id do dono; `Locks.opens(jogador, dono)` diz se ele abre. Trancas de chave e cadeados ficam juntos em `CrimeData`; `keyed` diz
+  quais só abrem com a chave. Quem segura uma chave de outro tranca em nome do dono dela.
+- **Casas à venda (pedido do Ever em 29/12/2026):** `HomeListing` lista as casas em que ninguém mora, da planta; `KingdomData` salva só quem comprou. `LordHouses.ownerAt` é o ponto único de "de quem é
+  esta casa". Mansões (`CityPlan.estates`, ids a partir de `ESTATE`) ficam em parques e são erguidas na primeira visita por `Mansion`, para valer em cidades que já existem; use `CityPlan.property` e
+  `propertyAt` para incluí-las. `HouseTour` leva o jogador até a rua de cada casa, porque os chunks precisam estar carregados no cliente. Preços em `HomeKind`; textos em `tools/casas.py`, que roda depois de `mochilas.py` e antes de `bestiario.py`.
+  O corretor é o último de `Residents`, fora da conta da população. `-Proteiro=reino:corretor` (e `:<país>`) visita, compra e confere (linhas `[construir]`).
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
 - **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
   pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.
@@ -214,12 +228,25 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `BackpackMenu` sem mandar fechar a tela e levam o item do cursor. Entregas de missão usam `Backpacks.held` e `take`, que olham o inventário e as mochilas; lojas e a venda na guilda só olham o inventário.
 - **Chips (pedido do Ever em 29/12/2026):** números em `ChipType`; ícones, receitas e textos em `tools/mochilas.py`, que roda depois de `utilidades.py`. Repetidos somam. `canReplace` recusa tirar um chip
   que deixaria itens sem lugar. `-Proteiro=mochilas:setas` e `mochilas:chips` conferem pela tela.
+- **JEI (pedido do Ever em 29/12/2026):** usamos o JEI original, instalado à parte, e não um menu nosso. As receitas aparecem sozinhas; `JeiSupport` só ensina a tela da mochila. O JEI é opcional:
+  nenhuma outra classe pode citar `JeiSupport`. Tela nova com peças fora da janela precisa entrar em `getGuiExtraAreas`. `-Pjei -Proteiro=jei` confere receitas, itens e o botão de mover (linhas `[jei]`).
+- **Montarias (pedido do Ever em 29/12/2026):** números em `MountKind`. A domada é um dado (`Steed`, em `Stable`), que só `Stables` muda; a criatura nunca é salva, some longe do dono e, em vez de morrer,
+  descansa 2 minutos. Quem conduz é o cliente do dono, como nos cavalos. A velocidade passa por `Mount.speedFor`: pelo menos 1,25x a do dono a pé, no máximo 30 blocos por segundo, 13 perto de boss e menos sem
+  terreno pronto. As selvagens vêm de `MountSpawner`, e não dos biomas, para existirem também em mundos antigos. Montado não se rola nem se usa habilidade de arma. Os ticks de impacto acompanham `montarias.py`.
+- **Grupo (pedido do Ever em 29/12/2026):** `Parties` (`SavedData`) guarda quem está em cada um; convites não são salvos. `Parties.near` (96 blocos) decide quem divide XP e missões, e
+  `Parties.spares` protege amigos e animais deles em `SkillCast.isEnemy` e no evento de dano. Nada liga a missão de um à do outro: `SharedQuests.isSame` (mesmo id e lugar) basta. Uma missão nova
+  que ande com o que o jogador faz deve usar `Guild.deliverTogether`. Uma cena ou dungeon de missão é uma só para o grupo e passa para um amigo se o dono sair. `QuestDungeons.watch` muda de lugar a
+  missão de quem chega onde a dungeon é, ou foi, de outra pessoa.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
   Só artefatos mudam `crit_chance` e `crit_damage`. `Criticals.forceNext` garante o próximo e `wasCritical` avisa quem desenha. Nos testes, `StatTests.player` zera a chance.
 - **Artefatos (pedido do Ever em 26/12/2026):** `Artifact` (sorteio, nível) é um componente do item, imutável; os cinco equipados ficam no attachment `artifacts`. Nenhuma
   porcentagem passa de 65% (`ArtifactStat.cap`) e as deles usam `ADD_MULTIPLIED_BASE`. Bônus que são só números ficam em `ArtifactSet`; os que dependem da luta, em `SetPowers`.
   Só vêm de `Artifacts.forDungeon(random, rank)`, no fim das dungeons de missão. Não dão corte de dano. `python3 tools/artefatos.py` faz ícones, modelos e textos;
   os números dos bônus estão escritos lá também. `-Proteiro=artefatos` mostra a tela.
+- **Pesca (pedido do Ever em 29/12/2026):** `FishingGame` é uma conta pura (semente, regras e ticks em que o botão mudou). O cliente joga sem atraso (`FishingHud`) e manda só os toques; `Angling`
+  refaz a partida e confere o tempo antes de entregar. Mudou a conta, mudam os dois lados juntos. `fishingDifficulty` simula reflexos de 0,2 a 0,6 s e escreve as linhas `[pesca]`: use para calibrar.
+  O sorteio é na fisgada; recordes e a sorte do boss ficam como feitos em `Fame`. No Nether a boia flutua na lava (`FishingHookMixin`).
+- **Almirante Afogado:** `BossKind.isMarine`. Não tem dungeon nem conta para Senhor das Dungeons (`isWorld`); anda sobre líquidos e some após 2 minutos sem luta. Modelo em `tools/almirante.py`.
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30, só em livros. Números em `Enchant`; dados, tags e textos em `tools/encantamentos.py`. `EnchantBooks` é um
   modificador de saque que reconhece a dungeon pelo nome da tabela (`chests/<tema>`, `_treasure`, `entities/<boss>`), então não renomeie essas tabelas. Os 5 únicos são os de
   um nível só, vêm de bosses de missão A e S e cada item aceita um. Nenhum mexe no crítico, e a Resistência Arcana entra no limite de 50%. `-Proteiro=encantamentos` mostra.
@@ -243,6 +270,10 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Fregueses** (`Job.PATRON`) entram por último em `Residents`, só sentam em cadeira livre (`Seat.isFree`) e não contam na população. As cadeiras vêm de `Landmarks.chairs`, que precisa bater
   com o que `Landmarks.tables` constrói.
 - **Baús das dungeons:** `DungeonChestBlock`, um por tema, com GeckoLib. O do boss é o mesmo bloco com `BOSS`, e abre em `openForVictory`. Dungeons já construídas ficam com o baú antigo.
+- **Bestiário (pedido do Ever em 29/12/2026):** `Bestiary` (attachment) só guarda abates por tipo; o resto sai do data map `minesla:bestiary` (`Creature`). Ao entrar, vale o maior entre ele e as estatísticas
+  do jogo, para mundos antigos e criaturas novas. `Hunting.damage` entra em `Criticals`: fraqueza +20% (+10% em bosses), página completa +10%. Cada capítulo soma 1% em `StatService.honor`, menos Defesa.
+  `Drop` lê os drops da tabela de saque. Magia passa a escola em `MagicService.hurt`; sem escola não acerta fraqueza. Criatura nova: uma linha em `tools/bestiario.py`, e um teste cobra.
+  `/minesla bestiario <jogadores>` completa tudo.
 - **Abas do criativo:** nove, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
 - **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.

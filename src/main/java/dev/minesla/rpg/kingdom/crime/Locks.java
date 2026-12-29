@@ -4,6 +4,7 @@ import dev.minesla.rpg.dungeon.Arenas;
 import dev.minesla.rpg.decor.DecorBlock;
 import dev.minesla.rpg.decor.StorageBlock;
 import dev.minesla.rpg.kingdom.KingdomData;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.Lot;
 import dev.minesla.rpg.kingdom.city.ShopKind;
@@ -15,14 +16,17 @@ import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.magic.StaffItem;
 import dev.minesla.rpg.registry.ModComponents;
+import dev.minesla.rpg.registry.ModItems;
 import dev.minesla.rpg.stats.Stat;
 import dev.minesla.rpg.stats.StatService;
 import dev.minesla.rpg.utility.Gadget;
+import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,20 +37,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 
 /**
  * Fechaduras. As das cidades são uma conta sobre o terreno, então valem também para cidades antigas; só o que foi aberto é salvo. As dos
- * jogadores são cadeados. O que é trancado com magia não cede à força.
+ * jogadores são cadeados e chaves pessoais. O que é trancado com magia não cede à força.
  */
 public final class Locks {
     public enum Kind { NONE, PLAIN, MAGIC }
@@ -70,7 +79,7 @@ public final class Locks {
     private Locks() {}
 
     static String place(String site, int lot) {
-        return site + "/" + lot;
+        return KingdomData.place(site, lot);
     }
 
     private static String place(Site site, Lot lot, boolean box) {
@@ -123,11 +132,73 @@ public final class Locks {
         return level.getBlockEntity(at) instanceof BaseContainerBlockEntity ? at : null;
     }
 
+    /** O que um jogador pode trancar, pelo bloco principal: o mesmo de {@link #main}, alçapões e porteiras. */
+    private static BlockPos lockable(Level level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof TrapDoorBlock || state.getBlock() instanceof FenceGateBlock ? pos : main(level, pos, state);
+    }
+
+    /** Onde está a tranca de jogador que vale para aquele bloco, ou {@code null}. Um baú duplo pode ter sido trancado quando era só uma metade. */
+    private static BlockPos lockOf(ServerLevel level, BlockPos pos, BlockState state) {
+        CrimeData data = CrimeData.of(level);
+        BlockPos at = data.hasLocks() ? lockable(level, pos, state) : null;
+        if (at == null || data.padlock(place(level, at)) != null) {
+            return at;
+        }
+        BlockState main = level.getBlockState(at);
+        if (main.getBlock() instanceof ChestBlock && main.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            BlockPos half = at.relative(ChestBlock.getConnectedDirection(main));
+            return data.padlock(place(level, half)) != null ? half : null;
+        }
+        return null;
+    }
+
+    /** Se um jogador trancou aquilo, com cadeado ou chave. */
+    public static boolean isLocked(Level level, BlockPos pos) {
+        return level instanceof ServerLevel server && CrimeData.of(server).hasLocks() && lockOf(server, pos, level.getBlockState(pos)) != null;
+    }
+
+    /** O dono de uma tranca, e quem leva uma chave com o id dele. */
+    public static boolean opens(ServerPlayer player, UUID owner) {
+        if (owner.equals(player.getUUID())) {
+            return true;
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            OwnerKey key = player.getInventory().getItem(i).get(ModComponents.OWNER_KEY);
+            if (key != null && key.owner().equals(owner)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Se o jogador pode pôr uma tranca ali: fora das cidades, na casa dele ou no que um jogador colocou. */
+    private static boolean mayLock(ServerPlayer player, BlockPos at) {
+        return LordHouses.isOwner(player, at) || PlayerBlocks.canBreak(player, at) || !Arenas.isProtected(player.level(), at);
+    }
+
+    private static String nameOf(ServerLevel level, UUID owner) {
+        ServerPlayer online = level.getServer().getPlayerList().getPlayer(owner);
+        GameProfileCache known = level.getServer().getProfileCache();
+        return online != null ? online.getGameProfile().getName() : known == null ? "?" : known.get(owner).map(GameProfile::getName).orElse("?");
+    }
+
+    /** Dá a uma chave em branco o id do jogador. De uma pilha, só uma ganha. */
+    private static void engrave(ServerPlayer player, ItemStack held) {
+        OwnerKey mine = new OwnerKey(player.getUUID(), player.getGameProfile().getName());
+        if (held.getCount() == 1) {
+            held.set(ModComponents.OWNER_KEY, mine);
+        } else {
+            ItemStack key = held.split(1);
+            key.set(ModComponents.OWNER_KEY, mine);
+            player.getInventory().placeItemBackInInventory(key);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isSpectator() && event.getHand() == InteractionHand.MAIN_HAND) {
             BlockState state = player.level().getBlockState(event.getPos());
-            BlockPos at = main(player.level(), event.getPos(), state);
+            BlockPos at = lockable(player.level(), event.getPos(), state);
             if (at != null && handle(player, at, player.level().getBlockState(at))) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
@@ -138,9 +209,8 @@ public final class Locks {
     /** Se o que há ali é do jogador ou de ninguém: sem cadeado alheio e fora das cidades, salas e casas dos outros. */
     public static boolean isFree(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
-        BlockPos at = main(level, pos, level.getBlockState(pos));
-        UUID owner = at == null ? null : CrimeData.of(level).padlock(place(level, at));
-        return owner != null ? owner.equals(player.getUUID()) : LordHouses.isOwner(player, pos) || !Arenas.isProtected(level, pos);
+        BlockPos lock = lockOf(level, pos, level.getBlockState(pos));
+        return lock != null ? opens(player, CrimeData.of(level).padlock(place(level, lock))) : mayLock(player, pos);
     }
 
     /** Devolve verdadeiro quando o clique já foi resolvido aqui. */
@@ -148,20 +218,40 @@ public final class Locks {
         ServerLevel level = player.serverLevel();
         CrimeData data = CrimeData.of(level);
         boolean box = !(state.getBlock() instanceof DoorBlock);
-        String own = place(level, at);
-        UUID owner = data.padlock(own);
-        if (owner != null) {
-            if (owner.equals(player.getUUID())) {
-                if (player.isSecondaryUseActive() && player.getMainHandItem().isEmpty()) {
+        BlockPos lock = lockOf(level, at, state);
+        String own = place(level, lock == null ? at : lock);
+        ItemStack held = player.getMainHandItem();
+        OwnerKey id = held.get(ModComponents.OWNER_KEY);
+        boolean blank = held.is(ModItems.PERSONAL_KEY) && id == null;
+        if (lock != null) {
+            UUID owner = data.padlock(own);
+            boolean keyed = data.isKeyed(own);
+            if (opens(player, owner)) {
+                boolean mine = owner.equals(player.getUUID());
+                if (mine && player.isSecondaryUseActive() && (held.isEmpty() || id != null && id.owner().equals(owner))) {
                     data.unlock(own);
-                    player.getInventory().placeItemBackInInventory(Gadget.PADLOCK.stack());
+                    if (!keyed) {
+                        player.getInventory().placeItemBackInInventory(Gadget.PADLOCK.stack());
+                    }
                     sound(level, at, SoundEvents.CHAIN_BREAK);
+                    Theft.hint(player, "message.minesla.key.unlocked");
                     return true;
                 }
-                return false;
+                if (mine && blank) {
+                    engrave(player, held);
+                    sound(level, at, SoundEvents.CHAIN_PLACE);
+                    Theft.hint(player, "message.minesla.key.copied");
+                    return true;
+                }
+                return toggleIron(player, at, state);
             }
             if (player.isCreative()) {
                 return false;
+            }
+            if (keyed) {
+                sound(level, at, SoundEvents.CHEST_LOCKED);
+                Theft.hint(player, "message.minesla.key.locked", nameOf(level, owner));
+                return true;
             }
             if (succeeded(player, at, attempt(player, "", Kind.PLAIN, box), Kind.PLAIN, box)) {
                 data.unlock(own);
@@ -170,24 +260,42 @@ public final class Locks {
             return true;
         }
         boolean lord = LordHouses.isOwner(player, at);
-        if (Gadget.PADLOCK.is(player.getMainHandItem())) {
-            if (!lord && Arenas.isProtected(level, at)) {
-                Theft.hint(player, "message.minesla.padlock.not_yours");
-                return true;
+        boolean padlock = Gadget.PADLOCK.is(held);
+        if ((padlock || blank) && !mayLock(player, at)) {
+            Theft.hint(player, "message.minesla.padlock.not_yours");
+            return true;
+        }
+        if ((blank || id != null) && mayLock(player, at)) {
+            if (blank) {
+                engrave(player, held);
             }
-            data.lock(own, player.getUUID());
-            player.getMainHandItem().consume(1, player);
+            data.lock(own, blank ? player.getUUID() : id.owner(), true);
+            sound(level, at, SoundEvents.CHAIN_PLACE);
+            Theft.hint(player, "message.minesla.key.placed", blank ? player.getGameProfile().getName() : id.name());
+            return true;
+        }
+        if (padlock) {
+            data.lock(own, player.getUUID(), false);
+            held.consume(1, player);
             sound(level, at, SoundEvents.CHAIN_PLACE);
             Theft.hint(player, "message.minesla.padlock.placed");
             return true;
         }
+        if (PlayerBlocks.isPlaced(level, at) || state.getBlock() instanceof TrapDoorBlock || state.getBlock() instanceof FenceGateBlock) {
+            return false;
+        }
         Site site = lord || player.isCreative() ? null : KingdomMap.sites(level).stream().filter(each -> each.isIn(level) && each.distance(at.getX(), at.getZ()) == 0)
                 .findFirst().orElse(null);
-        Lot lot = site == null ? null : CityPlan.of(site).lotAt(at.getX(), at.getZ());
+        Lot lot = site == null ? null : CityPlan.of(site).propertyAt(at.getX(), at.getZ());
         if (lot == null || lot.landmark() != null) {
             return false;
         }
-        boolean taken = site.isCapital() && KingdomData.of(level).isTaken(site.country(), lot.id());
+        UUID resident = KingdomData.of(level).owner(site, lot.id());
+        if (resident != null && opens(player, resident)) {
+            // A Chave Pessoal do dono também abre a casa dele.
+            return false;
+        }
+        boolean taken = resident != null;
         long today = CrimeData.today(level);
         Kind kind = taken ? Kind.PLAIN : kind(site, lot, level.getDayTime());
         String place = place(site, lot, box);
@@ -292,10 +400,30 @@ public final class Locks {
         return result != Result.PICK_BROKE && result != Result.REFUSED;
     }
 
+    /** Portas e alçapões de ferro não abrem com a mão, mas abrem para quem tem a chave deles. */
+    private static boolean toggleIron(ServerPlayer player, BlockPos at, BlockState state) {
+        ServerLevel level = player.serverLevel();
+        if (player.isSecondaryUseActive()) {
+            return false;
+        }
+        if (state.getBlock() instanceof DoorBlock door && !door.type().canOpenByHand()) {
+            door.setOpen(player, level, state, at, !state.getValue(DoorBlock.OPEN));
+            return true;
+        }
+        if (state.is(Blocks.IRON_TRAPDOOR)) {
+            level.setBlock(at, state.cycle(TrapDoorBlock.OPEN), Block.UPDATE_ALL);
+            sound(level, at, state.getValue(TrapDoorBlock.OPEN) ? SoundEvents.IRON_TRAPDOOR_CLOSE : SoundEvents.IRON_TRAPDOOR_OPEN);
+            return true;
+        }
+        return false;
+    }
+
     private static void open(ServerPlayer player, BlockPos at, BlockState state) {
         ServerLevel level = player.serverLevel();
         if (state.getBlock() instanceof DoorBlock door) {
             door.setOpen(player, level, state, at, true);
+        } else if (state.hasProperty(BlockStateProperties.OPEN) && lockable(level, at, state) != null && main(level, at, state) == null) {
+            level.setBlock(at, state.setValue(BlockStateProperties.OPEN, true), Block.UPDATE_ALL);
         } else {
             // O baú duplo só abre inteiro pelo bloco; os móveis, pelo que há dentro deles.
             MenuProvider menu = state.getMenuProvider(level, at);
@@ -307,24 +435,65 @@ public final class Locks {
         level.playSound(null, at, sound, SoundSource.BLOCKS, 0.8F, 1);
     }
 
-    /** Ninguém leva embora um baú com o cadeado de outro. */
+    /** Ninguém leva embora o que outro trancou, nem o chão de uma porta trancada. */
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
-        BlockPos at = main(player.level(), event.getPos(), event.getState());
-        CrimeData data = CrimeData.of(player.serverLevel());
-        UUID owner = at == null ? null : data.padlock(place(player.level(), at));
-        if (owner == null) {
+        ServerLevel level = player.serverLevel();
+        CrimeData data = CrimeData.of(level);
+        if (!data.hasLocks()) {
             return;
         }
+        BlockPos pos = event.getPos();
+        boolean floor = lockOf(level, pos, event.getState()) == null && level.getBlockState(pos.above()).getBlock() instanceof DoorBlock;
+        BlockPos lock = floor ? lockOf(level, pos.above(), level.getBlockState(pos.above())) : lockOf(level, pos, event.getState());
+        if (lock == null) {
+            return;
+        }
+        String place = place(level, lock);
+        UUID owner = data.padlock(place);
         if (!owner.equals(player.getUUID()) && !player.isCreative()) {
-            Theft.hint(player, "message.minesla.padlock.not_yours");
+            Theft.hint(player, "message.minesla.key.locked", nameOf(level, owner));
             event.setCanceled(true);
         } else if (!event.isCanceled()) {
-            data.unlock(place(player.level(), at));
-            Block.popResource(player.level(), at, Gadget.PADLOCK.stack());
+            boolean keyed = data.isKeyed(place);
+            data.unlock(place);
+            if (event.getState().getBlock() instanceof ChestBlock && event.getState().getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                // A metade que fica continua trancada.
+                data.lock(place(level, pos.relative(ChestBlock.getConnectedDirection(event.getState()))), owner, keyed);
+            } else if (!keyed) {
+                Block.popResource(level, lock, Gadget.PADLOCK.stack());
+            }
         }
+    }
+
+    /** Encostar um baú em outro trancado juntaria os dois. */
+    @SubscribeEvent
+    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !CrimeData.of(player.serverLevel()).hasLocks()) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        CrimeData data = CrimeData.of(level);
+        BlockState state = event.getPlacedBlock();
+        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            UUID owner = data.padlock(place(level, event.getPos().relative(ChestBlock.getConnectedDirection(state))));
+            if (owner != null && !owner.equals(player.getUUID()) && !player.isCreative()) {
+                Theft.hint(player, "message.minesla.key.locked", nameOf(level, owner));
+                event.setCanceled(true);
+                return;
+            }
+        }
+        // O que havia ali e sumiu sem ninguém quebrar pode ter deixado a tranca para trás.
+        PlayerBlocks.changes(event).stream().filter(change -> change.getState().canBeReplaced()).forEach(change -> data.unlock(place(level, change.getPos())));
+    }
+
+    /** O que está trancado resiste a explosões, e a porta não fica sem chão. */
+    @SubscribeEvent
+    public static void onExplosion(ExplosionEvent.Detonate event) {
+        event.getAffectedBlocks().removeIf(pos -> isLocked(event.getLevel(), pos)
+                || event.getLevel().getBlockState(pos.above()).getBlock() instanceof DoorBlock && isLocked(event.getLevel(), pos.above()));
     }
 }

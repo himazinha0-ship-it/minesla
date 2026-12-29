@@ -538,6 +538,16 @@ SKILLS |= {
         32: {**two_handed(-90, -8, 0), "body": (10, -8, 0), "body.pos": (0, -3, 0), "rightItem": (88, 0, 0)},
         38: REST_ALL,
     }),
+    # Joga a âncora como quem lança uma linha, recolhe e a derruba com as duas mãos.
+    "undertow": animation({
+        0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},
+        3: {"right_arm": (-172, 26, 10), "left_arm": (-60, 10, 0), "body": (-14, -30, 0), "body.pos": (0, 0, 1), "rightItem": (20, 0, 0), **STANCE},
+        5: {"right_arm": (-84, -14, 0), "left_arm": (-50, 20, -10), "body": (16, 20, 0), "body.pos": (0, -2, -2), "rightItem": (80, 0, 0), **STANCE},
+        10: {**two_handed(-168, -6, 0), "body": (-18, 0, 0), "body.pos": (0, 1, 1), "rightItem": (10, 0, 0), **STANCE},
+        14: {**two_handed(-44, -4, 0), "body": (34, 0, 0), "body.pos": (0, -4, -2), "rightItem": (70, 0, 0), **STANCE},
+        17: {**two_handed(-42, -4, 0), "body": (32, 0, 0), "body.pos": (0, -4, -2), "rightItem": (70, 0, 0)},
+        22: REST_ALL,
+    }),
     # Alterna as mãos, um golpe a cada dois ticks.
     "astral_fangs": animation({
         0: {"right_arm": REST, "left_arm": REST, "body": REST, "body.pos": REST, "rightItem": REST},

@@ -5,6 +5,7 @@ import dev.minesla.rpg.dungeon.quest.Escape;
 import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
 import dev.minesla.rpg.kingdom.gateway.GateScenes;
+import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.people.Talk;
 import dev.minesla.rpg.kingdom.travel.Travel;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -29,7 +30,7 @@ public record KingdomActionPayload(int entity, String action, String detail, int
                 GateScenes.skip(player);
                 Escape.skip(player);
                 LastBattle.skip(player);
-            } else {
+            } else if (!HouseTour.act(player, action, detail)) {
                 Talk.act(player, entity, action, detail, amount);
             }
         }

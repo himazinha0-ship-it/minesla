@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.city;
 
+import dev.minesla.rpg.kingdom.world.Country;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -12,7 +13,7 @@ final class Houses {
     static final int FLOOR = 4;
 
     /** Os modelos de casa. Os prédios únicos estão em {@link Landmarks}. */
-    private enum Model { COTTAGE, TOWNHOUSE, TALL, OVERHANG, LONGHOUSE, WING, TOWER, MANSION, SHACK, PORCH }
+    enum Model { COTTAGE, TOWNHOUSE, TALL, OVERHANG, LONGHOUSE, WING, TOWER, MANSION, SHACK, PORCH }
 
     private Houses() {}
 
@@ -24,32 +25,13 @@ final class Houses {
             Shops.build(c, lot, look, random);
             return;
         }
-        Model model = switch (style) {
-            case PALE -> pick(random, Model.TOWNHOUSE, Model.TALL, Model.WING, Model.COTTAGE);
-            case NOBLE -> pick(random, Model.MANSION, Model.MANSION, Model.TOWER, Model.WING);
-            case ARCANE -> pick(random, Model.TOWER, Model.TALL, Model.TOWNHOUSE);
-            case STONE -> pick(random, Model.TOWNHOUSE, Model.LONGHOUSE, Model.COTTAGE);
-            case TIMBER -> pick(random, Model.OVERHANG, Model.TALL, Model.TOWNHOUSE, Model.OVERHANG);
-            case WOOD -> pick(random, Model.COTTAGE, Model.LONGHOUSE, Model.PORCH, Model.TOWNHOUSE, Model.WING);
-            case POOR -> pick(random, Model.SHACK, Model.SHACK, Model.COTTAGE, Model.PORCH);
-        };
-        if (c.w < 9 || c.d < 9) {
-            model = c.w < 8 || c.d < 8 ? Model.SHACK : Model.COTTAGE;
-        }
-        int front = model == Model.PORCH ? 4 : model == Model.MANSION ? 3 : random.nextInt(2);
-        int back = Math.max(1, c.d - front - (model == Model.MANSION ? 14 : 11 + random.nextInt(3)));
-        int side = c.w > 17 ? (c.w - 15) / 2 + 1 : c.w > 12 ? 1 : 0;
-        int a0 = side;
-        int a1 = c.w - 1 - side;
-        int b0 = front;
-        int b1 = Math.max(b0 + 6, c.d - 1 - back);
-        b1 = Math.min(b1, c.d - 1);
-        int floors = switch (model) {
-            case COTTAGE, SHACK, PORCH, LONGHOUSE -> 1;
-            case TOWNHOUSE, OVERHANG, WING, MANSION -> 2;
-            case TALL -> 3;
-            case TOWER -> 2;
-        };
+        Shape shape = shape(lot, random);
+        Model model = shape.model;
+        int a0 = shape.a0;
+        int a1 = shape.a1;
+        int b0 = shape.b0;
+        int b1 = shape.b1;
+        int floors = shape.floors;
         yard(c, random, a0, b0, a1, b1, look);
         boolean along = (a1 - a0 >= b1 - b0) != (random.nextInt(5) == 0);
         int span = along ? b1 - b0 : a1 - a0;
@@ -57,7 +39,7 @@ final class Houses {
         int spacing = shell(c, random, look, a0, b0, a1, b1, floors, model == Model.OVERHANG);
         int over = model == Model.OVERHANG && b0 > 0 ? 1 : 0;
         int y = floors * FLOOR;
-        int top = c.gable(a0, b0 - over, a1, b1, y, along, steep, look.stairs(), look.roof(), look.upper(), side > 0 && b0 > 0 ? 1 : 0);
+        int top = c.gable(a0, b0 - over, a1, b1, y, along, steep, look.stairs(), look.roof(), look.upper(), a0 > 0 && b0 > 0 ? 1 : 0);
         if (model == Model.TOWER) {
             tower(c, random, look, a1 - 5, b1 - 5, a1, b1, top + 3);
         } else if (model == Model.MANSION) {
@@ -82,6 +64,43 @@ final class Houses {
         Homes home = new Homes(c, lot.district().style, look);
         home.inside(a0, b0, a1, b1, floors, spacing, hearth, over);
         home.outside(a0, b0, a1, b1, floors, spacing, over);
+    }
+
+    /** O modelo e as medidas de uma casa: o que {@link #build} vai erguer naquele terreno. */
+    record Shape(Model model, int a0, int b0, int a1, int b1, int floors) {}
+
+    /** O mesmo que {@link #build} escolhe, sem construir nada. */
+    static Shape shape(Lot lot, Country country) {
+        RandomSource random = RandomSource.create(lot.seed());
+        Look.pick(lot.district().style, random, country);
+        return shape(lot, random);
+    }
+
+    private static Shape shape(Lot lot, RandomSource random) {
+        int w = lot.width();
+        int d = lot.depth();
+        Model model = switch (lot.district().style) {
+            case PALE -> pick(random, Model.TOWNHOUSE, Model.TALL, Model.WING, Model.COTTAGE);
+            case NOBLE -> pick(random, Model.MANSION, Model.MANSION, Model.TOWER, Model.WING);
+            case ARCANE -> pick(random, Model.TOWER, Model.TALL, Model.TOWNHOUSE);
+            case STONE -> pick(random, Model.TOWNHOUSE, Model.LONGHOUSE, Model.COTTAGE);
+            case TIMBER -> pick(random, Model.OVERHANG, Model.TALL, Model.TOWNHOUSE, Model.OVERHANG);
+            case WOOD -> pick(random, Model.COTTAGE, Model.LONGHOUSE, Model.PORCH, Model.TOWNHOUSE, Model.WING);
+            case POOR -> pick(random, Model.SHACK, Model.SHACK, Model.COTTAGE, Model.PORCH);
+        };
+        if (w < 9 || d < 9) {
+            model = w < 8 || d < 8 ? Model.SHACK : Model.COTTAGE;
+        }
+        int front = model == Model.PORCH ? 4 : model == Model.MANSION ? 3 : random.nextInt(2);
+        int back = Math.max(1, d - front - (model == Model.MANSION ? 14 : 11 + random.nextInt(3)));
+        int side = w > 17 ? (w - 15) / 2 + 1 : w > 12 ? 1 : 0;
+        int b1 = Math.min(Math.max(front + 6, d - 1 - back), d - 1);
+        int floors = switch (model) {
+            case COTTAGE, SHACK, PORCH, LONGHOUSE -> 1;
+            case TOWNHOUSE, OVERHANG, WING, MANSION, TOWER -> 2;
+            case TALL -> 3;
+        };
+        return new Shape(model, side, front, w - 1 - side, b1, floors);
     }
 
     private static Model pick(RandomSource random, Model... models) {

@@ -1,6 +1,7 @@
 package dev.minesla.rpg.client.kingdom;
 
 import dev.minesla.rpg.client.Ui;
+import dev.minesla.rpg.client.party.PartyClient;
 import dev.minesla.rpg.kingdom.adventure.Contracts;
 import dev.minesla.rpg.kingdom.guild.Quest;
 import dev.minesla.rpg.kingdom.guild.QuestType;
@@ -45,6 +46,12 @@ final class QuestCard {
                     : quest.located() && !quest.isDone() ? Component.translatable("gui.minesla.state_where", state,
                     KingdomClient.direction(quest.x(), quest.z())) : state;
             graphics.drawString(font, where, x + 20, y + 33, ready ? Ui.GREEN : Ui.XP);
+            List<String> partners = PartyClient.partners(quest.id());
+            if (!partners.isEmpty()) {
+                int start = x + 26 + font.width(where);
+                String names = Component.translatable("gui.minesla.party.together", String.join(", ", partners)).getString();
+                graphics.drawString(font, font.plainSubstrByWidth(names, x + width - 76 - start), start, y + 33, 0xFF6FE0FF);
+            }
         } else if (!quest.isTrial()) {
             graphics.drawString(font, Component.translatable("gui.minesla.quest_points", quest.points()), x + 20, y + 33, Ui.XP);
             int after = x + 20 + font.width(Component.translatable("gui.minesla.quest_points", quest.points())) + 52;

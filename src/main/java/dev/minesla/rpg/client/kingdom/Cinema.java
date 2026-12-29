@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -30,6 +31,11 @@ public final class Cinema {
 
         /** Se a tela deve estar escura agora. */
         default boolean isDark() {
+            return false;
+        }
+
+        /** Se a cena tem uma tela própria por cima: sem faixas, sem dica de pular e sem o jogador na imagem. */
+        default boolean isBare() {
             return false;
         }
     }
@@ -140,6 +146,13 @@ public final class Cinema {
     }
 
     @SubscribeEvent
+    public static void onPlayerModel(RenderPlayerEvent.Pre event) {
+        if (shot != null && shot.isBare() && event.getEntity() instanceof LocalPlayer) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onHand(RenderHandEvent event) {
         if (shot != null) {
             event.setCanceled(true);
@@ -168,7 +181,9 @@ public final class Cinema {
         if (dark > 0) {
             graphics.fill(0, 0, width, height, (int) (dark * 255) << 24);
         }
-        if (shot != null) {
+        if (shot != null && shot.isBare()) {
+            event.setCanceled(true);
+        } else if (shot != null) {
             int bar = height / 9;
             graphics.fill(0, 0, width, bar, 0xFF000000);
             graphics.fill(0, height - bar, width, height, 0xFF000000);

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "tag": "minesla:fish/cindaria"
+  },
+  "result": {
+    "id": "minesla:grilled_cindaria_fish"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

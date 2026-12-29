@@ -45,7 +45,7 @@ public final class StormWeaponItem extends KingdomWeaponItem {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new BeamPayload(start, end, School.LIGHTNING, BeamPayload.BOLT));
             SkillCast.particles(player, ParticleTypes.ELECTRIC_SPARK, end, 12, 0.3, 0.2);
             CombatService.sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.25F, 1.9F);
-            MagicService.hurt(player, player, enemy, SkillCast.power(player) * SHARE);
+            MagicService.hurt(School.LIGHTNING, player, player, enemy, SkillCast.power(player) * SHARE);
         });
         return next.isPresent();
     }

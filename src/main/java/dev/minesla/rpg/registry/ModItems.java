@@ -8,6 +8,7 @@ import dev.minesla.rpg.backpack.BackpackItem;
 import dev.minesla.rpg.backpack.ChipItem;
 import dev.minesla.rpg.backpack.ChipTier;
 import dev.minesla.rpg.backpack.ChipType;
+import dev.minesla.rpg.bestiary.BestiaryItem;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.decor.DecorItem;
 import dev.minesla.rpg.decor.TrainingDummy;
@@ -35,8 +36,11 @@ import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.kingdom.crime.HouseKeyItem;
+import dev.minesla.rpg.kingdom.crime.PersonalKeyItem;
 import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.utility.FeltBootsItem;
+import dev.minesla.rpg.fishing.AbyssalBaitItem;
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.utility.Gadget;
 import dev.minesla.rpg.utility.GadgetItem;
 import dev.minesla.rpg.magic.School;
@@ -86,7 +90,11 @@ public final class ModItems {
     public static final DeferredItem<SealBreakerItem> SEAL_BREAKER = ITEMS.registerItem("seal_breaker",
             SealBreakerItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
+    public static final DeferredItem<AbyssalBaitItem> ABYSSAL_BAIT = ITEMS.registerItem("abyssal_bait",
+            AbyssalBaitItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant());
+
     public static final DeferredItem<HouseKeyItem> HOUSE_KEY = ITEMS.registerItem("house_key", HouseKeyItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<PersonalKeyItem> PERSONAL_KEY = ITEMS.registerItem("personal_key", PersonalKeyItem::new, new Item.Properties().stacksTo(16));
 
     private static final List<ArmorItem.Type> ARMOR_PIECES =
             List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
@@ -159,6 +167,8 @@ public final class ModItems {
         boss("crimson_rapier", OreMaterial.SANGRITE, 16, 2.1F, 0.75F, false);
         boss("minute_hand", OreMaterial.ASTRALITE, 33, 1.1F, 1.75F, true);
         boss("eclipse_blade", OreMaterial.VOIDITE, 26, 1.5F, 1, true);
+        // Do boss da pesca.
+        boss("wreck_anchor", OreMaterial.ORICHALCUM, 26, 0.9F, 1.25F, true);
         // O prêmio da batalha final.
         boss("dragons_dusk", OreMaterial.VOIDITE, 38, 1.2F, 1.5F, true);
         // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
@@ -169,6 +179,7 @@ public final class ModItems {
         ModEntities.MOBS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x3A3644, kind.color(), properties)));
         ITEMS.registerItem("traveler_atlas", TravelerAtlasItem::new);
+        ITEMS.registerItem("bestiary", BestiaryItem::new);
         ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, 3, properties));
         for (ChipType type : ChipType.values()) {
             for (ChipTier tier : type.tiers()) {
@@ -255,6 +266,14 @@ public final class ModItems {
         for (Country country : Country.values()) {
             ITEMS.registerItem(Fair.food(country), properties -> KingdomFoodItem.festive(country, properties));
         }
+        for (FishKind fish : FishKind.values()) {
+            ITEMS.registerItem(fish.id(), properties -> KingdomFoodItem.fish(fish, properties));
+        }
+        for (Country country : Country.values()) {
+            ITEMS.registerItem("grilled_" + country.id() + "_fish", properties -> KingdomFoodItem.grilledFish(country, properties));
+        }
+        ModEntities.MOUNTS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
+                properties -> new DeferredSpawnEggItem(type, kind.color, kind.spots, properties)));
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
@@ -334,6 +353,7 @@ public final class ModItems {
                 case BackpackItem backpack -> UTILITY;
                 case ChipItem chip -> UTILITY;
                 case TravelerAtlasItem atlas -> UTILITY;
+                case BestiaryItem book -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case CrownItem crown -> UTILITY;
                 case BlockItem chest when chest.getBlock() instanceof DungeonChestBlock -> DECOR;
@@ -342,7 +362,9 @@ public final class ModItems {
                 case SealBreakerItem breaker -> UTILITY;
                 case GadgetItem gadget -> UTILITY;
                 case FeltBootsItem boots -> UTILITY;
+                case AbyssalBaitItem bait -> UTILITY;
                 case HouseKeyItem key -> UTILITY;
+                case PersonalKeyItem key -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };

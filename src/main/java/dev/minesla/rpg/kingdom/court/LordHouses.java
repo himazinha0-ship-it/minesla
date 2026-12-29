@@ -8,14 +8,15 @@ import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** A casa que um Lorde ganha na capital. Dentro do lote dela, só o dono pode construir e quebrar. */
+/** As casas dos jogadores: a que um Lorde ganha na capital e as compradas. Dentro do lote, só o dono pode construir e quebrar. */
 public final class LordHouses {
     /** Até onde o dono constrói para cima e para baixo do chão. */
-    private static final int ABOVE = 24;
+    private static final int ABOVE = 40;
     private static final int BELOW = 6;
 
     private LordHouses() {}
@@ -49,27 +50,25 @@ public final class LordHouses {
         return plan.lots().stream().filter(lot -> lot.id() == owned).findFirst().map(lot -> door(plan, lot)).orElse(null);
     }
 
-    /** Se aquele bloco fica na casa do jogador. */
+    /** Se aquele bloco fica em uma casa do jogador, ganha do rei ou comprada. */
     public static boolean isOwner(ServerPlayer player, BlockPos pos) {
-        ServerLevel level = player.serverLevel();
-        if (!KingdomData.of(level).hasHouse(player.getUUID())) {
-            return false;
+        return player.getUUID().equals(ownerAt(player.serverLevel(), pos));
+    }
+
+    /** O dono da casa que ocupa aquele ponto, ou {@code null} fora das casas de jogadores. */
+    public static UUID ownerAt(ServerLevel level, BlockPos pos) {
+        KingdomData data = KingdomData.of(level);
+        if (!data.hasOwners()) {
+            return null;
         }
         for (Site site : KingdomMap.sites(level)) {
-            Integer owned = site.isCapital() ? KingdomData.of(level).house(player.getUUID(), site.country()) : null;
-            if (owned != null && site.distance(pos.getX(), pos.getZ()) == 0) {
+            if (site.distance(pos.getX(), pos.getZ()) == 0) {
                 CityPlan plan = CityPlan.of(site);
-                int u = pos.getX() - site.minX();
-                int v = pos.getZ() - site.minZ();
-                for (Lot lot : plan.lots()) {
-                    if (lot.id() == owned) {
-                        int ground = lot.at(plan, 0, 0, 0).getY();
-                        return u >= lot.u() && u < lot.u() + lot.sizeU() && v >= lot.v() && v < lot.v() + lot.sizeV()
-                                && pos.getY() > ground - BELOW && pos.getY() < ground + ABOVE;
-                    }
-                }
+                Lot lot = plan.propertyAt(pos.getX(), pos.getZ());
+                int up = lot == null ? 0 : pos.getY() - lot.at(plan, 0, 0, 0).getY();
+                return lot == null || lot.landmark() != null || up <= -BELOW || up >= ABOVE ? null : data.owner(site, lot.id());
             }
         }
-        return false;
+        return null;
     }
 }

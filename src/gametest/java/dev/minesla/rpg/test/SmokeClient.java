@@ -120,8 +120,18 @@ final class SmokeClient {
             backpackChipScript();
         } else if (script.equals("mochilas:setas")) {
             backpackArrowScript();
+        } else if (script.equals("jei")) {
+            JeiSmoke.script();
         } else if (script.equals("mochilas")) {
             backpackScript();
+        } else if (script.startsWith("pesca")) {
+            FishingSmoke.script();
+        } else if (script.startsWith("bestiario")) {
+            BestiarySmoke.script(script);
+        } else if (script.startsWith("montarias")) {
+            MountSmoke.script(script);
+        } else if (script.startsWith("grupo")) {
+            PartySmoke.script(script);
         } else if (script.startsWith("missao")) {
             DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {
@@ -223,10 +233,23 @@ final class SmokeClient {
     }
 
     static void firstPerson() {
-        step(1, () -> {
-            studio = null;
-            Minecraft.getInstance().options.hideGui = false;
-            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        step(1, SmokeClient::firstPersonNow);
+    }
+
+    static void firstPersonNow() {
+        studio = null;
+        Minecraft.getInstance().options.hideGui = false;
+        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+    }
+
+    /** Leva o jogador a um ponto do mundo sem prender o servidor. */
+    static void arrive(int x, int z) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.serverLevel();
+            level.getChunk(x >> 4, z >> 4);
+            player.teleportTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 0.1, z + 0.5);
         });
     }
 
@@ -948,7 +971,7 @@ final class SmokeClient {
     }
 
     /** Põe o ponteiro em um pixel da janela, para os textos que só aparecem com o mouse em cima. */
-    private static void pointAt(double x, double y) {
+    static void pointAt(double x, double y) {
         try {
             for (var entry : Map.of("xpos", x, "ypos", y).entrySet()) {
                 Field field = MouseHandler.class.getDeclaredField(entry.getKey());
@@ -965,7 +988,7 @@ final class SmokeClient {
         minecraft.gameMode.handleInventoryButtonClick(minecraft.player.containerMenu.containerId, button);
     }
 
-    private static void shiftClick(int slot) {
+    static void shiftClick(int slot) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
     }
@@ -999,16 +1022,16 @@ final class SmokeClient {
     }
 
     /** Clica em um espaço, como o jogador faria. */
-    private static void pick(int slot, int button, ClickType type) {
+    static void pick(int slot, int button, ClickType type) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, button, type, minecraft.player);
     }
 
-    private static dev.minesla.rpg.backpack.BackpackMenu bag() {
+    static dev.minesla.rpg.backpack.BackpackMenu bag() {
         return (dev.minesla.rpg.backpack.BackpackMenu) Minecraft.getInstance().player.containerMenu;
     }
 
-    private static void bagButton(int button) {
+    static void bagButton(int button) {
         Minecraft.getInstance().gameMode.handleInventoryButtonClick(bag().containerId, button);
     }
 
@@ -1261,7 +1284,7 @@ final class SmokeClient {
         step(10, () -> until(ready, 120));
     }
 
-    private static void until(BooleanSupplier ready, int left) {
+    static void until(BooleanSupplier ready, int left) {
         if (!ready.getAsBoolean() && left > 0) {
             STEPS.addFirst(new Step(10, () -> until(ready, left - 1)));
         } else if (left == 0) {
@@ -1310,11 +1333,15 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|montarias:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*|grupo:anfitriao");
     }
 
     private static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
+        if (!worldRequested && PartySmoke.isGuest()) {
+            worldRequested = PartySmoke.connect();
+            return;
+        }
         if (!worldRequested) {
             if (minecraft.screen instanceof TitleScreen && minecraft.getOverlay() == null) {
                 worldRequested = true;
