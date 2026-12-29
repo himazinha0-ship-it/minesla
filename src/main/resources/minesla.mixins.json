@@ -5,6 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["BiomeSourceMixin", "ChunkGeneratorMixin", "EndDragonFightMixin", "EndPortalBlockMixin", "LivingEntityMixin",
              "NetherFeatureMixin", "NetherPortalBlockMixin", "WorldDimensionsMixin"],
-  "client": ["CameraMixin", "GuiMixin"],
+  "client": ["CameraMixin", "GuiMixin", "SlotAccess"],
   "injectors": { "defaultRequire": 1 }
 }

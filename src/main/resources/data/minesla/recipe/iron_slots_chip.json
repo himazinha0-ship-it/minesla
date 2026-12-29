@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "X": {
+      "item": "minesla:stone_slots_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:iron_slots_chip",
+    "count": 1
+  }
+}

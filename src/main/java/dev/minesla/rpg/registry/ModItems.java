@@ -5,6 +5,9 @@ import dev.minesla.rpg.artifact.ArtifactItem;
 import dev.minesla.rpg.artifact.ArtifactSet;
 import dev.minesla.rpg.artifact.ArtifactSlot;
 import dev.minesla.rpg.backpack.BackpackItem;
+import dev.minesla.rpg.backpack.ChipItem;
+import dev.minesla.rpg.backpack.ChipTier;
+import dev.minesla.rpg.backpack.ChipType;
 import dev.minesla.rpg.decor.DecorBlocks;
 import dev.minesla.rpg.decor.DecorItem;
 import dev.minesla.rpg.decor.TrainingDummy;
@@ -166,9 +169,15 @@ public final class ModItems {
         ModEntities.MOBS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
                 properties -> new DeferredSpawnEggItem(type, 0x3A3644, kind.color(), properties)));
         ITEMS.registerItem("traveler_atlas", TravelerAtlasItem::new);
-        ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, properties));
-        ITEMS.registerItem("mithril_backpack", properties -> new BackpackItem(4, properties), new Item.Properties().rarity(Rarity.UNCOMMON));
-        ITEMS.registerItem("voidite_backpack", properties -> new BackpackItem(6, properties),
+        ITEMS.registerItem("leather_backpack", properties -> new BackpackItem(2, 3, properties));
+        for (ChipType type : ChipType.values()) {
+            for (ChipTier tier : type.tiers()) {
+                ITEMS.registerItem(type.item(tier), properties -> new ChipItem(type, tier, properties),
+                        tier.ordinal() < ChipTier.NETHERITE.ordinal() ? new Item.Properties() : new Item.Properties().fireResistant());
+            }
+        }
+        ITEMS.registerItem("mithril_backpack", properties -> new BackpackItem(4, 8, properties), new Item.Properties().rarity(Rarity.UNCOMMON));
+        ITEMS.registerItem("voidite_backpack", properties -> new BackpackItem(6, 20, properties),
                 new Item.Properties().rarity(Rarity.RARE).fireResistant());
     }
 
@@ -323,6 +332,7 @@ public final class ModItems {
                 case ArtifactItem artifact -> ARTIFACTS;
                 case DiggerItem tool -> UTILITY;
                 case BackpackItem backpack -> UTILITY;
+                case ChipItem chip -> UTILITY;
                 case TravelerAtlasItem atlas -> UTILITY;
                 case OblivionOrbItem orb -> UTILITY;
                 case CrownItem crown -> UTILITY;

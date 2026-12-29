@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:sangrite_ingot"
+    },
+    "X": {
+      "item": "minesla:orichalcum_potion_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:sangrite_potion_chip",
+    "count": 1
+  }
+}

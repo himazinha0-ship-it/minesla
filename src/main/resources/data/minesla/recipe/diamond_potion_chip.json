@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "X": {
+      "item": "minesla:gold_potion_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:diamond_potion_chip",
+    "count": 1
+  }
+}

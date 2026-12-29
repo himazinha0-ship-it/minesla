@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "minesla:iron_filter_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:gold_filter_chip",
+    "count": 1
+  }
+}

@@ -43,6 +43,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -76,6 +77,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** Roteiro automático: cria um mundo, passa pelas telas do mod, salva imagens e fecha o jogo. */
 final class SmokeClient {
@@ -114,6 +116,10 @@ final class SmokeClient {
             artifactScript();
         } else if (script.equals("encantamentos")) {
             enchantScript();
+        } else if (script.equals("mochilas:chips")) {
+            backpackChipScript();
+        } else if (script.equals("mochilas:setas")) {
+            backpackArrowScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
         } else if (script.startsWith("missao")) {
@@ -962,6 +968,126 @@ final class SmokeClient {
     private static void shiftClick(int slot) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
+    }
+
+    /** Troca de mochila com o mouse e com o teclado, inclusive com um item no cursor. */
+    private static void backpackArrowScript() {
+        prepareStudio();
+        command(1, "clear @s");
+        command(1, "item replace entity @s hotbar.0 with minesla:leather_backpack[container=[{slot:0,item:{id:\"diamond\",count:12}}]]");
+        command(1, "item replace entity @s hotbar.1 with minesla:mithril_backpack[container=[{slot:5,item:{id:\"bread\",count:64}}]]");
+        command(1, "item replace entity @s hotbar.2 with minesla:voidite_backpack[container=[{slot:9,item:{id:\"emerald\",count:7}}]]");
+        step(10, () -> click(MineslaClient.BACKPACK_KEY));
+        shot(15, "setas-1-couro");
+        step(2, () -> Minecraft.getInstance().gameMode.handleInventoryMouseClick(
+                Minecraft.getInstance().player.containerMenu.containerId, 0, 0, ClickType.PICKUP, Minecraft.getInstance().player));
+        step(5, () -> clickArrow(1, 0));
+        step(10, () -> checkBackpack("seta direita com item", 1, 12));
+        shot(5, "setas-2-mithril-com-diamantes");
+        step(2, () -> clickArrow(1, 1));
+        step(10, () -> checkBackpack("botao direito nao faz nada", 1, 12));
+        step(2, () -> Minecraft.getInstance().gameMode.handleInventoryMouseClick(
+                Minecraft.getInstance().player.containerMenu.containerId, 0, 0, ClickType.PICKUP, Minecraft.getInstance().player));
+        step(5, () -> Minecraft.getInstance().screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0));
+        step(10, () -> checkBackpack("tecla direita", 2, 0));
+        shot(5, "setas-3-vazio");
+        step(2, () -> clickArrow(1, 0));
+        step(10, () -> checkBackpack("da a volta", 0, 0));
+        step(2, () -> clickArrow(0, 0));
+        step(10, () -> checkBackpack("seta esquerda", 2, 0));
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+    }
+
+    /** Clica em um espaço, como o jogador faria. */
+    private static void pick(int slot, int button, ClickType type) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, button, type, minecraft.player);
+    }
+
+    private static dev.minesla.rpg.backpack.BackpackMenu bag() {
+        return (dev.minesla.rpg.backpack.BackpackMenu) Minecraft.getInstance().player.containerMenu;
+    }
+
+    private static void bagButton(int button) {
+        Minecraft.getInstance().gameMode.handleInventoryButtonClick(bag().containerId, button);
+    }
+
+    /** Os chips, as abas, a busca e a rolagem pela tela de verdade. */
+    private static void backpackChipScript() {
+        prepareStudio();
+        command(1, "clear @s");
+        command(1, "item replace entity @s hotbar.0 with minesla:voidite_backpack[container=[{slot:0,item:{id:\"cobblestone\",count:64}},"
+                + "{slot:1,item:{id:\"cobblestone\",count:64}},{slot:9,item:{id:\"emerald\",count:7}},{slot:12,item:{id:\"golden_apple\",count:9}},"
+                + "{slot:20,item:{id:\"minesla:voidite_greatsword\",count:1}},{slot:30,item:{id:\"oak_log\",count:32}},{slot:31,item:{id:\"redstone\",count:60}}]]");
+        command(1, "item replace entity @s hotbar.1 with minesla:leather_backpack");
+        String[] chips = {"voidite_stack", "iron_slots", "astralite_slots", "craft", "iron_furnace", "voidite_furnace", "eat", "stone_potion", "diamond_filter",
+                "sort", "diamond_grab", "mithril_magnet", "refill", "soul", "sangrite_stack"};
+        for (int i = 0; i < chips.length; i++) {
+            command(1, "item replace entity @s inventory." + i + " with minesla:" + chips[i] + "_chip");
+        }
+        command(1, "item replace entity @s inventory.20 with raw_iron 30");
+        command(1, "item replace entity @s inventory.21 with raw_gold 30");
+        command(1, "item replace entity @s inventory.22 with coal 20");
+        command(1, "item replace entity @s inventory.23 with bread 20");
+        command(1, "setblock 3 -60 3 chest{Items:[{Slot:0b,id:\"iron_ingot\",count:40},{Slot:1b,id:\"stick\",count:40},{Slot:2b,id:\"diamond\",count:20}]}");
+        step(10, () -> click(MineslaClient.BACKPACK_KEY));
+        shot(20, "chips-1-vazia");
+        for (int i = 0; i < chips.length; i++) {
+            int slot = i;
+            step(3, () -> pick(bag().inventoryStart() + slot, 0, ClickType.QUICK_MOVE));
+        }
+        shot(15, "chips-2-cheia");
+        step(2, () -> bagButton(13));
+        shot(40, "chips-3-bancada");
+        step(2, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.minesla.rpg.network.BackpackCraftPayload(
+                bag().containerId, net.minecraft.resources.ResourceLocation.withDefaultNamespace("diamond_pickaxe"), false)));
+        shot(15, "chips-4-picareta");
+        step(2, () -> bagButton(14));
+        for (int i = 20; i < 23; i++) {
+            int slot = i;
+            step(8, () -> pick(bag().inventoryStart() + slot, 0, ClickType.QUICK_MOVE));
+        }
+        shot(80, "chips-5-fornalha-ferro");
+        step(2, () -> bagButton(15));
+        shot(15, "chips-6-fornalha-vazionita");
+        step(2, () -> bagButton(16));
+        step(8, () -> pick(bag().inventoryStart() + 23, 0, ClickType.QUICK_MOVE));
+        shot(15, "chips-7-comida");
+        step(2, () -> bagButton(18));
+        step(8, () -> pick(bag().inventoryStart() + 27, 0, ClickType.PICKUP));
+        step(4, () -> pick(0, 0, ClickType.PICKUP));
+        step(4, () -> pick(bag().tabStart(), 0, ClickType.PICKUP));
+        step(4, () -> pick(0, 0, ClickType.PICKUP));
+        shot(10, "chips-8-filtro");
+        step(2, () -> Minecraft.getInstance().screen.mouseScrolled(300, 150, 0, -3));
+        shot(10, "chips-9-rolada");
+        step(2, () -> Minecraft.getInstance().screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast)
+                .forEach(box -> {
+                    Minecraft.getInstance().screen.setFocused(box);
+                    box.setValue("pedreg");
+                }));
+        step(4, () -> Minecraft.getInstance().screen.keyPressed(GLFW.GLFW_KEY_E, 0, 0));
+        shot(10, "chips-10-busca");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+        step(10, () -> click(MineslaClient.BACKPACK_KEY));
+        step(10, () -> ((AbstractButton) Minecraft.getInstance().screen.children().stream().filter(AbstractButton.class::isInstance).toList().get(3)).onPress());
+        shot(15, "chips-11-organizada");
+        step(2, () -> Minecraft.getInstance().player.closeContainer());
+    }
+
+    /** Clica e solta de verdade em cima da seta, porque soltar fora da janela é o que joga o item no chão. */
+    private static void clickArrow(int index, int button) {
+        var arrow = (AbstractButton) Minecraft.getInstance().screen.children().get(index);
+        double x = arrow.getX() + 10;
+        double y = arrow.getY() + 10;
+        Minecraft.getInstance().screen.mouseClicked(x, y, button);
+        Minecraft.getInstance().screen.mouseReleased(x, y, button);
+    }
+
+    private static void checkBackpack(String what, int slot, int carried) {
+        var menu = (dev.minesla.rpg.backpack.BackpackMenu) Minecraft.getInstance().player.containerMenu;
+        boolean ok = menu.backpackSlot() == slot && menu.getCarried().getCount() == carried;
+        System.out.println("[setas] " + (ok ? "ok: " : "ERRO: ") + what + ", espaco " + menu.backpackSlot() + ", cursor " + menu.getCarried());
     }
 
     private static void backpackScript() {

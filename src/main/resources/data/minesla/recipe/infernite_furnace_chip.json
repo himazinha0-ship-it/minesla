@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:infernite_ingot"
+    },
+    "X": {
+      "item": "minesla:sangrite_furnace_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:infernite_furnace_chip",
+    "count": 1
+  }
+}

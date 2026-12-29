@@ -1,5 +1,6 @@
 package dev.minesla.rpg.enchant;
 
+import dev.minesla.rpg.backpack.BackpackTicker;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.combat.CombatService;
 import dev.minesla.rpg.combat.skill.SkillCast;
@@ -126,7 +127,7 @@ public final class EnchantSurvival {
         player.displayClientMessage(Component.translatable("message.minesla.phoenix").withStyle(ChatFormatting.GOLD), true);
     }
 
-    /** Alma Gêmea: o que tem o encantamento não cai; fica guardado com o jogador até ele renascer, mesmo se ele sair do jogo. */
+    /** Alma Gêmea: o que tem o encantamento, ou a mochila com o chip de alma presa, não cai; fica guardado com o jogador até ele renascer, mesmo se ele sair do jogo. */
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -134,7 +135,7 @@ public final class EnchantSurvival {
         }
         List<ItemStack> kept = new ArrayList<>(player.getData(ModAttachments.SOULBOUND));
         for (ItemEntity drop : List.copyOf(event.getDrops())) {
-            if (Enchant.SOULMATE.level(drop.getItem()) > 0) {
+            if (Enchant.SOULMATE.level(drop.getItem()) > 0 || BackpackTicker.isSoulbound(player, drop.getItem())) {
                 kept.add(drop.getItem().copy());
                 event.getDrops().remove(drop);
             }

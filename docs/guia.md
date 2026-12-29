@@ -571,11 +571,11 @@ O desenho fica no seu computador, na pasta `minesla_atlas` do jogo, separado por
 
 ## Mochilas
 
-| Mochila | Espaços | Como fazer |
-| --- | --- | --- |
-| Couro | 18 | Bancada de trabalho, receita abaixo |
-| Mithril | 36 | Bancada de ferraria: mochila de couro, cristal de mana no lugar do molde e barra de mithril |
-| Vazio | 54 | Bancada de ferraria: mochila de mithril, cristal estelar no lugar do molde e barra de vazionita |
+| Mochila | Espaços | Chips | Como fazer |
+| --- | --- | --- | --- |
+| Couro | 18 | 3 | Bancada de trabalho, receita abaixo |
+| Mithril | 36 | 8 | Bancada de ferraria: mochila de couro, cristal de mana no lugar do molde e barra de mithril |
+| Vazio | 54 | 20 | Bancada de ferraria: mochila de mithril, cristal estelar no lugar do molde e barra de vazionita |
 
 `S` é linha, `L` é couro e `B` é baú.
 
@@ -585,7 +585,34 @@ L B L
 L L L
 ```
 
-Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Se for destruída, solta os itens. A Mochila do Vazio não queima.
+Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Com mais de uma mochila no inventário, as setas `<` e `>` no alto da janela (ou as setas do teclado) trocam de uma para outra; o item preso no cursor vai junto. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Sem chips, ela solta os itens se for destruída. Com algum chip, fogo e explosões não a destroem. A Mochila do Vazio não queima.
+
+O campo **Buscar** (ou `Ctrl` + `F`) mostra só os itens com aquele nome. A roda do mouse rola quando nem tudo cabe na tela.
+
+### Chips de melhoria
+
+Os chips vão nos espaços à esquerda da mochila. Dá para repetir, e os efeitos somam. Os que têm aba ganham um botão à direita. Um chip não sai se algum item ficasse sem lugar, mas pode ser trocado direto por um melhor.
+
+| Chip | O que faz | Níveis |
+| --- | --- | --- |
+| Pilha | Mais pilhas em cada espaço: +1 no inicial, até +12 no de vazionita | 12 |
+| Espaço | +5 espaços no inicial, +9 no de pedra, +18 no de ferro, até +99 | 12 |
+| Fornalha | Assa mesmo com a mochila fechada. Entradas: 1 a 12. Velocidade: 1,5 a 7 vezes. O carvão rende o mesmo de sempre | 12 |
+| Ímã | Puxa itens do chão: 4 blocos no inicial, até 15 no de vazionita (32 somando vários). Agachar desliga | 12 |
+| Filtro | 3 a 14 itens. O botão escolhe: só pegar estes, deixar no chão ou destruir | 12 |
+| Cura | Com menos de 40% da vida, usa uma poção de cura, de regeneração ou bandagem. Espera de 60 a 5 segundos | 12 |
+| Coleta | O que você pega vai para a mochila. O de diamante escolhe a que já tem o item, ou uma ao acaso | Inicial e diamante |
+| Bancada | Usa o inventário, a mochila e os baús a até 10 blocos. Clique em uma receita da lista para montar | Diamante |
+| Refeição | Come sozinho o que você deixar nele, assim que a barra de fome baixa. Entre várias comidas, escolhe a que desperdiça menos | Único |
+| Organização | Botões para organizar por tipo ou por nome, e repete ao abrir | Único |
+| Reposição | Completa a mão quando o item acaba e mantém flechas para o arco | Único |
+| Alma Presa | A mochila continua com você depois da morte | Único |
+
+O chip de Pilha também vale para a fornalha, a comida e as curas. O filtro vale para a coleta e o ímã de todas as suas mochilas, e nunca destrói itens encantados ou com nome. A bancada não usa baús de cidades, dungeons ou com cadeado alheio, nem baús de saque que ninguém abriu.
+
+**Receita inicial:** tábuas nos cantos, couro dos lados e, no meio, linha (pilha), baú (espaço), fornalha, barra de ferro (ímã), papel (filtro), frasco (cura), vara de pesca (coleta), tigela (refeição), livro (organização), flecha (reposição) ou Núcleo Arcano (alma presa). A bancada leva diamantes nos cantos e uma bancada no meio.
+
+**Subir de nível:** o chip anterior com 4 do material seguinte em volta: pedra, ferro, ouro, diamante, netherita (só 1 barra, em cima), mithril, oricalco, sangrita, infernita, astralita e vazionita. A coleta vai direto do inicial para o de diamante.
 
 ## Móveis, enfeites e bebidas
 
@@ -1058,7 +1085,7 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os itens de uma entrega podem estar no inventário, guardados em uma mochila que você carrega ou prontos no chip de Fornalha dela; o inventário é usado primeiro. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
 
 | Rank | Missões | Pontos por missão | Coroas | XP |
 | --- | --- | --- | --- | --- |
@@ -1072,7 +1099,7 @@ Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 
 
 O XP é o do mod e vem na entrega. Dungeons e contratos pagam o mesmo XP do rank deles; as missões do trono e os testes de rank não dão XP.
 
-A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
+A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. O que os chips da mochila comem ou bebem por você também conta. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 
 Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
 
@@ -1125,7 +1152,7 @@ Cada reino tem a própria opinião sobre você, de -300 a 1.000. A tela de títu
 | Boa resposta à pergunta do dia no castelo: 5 | |
 | Vencer um aventureiro em duelo: 5, uma vez por dia com cada um | |
 
-Se for procurado, fale com o **emissário**, do lado de fora do portão da capital. Ele aceita uma multa de 2 Coroas por ponto ou até 3 entregas por dia, que valem 50 pontos cada. O tempo também perdoa 10 pontos por dia, até zero.
+Se for procurado, fale com o **emissário**, do lado de fora do portão da capital. Ele aceita uma multa de 2 Coroas por ponto ou até 3 entregas por dia, que valem 50 pontos cada e podem sair da mochila. O tempo também perdoa 10 pontos por dia, até zero.
 
 ### Reis e rainhas
 

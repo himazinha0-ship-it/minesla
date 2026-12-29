@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.guild;
 
+import dev.minesla.rpg.backpack.Backpacks;
 import dev.minesla.rpg.dungeon.quest.SealBreakerItem;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.kingdom.Journey;
@@ -31,8 +32,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 
 /** As regras do balcão da guilda: o que é oferecido, aceitar, entregar, desistir e subir de rank. */
 public final class Guild {
@@ -383,28 +382,12 @@ public final class Guild {
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1);
     }
 
-    public static int held(net.minecraft.world.entity.player.Player player, QuestDef def) {
-        int total = 0;
-        Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            if (def.matches(inventory.getItem(i))) {
-                total += inventory.getItem(i).getCount();
-            }
-        }
-        return total;
+    private static int held(ServerPlayer player, QuestDef def) {
+        return Backpacks.held(player, def::matches);
     }
 
     public static void take(ServerPlayer player, QuestDef def) {
-        int left = def.count();
-        Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (def.matches(stack)) {
-                int amount = Math.min(left, stack.getCount());
-                stack.shrink(amount);
-                left -= amount;
-            }
-        }
+        Backpacks.take(player, def::matches, def.count());
     }
 
     /** Soma o progresso e avisa. */

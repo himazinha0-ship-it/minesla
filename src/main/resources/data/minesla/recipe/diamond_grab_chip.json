@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "X": {
+      "item": "minesla:basic_grab_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:diamond_grab_chip",
+    "count": 1
+  }
+}

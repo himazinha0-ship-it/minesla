@@ -1,5 +1,6 @@
 package dev.minesla.rpg.network;
 
+import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.DamageNumbers;
 import dev.minesla.rpg.client.atlas.AtlasRecorder;
 import dev.minesla.rpg.client.combat.ClientCombat;
@@ -27,6 +28,9 @@ public final class ModNetwork {
                 .playToServer(SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, SelectSpellPayload::handle)
                 .playToServer(OpenArtifactsPayload.TYPE, OpenArtifactsPayload.STREAM_CODEC, OpenArtifactsPayload::handle)
                 .playToServer(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC, OpenBackpackPayload::handle)
+                .playToServer(BackpackCraftPayload.TYPE, BackpackCraftPayload.STREAM_CODEC, BackpackCraftPayload::handle)
+                .playToServer(BackpackSortPayload.TYPE, BackpackSortPayload.STREAM_CODEC, BackpackSortPayload::handle)
+                .playToClient(BackpackRecipesPayload.TYPE, BackpackRecipesPayload.STREAM_CODEC, (payload, context) -> BackpackScreen.onRecipes(payload))
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
                 .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)
                 // Dentro de um lambda, a classe do cliente nunca é carregada em um servidor dedicado.
