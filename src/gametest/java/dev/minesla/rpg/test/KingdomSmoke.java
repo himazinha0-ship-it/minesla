@@ -1238,6 +1238,9 @@ final class KingdomSmoke {
         step(1, () -> press(3));
         SmokeClient.until(() -> Minecraft.getInstance().screen == null);
         step(20, () -> check(Minecraft.getInstance().player.position().distanceTo(origin[0]) < 1.5, "volta para onde estava"));
+        // Ele é criado de novo quando alguém volta para perto.
+        SmokeClient.until(() -> Minecraft.getInstance().level.getEntitiesOfClass(Citizen.class, Minecraft.getInstance().player.getBoundingBox().inflate(9)).stream()
+                .anyMatch(person -> person.skin().contains(Job.REALTOR.id())));
         step(1, () -> talk(Job.REALTOR));
         SmokeClient.until(KingdomSmoke::isTourReady);
         step(1, () -> press(0));
