@@ -5,6 +5,7 @@ import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantCombat;
 import dev.minesla.rpg.gear.SetPower;
+import dev.minesla.rpg.mount.Mount;
 import dev.minesla.rpg.network.CombatActionPayload;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModEffects;
@@ -43,8 +44,9 @@ public final class CombatService {
         return player.getData(ModAttachments.COMBAT_STATE);
     }
 
+    /** Montado dá para golpear, aparar e conjurar; o roll e as habilidades de arma são de quem está a pé. */
     public static boolean canAct(Player player) {
-        return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSleeping()
+        return player.isAlive() && !player.isSpectator() && (!player.isPassenger() || player.getVehicle() instanceof Mount) && !player.isSleeping()
                 && !player.isFallFlying() && !player.hasEffect(ModEffects.STUNNED);
     }
 
@@ -63,7 +65,7 @@ public final class CombatService {
     }
 
     public static boolean canRoll(Player player) {
-        return canAct(player) && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying;
+        return canAct(player) && !player.isPassenger() && !player.isInWater() && !player.isInLava() && !player.getAbilities().flying;
     }
 
     public static boolean canParry(Player player) {
@@ -73,7 +75,7 @@ public final class CombatService {
     /** A habilidade da arma na mão principal, ou {@code null} se ela não pode ser usada agora. */
     public static @Nullable WeaponSkill usableSkill(Player player) {
         WeaponSkill skill = WeaponSkill.of(player.getMainHandItem());
-        return skill != null && canAct(player) && CombatStatus.cooldown(player, skill) == 0 ? skill : null;
+        return skill != null && canAct(player) && !player.isPassenger() && CombatStatus.cooldown(player, skill) == 0 ? skill : null;
     }
 
     /** @param yaw direção do roll, em graus */

@@ -36,6 +36,8 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Conjurar magia | Botão direito | Com um cajado na mão |
 | Roda de magias | Segurar `G` | Solte sobre a magia que quer usar |
 | Velocidade extra | `J` | Um toque desliga ou liga; segurar e girar a roda do mouse muda o máximo, de 1x a 4x |
+| Montaria | `H` | Um toque chama e monta, ou guarda; segurar abre o estábulo |
+| Golpe da montaria | `Z` | Só montado |
 | Abrir mochila | `B` | A da mão ou a primeira do inventário |
 | Diário de missões | `L` | As missões que você aceitou |
 | Pular a cena da carruagem | Segurar `Espaço` | Um pouco mais de um segundo |
@@ -43,7 +45,7 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 
 As teclas podem ser trocadas em Opções > Controles, na categoria do mod.
 
-Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado.
+Na tela, o nível e o XP ficam no canto superior esquerdo. A energia e a habilidade ficam ao lado da barra de itens, com a mana logo acima. Se você usa a mão esquerda como principal, elas mudam de lado. Montado, o painel da montaria aparece no canto inferior esquerdo.
 
 ![Energia, mana e magia escolhida ao lado da barra de itens](imagens/hud.jpg)
 
@@ -568,6 +570,32 @@ O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e 
 - **Lugares:** cidades, bairros da capital e dungeons ganham uma marca quando você entra neles, e o nome aparece na tela. Passe o mouse sobre uma marca para ver o nome e a posição.
 
 O desenho fica no seu computador, na pasta `minesla_atlas` do jogo, separado por mundo. As marcas ficam salvas no mundo, com o seu personagem.
+
+## Montarias
+
+Cada reino tem uma criatura que você doma, evolui e usa para viajar e lutar. Todas são bem mais rápidas que correr a pé (5,6 blocos por segundo) e ficam guardadas com você: um toque em `H` chama a sua, já montado, em quase qualquer lugar.
+
+| Montaria | Onde vive | O que come | Velocidade (nível 1 a 30) | Talento | Golpe (`Z`) |
+| --- | --- | --- | --- | --- | --- |
+| Lobo da Neve | Nevária | Carne de boi, porco, carneiro ou coelho | 14 a 23 | Corre por cima da água | **Bote Gelado:** salta e congela quem estiver em volta |
+| Grifo da Tempestade | Trovália | Peixe | 13 a 22 | Pula alto, plana e bate as asas | **Rajada de Asas:** um vendaval que empurra quem estiver à frente |
+| Raptor das Dunas | Solária | Frango, coelho ou ovo | 17 a 28 | A mais rápida em terra | **Investida do Sol:** dispara e queima todos no caminho |
+| Cervo Lunar | Umbrália | Maçã, frutas silvestres ou cenoura | 14 a 23 | Sobe degraus de 2 blocos e deixa você enxergar no escuro | **Chifrada Lunar:** ergue os inimigos e cura você |
+| Salamandra de Magma | Nether | Creme de magma, pó de blaze ou fungo carmesim | 12 a 20 | Anda sobre a lava e protege você do fogo | **Sopro de Brasas:** fogo em leque por um segundo |
+| Arraia do Vazio | End, a mais de 1.000 blocos do centro | Fruta do coro | 11 a 20 | Voa | **Pulso do Vazio:** puxa os inimigos em volta e explode |
+
+As velocidades são em blocos por segundo, correndo.
+
+- **Encontrar:** ande pelo reino, fora das cidades. De vez em quando um aviso acima da barra de itens diz que há uma por perto. Vale também em mundos que você já tinha. Quem já tem uma daquela espécie encontra bem menos.
+- **Domar:** dê a comida dela com o botão direito, umas 4 ou 5 vezes, até a confiança chegar a 100%. Cabem 12 no estábulo.
+- **Evoluir:** ela ganha XP quando você viaja (1 a cada 10 blocos) e quando você vence alguém montado. O nível máximo é 30. Nos níveis 10 e 20 ela muda de forma. Cada nível dá velocidade, vida e força.
+- **Viajar:** segure correr para ir na velocidade máxima; sem correr, ela vai a 60%. Barrancos de 2 blocos ela salta sozinha. Com muita [Destreza](#velocidade), a montaria continua pelo menos 25% mais rápida que você, até 30 blocos por segundo. Perto de um boss ela vai a no máximo 13, e diminui se o mundo ainda não carregou à frente.
+- **Voar:** a Arraia segue para onde você olha, e o pulo sobe. Fora do End, o fôlego (barra azul) dura uns 20 segundos no nível 1 e 40 no nível 30, e volta quando ela pousa. O Grifo bate as asas enquanto você segura o pulo e plana ao descer.
+- **Lutar:** montado, você usa armas, parry, cajados e o golpe da montaria. Rolar e as habilidades das armas só a pé. Correndo, ela também atropela quem estiver atacando você.
+- **Se ela cair:** ninguém perde a montaria. Ela descansa por 2 minutos e volta com a vida cheia. Dar a comida dela cura.
+- **Onde não entra:** dungeons, salas de boss e a arena da batalha final.
+
+Segure `H` para abrir o estábulo, onde você escolhe qual usar, dá um nome ou solta uma delas.
 
 ## Mochilas
 
@@ -1630,6 +1658,8 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla batalha etapa <1 a 4>` | Pula para uma etapa da luta |
 | `/minesla batalha vencer` | Derruba o dragão |
 | `/minesla batalha parar` | Acaba com a batalha e traz todos de volta |
+| `/minesla montaria <espécie> <1 a 30>` | Dá uma montaria já domada, por exemplo `dune_raptor 1`. As outras são `snow_wolf`, `storm_griffin`, `moon_stag`, `magma_salamander` e `void_ray` |
+| `/minesla montaria selvagem` | Faz aparecer por perto a montaria do reino em que você está |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).

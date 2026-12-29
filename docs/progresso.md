@@ -55,3 +55,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.
 - **Versão 0.17.0 (pedidos do Ever em 29/12/2026):** chips de melhoria nas mochilas (12 tipos, 12 níveis), abas, busca e rolagem. Falta o Ever testar. Não conferido: som,
   vários jogadores, Windows e o equilíbrio jogando.
+- **Montarias (pedido do Ever em 29/12/2026):** seis criaturas, uma por reino, para domar, evoluir até o nível 30, viajar e lutar. Medido na nuvem, correndo: lobo a 14 e 23 blocos por segundo (níveis 1 e
+  30), também sobre a água; raptor a 17 e 26; cervo a 14 e 22; arraia voando a 19. A pé são 5,6. Falta o Ever testar. Não conferido: som, vários jogadores, Windows, Nether e End de verdade e o equilíbrio jogando.

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
 
     private ModNetwork() {}
 
@@ -32,6 +32,7 @@ public final class ModNetwork {
                 .playToServer(BackpackSortPayload.TYPE, BackpackSortPayload.STREAM_CODEC, BackpackSortPayload::handle)
                 .playToClient(BackpackRecipesPayload.TYPE, BackpackRecipesPayload.STREAM_CODEC, (payload, context) -> BackpackScreen.onRecipes(payload))
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
+                .playToServer(MountActionPayload.TYPE, MountActionPayload.STREAM_CODEC, MountActionPayload::handle)
                 .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)
                 // Dentro de um lambda, a classe do cliente nunca é carregada em um servidor dedicado.
                 .playToClient(SpeechPayload.TYPE, SpeechPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onSpeech(payload))
