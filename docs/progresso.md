@@ -52,3 +52,4 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - Bolsos, furto, ameaça, trancas comuns e mágicas, chaves, arrombamento, cadeado e 10 itens utilitários.
 - Venda de minérios e armas nas guildas, com limite por semana do jogo.
 - Não conferido: som, vários jogadores, Windows, FPS no PC do Ever e equilíbrio de quem joga de verdade.
+- **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.

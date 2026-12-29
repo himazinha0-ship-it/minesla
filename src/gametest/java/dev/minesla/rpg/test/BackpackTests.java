@@ -90,50 +90,91 @@ public final class BackpackTests {
         finish(helper, player);
     }
 
+    /** As setas passam por todas as mochilas, dão a volta e levam junto o item do cursor. */
+    @GameTest(template = PLATFORM)
+    public static void arrowsSwitchBackpacks(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Inventory inventory = player.getInventory();
+        ItemStack leather = stack("leather_backpack");
+        leather.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 12))));
+        ItemStack mithril = stack("mithril_backpack");
+        ItemStack offhand = stack("leather_backpack");
+        inventory.setItem(2, leather);
+        BackpackMenu menu = open(helper, player, 2);
+        helper.assertTrue(!menu.clickMenuButton(player, BackpackMenu.NEXT) && player.containerMenu == menu, "trocou sem outra mochila");
+        inventory.setItem(20, mithril);
+        inventory.setItem(Inventory.SLOT_OFFHAND, offhand);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        menu.clickMenuButton(player, BackpackMenu.NEXT);
+        menu = (BackpackMenu) player.containerMenu;
+        near(helper, menu.backpackSlot(), 20, "segunda mochila");
+        near(helper, menu.rows(), 4, "fileiras da segunda mochila");
+        near(helper, menu.getCarried().getCount(), 12, "diamantes no cursor depois da troca");
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        near(helper, inside(mithril).getFirst().getCount(), 12, "diamantes na segunda mochila");
+        near(helper, inside(leather).size(), 0, "itens que sobraram na primeira");
+        near(helper, inventory.countItem(Items.DIAMOND), 0, "diamantes no inventario");
+        menu.clickMenuButton(player, BackpackMenu.NEXT);
+        near(helper, ((BackpackMenu) player.containerMenu).backpackSlot(), Inventory.SLOT_OFFHAND, "terceira mochila");
+        player.containerMenu.clickMenuButton(player, BackpackMenu.NEXT);
+        near(helper, ((BackpackMenu) player.containerMenu).backpackSlot(), 2, "volta para a primeira");
+        player.containerMenu.clickMenuButton(player, BackpackMenu.PREVIOUS);
+        near(helper, ((BackpackMenu) player.containerMenu).backpackSlot(), Inventory.SLOT_OFFHAND, "volta para a ultima");
+        player.closeContainer();
+        finish(helper, player);
+    }
+
     /** Milhares de cliques ao acaso: a soma de cada item nunca muda. */
     @GameTest(template = PLATFORM)
     public static void randomClicksNeverChangeTheTotal(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         Inventory inventory = player.getInventory();
         RandomSource random = RandomSource.create(42);
-        ItemStack backpack = stack("voidite_backpack");
-        inventory.setItem(4, backpack);
+        inventory.setItem(4, stack("voidite_backpack"));
+        inventory.setItem(6, stack("mithril_backpack"));
         Item[] items = {Items.DIAMOND, Items.ENDER_PEARL, Items.IRON_SWORD, Items.COBBLESTONE};
         for (int slot = 0; slot < 36; slot++) {
-            if (slot != 4 && random.nextInt(3) > 0) {
+            if (slot != 4 && slot != 6 && random.nextInt(3) > 0) {
                 Item item = items[random.nextInt(items.length)];
                 inventory.setItem(slot, new ItemStack(item, 1 + random.nextInt(item.getDefaultMaxStackSize())));
             }
         }
-        Map<Item, Integer> before = total(player, backpack, ItemStack.EMPTY);
+        Map<Item, Integer> before = total(player, ItemStack.EMPTY);
         BackpackMenu menu = open(helper, player, 4);
         ClickType[] types = {ClickType.PICKUP, ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.PICKUP_ALL};
+        int switches = 0;
         for (int i = 0; i < 6000; i++) {
             if (i % 500 == 499) {
                 // Fechar e abrir devolve o que estava no cursor.
                 player.closeContainer();
-                menu = open(helper, player, 4);
+                menu = open(helper, player, BackpackItem.slots(inventory).getFirst());
+            }
+            if (i % 70 == 69) {
+                switches += menu.clickMenuButton(player, random.nextInt(2)) ? 1 : 0;
+                menu = (BackpackMenu) player.containerMenu;
             }
             ClickType type = types[random.nextInt(types.length)];
             int button = type == ClickType.SWAP ? random.nextInt(10) == 9 ? 40 : random.nextInt(9) : type == ClickType.PICKUP_ALL ? 0 : random.nextInt(2);
             menu.clicked(random.nextInt(menu.slots.size()), button, type, player);
-            Map<Item, Integer> now = total(player, backpack, menu.getCarried());
+            helper.assertTrue(menu.stillValid(player), "a mochila aberta saiu do lugar no clique " + i);
+            Map<Item, Integer> now = total(player, menu.getCarried());
             helper.assertTrue(now.equals(before), "clique " + i + " " + type + ": " + before + " virou " + now);
         }
-        helper.assertTrue(inventory.getItem(4) == backpack, "a mochila saiu do lugar");
+        helper.assertTrue(switches > 40, "poucas trocas de mochila: " + switches);
         player.closeContainer();
-        helper.assertTrue(total(player, backpack, ItemStack.EMPTY).equals(before), "a conta mudou ao fechar");
+        helper.assertTrue(total(player, ItemStack.EMPTY).equals(before), "a conta mudou ao fechar");
         finish(helper, player);
     }
 
-    private static Map<Item, Integer> total(ServerPlayer player, ItemStack backpack, ItemStack carried) {
+    private static Map<Item, Integer> total(ServerPlayer player, ItemStack carried) {
         Map<Item, Integer> total = new HashMap<>();
-        List<ItemStack> all = new ArrayList<>(inside(backpack));
-        all.add(carried);
+        List<ItemStack> all = new ArrayList<>(List.of(carried));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             all.add(player.getInventory().getItem(i));
         }
         player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(6)).forEach(item -> all.add(item.getItem()));
+        // O que está dentro das mochilas também conta, onde quer que elas estejam.
+        List.copyOf(all).forEach(item -> all.addAll(inside(item)));
         all.stream().filter(item -> !item.isEmpty()).forEach(item -> total.merge(item.getItem(), item.getCount(), Integer::sum));
         return total;
     }

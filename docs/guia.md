@@ -585,7 +585,7 @@ L B L
 L L L
 ```
 
-Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Se for destruída, solta os itens. A Mochila do Vazio não queima.
+Abra com o botão direito ou com a tecla `B`, que usa a mochila da mão ou a primeira do inventário. Com mais de uma mochila no inventário, as setas `<` e `>` dos lados da janela (ou as setas do teclado) trocam de uma para outra; o item preso no cursor vai junto. Melhorar mantém os itens. Mochilas e caixas de shulker não entram em mochilas. Se você morrer, a mochila cai com tudo dentro e dura uma hora no chão. Se for destruída, solta os itens. A Mochila do Vazio não queima.
 
 ## Móveis, enfeites e bebidas
 

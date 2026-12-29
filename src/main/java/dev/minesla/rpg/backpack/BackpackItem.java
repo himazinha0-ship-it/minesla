@@ -1,6 +1,7 @@
 package dev.minesla.rpg.backpack;
 
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -50,6 +51,22 @@ public final class BackpackItem extends Item {
         }
     }
 
+    /** Os espaços do inventário que têm uma mochila, na ordem das setas. */
+    public static List<Integer> slots(Inventory inventory) {
+        return IntStream.range(0, inventory.getContainerSize()).filter(slot -> inventory.getItem(slot).getItem() instanceof BackpackItem).boxed().toList();
+    }
+
+    /** Troca a mochila aberta por outra sem fechar a tela. O item preso no cursor vai junto, para passar de uma para a outra. */
+    static void switchTo(ServerPlayer player, int slot) {
+        ItemStack carried = player.containerMenu.getCarried();
+        player.containerMenu.setCarried(ItemStack.EMPTY);
+        // Sem avisar o cliente: se a tela fechasse, o mouse voltaria para o centro.
+        player.doCloseContainer();
+        open(player, slot);
+        player.containerMenu.setCarried(carried);
+        player.containerMenu.broadcastChanges();
+    }
+
     /** Pela tecla: a da mão primeiro, depois a primeira do inventário. */
     public static void openAny(ServerPlayer player) {
         Inventory inventory = player.getInventory();
@@ -60,13 +77,12 @@ public final class BackpackItem extends Item {
             open(player, inventory.selected);
             return;
         }
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (inventory.getItem(slot).getItem() instanceof BackpackItem) {
-                open(player, slot);
-                return;
-            }
+        List<Integer> slots = slots(inventory);
+        if (slots.isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.minesla.backpack.none"), true);
+        } else {
+            open(player, slots.getFirst());
         }
-        player.displayClientMessage(Component.translatable("message.minesla.backpack.none"), true);
     }
 
     @Override

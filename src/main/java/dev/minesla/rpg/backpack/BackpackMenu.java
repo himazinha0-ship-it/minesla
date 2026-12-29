@@ -1,8 +1,10 @@
 package dev.minesla.rpg.backpack;
 
 import dev.minesla.rpg.registry.ModMenus;
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +19,10 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * existe em dois lugares nem se perde se o jogo cair.
  */
 public final class BackpackMenu extends AbstractContainerMenu {
+    /** Botões da tela, enviados pelo pacote de botão do próprio jogo. */
+    public static final int PREVIOUS = 0;
+    public static final int NEXT = 1;
+
     private final Inventory inventory;
     private final int backpackSlot;
     private final int rows;
@@ -71,6 +77,31 @@ public final class BackpackMenu extends AbstractContainerMenu {
 
     public int rows() {
         return rows;
+    }
+
+    /** O espaço da mochila aberta. */
+    public int backpackSlot() {
+        return backpackSlot;
+    }
+
+    /** O espaço da mochila para onde a seta leva, dando a volta no fim. É a própria se não houver outra. */
+    public int neighbor(int button) {
+        List<Integer> slots = BackpackItem.slots(inventory);
+        int index = slots.indexOf(backpackSlot);
+        return index < 0 ? backpackSlot : slots.get(Math.floorMod(index + (button == NEXT ? 1 : -1), slots.size()));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if (button != PREVIOUS && button != NEXT || !(player instanceof ServerPlayer server) || !stillValid(player)) {
+            return false;
+        }
+        int slot = neighbor(button);
+        if (slot == backpackSlot) {
+            return false;
+        }
+        BackpackItem.switchTo(server, slot);
+        return true;
     }
 
     private void save() {

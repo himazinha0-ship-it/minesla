@@ -209,7 +209,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   de uma capital custa cerca de 1 s, então `Residents.prepare` a calcula em outra thread quando alguém chega a 900 blocos.
 - **Nether e End já visitados** ficam como estavam (`OldDimensions`), porque a cidade nasceria cortada.
 - **Mochilas:** o conteúdo fica no próprio item (`DataComponents.CONTAINER`) e é gravado a cada clique. O espaço da mochila aberta fica
-  travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens.
+  travado e a tela só vale enquanto for a mesma pilha; é o que impede duplicar ou perder itens. As setas (pedido do Ever em 29/12/2026) abrem outro
+  `BackpackMenu` sem mandar fechar a tela e levam o item do cursor. `-Proteiro=mochilas:setas` confere.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
   Só artefatos mudam `crit_chance` e `crit_damage`. `Criticals.forceNext` garante o próximo e `wasCritical` avisa quem desenha. Nos testes, `StatTests.player` zera a chance.
 - **Artefatos (pedido do Ever em 26/12/2026):** `Artifact` (sorteio, nível) é um componente do item, imutável; os cinco equipados ficam no attachment `artifacts`. Nenhuma
