@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:diamond_magnet_chip"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "minesla:netherite_magnet_chip"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "known",
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:netherite_magnet_chip"
+    ]
+  }
+}

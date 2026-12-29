@@ -3,7 +3,10 @@ package dev.minesla.rpg.registry;
 import com.mojang.serialization.Codec;
 import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifact;
+import dev.minesla.rpg.backpack.BackpackSummary;
 import dev.minesla.rpg.kingdom.crime.HouseKey;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -36,6 +39,15 @@ public final class ModComponents {
     /** A casa que uma chave abre. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<HouseKey>> HOUSE_KEY =
             COMPONENTS.registerComponentType("house_key", builder -> builder.persistent(HouseKey.CODEC).networkSynchronized(HouseKey.STREAM_CODEC));
+
+    /** Qual das mochilas do mundo é esta. O que há dentro fica em {@code Backpacks}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> BACKPACK =
+            COMPONENTS.registerComponentType("backpack", builder -> builder.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
+
+    /** O resumo de uma mochila, para o texto do item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BackpackSummary>> BACKPACK_SUMMARY =
+            COMPONENTS.registerComponentType("backpack_summary", builder -> builder
+                    .persistent(BackpackSummary.CODEC).networkSynchronized(BackpackSummary.STREAM_CODEC));
 
     private ModComponents() {}
 

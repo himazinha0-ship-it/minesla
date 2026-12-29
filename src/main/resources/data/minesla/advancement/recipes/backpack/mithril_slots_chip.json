@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minesla:netherite_slots_chip"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "minesla:mithril_slots_chip"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "known",
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:mithril_slots_chip"
+    ]
+  }
+}

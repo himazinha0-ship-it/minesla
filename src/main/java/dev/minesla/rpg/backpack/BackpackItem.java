@@ -1,15 +1,17 @@
 package dev.minesla.rpg.backpack;
 
+import dev.minesla.rpg.registry.ModComponents;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -17,36 +19,46 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
-/** Mochila. Os itens ficam no próprio item, então a melhoria na bancada de ferraria não perde nada. */
+/** Mochila. O item leva só o número dela, que a melhoria na bancada de ferraria mantém; o conteúdo fica em {@link Backpacks}. */
 public final class BackpackItem extends Item {
-    private static final int SHOWN = 5;
     /** Uma mochila largada no chão dura uma hora, em vez de cinco minutos. */
     private static final int LIFESPAN = 72000;
 
     private final int rows;
+    private final int chips;
 
-    public BackpackItem(int rows, Properties properties) {
-        super(properties.stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
+    public BackpackItem(int rows, int chips, Properties properties) {
+        super(properties.stacksTo(1));
         this.rows = rows;
+        this.chips = chips;
+    }
+
+    /** Quantos chips cabem. */
+    public int chips() {
+        return chips;
     }
 
     public int rows() {
         return rows;
     }
 
-    static ItemContainerContents contents(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-    }
-
     /** Abre a mochila que está neste espaço do inventário do jogador. */
     public static void open(ServerPlayer player, int slot) {
+        open(player, slot, true);
+    }
+
+    private static void open(ServerPlayer player, int slot, boolean fresh) {
         ItemStack stack = player.getInventory().getItem(slot);
-        if (stack.getItem() instanceof BackpackItem backpack && player.isAlive() && !player.isSpectator()) {
-            player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new BackpackMenu(id, inventory, slot, backpack.rows),
-                    stack.getHoverName()), buffer -> buffer.writeVarInt(slot).writeVarInt(backpack.rows));
+        if (!(stack.getItem() instanceof BackpackItem) || !player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        Backpack backpack = Backpacks.get(player.server, stack);
+        BackpackMenu.Opening opening = BackpackMenu.Opening.of(backpack, slot, fresh);
+        player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new BackpackMenu(id, inventory, opening, backpack), stack.getHoverName()),
+                buffer -> BackpackMenu.Opening.STREAM_CODEC.encode(buffer, opening));
+        if (fresh) {
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), player.getSoundSource(), 0.8F, 0.9F);
         }
     }
@@ -58,11 +70,20 @@ public final class BackpackItem extends Item {
 
     /** Troca a mochila aberta por outra sem fechar a tela. O item preso no cursor vai junto, para passar de uma para a outra. */
     static void switchTo(ServerPlayer player, int slot) {
+        replace(player, slot, true);
+    }
+
+    /** Abre de novo a mesma mochila, porque um chip mudou o tamanho dela ou outra aba foi escolhida. */
+    static void reopen(ServerPlayer player, int slot) {
+        replace(player, slot, false);
+    }
+
+    private static void replace(ServerPlayer player, int slot, boolean fresh) {
         ItemStack carried = player.containerMenu.getCarried();
         player.containerMenu.setCarried(ItemStack.EMPTY);
         // Sem avisar o cliente: se a tela fechasse, o mouse voltaria para o centro.
         player.doCloseContainer();
-        open(player, slot);
+        open(player, slot, fresh);
         player.containerMenu.setCarried(carried);
         player.containerMenu.broadcastChanges();
     }
@@ -102,10 +123,25 @@ public final class BackpackItem extends Item {
     /** Queimada ou explodida no chão, ela solta o que tinha dentro. */
     @Override
     public void onDestroyed(ItemEntity entity) {
-        ItemContainerContents contents = entity.getItem().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        if (contents != null) {
-            ItemUtils.onContainerDestroyed(entity, contents.nonEmptyItemsCopy());
+        if (entity.level() instanceof ServerLevel level) {
+            ItemStack stack = entity.getItem();
+            List<ItemStack> spilled = Backpacks.get(level.getServer(), stack).spill();
+            Backpacks.of(level.getServer()).forget(stack);
+            ItemUtils.onContainerDestroyed(entity, spilled);
         }
+    }
+
+    /** Com chips, ela pode guardar dezenas de milhares de itens; soltar tudo travaria o jogo, então fogo e explosões não a destroem. */
+    @Override
+    public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
+        BackpackSummary summary = stack.get(ModComponents.BACKPACK_SUMMARY);
+        return (summary == null || !summary.upgraded()) && super.canBeHurtBy(stack, source);
+    }
+
+    /** O resumo muda enquanto ela está na mão; sem isto, o braço balançaria a cada item guardado. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack before, ItemStack after, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(before, after);
     }
 
     @Override
@@ -115,12 +151,14 @@ public final class BackpackItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        List<ItemStack> items = contents(stack).nonEmptyStream().toList();
-        tooltip.add(Component.translatable("tooltip.minesla.backpack.space", items.size(), rows * 9).withStyle(ChatFormatting.GRAY));
-        items.stream().limit(SHOWN).forEach(item -> tooltip.add(
-                Component.translatable("container.shulkerBox.itemCount", item.getHoverName(), item.getCount()).withStyle(ChatFormatting.DARK_GRAY)));
-        if (items.size() > SHOWN) {
-            tooltip.add(Component.translatable("container.shulkerBox.more", items.size() - SHOWN).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        BackpackSummary summary = stack.getOrDefault(ModComponents.BACKPACK_SUMMARY, new BackpackSummary(0, rows * 9, false, List.of()));
+        tooltip.add(Component.translatable("tooltip.minesla.backpack.space", summary.used(), summary.size()).withStyle(ChatFormatting.GRAY));
+        summary.lines().forEach(line -> tooltip.add(
+                Component.translatable("container.shulkerBox.itemCount", line.name(), line.count()).withStyle(ChatFormatting.DARK_GRAY)));
+        if (summary.used() > summary.lines().size()) {
+            tooltip.add(Component.translatable("container.shulkerBox.more", summary.used() - summary.lines().size())
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
+        tooltip.add(Component.translatable("tooltip.minesla.backpack.chips", chips).withStyle(ChatFormatting.DARK_AQUA));
     }
 }

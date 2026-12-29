@@ -135,6 +135,14 @@ public final class Locks {
         }
     }
 
+    /** Se o que há ali é do jogador ou de ninguém: sem cadeado alheio e fora das cidades, salas e casas dos outros. */
+    public static boolean isFree(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        BlockPos at = main(level, pos, level.getBlockState(pos));
+        UUID owner = at == null ? null : CrimeData.of(level).padlock(place(level, at));
+        return owner != null ? owner.equals(player.getUUID()) : LordHouses.isOwner(player, pos) || !Arenas.isProtected(level, pos);
+    }
+
     /** Devolve verdadeiro quando o clique já foi resolvido aqui. */
     public static boolean handle(ServerPlayer player, BlockPos at, BlockState state) {
         ServerLevel level = player.serverLevel();

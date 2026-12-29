@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "minesla:iron_potion_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:gold_potion_chip",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:voidite_ingot"
+    },
+    "X": {
+      "item": "minesla:astralite_filter_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:voidite_filter_chip",
+    "count": 1
+  }
+}

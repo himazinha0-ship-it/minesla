@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:mithril_ingot"
+    },
+    "X": {
+      "item": "minesla:netherite_stack_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:mithril_stack_chip",
+    "count": 1
+  }
+}

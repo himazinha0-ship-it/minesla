@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "tag": "minecraft:stone_tool_materials"
+    },
+    "X": {
+      "item": "minesla:basic_filter_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:stone_filter_chip",
+    "count": 1
+  }
+}

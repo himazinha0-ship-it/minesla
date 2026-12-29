@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:orichalcum_ingot"
+    },
+    "X": {
+      "item": "minesla:mithril_magnet_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:orichalcum_magnet_chip",
+    "count": 1
+  }
+}

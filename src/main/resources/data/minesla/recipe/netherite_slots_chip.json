@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N",
+    "X"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "X": {
+      "item": "minesla:diamond_slots_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:netherite_slots_chip",
+    "count": 1
+  }
+}

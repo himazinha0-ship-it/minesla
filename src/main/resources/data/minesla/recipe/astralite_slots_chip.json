@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MXM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minesla:astralite_ingot"
+    },
+    "X": {
+      "item": "minesla:infernite_slots_chip"
+    }
+  },
+  "result": {
+    "id": "minesla:astralite_slots_chip",
+    "count": 1
+  }
+}

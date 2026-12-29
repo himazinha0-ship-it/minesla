@@ -1,5 +1,6 @@
 package dev.minesla.rpg;
 
+import dev.minesla.rpg.backpack.BackpackTicker;
 import dev.minesla.rpg.artifact.SetPowers;
 import dev.minesla.rpg.combat.CombatEvents;
 import dev.minesla.rpg.combat.Criticals;
@@ -82,6 +83,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(SetPowerEvents.class);
         NeoForge.EVENT_BUS.register(EnchantCombat.class);
         NeoForge.EVENT_BUS.register(EnchantSurvival.class);
+        NeoForge.EVENT_BUS.register(BackpackTicker.class);
         NeoForge.EVENT_BUS.register(DuelRules.class);
         NeoForge.EVENT_BUS.register(DamageReport.class);
         NeoForge.EVENT_BUS.register(DecorBlocks.class);
