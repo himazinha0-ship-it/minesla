@@ -186,7 +186,7 @@ public final class SpellZone extends Entity {
             for (LivingEntity target : around(wallHalf() + 1, 3.5)) {
                 Vec3 offset = target.position().subtract(position());
                 if (Math.abs(offset.dot(facing())) < 0.9 + target.getBbWidth() / 2 && Math.abs(offset.dot(side)) < wallHalf() + 0.5) {
-                    MagicService.hurt(owner, this, target, 4 * power);
+                    MagicService.hurt(spell().school(), owner, this, target, 4 * power);
                     target.igniteForSeconds(4);
                 }
             }
@@ -200,7 +200,7 @@ public final class SpellZone extends Entity {
         }
         double radius = (2 + tickCount / 11.0 * 0.8) * area();
         for (LivingEntity target : around(radius, 5)) {
-            if (MagicService.hurt(owner, this, target, 12 * power)) {
+            if (MagicService.hurt(spell().school(), owner, this, target, 12 * power)) {
                 SkillCast.pushAway(position(), target, 0.15, 0.75);
                 target.igniteForSeconds(5);
             }
@@ -245,7 +245,7 @@ public final class SpellZone extends Entity {
         }
         if (tickCount % 15 == 0) {
             for (LivingEntity target : around(radius(), 2)) {
-                MagicService.hurt(owner, this, target, 3 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 3 * power);
                 SpellProjectile.chill(target);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4, false, false, true));
             }
@@ -263,7 +263,7 @@ public final class SpellZone extends Entity {
         }
         if (tickCount == life()) {
             for (LivingEntity target : around(radius() + 1, 3)) {
-                MagicService.hurt(owner, this, target, 12 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 12 * power);
             }
             particles(ParticleTypes.SNOWFLAKE, position().add(0, 1, 0), 60, 0.5, 0.2);
             sound(SoundEvents.GLASS_BREAK, 1.4F, 0.6F);
@@ -279,7 +279,7 @@ public final class SpellZone extends Entity {
         if (tickCount % 10 == 0) {
             TerrainBreaker.freeze(owner, blockPosition(), radius(), 0.12);
             for (LivingEntity target : around(radius(), 6)) {
-                MagicService.hurt(owner, this, target, 5 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 5 * power);
                 SpellProjectile.chill(target);
             }
         }
@@ -298,7 +298,7 @@ public final class SpellZone extends Entity {
             Vec3 offset = target.position().subtract(position());
             if (Math.abs(offset.dot(facing())) < 1.8 && Math.abs(offset.dot(side)) < 4 * area()) {
                 if (hit.add(target)) {
-                    MagicService.hurt(owner, this, target, 30 * power);
+                    MagicService.hurt(spell().school(), owner, this, target, 30 * power);
                     SpellProjectile.chill(target);
                 }
                 SkillCast.pushAway(target.position().subtract(facing()), target, 0.5, 0.1);
@@ -329,7 +329,7 @@ public final class SpellZone extends Entity {
         targets.stream().limit(5).forEach(target -> {
             Vec3 at = target.getBoundingBox().getCenter();
             beam(position().add(0, 0.6, 0), at, BeamPayload.BOLT);
-            MagicService.hurt(owner, this, target, 6 * power);
+            MagicService.hurt(spell().school(), owner, this, target, 6 * power);
             stun(target, 6, 0);
             particles(ParticleTypes.ELECTRIC_SPARK, at, 10, 0.2, 0.2);
         });
@@ -355,7 +355,7 @@ public final class SpellZone extends Entity {
         beam(at.add(0, 14, 0), at, BeamPayload.STRIKE);
         for (LivingEntity target : targets) {
             if (target.position().distanceTo(at) < 2.5 * area()) {
-                MagicService.hurt(owner, this, target, 16 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 16 * power);
             }
         }
         if (ground != null) {
@@ -411,7 +411,7 @@ public final class SpellZone extends Entity {
             }
             pull(target, toRift, 0.09);
             if (tickCount % 8 == 0 && distance < 1.6 * area() + target.getBbWidth() / 2) {
-                MagicService.hurt(owner, this, target, 9 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 9 * power);
             }
         }
         Vec3 at = position().add(facing().scale(random.nextDouble() * open)).add(0, 1.2, 0);
@@ -428,7 +428,7 @@ public final class SpellZone extends Entity {
             Vec3 toCenter = center.subtract(target.getBoundingBox().getCenter());
             pull(target, toCenter, 0.16);
             if (tickCount % 8 == 0 && toCenter.length() < 4 * area()) {
-                MagicService.hurt(owner, this, target, 9 * power);
+                MagicService.hurt(spell().school(), owner, this, target, 9 * power);
             }
         }
         if (tickCount % 4 == 0 && tickCount < life() - 20) {
@@ -442,7 +442,7 @@ public final class SpellZone extends Entity {
         }
         if (tickCount == life()) {
             for (LivingEntity target : around(7 * area(), 8)) {
-                if (MagicService.hurt(owner, this, target, 40 * power)) {
+                if (MagicService.hurt(spell().school(), owner, this, target, 40 * power)) {
                     SkillCast.pushAway(center, target, 1.4, 0.6);
                 }
             }
@@ -465,7 +465,7 @@ public final class SpellZone extends Entity {
     private void blast(float damage, double push, double up, Consumer<LivingEntity> effect) {
         for (LivingEntity target : around(radius(), 6)) {
             double distance = target.position().subtract(position()).horizontalDistance();
-            if (MagicService.hurt(owner, this, target, damage * power * (float) (1 - 0.5 * distance / (radius() + 1)))) {
+            if (MagicService.hurt(spell().school(), owner, this, target, damage * power * (float) (1 - 0.5 * distance / (radius() + 1)))) {
                 SkillCast.pushAway(position(), target, push, up);
                 effect.accept(target);
             }

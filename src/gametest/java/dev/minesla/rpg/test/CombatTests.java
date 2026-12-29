@@ -192,13 +192,13 @@ public final class CombatTests {
             Zombie zombie = zombie(helper, 3);
             double speed = player.getAttributeValue(Attributes.ATTACK_SPEED);
             near(helper, OffhandCombat.delay(player), 20, "recarga do machado de diamante");
-            // Machado de diamante: 9 de dano, menos 25% por estar na mao secundaria.
+            // Machado de diamante: 9 de dano, menos 25% por estar na mao secundaria, mais 20% porque zumbis sao fracos a corte.
             zombie.invulnerableTime = 20;
             OffhandCombat.attack(player, zombie);
-            near(helper, 200 - zombie.getHealth(), 6.75, "dano da mao secundaria");
+            near(helper, 200 - zombie.getHealth(), 6.75 * 1.2, "dano da mao secundaria");
             helper.assertValueEqual(zombie.invulnerableTime, 20, "invulnerabilidade da outra mao");
             OffhandCombat.attack(player, zombie);
-            near(helper, 200 - zombie.getHealth(), 6.75, "golpe antes da recarga");
+            near(helper, 200 - zombie.getHealth(), 6.75 * 1.2, "golpe antes da recarga");
 
             helper.assertTrue(player.getMainHandItem().is(Items.WOODEN_SWORD), "arma principal trocou de mao");
             helper.assertTrue(player.getOffhandItem().is(Items.DIAMOND_AXE), "arma secundaria trocou de mao");
@@ -308,9 +308,9 @@ public final class CombatTests {
             Zombie back = zombie(helper, 0.3);
             CombatService.useSkill(player);
             castTicks(player, 14);
-            // Espada de ferro 6, vezes 6 pela Forca maxima, vezes 0,7 por giro, tres giros.
-            near(helper, 200 - front.getHealth(), 6 * 6 * 0.7 * 3, "dano na frente");
-            near(helper, 200 - back.getHealth(), 6 * 6 * 0.7 * 3, "dano atras");
+            // Espada de ferro 6, vezes 6 pela Forca maxima, vezes 0,7 por giro, tres giros, mais 20% da fraqueza a corte.
+            near(helper, 200 - front.getHealth(), 6 * 6 * 0.7 * 3 * 1.2, "dano na frente");
+            near(helper, 200 - back.getHealth(), 6 * 6 * 0.7 * 3 * 1.2, "dano atras");
             finish(helper, player);
         });
     }

@@ -3,6 +3,7 @@ package dev.minesla.rpg.network;
 import dev.minesla.rpg.client.backpack.BackpackScreen;
 import dev.minesla.rpg.client.DamageNumbers;
 import dev.minesla.rpg.client.atlas.AtlasRecorder;
+import dev.minesla.rpg.client.bestiary.BestiaryScreen;
 import dev.minesla.rpg.client.combat.ClientCombat;
 import dev.minesla.rpg.client.kingdom.EscapeScene;
 import dev.minesla.rpg.client.kingdom.FinaleScene;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ModNetwork {
     /** Mude quando o formato de algum pacote mudar, para barrar versões incompatíveis. */
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
 
     private ModNetwork() {}
 
@@ -28,6 +29,7 @@ public final class ModNetwork {
                 .playToServer(SelectSpellPayload.TYPE, SelectSpellPayload.STREAM_CODEC, SelectSpellPayload::handle)
                 .playToServer(OpenArtifactsPayload.TYPE, OpenArtifactsPayload.STREAM_CODEC, OpenArtifactsPayload::handle)
                 .playToServer(OpenBackpackPayload.TYPE, OpenBackpackPayload.STREAM_CODEC, OpenBackpackPayload::handle)
+                .playToClient(OpenBestiaryPayload.TYPE, OpenBestiaryPayload.STREAM_CODEC, (payload, context) -> BestiaryScreen.open(payload.drops()))
                 .playToServer(BackpackCraftPayload.TYPE, BackpackCraftPayload.STREAM_CODEC, BackpackCraftPayload::handle)
                 .playToServer(BackpackSortPayload.TYPE, BackpackSortPayload.STREAM_CODEC, BackpackSortPayload::handle)
                 .playToClient(BackpackRecipesPayload.TYPE, BackpackRecipesPayload.STREAM_CODEC, (payload, context) -> BackpackScreen.onRecipes(payload))

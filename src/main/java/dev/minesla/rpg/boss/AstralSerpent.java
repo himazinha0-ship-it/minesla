@@ -169,6 +169,15 @@ public final class AstralSerpent extends BossEntity {
         return index <= 0 ? Vec3.ZERO : bodyAt(index * SPACING, partialTick).subtract(getPosition(partialTick));
     }
 
+    /** Enrola o corpo em um círculo, para caber no desenho do Bestiário. Só para uma serpente que não está no mundo. */
+    public void coil(double radius) {
+        path.clear();
+        for (double walked = 0; walked <= (SEGMENTS + 2) * SPACING; walked += 0.4) {
+            double angle = walked / radius;
+            path.add(position().add(radius * Math.sin(angle), walked * 0.12, radius * (Math.cos(angle) - 1)));
+        }
+    }
+
     // Voo
 
     @Override

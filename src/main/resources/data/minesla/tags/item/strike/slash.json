@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#minesla:weapon/sword",
+    "#minesla:weapon/katana",
+    "#minesla:weapon/greatsword",
+    "#minesla:weapon/battle_axe",
+    "#minesla:weapon/scythe",
+    "minesla:kings_ruin",
+    "minesla:arcane_blade",
+    "minesla:ash_reaper",
+    "minesla:spore_sickle",
+    "minesla:last_sentence",
+    "minesla:everfrost",
+    "minesla:eclipse_blade",
+    "minesla:dragons_dusk",
+    "minesla:glacier_halberd",
+    "minesla:solar_scimitar",
+    "minesla:ember_glaive",
+    "minesla:masterpiece",
+    "minesla:winter_oath",
+    "minesla:noon_saber",
+    "minesla:umbral_scythe",
+    "minesla:eclipse_scythe",
+    "minesla:cinder_blade"
+  ]
+}

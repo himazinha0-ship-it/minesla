@@ -100,7 +100,7 @@ final class SpellEffects {
             LivingEntity target = lookedAt(player, 24);
             Vec3 end = target == null ? aimedPoint(player, 24) : target.getBoundingBox().getCenter();
             beam(player, staffTip(player), end, cast.spell, BeamPayload.RAY);
-            if (target != null && MagicService.hurt(player, player, target, 10 * cast.power)) {
+            if (target != null && MagicService.hurt(cast.spell.school(), player, player, target, 10 * cast.power)) {
                 SpellZone.spawn(player, cast.spell, target.position(), player.getYRot(), cast.power, cast.area);
             }
             CombatService.sound(player, SoundEvents.GLASS_BREAK, 1.0F, 0.6F);
@@ -117,7 +117,7 @@ final class SpellEffects {
             beam(player, staffTip(player), end, cast.spell, BeamPayload.BOLT);
             SkillCast.particles(player, ParticleTypes.ELECTRIC_SPARK, end, 14, 0.2, 0.3);
             if (target != null) {
-                MagicService.hurt(player, player, target, 8 * cast.power);
+                MagicService.hurt(cast.spell.school(), player, player, target, 8 * cast.power);
             } else {
                 TerrainBreaker.burst(player, end.add(player.getLookAngle().scale(0.3)), 0.6);
             }
@@ -154,7 +154,7 @@ final class SpellEffects {
             beam(player, from, at, cast.spell, BeamPayload.BOLT);
             SkillCast.particles(player, ParticleTypes.ELECTRIC_SPARK, at, 16, 0.3, 0.3);
             cast.hit.add(target);
-            MagicService.hurt(player, player, target, damage);
+            MagicService.hurt(cast.spell.school(), player, player, target, damage);
             damage *= 0.85F;
             from = at;
             target = null;
@@ -211,7 +211,7 @@ final class SpellEffects {
         double reach = 14 * cast.area;
         for (LivingEntity target : SkillCast.targets(player, player.getBoundingBox().inflate(reach))) {
             Vec3 away = target.position().subtract(player.position());
-            if (away.length() < reach && away.normalize().dot(look) > 0.55 && MagicService.hurt(player, player, target, 8 * cast.power)) {
+            if (away.length() < reach && away.normalize().dot(look) > 0.55 && MagicService.hurt(cast.spell.school(), player, player, target, 8 * cast.power)) {
                 beam(player, target.getBoundingBox().getCenter(), staffTip(player), cast.spell, BeamPayload.RAY);
                 SkillCast.pushAway(target.position().add(away), target, Math.min(2.2, away.horizontalDistance() * 0.22), 0.35);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
@@ -227,7 +227,7 @@ final class SpellEffects {
             Vec3 end = target == null ? aimedPoint(player, 14) : target.getBoundingBox().getCenter();
             beam(player, end, staffTip(player), cast.spell, BeamPayload.RAY);
             float damage = 3 * cast.power;
-            if (target != null && MagicService.hurt(player, player, target, damage)) {
+            if (target != null && MagicService.hurt(cast.spell.school(), player, player, target, damage)) {
                 player.heal(Math.min(damage * 0.35F, player.getMaxHealth() * 0.04F));
                 SkillCast.particles(player, ParticleTypes.DAMAGE_INDICATOR, end, 3, 0.2, 0.1);
             }
@@ -281,7 +281,7 @@ final class SpellEffects {
         for (LivingEntity target : SkillCast.targets(player, player.getBoundingBox().inflate(1.2, 0.4, 1.2)
                 .expandTowards(cast.direction.scale(speed)))) {
             if (cast.hit.add(target)) {
-                MagicService.hurt(player, player, target, damage * cast.power);
+                MagicService.hurt(cast.spell.school(), player, player, target, damage * cast.power);
             }
         }
     }

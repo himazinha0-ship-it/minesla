@@ -99,6 +99,7 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 
 - **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
+- **Bestiário:** criaturas de página completa dão 10% a mais.
 - **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
@@ -568,6 +569,48 @@ O Atlas mostra o mundo inteiro em uma tela. Junte um mapa vazio, uma bússola e 
 - **Lugares:** cidades, bairros da capital e dungeons ganham uma marca quando você entra neles, e o nome aparece na tela. Passe o mouse sobre uma marca para ver o nome e a posição.
 
 O desenho fica no seu computador, na pasta `minesla_atlas` do jogo, separado por mundo. As marcas ficam salvas no mundo, com o seu personagem.
+
+## Bestiário
+
+Um livro que se escreve sozinho conforme você mata. Junte um livro, um osso e uma carne podre na bancada, em qualquer posição, e abra com o botão direito. São 121 criaturas em 10 capítulos: mundo comum, Nether e End, os seis reinos, dungeons e bosses.
+
+O progresso é do seu personagem, não do item: conta mesmo sem o livro no inventário e perder o livro não perde nada. O que você já matou antes desta versão também conta.
+
+![A página do Lobo de Gelo completa](imagens/bestiario.jpg)
+
+| Abates | O que aparece na página |
+| --- | --- |
+| Nenhum | Só a sombra da criatura |
+| 1 | Nome, imagem, história, vida e ataque |
+| Um quarto | Fraquezas |
+| Metade | Drops, com quantidade e chance |
+| Todos | Página completa: +10% de dano e de XP contra essa criatura, para sempre |
+
+| Criatura | Abates para completar |
+| --- | --- |
+| Animais dos reinos | 8 |
+| Monstros comuns | 20 |
+| Mobs das dungeons | 15 |
+| Os raros de cada reino | 5 (Baleia Estelar, 3) |
+| Bosses do mundo | 3 |
+| Bosses das missões e Warden | 2 |
+| Dragão do Vazio | 1 |
+
+Alguns monstros mais raros ou fortes do jogo pedem de 2 a 10. O número certo está em cada página.
+
+- **Capítulo completo:** cada um dá +1% em todos os status, menos Defesa. Com os dez, são +10%.
+- **Bosses** contam para todos os jogadores a até 48 blocos quando ele cai.
+
+### Fraquezas
+
+Toda criatura do livro tem duas. Acertar uma delas causa **+20% de dano** (+10% nos bosses) e solta faíscas azuis, mesmo antes de o livro contar qual é.
+
+| Fraqueza | O que acerta |
+| --- | --- |
+| Fogo, Gelo, Raio, Vazio | Magias da escola |
+| Corte | Espadas, katanas, machados, espadas grandes e foices |
+| Perfuração | Lanças, adagas, floretes, tridentes e flechas |
+| Impacto | Martelos, maças e porretes |
 
 ## Mochilas
 
