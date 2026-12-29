@@ -1,4 +1,5 @@
 """As peças que não mudam de um reino para outro: bebidas, feira, comida, livros, placas e troféus. Usado por ``decoracao.py``."""
+import almirante
 import chefes_missao
 import gerar_chefes
 from moldes import CLEAR, CUTOUT, Design
@@ -461,7 +462,7 @@ def dummy():
 
 
 BOSSES = {**{name: getattr(gerar_chefes, name) for name in ("tomb_king", "corrupted_archmage", "magma_colossus", "ash_priestess", "void_guardian", "astral_serpent")},
-          **chefes_missao.BOSSES}
+          **chefes_missao.BOSSES, **almirante.BOSSES}
 
 
 def trophy(boss):

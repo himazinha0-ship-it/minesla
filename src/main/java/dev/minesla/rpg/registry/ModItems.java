@@ -37,6 +37,8 @@ import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.kingdom.crime.HouseKeyItem;
 import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.utility.FeltBootsItem;
+import dev.minesla.rpg.fishing.AbyssalBaitItem;
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.utility.Gadget;
 import dev.minesla.rpg.utility.GadgetItem;
 import dev.minesla.rpg.magic.School;
@@ -85,6 +87,9 @@ public final class ModItems {
 
     public static final DeferredItem<SealBreakerItem> SEAL_BREAKER = ITEMS.registerItem("seal_breaker",
             SealBreakerItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<AbyssalBaitItem> ABYSSAL_BAIT = ITEMS.registerItem("abyssal_bait",
+            AbyssalBaitItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant());
 
     public static final DeferredItem<HouseKeyItem> HOUSE_KEY = ITEMS.registerItem("house_key", HouseKeyItem::new, new Item.Properties().stacksTo(1));
 
@@ -159,6 +164,8 @@ public final class ModItems {
         boss("crimson_rapier", OreMaterial.SANGRITE, 16, 2.1F, 0.75F, false);
         boss("minute_hand", OreMaterial.ASTRALITE, 33, 1.1F, 1.75F, true);
         boss("eclipse_blade", OreMaterial.VOIDITE, 26, 1.5F, 1, true);
+        // Do boss da pesca.
+        boss("wreck_anchor", OreMaterial.ORICHALCUM, 26, 0.9F, 1.25F, true);
         // O prêmio da batalha final.
         boss("dragons_dusk", OreMaterial.VOIDITE, 38, 1.2F, 1.5F, true);
         // Um cajado do Vazio que, além das magias, tem o olhar do Arquimago como habilidade.
@@ -255,6 +262,12 @@ public final class ModItems {
         for (Country country : Country.values()) {
             ITEMS.registerItem(Fair.food(country), properties -> KingdomFoodItem.festive(country, properties));
         }
+        for (FishKind fish : FishKind.values()) {
+            ITEMS.registerItem(fish.id(), properties -> KingdomFoodItem.fish(fish, properties));
+        }
+        for (Country country : Country.values()) {
+            ITEMS.registerItem("grilled_" + country.id() + "_fish", properties -> KingdomFoodItem.grilledFish(country, properties));
+        }
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));
@@ -342,6 +355,7 @@ public final class ModItems {
                 case SealBreakerItem breaker -> UTILITY;
                 case GadgetItem gadget -> UTILITY;
                 case FeltBootsItem boots -> UTILITY;
+                case AbyssalBaitItem bait -> UTILITY;
                 case HouseKeyItem key -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;

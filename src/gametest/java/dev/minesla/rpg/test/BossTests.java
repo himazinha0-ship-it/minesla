@@ -421,7 +421,7 @@ public final class BossTests {
     @GameTest(template = PLATFORM, batch = "chefe9", timeoutTicks = 6000)
     public static void bossWeaponSkillsWork(GameTestHelper helper) {
         String[] weapons = {"kings_ruin", "archmage_eye", "arcane_blade", "forge_heart", "ash_reaper", "ritual_dagger",
-                "horizon_spear", "void_fragment", "astral_fang"};
+                "horizon_spear", "void_fragment", "astral_fang", "wreck_anchor"};
         whenTicking(helper, () -> withFighter(helper, Items.AIR, Items.AIR, player -> {
             player.getAbilities().instabuild = true;
             nextWeapon(helper, player, weapons, 0);

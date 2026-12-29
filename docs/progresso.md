@@ -55,3 +55,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.
 - **Versão 0.17.0 (pedidos do Ever em 29/12/2026):** chips de melhoria nas mochilas (12 tipos, 12 níveis), abas, busca e rolagem. Falta o Ever testar. Não conferido: som,
   vários jogadores, Windows e o equilíbrio jogando.
+- **Pesca (pedido do Ever em 29/12/2026):** minigame da barra acima da hotbar, 24 peixes dos reinos, pratos, recordes, Isca Abissal e o boss Almirante Afogado, com a Âncora do
+  Naufrágio. Entra no próximo jar. Não conferido: som, vários jogadores, Windows e a dificuldade da barra com uma pessoa jogando.

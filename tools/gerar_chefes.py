@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os bosses (modelo, textura e animações) e as armas que eles usam e soltam. Os das missões vêm de ``chefes_missao.py``.
+"""Gera os bosses (modelo, textura e animações) e as armas que eles usam e soltam. Os das missões vêm de ``chefes_missao.py``; o da pesca, de ``almirante.py``.
 
 Uso: python3 tools/gerar_chefes.py. Os bosses de pé têm os mesmos ossos, então dividem as animações de
 ``animations/boss.animation.json``. A Serpente é uma fileira de segmentos posicionados pelo jogo.
@@ -7,6 +7,7 @@ Medidas em pixels (16 = 1 bloco), de frente para -z.
 """
 import math
 
+import almirante
 import chefes_missao
 import dragao_vazio
 from conteudo import BONE, BY_ID, DARK, GOLD, LEATHER, SCHOOLS, SILVER
@@ -593,10 +594,10 @@ SERPENT = {
 }
 
 if __name__ == "__main__":
-    for name, build in {**WEAPONS, **chefes_missao.WEAPONS, "dragons_dusk": dragao_vazio.dragons_dusk}.items():
+    for name, build in {**WEAPONS, **chefes_missao.WEAPONS, **almirante.WEAPONS, "dragons_dusk": dragao_vazio.dragons_dusk}.items():
         model, view = build()
         model.write_item(name, held_display(model, **view))
-    for name, build in {**BOSSES, **chefes_missao.BOSSES}.items():
+    for name, build in {**BOSSES, **chefes_missao.BOSSES, **almirante.BOSSES}.items():
         model = build()
         model.write_geo(f"entity/{name}", model.bones)
         save_json({"parent": "minecraft:item/template_spawn_egg"}, f"models/item/{name}_spawn_egg.json")

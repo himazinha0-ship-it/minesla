@@ -100,6 +100,7 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 - **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
 - **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
+- **Pesca:** de 8 a 160 por peixe, conforme a raridade. Veja [Pesca](#pesca).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
 
 | Minério | XP | Minério | XP |
@@ -631,7 +632,7 @@ Cada um dos seis reinos tem o seu estilo das mesmas 27 peças: cadeira, banqueta
 | Alvo de treino | Mostra os pontos da flecha e a distância |
 | Boneco de treino | Mostra o dano do último golpe e o dano por segundo. Shift + botão direito com a mão vazia guarda |
 | Quadro de missões | Dentro de uma guilda, abre as missões sem passar pelo balcão |
-| Troféus | Um para cada um dos 18 bosses, que o soltam em 30% das vezes. Não têm receita |
+| Troféus | Um para cada um dos 19 bosses, que o soltam em 30% das vezes. Não têm receita |
 
 ### Bebidas
 
@@ -646,6 +647,53 @@ O botão direito bebe. **Shift + botão direito** coloca a caneca ou a taça na 
 | Vinho branco | Taça | Frutas brilhantes | Velocidade, 1 min |
 
 O barril guarda 8 doses de uma bebida só, e cada ingrediente vale uma dose. Clique nele com o copo vazio para encher. Nas tavernas, cada dose custa 2 Coroas. Várias doses seguidas deixam tonto, e a tela balança por até 1 minuto. O Chá Quente e o Vinho de Amoras são feitos na bancada, também vão para a mesa e não deixam tonto.
+
+## Pesca
+
+![A barra da pesca, acima da hotbar](imagens/pesca.jpg)
+
+Lance a vara e espere a boia afundar, como sempre. Ao puxar, em vez de o peixe vir na hora, aparece uma barra acima da hotbar.
+
+- **Segure o botão direito** para levar a barra verde para a direita e **solte** para ela voltar para a esquerda.
+- Com o peixe dentro da barra, a linha de baixo enche. Fora dela, esvazia. Cheia, você pescou; vazia, ele escapou.
+- No primeiro segundo e meio a linha não esvazia, para dar tempo de achar o peixe.
+- Se o peixe nunca sair da barra, é uma **pesca perfeita**: 50% a mais de XP, o dobro de XP verde e um peixe um pouco maior.
+- Trocar de item ou se afastar demais solta a linha. Lixo, como botas velhas, sobe sem minigame.
+- Destreza deixa a barra até 30% mais larga.
+
+A cor do peixe na barra conta o que é antes de você ver: azul é comum, dourado é incomum, ciano é raro e roxo é lendário. Um baú é tesouro. Uma caveira é outra coisa.
+
+### Peixes dos reinos
+
+Nas terras de um reino, pouco mais da metade das fisgadas traz um peixe de lá; o resto é o do jogo normal. No Nether, a boia flutua na **lava** e só vêm os peixes de Cindária. No End, leve água: só vêm os de Estelária.
+
+| Reino | Comum | Incomum | Raro | Lendário |
+| --- | --- | --- | --- | --- |
+| Nevária | Eperlano de Gelo | Truta Aurora | Lúcio de Cristal | Esturjão do Inverno |
+| Trovália | Carpa de Cobre | Perca do Vendaval | Enguia do Trovão | Marlim da Tempestade |
+| Solária | Tilápia das Dunas | Dourado do Oásis | Arraia-Miragem | Aruanã do Sol |
+| Umbrália | Bagre do Lodo | Carpa Fantasma | Peixe-Lanterna dos Sonhos | Regaleco da Meia-Noite |
+| Cindária (na lava) | Sardinha em Brasa | Baiacu de Magma | Garoupa de Obsidiana | Salmão Fênix |
+| Estelária | Lambari-Estrela | Tetra-Cometa | Peixe-Lua da Nebulosa | Carpa Constelação |
+
+| | Comum | Incomum | Raro | Lendário |
+| --- | --- | --- | --- | --- |
+| Chance entre os do reino | 52% | 30% | 14% | 4% |
+| Tamanho | 15 a 35 cm | 25 a 60 cm | 60 a 120 cm | 140 a 260 cm |
+| XP | 8 | 16 | 45 | 160 |
+| Preço na loja de comida do reino dele | 4 | 10 | 40 | 180 |
+| Fome | 2 | 3 | 6 | 12 |
+| Efeito do reino | Nenhum | Nível 1 por 2 min | Nível 2 por 5 min | Nível 3 por 15 min e Regeneração II por 15 s |
+
+O efeito é o das comidas daquele reino: Aconchego, Fôlego, Tempero, Lucidez ou Pele de Cinza. Os de Estelária dão Queda Lenta, sempre no nível 1. Os lendários só aparecem em água aberta, a mesma regra dos tesouros do jogo, e Sorte do Mar melhora a chance dos raros e lendários. O jogo guarda o maior tamanho que você já pescou de cada um e avisa quando você bate o recorde.
+
+Peixe comum ou incomum na fornalha, no defumador ou na fogueira vira o **peixe grelhado** do reino: 8 de fome e o efeito no nível 2 por 5 min (Estelária, nível 1).
+
+### O que mais mora lá embaixo
+
+A partir do nível 30, em água aberta e longe das cidades, há 1% de chance de a linha puxar um boss, o [Almirante Afogado](#almirante-afogado). A chance sobe um pouco a cada peixe que você pesca e volta a 1% quando ele aparece. Não acontece no Pacífico. Se a linha escapar, ele não vem.
+
+Para chamá-lo quando quiser, em qualquer nível, faça uma **Isca Abissal** (um peixe raro ou lendário, uma concha de náutilo e uma bolsa de tinta, em qualquer ordem) e segure-a com a vara na outra mão. A isca é gasta na fisgada.
 
 ## Dungeons
 
@@ -838,6 +886,7 @@ Para ter uma ideia, o Arquimago cai com uns 45 golpes no nível 40 (armadura e e
 | Sacerdotisa das Cinzas | 1.380 | 11 | 1.402 | Ceifadora de Cinzas, Adaga do Ritual |
 | Guardião do Vazio | 2.280 | 16 | 2.312 | Lança do Horizonte, Fragmento do Vazio |
 | Serpente Astral | 2.040 | 14 | 2.068 | Duas Presas Astrais |
+| Almirante Afogado | 2.100 | 14 | 2.128 | Âncora do Naufrágio |
 
 Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 Núcleos Arcanos e 1 a 3 maçãs douradas. Há 50% de chance de vir um Orbe do Esquecimento. Quem tem duas armas solta uma delas ou, em cerca de um terço das vezes, as duas.
 
@@ -889,6 +938,16 @@ Todo boss também solta de 12 a 27 barras e cristais da dimensão dele, 1 a 2 N�
 - **Metade da vida:** enrola o corpo rente ao chão, apertando e abrindo o círculo.
 - **Dica:** ela mira antes de mergulhar e não muda mais de direção. Desvie com um roll. Depois da mordida, ela rasteja cansada por quase 2 s, e essa é a melhor hora de bater. Acertar qualquer parte do corpo vale.
 
+### Almirante Afogado
+
+![Almirante Afogado](imagens/almirante.jpg)
+
+Este não tem dungeon: ele sobe da água, ou da lava do Nether, na ponta da sua linha de [pesca](#pesca). Anda sobre a superfície e segue você também em terra firme.
+
+- **Golpes:** cortes de âncora, um gancho que puxa você de longe, a âncora que cai e ergue uma fileira de gêiseres, bolas de canhão, gêiseres sob os jogadores e 3 afogados de reforço.
+- **Metade da vida:** um redemoinho que suga e gira a âncora em volta, e uma salva de canhão do navio dele, que cai do céu.
+- **Dica:** lute em terra, onde o seu roll rende mais, e saia dos círculos antes que os gêiseres subam. Se ninguém lutar com ele por 2 minutos, ele volta para o fundo.
+
 ### Armas dos bosses
 
 Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que não gasta.
@@ -904,6 +963,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Duas | 20,5 | 1,35 | +2 | Vazionita |
 | Fragmento do Vazio | Uma | 20,5 | 1,4 | +0,5 | Vazionita |
 | Presa Astral | Uma | 14 | 2,6 | -0,25 | Astralita |
+| Âncora do Naufrágio | Duas | 26 | 0,9 | +1,25 | Oricalco |
 | Crepúsculo do Dragão | Duas | 38 | 1,2 | +1,5 | Vazionita |
 
 | Arma | Habilidade | Energia | Recarga | Efeito |
@@ -917,6 +977,7 @@ Elas não têm receita. A durabilidade é 2.600, menos no Olho do Arquimago, que
 | Lança do Horizonte | Além do Horizonte | 45 | 9 s | 170% e leva você até onde a lança cair |
 | Fragmento do Vazio | Rasgo no Ar | 50 | 11 s | 120% e uma fenda que suga por 3 s |
 | Presa Astral | Bote Estelar | 40 | 6 s | Seis golpes de 45% e veneno de luz por 5 s |
+| Âncora do Naufrágio | Ressaca | 55 | 11 s | Puxa quem está até 14 blocos à frente, cai com 170% em área e ergue três gêiseres de 70% |
 | Crepúsculo do Dragão | Sopro do Vazio | 60 | 13 s | Um sopro de 20 blocos que segue a mira e atravessa todos, com 6 acertos de 62% |
 
 O Olho do Arquimago também é um cajado do Vazio com as 6 magias e 300% de poder, mais que qualquer cajado feito. As Presas Astrais vêm em par: use uma em cada mão.
@@ -1630,6 +1691,7 @@ Precisam de permissão de operador ou de um mundo com comandos liberados.
 | `/minesla batalha etapa <1 a 4>` | Pula para uma etapa da luta |
 | `/minesla batalha vencer` | Derruba o dragão |
 | `/minesla batalha parar` | Acaba com a batalha e traz todos de volta |
+| `/minesla pesca <peixe, tesouro ou boss>` | Escolhe a sua próxima fisgada e, com a linha na água, faz morder na hora. Peixes pelo id, como `crystal_pike` |
 | `/minesla redefinir <jogadores>` | Volta ao início: nível 1, sem pontos |
 
 Use `@s` para você mesmo, por exemplo `/minesla nivel @s 50`. Se o nível novo não cobrir os pontos já gastos, todos são devolvidos. No criativo, os itens ficam em sete abas: materiais, armas, armaduras, cajados, artefatos, ferramentas e mochilas, e criaturas (ovos dos bosses e mobs).
