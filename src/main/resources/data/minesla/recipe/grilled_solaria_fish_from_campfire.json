@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "tag": "minesla:fish/solaria"
+  },
+  "result": {
+    "id": "minesla:grilled_solaria_fish"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

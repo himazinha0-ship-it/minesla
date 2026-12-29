@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minesla:fish/umbralia"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "minesla:grilled_umbralia_fish_from_smoking"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "known",
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:grilled_umbralia_fish_from_smoking"
+    ]
+  }
+}

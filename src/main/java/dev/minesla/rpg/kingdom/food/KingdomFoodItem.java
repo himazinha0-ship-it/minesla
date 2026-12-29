@@ -1,5 +1,6 @@
 package dev.minesla.rpg.kingdom.food;
 
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.registry.ModEffects;
 import java.util.List;
@@ -127,9 +128,26 @@ public final class KingdomFoodItem extends Item {
         return meal(ModEffects.ASHEN_SKIN, nutrition, saturation, minutes, amplifier);
     }
 
-    /** Só nos festivais: o efeito mais forte da comida daquele reino, por dez minutos, e um pouco de regeneração. */
-    public static KingdomFoodItem festive(Country country, Properties properties) {
-        Holder<MobEffect> effect = switch (country) {
+    /** Peixe cru. O comum só mata a fome; os outros dão o efeito do reino, cada vez mais forte. */
+    public static KingdomFoodItem fish(FishKind fish, Properties properties) {
+        // Todos resistem ao fogo, porque os de Cindária saem da lava.
+        properties.fireResistant().rarity(fish.rarity.color);
+        int best = fish.country == Country.ESTELARIA ? 0 : 2;
+        return new KingdomFoodItem(false, properties.food((switch (fish.rarity) {
+            case COMMON -> new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F);
+            case UNCOMMON -> meal(flavor(fish.country), 3, 0.2F, 2, 0);
+            case RARE -> meal(flavor(fish.country), 6, 0.6F, 5, Math.min(1, best));
+            case LEGENDARY -> meal(flavor(fish.country), 12, 1, 15, best).effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 300, 1), 1).alwaysEdible();
+        }).build()));
+    }
+
+    public static KingdomFoodItem grilledFish(Country country, Properties properties) {
+        return new KingdomFoodItem(false, properties.fireResistant().food(meal(flavor(country), 8, 0.8F, 5, country == Country.ESTELARIA ? 0 : 1).build()));
+    }
+
+    /** O efeito das comidas de cada reino. */
+    private static Holder<MobEffect> flavor(Country country) {
+        return switch (country) {
             case NEVARIA -> ModEffects.WARMTH;
             case TROVALIA -> ModEffects.SECOND_WIND;
             case SOLARIA -> ModEffects.ZEST;
@@ -137,7 +155,11 @@ public final class KingdomFoodItem extends Item {
             case CINDARIA -> ModEffects.ASHEN_SKIN;
             case ESTELARIA -> MobEffects.SLOW_FALLING;
         };
-        return new KingdomFoodItem(false, properties.stacksTo(16).rarity(Rarity.UNCOMMON).food(meal(effect, 10, 0.9F, 10, country == Country.ESTELARIA ? 0 : 2)
+    }
+
+    /** Só nos festivais: o efeito mais forte da comida daquele reino, por dez minutos, e um pouco de regeneração. */
+    public static KingdomFoodItem festive(Country country, Properties properties) {
+        return new KingdomFoodItem(false, properties.stacksTo(16).rarity(Rarity.UNCOMMON).food(meal(flavor(country), 10, 0.9F, 10, country == Country.ESTELARIA ? 0 : 2)
                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 200, 1), 1).alwaysEdible().build()));
     }
 

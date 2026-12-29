@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minesla:fish/trovalia"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "minesla:grilled_trovalia_fish_from_campfire"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "known",
+      "has"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "minesla:grilled_trovalia_fish_from_campfire"
+    ]
+  }
+}

@@ -36,7 +36,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois (e `utilidades.py`) sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
-- `python3 tools/utilidades.py`, `mochilas.py` e `casas.py`, nesta ordem: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
+- `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
+- `python3 tools/pesca.py`: peixes, pratos, isca, ícones da barra, receitas, preços e textos da pesca. Rode por último, depois de `mochilas.py`. `-Proteiro=pesca` joga e mostra.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -230,6 +231,10 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   porcentagem passa de 65% (`ArtifactStat.cap`) e as deles usam `ADD_MULTIPLIED_BASE`. Bônus que são só números ficam em `ArtifactSet`; os que dependem da luta, em `SetPowers`.
   Só vêm de `Artifacts.forDungeon(random, rank)`, no fim das dungeons de missão. Não dão corte de dano. `python3 tools/artefatos.py` faz ícones, modelos e textos;
   os números dos bônus estão escritos lá também. `-Proteiro=artefatos` mostra a tela.
+- **Pesca (pedido do Ever em 29/12/2026):** `FishingGame` é uma conta pura (semente, regras e ticks em que o botão mudou). O cliente joga sem atraso (`FishingHud`) e manda só os toques; `Angling`
+  refaz a partida e confere o tempo antes de entregar. Mudou a conta, mudam os dois lados juntos. `fishingDifficulty` simula reflexos de 0,2 a 0,6 s e escreve as linhas `[pesca]`: use para calibrar.
+  O sorteio é na fisgada; recordes e a sorte do boss ficam como feitos em `Fame`. No Nether a boia flutua na lava (`FishingHookMixin`).
+- **Almirante Afogado:** `BossKind.isMarine`. Não tem dungeon nem conta para Senhor das Dungeons (`isWorld`); anda sobre líquidos e some após 2 minutos sem luta. Modelo em `tools/almirante.py`.
 - **Encantamentos (pedido do Ever em 26/12/2026):** 30, só em livros. Números em `Enchant`; dados, tags e textos em `tools/encantamentos.py`. `EnchantBooks` é um
   modificador de saque que reconhece a dungeon pelo nome da tabela (`chests/<tema>`, `_treasure`, `entities/<boss>`), então não renomeie essas tabelas. Os 5 únicos são os de
   um nível só, vêm de bosses de missão A e S e cada item aceita um. Nenhum mexe no crítico, e a Resistência Arcana entra no limite de 50%. `-Proteiro=encantamentos` mostra.

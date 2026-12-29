@@ -14,6 +14,8 @@ import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.finale.Alliance;
 import dev.minesla.rpg.finale.LastBattle;
+import dev.minesla.rpg.fishing.Angling;
+import dev.minesla.rpg.fishing.FishKind;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.adventure.Hero;
@@ -32,11 +34,13 @@ import dev.minesla.rpg.kingdom.world.Outpost;
 import dev.minesla.rpg.kingdom.world.Site;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -46,7 +50,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|batalha|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|batalha|pesca|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -83,6 +87,7 @@ public final class MineslaCommands {
                         })))
                 .then(festival())
                 .then(finale())
+                .then(fishing())
                 .then(recreate())
                 .then(person("aventureiro", Hero.values(), Hero::id, Adventures::call))
                 .then(person("procurado", Outlaw.values(), Outlaw::id, Adventures::call))
@@ -115,6 +120,14 @@ public final class MineslaCommands {
                 return Festival.visit(context.getSource().getPlayerOrException(), country) ? 1 : 0;
             }));
         }
+        return all;
+    }
+
+    /** {@code pesca boss|tesouro|<peixe>}: a próxima fisgada é essa e, com a linha na água, acontece na hora. */
+    private static LiteralArgumentBuilder<CommandSourceStack> fishing() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("pesca");
+        Stream.concat(Stream.of("boss", "tesouro"), Arrays.stream(FishKind.values()).map(FishKind::id)).forEach(name ->
+                all.then(literal(name).executes(context -> Angling.force(context.getSource().getPlayerOrException(), name) ? 1 : 0)));
         return all;
     }
 

@@ -20,6 +20,7 @@ import dev.minesla.rpg.combat.skill.RitualCast;
 import dev.minesla.rpg.combat.skill.SkillCast;
 import dev.minesla.rpg.combat.skill.StormDashCast;
 import dev.minesla.rpg.combat.skill.SwordWaveCast;
+import dev.minesla.rpg.combat.skill.UndertowCast;
 import dev.minesla.rpg.combat.skill.VoidRiftCast;
 import dev.minesla.rpg.combat.skill.WhirlwindCast;
 import dev.minesla.rpg.registry.ModTags;
@@ -59,7 +60,8 @@ public enum WeaponSkill {
     HORIZON(45, 180, 14, HorizonCast::new),
     VOID_RIFT(50, 220, 16, VoidRiftCast::new),
     ASTRAL_FANGS(40, 120, 16, AstralFangsCast::new),
-    DRAGON_BREATH(60, 260, 34, DragonBreathCast::new);
+    DRAGON_BREATH(60, 260, 34, DragonBreathCast::new),
+    UNDERTOW(55, 220, 22, UndertowCast::new);
 
     private static final IntFunction<WeaponSkill> BY_ID =
             ByIdMap.continuous(WeaponSkill::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);

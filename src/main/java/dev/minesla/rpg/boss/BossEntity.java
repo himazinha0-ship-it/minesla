@@ -45,8 +45,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -68,6 +71,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private static final int ROAR_TICKS = 40;
     private static final int DEATH_TICKS = 50;
     private static final double SIGHT = 48;
+    private static final int ADRIFT_TICKS = 2 * 60 * 20;
     /** Quanto do dano o Arquimago segura. Os outros recebem tudo, em qualquer nível do jogador. */
     private static final float ARCHMAGE_CUT = 0.2F;
     /** O dano cresce mais depressa que o nível, porque a Defesa, a armadura e a vida do jogador se multiplicam entre si. */
@@ -91,6 +95,8 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
     private int roar;
     private int stuck;
     private int rage;
+    /** Há quantos ticks o boss da pesca está sem ninguém para lutar. */
+    private int adrift;
 
     public BossEntity(EntityType<? extends BossEntity> type, Level level, BossKind kind) {
         super(type, level);
@@ -170,6 +176,11 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         }
         LivingEntity target = pickTarget();
         setTarget(target);
+        adrift = target == null ? adrift + 1 : 0;
+        if (kind.isMarine() && adrift > ADRIFT_TICKS) {
+            sink();
+            return;
+        }
         if (rage > 0) {
             rage--;
             particles(ParticleTypes.FLAME, position().add(0, getBbHeight() * 0.6, 0), 2, 0.6, 0.02);
@@ -347,9 +358,61 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
         return ground(position().add(forward().scale(distance)));
     }
 
-    Vec3 ground(Vec3 point) {
+    public Vec3 ground(Vec3 point) {
+        if (kind.isMarine()) {
+            Vec3 surface = surface(point);
+            if (surface != null) {
+                return surface;
+            }
+        }
         BlockPos below = TerrainBreaker.groundBelow(level(), point);
         return below == null ? point : new Vec3(point.x, below.getY() + 1, point.z);
+    }
+
+    // Na água
+
+    /** O alto da água ou da lava perto daquele ponto, ou {@code null} se o chão vem antes. */
+    private @Nullable Vec3 surface(Vec3 point) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(point.x, point.y + 3, point.z).mutable();
+        for (int i = 0; i < 10; i++, pos.move(0, -1, 0)) {
+            if (!level().getFluidState(pos).isEmpty()) {
+                return level().getFluidState(pos.above()).isEmpty() ? new Vec3(point.x, pos.getY() + 0.5, point.z) : null;
+            }
+            if (!level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty()) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean canStandOnFluid(FluidState fluid) {
+        return kind.isMarine() || super.canStandOnFluid(fluid);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Como o lavagante do jogo: quem afunda sobe até ficar em pé na superfície.
+        if (kind.isMarine() && (isInWater() || isInLava()) && !isDeadOrDying()) {
+            boolean onTop = CollisionContext.of(this).isAbove(LiquidBlock.STABLE_SHAPE, blockPosition(), true)
+                    && level().getFluidState(blockPosition().above()).isEmpty();
+            if (onTop) {
+                setOnGround(true);
+            } else {
+                setDeltaMovement(getDeltaMovement().multiply(0.8, 0.5, 0.8).add(0, 0.08, 0));
+            }
+        }
+    }
+
+    /** Ninguém ficou para lutar: ele volta para o fundo. */
+    private void sink() {
+        particles(ParticleTypes.SPLASH, position().add(0, 1, 0), 200, 1.4, 0.3);
+        sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2, 0.5F);
+        for (ServerPlayer player : ((ServerLevel) level()).getPlayers(player -> player.distanceTo(this) < 128)) {
+            player.displayClientMessage(Component.translatable("message.minesla.admiral.gone", getDisplayName()), true);
+        }
+        discard();
     }
 
     // Golpes
@@ -602,6 +665,7 @@ public class BossEntity extends Monster implements GeoEntity, Foes.Striker {
             case THUNDER_HERALD -> SoundEvents.BREEZE_HURT;
             case CRIMSON_COUNT -> SoundEvents.EVOKER_HURT;
             case ECLIPSE_SERAPH -> SoundEvents.WARDEN_HURT;
+            case DROWNED_ADMIRAL -> SoundEvents.DROWNED_HURT;
         };
     }
 

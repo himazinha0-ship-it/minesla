@@ -16,6 +16,7 @@ import dev.minesla.rpg.enchant.EnchantBooks;
 import dev.minesla.rpg.enchant.EnchantCombat;
 import dev.minesla.rpg.enchant.EnchantSurvival;
 import dev.minesla.rpg.entity.ModEntities;
+import dev.minesla.rpg.fishing.Angling;
 import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.gear.SetPowerEvents;
 import dev.minesla.rpg.finale.LastBattle;
@@ -107,6 +108,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Escape.class);
         NeoForge.EVENT_BUS.register(LastBattle.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
+        NeoForge.EVENT_BUS.register(Angling.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

@@ -162,6 +162,8 @@ SKILLS = {
 STEEL, STEEL_LIGHT, GRIP, GOLD = "#8a92ac", "#e8eefa", "#7d5733", "#e8c46a"
 # Habilidades das armas dos bosses.
 SKILLS |= {
+    "undertow": ("ice", lambda d, c, l, w: [arc("#c8d4dc", 2, 8, 7.4, 5.6, 15, 165), line("#c8d4dc", 1.8, (8, 3), (8, 13)), line(GOLD, 1.6, (4.6, 5), (11.4, 5)), arc("#c8d4dc", 1.1, 8, 2.4, 1.6, 0, 360),
+                                            poly("#c8d4dc", (0.8, 10.4), (2.4, 6.6), (4.6, 10)), poly("#c8d4dc", (15.2, 10.4), (13.6, 6.6), (11.4, 10)), arc(c, 1.3, 4, 15.6, 2.6, 180, 360), arc(l, 1.3, 9, 15.6, 2.6, 180, 360), arc(c, 1.3, 14, 15.6, 2.6, 180, 360)]),
     "kings_ruin": ("soul", lambda d, c, l, w: [poly("#6c7674", (1, 15), (1, 9), (3, 7), (5, 9), (5, 15)), poly("#9aa6a0", (11, 15), (11, 8), (13, 6), (15, 8), (15, 15)),
                                                blade("#566060", c, 8, 1, 8, 13.6, 2.4), line(GOLD, 1.6, (4.6, 3), (11.4, 3)), line(w, 0.8, (8, 4), (8, 11))]),
     "arcane_gaze": ("void", lambda d, c, l, w: [disc("#f0e8f4", 8, 8, 6.4, 4), disc(c, 8, 8, 3), disc("#0c0418", 8, 8, 1, 2.6),

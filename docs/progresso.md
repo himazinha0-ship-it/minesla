@@ -61,3 +61,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   Preços são escolha do Claude. Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
 - **Apoio ao JEI (pedido do Ever em 29/12/2026):** as 641 receitas e os 818 itens do mod aparecem no JEI, e o botão de mover itens funciona na mesa, na ferraria, na fornalha e na bancada da mochila.
   Não conferido: vários jogadores pela rede e Windows.
+- **Pesca (pedido do Ever em 29/12/2026):** minigame da barra acima da hotbar, 24 peixes dos reinos, pratos, recordes, Isca Abissal e o boss Almirante Afogado, com a Âncora do
+  Naufrágio. Entra no próximo jar. Não conferido: som, vários jogadores, Windows e a dificuldade da barra com uma pessoa jogando.

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "tag": "minesla:fish/trovalia"
+  },
+  "result": {
+    "id": "minesla:grilled_trovalia_fish"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

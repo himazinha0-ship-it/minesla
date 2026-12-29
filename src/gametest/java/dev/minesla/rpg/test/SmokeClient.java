@@ -124,6 +124,8 @@ final class SmokeClient {
             JeiSmoke.script();
         } else if (script.equals("mochilas")) {
             backpackScript();
+        } else if (script.startsWith("pesca")) {
+            FishingSmoke.script();
         } else if (script.startsWith("missao")) {
             DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {

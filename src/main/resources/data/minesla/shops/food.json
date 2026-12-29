@@ -194,6 +194,174 @@
       "price": 4,
       "limit": 24,
       "country": "solaria"
+    },
+    {
+      "item": "minesla:frost_smelt",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:aurora_trout",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:crystal_pike",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:winter_sturgeon",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "nevaria"
+    },
+    {
+      "item": "minesla:copper_carp",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:gale_perch",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:thunder_eel",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:storm_marlin",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "trovalia"
+    },
+    {
+      "item": "minesla:dune_tilapia",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:golden_dorado",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:mirage_ray",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:sun_arowana",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "solaria"
+    },
+    {
+      "item": "minesla:murk_catfish",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:ghost_koi",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:dream_angler",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:midnight_oarfish",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "umbralia"
+    },
+    {
+      "item": "minesla:ember_sardine",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:magma_puffer",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:obsidian_grouper",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:phoenix_salmon",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "cindaria"
+    },
+    {
+      "item": "minesla:star_minnow",
+      "count": 1,
+      "price": 4,
+      "limit": 32,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:comet_tetra",
+      "count": 1,
+      "price": 10,
+      "limit": 16,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:nebula_moonfish",
+      "count": 1,
+      "price": 40,
+      "limit": 6,
+      "country": "estelaria"
+    },
+    {
+      "item": "minesla:constellation_koi",
+      "count": 1,
+      "price": 180,
+      "limit": 2,
+      "country": "estelaria"
     }
   ]
 }

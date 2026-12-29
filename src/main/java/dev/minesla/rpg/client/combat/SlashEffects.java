@@ -167,6 +167,7 @@ public final class SlashEffects {
                 add(player, 7, 10, 6, 150, -330, 2.0F, 4.1F, 0.3F, SOUL);
             }
             case KINGS_RUIN -> add(player, 10, 9, 88, 115, -195, 1.8F, 4.6F, 0.2F, SOUL);
+            case UNDERTOW -> add(player, 10, 9, 88, 115, -195, 1.6F, 4.2F, 0.2F, 0x3CD8C0);
             case FORGE_HEART -> add(player, 10, 9, 88, 115, -195, 1.6F, 4.0F, 0.2F, EMBER);
             case ASH_HARVEST -> {
                 add(player, 4, 10, 8, 130, -260, 2.2F, 4.6F, 0.3F, EMBER);
