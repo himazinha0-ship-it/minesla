@@ -37,6 +37,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois (e `utilidades.py`) sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
 - `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
+- `python3 tools/grupo.py`: textos do grupo. Rode depois de `gerar_dados.py` e `gerar_reinos.py`. `tools/testar_grupo.sh` abre dois jogos ligados pela rede e joga em grupo de verdade (`PartySmoke`).
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -214,6 +215,10 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   `BackpackMenu` sem mandar fechar a tela e levam o item do cursor. Entregas de missão usam `Backpacks.held` e `take`, que olham o inventário e as mochilas; lojas e a venda na guilda só olham o inventário.
 - **Chips (pedido do Ever em 29/12/2026):** números em `ChipType`; ícones, receitas e textos em `tools/mochilas.py`, que roda depois de `utilidades.py`. Repetidos somam. `canReplace` recusa tirar um chip
   que deixaria itens sem lugar. `-Proteiro=mochilas:setas` e `mochilas:chips` conferem pela tela.
+- **Grupo (pedido do Ever em 29/12/2026):** `Parties` (`SavedData`) guarda quem está em cada um; convites não são salvos. `Parties.near` (96 blocos) decide quem divide XP e missões, e
+  `Parties.spares` protege amigos e animais deles em `SkillCast.isEnemy` e no evento de dano. Nada liga a missão de um à do outro: `SharedQuests.isSame` (mesmo id e lugar) basta. Uma missão nova
+  que ande com o que o jogador faz deve usar `Guild.deliverTogether`. Uma cena ou dungeon de missão é uma só para o grupo e passa para um amigo se o dono sair. `QuestDungeons.watch` muda de lugar a
+  missão de quem chega onde a dungeon é, ou foi, de outra pessoa.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
   Só artefatos mudam `crit_chance` e `crit_damage`. `Criticals.forceNext` garante o próximo e `wasCritical` avisa quem desenha. Nos testes, `StatTests.player` zera a chance.
 - **Artefatos (pedido do Ever em 26/12/2026):** `Artifact` (sorteio, nível) é um componente do item, imutável; os cinco equipados ficam no attachment `artifacts`. Nenhuma

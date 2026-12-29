@@ -55,3 +55,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.
 - **Versão 0.17.0 (pedidos do Ever em 29/12/2026):** chips de melhoria nas mochilas (12 tipos, 12 níveis), abas, busca e rolagem. Depois, a pedido dele, missões de entrega passaram a contar a mochila. Falta o Ever testar. Não conferido: som,
   vários jogadores, Windows e o equilíbrio jogando.
+- **Grupo de amigos (pedido do Ever em 29/12/2026):** tecla `O`, vida do time na tela, XP dividido e missões juntas. Conferido com dois jogos ligados pela rede: convite, XP,
+  dungeon, fuga, saque, sair e voltar. Entra no próximo jar. Não conferido: som, Windows, internet de verdade, servidor dedicado e mais de dois jogos ao mesmo tempo.

@@ -2,8 +2,11 @@ package dev.minesla.rpg.client.kingdom;
 
 import dev.minesla.rpg.client.Ui;
 import dev.minesla.rpg.client.UiButton;
+import dev.minesla.rpg.client.party.PartyClient;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.guild.Quest;
+import dev.minesla.rpg.network.PartyActionPayload;
+import dev.minesla.rpg.party.SharedQuests;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,6 +21,7 @@ public final class QuestLogScreen extends Screen {
     private int top;
     private int scroll;
     private List<Quest> last = List.of();
+    private boolean grouped;
 
     public QuestLogScreen() {
         super(Component.translatable("gui.minesla.quest_log"));
@@ -32,17 +36,25 @@ public final class QuestLogScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = Math.max(2, (height - panelHeight()) / 2);
         last = Journey.get(minecraft.player).quests();
+        grouped = PartyClient.inParty();
         scroll = Math.clamp(scroll, 0, Math.max(0, last.size() - VISIBLE));
         for (int i = 0; i < VISIBLE && i + scroll < last.size(); i++) {
-            String id = last.get(i + scroll).id();
-            addRenderableWidget(new UiButton(left + WIDTH - 82, top + 26 + i * QuestCard.HEIGHT + 13, 68, 16,
+            Quest quest = last.get(i + scroll);
+            String id = quest.id();
+            int y = top + 26 + i * QuestCard.HEIGHT;
+            boolean shared = grouped && SharedQuests.canBeShared(quest);
+            if (shared) {
+                addRenderableWidget(new UiButton(left + WIDTH - 82, y + 5, 68, 15, Component.translatable("gui.minesla.party.share"),
+                        () -> PartyClient.act(PartyActionPayload.Action.SHARE, id), () -> quest.progress() == 0));
+            }
+            addRenderableWidget(new UiButton(left + WIDTH - 82, y + (shared ? 23 : 13), 68, shared ? 15 : 16,
                     Component.translatable("gui.minesla.abandon"), () -> KingdomClient.act(0, "abandon", id, 1), () -> true));
         }
     }
 
     @Override
     public void tick() {
-        if (!Journey.get(minecraft.player).quests().equals(last)) {
+        if (!Journey.get(minecraft.player).quests().equals(last) || grouped != PartyClient.inParty()) {
             rebuildWidgets();
         }
     }

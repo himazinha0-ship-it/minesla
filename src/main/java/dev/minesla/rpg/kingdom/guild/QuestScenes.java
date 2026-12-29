@@ -5,9 +5,10 @@ import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.people.Lost;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.party.Parties;
+import dev.minesla.rpg.party.SharedQuests;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -54,14 +56,17 @@ public final class QuestScenes {
     private static final int CLEARING = 9;
 
     private static final class Scene {
-        private final ServerPlayer owner;
+        /** Quem chegou primeiro. Se ele sair, um amigo do grupo que está ali fica com ela. */
+        private ServerPlayer owner;
+        private final Quest opened;
         private final String quest;
         private final BlockPos center;
         private final List<Entity> cast = new ArrayList<>();
 
-        private Scene(ServerPlayer owner, String quest, BlockPos center) {
+        private Scene(ServerPlayer owner, Quest opened, BlockPos center) {
             this.owner = owner;
-            this.quest = quest;
+            this.opened = opened;
+            quest = opened.id();
             this.center = center;
         }
 
@@ -105,12 +110,10 @@ public final class QuestScenes {
         if (level.getGameTime() % 20 != 10) {
             return;
         }
-        for (Iterator<Scene> each = SCENES.values().iterator(); each.hasNext(); ) {
-            Scene scene = each.next();
+        for (Scene scene : List.copyOf(SCENES.values())) {
             boolean gone = scene.owner.isRemoved() || scene.owner.level() != level || Guild.find(scene.owner, scene.quest).isEmpty();
             if (gone || flat(scene.owner, scene.center) > FAR * FAR) {
-                end(scene);
-                each.remove();
+                handOver(scene);
             }
         }
         for (ServerPlayer player : level.players()) {
@@ -128,6 +131,34 @@ public final class QuestScenes {
         }
     }
 
+    /** Passa a cena para um amigo do grupo que está nela com a mesma missão, ou a desfaz. */
+    private static void handOver(Scene scene) {
+        SCENES.remove(key(scene.owner, scene.quest), scene);
+        ServerPlayer heir = Parties.mates(scene.owner.server, scene.owner.getUUID()).stream().filter(mate -> mate.level().dimension() == Level.OVERWORLD
+                && !mate.isSpectator() && flat(mate, scene.center) <= FAR * FAR && SharedQuests.open(mate, scene.opened) != null
+                && !SCENES.containsKey(key(mate, scene.quest))).findFirst().orElse(null);
+        if (heir == null) {
+            end(scene);
+        } else {
+            scene.owner = heir;
+            SCENES.put(key(heir, scene.quest), scene);
+        }
+    }
+
+    /** A cena em que o jogador está: a dele, ou a que um amigo do grupo já abriu para a mesma missão. */
+    private static Scene sceneOf(ServerPlayer player, Quest quest) {
+        Scene mine = SCENES.get(key(player, quest.id()));
+        return mine != null ? mine : SCENES.values().stream().filter(scene -> SharedQuests.isSame(scene.opened, quest)
+                && Parties.areMates(player.server, player.getUUID(), scene.owner.getUUID())).findFirst().orElse(null);
+    }
+
+    /** Todos os que fazem esta missão ali: o dono da cena e os amigos do grupo por perto. */
+    private static List<ServerPlayer> team(Scene scene) {
+        List<ServerPlayer> team = new ArrayList<>(SharedQuests.partners(scene.owner, scene.opened));
+        team.add(scene.owner);
+        return team;
+    }
+
     private static double flat(Entity entity, BlockPos pos) {
         double x = entity.getX() - pos.getX();
         double z = entity.getZ() - pos.getZ();
@@ -142,12 +173,18 @@ public final class QuestScenes {
 
     private static void approach(ServerLevel level, ServerPlayer player, Quest quest) {
         BlockPos spot = new BlockPos(quest.x(), 0, quest.z());
-        Scene scene = SCENES.get(key(player, quest.id()));
+        Scene scene = sceneOf(player, quest);
+        if (scene != null && scene.owner != player && SharedQuests.open(scene.owner, quest) == null) {
+            // O amigo já terminou a parte dele: a cena recomeça para quem ainda falta.
+            SCENES.remove(key(scene.owner, quest.id()));
+            end(scene);
+            return;
+        }
         if (scene != null) {
             // Quem sumiu sem ser vencido volta quando o jogador voltar.
             if (quest.type() == QuestType.CAMP || quest.type() == QuestType.TRIAL || quest.type() == QuestType.LEGEND) {
                 if (scene.foes() == 0) {
-                    SCENES.remove(key(player, quest.id()));
+                    SCENES.remove(key(scene.owner, quest.id()));
                     end(scene);
                 }
             }
@@ -166,7 +203,7 @@ public final class QuestScenes {
         }
         clearing(level, spot);
         BlockPos ground = ground(level, quest.x(), quest.z());
-        Scene opened = new Scene(player, quest.id(), ground);
+        Scene opened = new Scene(player, quest, ground);
         SCENES.put(key(player, quest.id()), opened);
         RandomSource random = level.getRandom();
         if (quest.type() == QuestType.TREASURE) {
@@ -310,7 +347,7 @@ public final class QuestScenes {
     /** O perdido agradece, se já está seguro. */
     public static Component askLost(ServerPlayer player, Lost lost) {
         Scene scene = CAST.get(lost.getUUID());
-        if (scene == null || scene.owner != player) {
+        if (scene == null || !team(scene).contains(player)) {
             return Component.translatable("talk.minesla.lost.waiting");
         }
         if (scene.foes() > 0) {
@@ -318,22 +355,28 @@ public final class QuestScenes {
         }
         Optional<Quest> quest = Guild.find(player, scene.quest);
         quest.filter(open -> !open.isDone()).ifPresent(open -> {
-            Guild.advance(player, open, 1);
+            Guild.deliverTogether(player, open);
             lost.goHome();
         });
         return Component.translatable("talk.minesla.lost.saved");
     }
 
     /** O rastro leva a outro lugar, sempre mais longe da cidade. */
-    private static void nextStage(ServerPlayer player, Quest quest) {
-        cancel(player, quest);
-        Guild.advance(player, quest, 1);
-        ServerLevel level = player.server.overworld();
-        Guild.find(player, quest.id()).filter(moved -> !moved.isDone()).ifPresent(moved -> KingdomMap.sites(level).stream()
-                .filter(site -> moved.place().equals(site.key())).findFirst().ifPresent(site -> {
-                    BlockPos next = KingdomMap.of(level).wild(level, site, site.size() / 2 + 300 + 220 * moved.progress(), player.getRandom());
-                    Journey.change(player, before -> before.replace(moved, moved.at(next.getX(), next.getZ())));
-                }));
+    private static void nextStage(Scene scene, Quest quest) {
+        List<ServerPlayer> team = team(scene);
+        cancel(scene.owner, quest);
+        ServerLevel level = scene.owner.server.overworld();
+        BlockPos next = quest.progress() + 1 >= quest.needed() ? null : KingdomMap.sites(level).stream().filter(site -> quest.place().equals(site.key()))
+                .findFirst().map(site -> KingdomMap.of(level).wild(level, site, site.size() / 2 + 300 + 220 * (quest.progress() + 1),
+                        scene.owner.getRandom())).orElse(null);
+        // O grupo segue o mesmo rastro.
+        for (ServerPlayer player : team) {
+            Guild.advance(player, Guild.find(player, quest.id()).orElseThrow(), 1);
+            if (next != null) {
+                Journey.change(player, before -> before.withQuests(before.quests().stream()
+                        .map(each -> each.id().equals(quest.id()) ? each.at(next.getX(), next.getZ()) : each).toList()));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -345,26 +388,33 @@ public final class QuestScenes {
         Scene scene = CAST.remove(victim.getUUID());
         if (scene != null) {
             scene.cast.remove(victim);
-            Guild.find(scene.owner, scene.quest).filter(quest -> quest.type() == QuestType.CAMP || quest.type() == QuestType.TRIAL)
-                    .ifPresent(quest -> Guild.advance(scene.owner, quest, 1));
+            if (scene.opened.type() == QuestType.CAMP || scene.opened.type() == QuestType.TRIAL) {
+                team(scene).forEach(player -> Guild.find(player, scene.quest).ifPresent(quest -> Guild.advance(player, quest, 1)));
+            }
             Guild.find(scene.owner, scene.quest).filter(quest -> quest.type() == QuestType.LEGEND && scene.foes() == 0)
-                    .ifPresent(quest -> nextStage(scene.owner, quest));
+                    .ifPresent(quest -> nextStage(scene, quest));
         }
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
-            for (Quest quest : Journey.get(player).quests()) {
-                QuestDef def = QuestDef.get(quest.id());
-                if (def != null && quest.type() == QuestType.HUNT && !quest.isDone() && def.matches(victim.getType())) {
-                    if (def.rule().isPresent() && !def.rule().get().isMet(player, victim, def.minutes())) {
-                        player.sendSystemMessage(Component.translatable("message.minesla.challenge_failed", quest.title()).withStyle(ChatFormatting.RED));
-                        continue;
-                    }
-                    Guild.advance(player, quest, 1);
-                }
-            }
+            hunted(player, victim);
+            // A vitória de um vale para o grupo que está perto, mas cada um responde pela própria condição.
+            Parties.near(player).forEach(mate -> hunted(mate, victim));
         }
         if (victim instanceof ServerPlayer player) {
             Journey.get(player).quests().stream().filter(quest -> quest.isTrial() && quest.limit() != 0 && !quest.isDone()).findFirst()
                     .ifPresent(quest -> fail(player, quest, "message.minesla.trial_death"));
+        }
+    }
+
+    private static void hunted(ServerPlayer player, LivingEntity victim) {
+        for (Quest quest : Journey.get(player).quests()) {
+            QuestDef def = QuestDef.get(quest.id());
+            if (def != null && quest.type() == QuestType.HUNT && !quest.isDone() && def.matches(victim.getType())) {
+                if (def.rule().isPresent() && !def.rule().get().isMet(player, victim, def.minutes())) {
+                    player.sendSystemMessage(Component.translatable("message.minesla.challenge_failed", quest.title()).withStyle(ChatFormatting.RED));
+                    continue;
+                }
+                Guild.advance(player, quest, 1);
+            }
         }
     }
 
@@ -382,9 +432,9 @@ public final class QuestScenes {
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getLevel().getBlockState(event.getPos()).is(Blocks.BARREL)) {
             for (Quest quest : Journey.get(player).quests()) {
-                Scene scene = SCENES.get(key(player, quest.id()));
-                if (quest.type() == QuestType.TREASURE && !quest.isDone() && scene != null && event.getPos().distManhattan(scene.center) <= 4) {
-                    Guild.advance(player, quest, 1);
+                Scene scene = quest.type() == QuestType.TREASURE && !quest.isDone() ? sceneOf(player, quest) : null;
+                if (scene != null && event.getPos().distManhattan(scene.center) <= 4) {
+                    Guild.deliverTogether(player, quest);
                 }
             }
         }
@@ -400,12 +450,6 @@ public final class QuestScenes {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        SCENES.entrySet().removeIf(entry -> {
-            boolean mine = entry.getValue().owner == event.getEntity();
-            if (mine) {
-                end(entry.getValue());
-            }
-            return mine;
-        });
+        List.copyOf(SCENES.values()).stream().filter(scene -> scene.owner == event.getEntity()).forEach(QuestScenes::handOver);
     }
 }

@@ -122,6 +122,8 @@ final class SmokeClient {
             backpackArrowScript();
         } else if (script.equals("mochilas")) {
             backpackScript();
+        } else if (script.startsWith("grupo")) {
+            PartySmoke.script(script);
         } else if (script.startsWith("missao")) {
             DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {
@@ -1261,7 +1263,7 @@ final class SmokeClient {
         step(10, () -> until(ready, 120));
     }
 
-    private static void until(BooleanSupplier ready, int left) {
+    static void until(BooleanSupplier ready, int left) {
         if (!ready.getAsBoolean() && left > 0) {
             STEPS.addFirst(new Step(10, () -> until(ready, left - 1)));
         } else if (left == 0) {
@@ -1310,11 +1312,15 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*|grupo:anfitriao");
     }
 
     private static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
+        if (!worldRequested && PartySmoke.isGuest()) {
+            worldRequested = PartySmoke.connect();
+            return;
+        }
         if (!worldRequested) {
             if (minecraft.screen instanceof TitleScreen && minecraft.getOverlay() == null) {
                 worldRequested = true;

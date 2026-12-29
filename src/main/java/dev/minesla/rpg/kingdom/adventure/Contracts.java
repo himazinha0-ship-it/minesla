@@ -9,6 +9,8 @@ import dev.minesla.rpg.kingdom.guild.QuestDef;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.guild.QuestType;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
+import dev.minesla.rpg.party.Parties;
+import dev.minesla.rpg.party.SharedQuests;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -127,6 +129,13 @@ public final class Contracts implements Life.Chase {
         } else {
             AdventureData.of(level).tell(today, "contract", hero.fullName, "#quest.minesla." + quest.id());
         }
+        // Quem caçava o mesmo alvo no grupo também perde: ele já foi pego.
+        Parties.mates(level.getServer(), player.getUUID()).forEach(mate -> {
+            Quest same = SharedQuests.open(mate, quest);
+            if (same != null) {
+                lose(mate, same, hero.fullName);
+            }
+        });
         lose(player, quest, hero.fullName);
     }
 

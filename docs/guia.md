@@ -38,6 +38,7 @@ Faça uma cópia do seu mundo antes de instalar ou trocar de versão. Se o mundo
 | Velocidade extra | `J` | Um toque desliga ou liga; segurar e girar a roda do mouse muda o máximo, de 1x a 4x |
 | Abrir mochila | `B` | A da mão ou a primeira do inventário |
 | Diário de missões | `L` | As missões que você aceitou |
+| Grupo de amigos | `O` | Convites, vida do time e quem lidera |
 | Pular a cena da carruagem | Segurar `Espaço` | Um pouco mais de um segundo |
 | Trocar de magia rápido | Agachar e girar a roda do mouse | Passa para a próxima magia |
 
@@ -97,7 +98,7 @@ Cada ponto de Destreza aumenta em 2% a velocidade de andar e correr. Com 150 pon
 
 O XP do mod é separado do XP verde do jogo, que continua servindo para encantar.
 
-- **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Só ganha quem dá o golpe final.
+- **Mobs:** metade da vida máxima mais o dano de ataque. Criaturas pacíficas valem um quinto disso. Ganha quem dá o golpe final e, em um [grupo](#grupo-de-amigos), os amigos por perto.
 - **Bosses:** a mesma conta, multiplicada por 2. Os valores estão na seção de bosses.
 - **Missões da guilda:** de 100 no rank F a 5.000 no S, na entrega. A tabela está em [Guilda dos Aventureiros](#guilda-dos-aventureiros).
 - **Minérios:** veja a tabela. Com toque suave não há XP, porque o próprio bloco cai.
@@ -113,6 +114,26 @@ O XP do mod é separado do XP verde do jogo, que continua servindo para encantar
 | Esmeralda | 25 | Vazionita | 60 |
 
 Para passar do nível `n` ao próximo, são `25 + 5 × n` de XP. No total, o nível 50 pede 7.350 de XP, o nível 100 pede 27.225 e o nível 300 pede 231.725.
+
+## Grupo de amigos
+
+Aperte `O` para ver quem está no jogo e chamar até 5 amigos: cabem 6 pessoas. Quem é chamado aceita na mesma tela ou pelo botão do chat, em até 2 minutos. O grupo continua quando alguém sai do jogo ou o mundo é fechado, e acaba quando sobra uma pessoa.
+
+- **Vida do time:** cada amigo aparece embaixo do seu nível, com a vida, a distância e uma seta para ele. Todos aparecem no Atlas do Viajante.
+- **XP:** a vitória de um vale para todos a até 96 blocos. Cada amigo a mais aumenta o total em 50%, e o total é dividido por igual: 75% para cada um em 2 pessoas, 67% em 3, 58% em 6. Quem já está no nível 300 não tira a parte de ninguém. O XP dos minérios é só de quem minera.
+- **Golpes:** armas e magias não ferem os amigos nem os animais deles. Quem lidera pode ligar o dano, para duelos.
+- **Quem lidera** tira pessoas e passa a liderança. Se sair do grupo, o mais antigo assume.
+
+### Missões em grupo
+
+No diário (`L`), aperte **Chamar grupo** em uma missão que ainda não começou. Quem aceita recebe a mesma missão, no mesmo lugar, e depois busca o próprio prêmio no balcão. Não importa o rank de cada um. Quando as missões andam juntas, o diário mostra "com" e o nome do amigo.
+
+- O que um faz vale para quem está a até 96 blocos: vencer inimigos, resgatar, desenterrar e entregar uma encomenda. Nas missões de levar itens, cada um leva os seus.
+- Nas caçadas com condição, cada um responde pela própria: se você beber a poção, só a sua não conta.
+- A dungeon da missão é uma só para o grupo. Ganha quem estava dentro dela quando o boss caiu, e cada um tem o seu saque. A de quem faltou surge em outro lugar.
+- Testes de rank e missões do trono são sempre individuais. Uma missão que você já pegou hoje não pode ser pega de novo pelo grupo, e a caçada lendária continua sendo uma por semana.
+
+Pelo chat: `/grupo convidar`, `aceitar`, `recusar`, `expulsar` e `lider`, com o nome da pessoa, e `/grupo sair`.
 
 ## Combate
 
@@ -1586,6 +1607,7 @@ A **Armadura da Guarda de Cindária** dá 24 de proteção, e as peças ficam en
 | Braços nos golpes em primeira pessoa | `config/minesla-client.toml`, em `golpesEmPrimeiraPessoa` | `true` ou `false` |
 | Corações em uma fileira só | `config/minesla-client.toml`, em `coracoesEmUmaFileira` | `true` ou `false` |
 | Vida em números, a sua e a dos mobs e bosses | `config/minesla-client.toml`, em `vidaDosMobs` | `true` ou `false` |
+| Vida dos amigos do grupo na tela | `config/minesla-client.toml`, em `vidaDoGrupo` | `true` ou `false` |
 | Números de dano e o total no canto | `config/minesla-client.toml`, em `numerosDeDano` | `true` ou `false` |
 | Quantidade de XP | `config/minesla-server.toml`, em `multiplicadorDeXp` | 0 desliga, 1 é o normal, até 100 |
 | Dano entre jogadores e contra aventureiros | `config/minesla-server.toml`, em `danoEmDuelos` | 0,5 é o normal (metade); 1 é o dano inteiro, até 5 |

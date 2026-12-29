@@ -29,6 +29,8 @@ import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
 import dev.minesla.rpg.client.magic.SpellZoneRenderer;
 import dev.minesla.rpg.client.mob.DungeonMobRenderer;
 import dev.minesla.rpg.client.mob.WildRenderer;
+import dev.minesla.rpg.client.party.PartyClient;
+import dev.minesla.rpg.client.party.PartyHud;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.network.OpenBackpackPayload;
@@ -66,6 +68,7 @@ public final class MineslaClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         CombatAnimations.register();
         KingdomClient.register(modBus);
+        PartyClient.register(modBus);
         DecorClient.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerBlockEntityRenderer(DungeonChestBlock.BOX.get(), context -> new ChestRenderer()));
@@ -85,6 +88,7 @@ public final class MineslaClient {
         });
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("level"), hud);
+            event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, Minesla.id("party"), new PartyHud());
             event.registerBelow(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health_start"), HealthBars::beginBossBars);
             event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Minesla.id("boss_health"), HealthBars::drawBossNumbers);
             event.registerAbove(VanillaGuiLayers.EFFECTS, Minesla.id("damage_total"), DamageNumbers::drawTotal);

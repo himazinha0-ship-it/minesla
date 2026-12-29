@@ -37,7 +37,8 @@ public final class QuestDungeon {
     /** Uma peça e o chunk dela que se faz de uma vez. */
     record Part(DungeonPiece piece, BoundingBox box, ChunkPos chunk) {}
 
-    private final UUID owner;
+    /** De quem é a missão. Se ele desistir, passa para um amigo do grupo que ainda a tem. */
+    UUID owner;
     private final String quest;
     private final DungeonTheme theme;
     private final BlockPos start;
