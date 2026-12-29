@@ -20,6 +20,7 @@ import dev.minesla.rpg.gear.GearEvents;
 import dev.minesla.rpg.gear.SetPowerEvents;
 import dev.minesla.rpg.finale.LastBattle;
 import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import dev.minesla.rpg.kingdom.adventure.Adventures;
 import dev.minesla.rpg.kingdom.atlas.AtlasService;
 import dev.minesla.rpg.kingdom.court.RoyalScenes;
@@ -90,6 +91,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Arenas.class);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Arenas.clear());
         NeoForge.EVENT_BUS.register(KingdomEvents.class);
+        NeoForge.EVENT_BUS.register(PlayerBlocks.class);
         NeoForge.EVENT_BUS.register(QuestScenes.class);
         NeoForge.EVENT_BUS.register(Challenge.class);
         NeoForge.EVENT_BUS.register(Reputation.class);

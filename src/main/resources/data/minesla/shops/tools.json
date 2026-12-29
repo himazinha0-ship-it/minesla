@@ -92,6 +92,12 @@
       "price": 14,
       "limit": 12,
       "country": "cindaria"
+    },
+    {
+      "item": "minesla:personal_key",
+      "count": 1,
+      "price": 40,
+      "limit": 6
     }
   ],
   "buys": [

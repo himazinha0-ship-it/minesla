@@ -155,6 +155,10 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
+- **Construir nas cidades (pedido do Ever em 29/12/2026):** `PlayerBlocks` anota em cada chunk o que jogadores colocaram, e só isso quebra. `Arenas.onBreak` e `onPlace` são o ponto único da regra.
+  Para saber se algo é da cidade, use `PlayerBlocks.isCitys`, não `isCity`. `-Proteiro=reino:construir` confere em uma cidade de verdade (linhas `[construir]`).
+- **Chave Pessoal (pedido do Ever em 29/12/2026):** `OwnerKey` guarda o id do dono; `Locks.opens(jogador, dono)` diz se ele abre. Trancas de chave e cadeados ficam juntos em `CrimeData`; `keyed` diz
+  quais só abrem com a chave. Quem segura uma chave de outro tranca em nome do dono dela.
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
 - **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
   pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.

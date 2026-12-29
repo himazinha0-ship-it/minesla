@@ -348,7 +348,9 @@ public final class FameTests {
             player.setInvulnerable(true);
             BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
             Site here = new Site(NEVARIA, 2, at.getX(), at.getY() - 1, at.getZ(), 12);
-            Resident post = Residents.of(here).stream().filter(person -> person.job() == Job.GUARD).findFirst().orElseThrow();
+            Resident post = Residents.of(here).stream().filter(person -> person.job() == Job.GUARD
+                    // Um guarda de folga iria para casa e sumiria antes do fim do teste.
+                    && person.errand(helper.getLevel().getDayTime()) != null).findFirst().orElseThrow();
             Citizen guard = citizen(helper, post);
             // Parado: a rotina o levaria para fora da plataforma do teste.
             guard.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);

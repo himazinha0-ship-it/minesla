@@ -1,7 +1,9 @@
 package dev.minesla.rpg.kingdom.crime;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +24,8 @@ public final class CrimeData extends SavedData {
     private final Map<String, Long> searched = new HashMap<>();
     /** Cadeados postos por jogadores. */
     private final Map<String, UUID> padlocks = new HashMap<>();
+    /** Quais deles são trancas de chave pessoal, e não cadeados. */
+    private final Set<String> keyed = new HashSet<>();
 
     /** @param slots um bit para cada coisa que já não está lá */
     private record Picked(long day, int slots) {}
@@ -47,6 +51,7 @@ public final class CrimeData extends SavedData {
         });
         CompoundTag locks = tag.getCompound("padlocks");
         locks.getAllKeys().forEach(key -> data.padlocks.put(key, locks.getUUID(key)));
+        data.keyed.addAll(tag.getCompound("keyed").getAllKeys());
         return data;
     }
 
@@ -71,6 +76,9 @@ public final class CrimeData extends SavedData {
         CompoundTag locks = new CompoundTag();
         padlocks.forEach(locks::putUUID);
         tag.put("padlocks", locks);
+        CompoundTag keys = new CompoundTag();
+        keyed.forEach(key -> keys.putBoolean(key, true));
+        tag.put("keyed", keys);
         return tag;
     }
 
@@ -119,12 +127,27 @@ public final class CrimeData extends SavedData {
         return padlocks.get(place);
     }
 
-    void lock(String place, UUID owner) {
+    boolean hasLocks() {
+        return !padlocks.isEmpty();
+    }
+
+    /** Se foi trancado com uma chave pessoal: só outra igual abre. */
+    boolean isKeyed(String place) {
+        return keyed.contains(place);
+    }
+
+    void lock(String place, UUID owner, boolean key) {
         padlocks.put(place, owner);
+        if (key) {
+            keyed.add(place);
+        } else {
+            keyed.remove(place);
+        }
         setDirty();
     }
 
     void unlock(String place) {
+        keyed.remove(place);
         if (padlocks.remove(place) != null) {
             setDirty();
         }

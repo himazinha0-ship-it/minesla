@@ -114,9 +114,14 @@ public final class KingdomEvents {
         }
     }
 
-    /** As cidades são dos moradores: nelas nada quebra, exceto no modo criativo. {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
+    /** As cidades são dos moradores: nelas só quebra o que um jogador colocou ({@link PlayerBlocks}). {@link dev.minesla.rpg.dungeon.Arenas} faz valer. */
     public static boolean isCity(LevelAccessor access, BlockPos pos) {
-        if (!(access instanceof ServerLevel level) || !MineslaConfig.PROTECT_CITIES.get()) {
+        return MineslaConfig.PROTECT_CITIES.get() && isTown(access, pos);
+    }
+
+    /** Se fica em uma cidade ou posto de fronteira, com a proteção ligada ou não. */
+    public static boolean isTown(LevelAccessor access, BlockPos pos) {
+        if (!(access instanceof ServerLevel level)) {
             return false;
         }
         for (Site site : KingdomMap.sites(level)) {
