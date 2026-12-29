@@ -7,12 +7,14 @@ import dev.minesla.rpg.combat.CombatState;
 import dev.minesla.rpg.combat.CombatStatus;
 import dev.minesla.rpg.enchant.EnchantState;
 import dev.minesla.rpg.kingdom.Journey;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import dev.minesla.rpg.kingdom.atlas.Discoveries;
 import dev.minesla.rpg.magic.ManaStatus;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.SpeedSetting;
 import dev.minesla.rpg.stats.SpeedState;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -129,6 +131,10 @@ public final class ModAttachments {
                     .serialize(ItemStack.CODEC.listOf())
                     .copyOnDeath()
                     .build());
+
+    /** Fica nos chunks das cidades: onde há blocos colocados por jogadores. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LongOpenHashSet>> PLAYER_BLOCKS =
+            ATTACHMENTS.register("player_blocks", () -> AttachmentType.builder(() -> new LongOpenHashSet()).serialize(PlayerBlocks.CODEC).build());
 
     private ModAttachments() {}
 

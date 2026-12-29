@@ -1,7 +1,7 @@
 package dev.minesla.rpg.decor;
 
 import dev.minesla.rpg.kingdom.Journey;
-import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -123,7 +123,7 @@ public final class KegBlock extends DecorBlock {
         if (!stack.is(inside.cup())) {
             return Component.translatable("message.minesla.keg.cup", inside.cup().getDescription());
         }
-        boolean tavern = KingdomEvents.isCity(level, pos);
+        boolean tavern = PlayerBlocks.isCitys(level, pos);
         if (tavern && !pay(player)) {
             return null;
         }

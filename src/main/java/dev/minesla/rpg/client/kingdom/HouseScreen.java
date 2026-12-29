@@ -48,7 +48,7 @@ public final class HouseScreen extends Screen {
         return height - HEIGHT - 12;
     }
 
-    private boolean isReady() {
+    public boolean isReady() {
         return scene.isShown();
     }
 

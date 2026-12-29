@@ -36,7 +36,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   mostra os reinos; com o país no fim (`reino:biomas:solaria`), mostra os de lá.
 - `python3 tools/decoracao.py` e, depois, `baus.py`: blocos decorativos e baús das dungeons. Rode os dois (e `utilidades.py`) sempre que rodar `gerar_dados.py` ou `gerar_reinos.py`, que recriam
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
-- `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
+- `python3 tools/utilidades.py`, `mochilas.py` e `casas.py`, nesta ordem: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -155,6 +155,14 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Missões com cenário** (`QuestScenes`): a cena abre a 44 blocos, só existe com o dono por perto e as criaturas nunca voltam do disco.
 - **Carruagem:** `Travel` conduz os passos no servidor e espera o destino carregar com a tela preta; `RideScene` só anda e filma.
 - **Cidades protegidas** por `KingdomEvents.isCity`, dentro de `Arenas.isProtected`. `protegerCidades` desliga.
+- **Construir nas cidades (pedido do Ever em 29/12/2026):** `PlayerBlocks` anota em cada chunk o que jogadores colocaram, e só isso quebra. `Arenas.onBreak` e `onPlace` são o ponto único da regra.
+  Para saber se algo é da cidade, use `PlayerBlocks.isCitys`, não `isCity`. `-Proteiro=reino:construir` confere em uma cidade de verdade (linhas `[construir]`).
+- **Chave Pessoal (pedido do Ever em 29/12/2026):** `OwnerKey` guarda o id do dono; `Locks.opens(jogador, dono)` diz se ele abre. Trancas de chave e cadeados ficam juntos em `CrimeData`; `keyed` diz
+  quais só abrem com a chave. Quem segura uma chave de outro tranca em nome do dono dela.
+- **Casas à venda (pedido do Ever em 29/12/2026):** `HomeListing` lista as casas em que ninguém mora, da planta; `KingdomData` salva só quem comprou. `LordHouses.ownerAt` é o ponto único de "de quem é
+  esta casa". Mansões (`CityPlan.estates`, ids a partir de `ESTATE`) ficam em parques e são erguidas na primeira visita por `Mansion`, para valer em cidades que já existem; use `CityPlan.property` e
+  `propertyAt` para incluí-las. `HouseTour` leva o jogador até a rua de cada casa, porque os chunks precisam estar carregados no cliente. Preços em `HomeKind`; textos em `tools/casas.py`, que roda por último.
+  O corretor é o último de `Residents`, fora da conta da população. `-Proteiro=reino:corretor` (e `:<país>`) visita, compra e confere (linhas `[construir]`).
 - **Reputação** fica em `Fame`, dentro de `Journey`; só `Reputation` muda. Títulos dão bônus só quando estão em uso.
 - **Honra (pedido do Ever em 26/12/2026):** o rank da guilda (10, 20, 35, 50, 75 e 100%) e até 2 títulos em uso (`Fame.worn`) se somam em `StatService.honor` e multiplicam o que os
   pontos deram, passando dos +500%. O limite de 4x de `SpeedService` continua. Títulos de reino valem para todos os status, menos Defesa (nenhum título dá Defesa), e somem com quem é procurado; Inimigo Público nunca.

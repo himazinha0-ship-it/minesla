@@ -5,6 +5,7 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.artifact.Artifact;
 import dev.minesla.rpg.backpack.BackpackSummary;
 import dev.minesla.rpg.kingdom.crime.HouseKey;
+import dev.minesla.rpg.kingdom.crime.OwnerKey;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -39,6 +40,10 @@ public final class ModComponents {
     /** A casa que uma chave abre. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<HouseKey>> HOUSE_KEY =
             COMPONENTS.registerComponentType("house_key", builder -> builder.persistent(HouseKey.CODEC).networkSynchronized(HouseKey.STREAM_CODEC));
+
+    /** De quem é uma chave pessoal. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<OwnerKey>> OWNER_KEY =
+            COMPONENTS.registerComponentType("owner_key", builder -> builder.persistent(OwnerKey.CODEC).networkSynchronized(OwnerKey.STREAM_CODEC));
 
     /** Qual das mochilas do mundo é esta. O que há dentro fica em {@code Backpacks}. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> BACKPACK =

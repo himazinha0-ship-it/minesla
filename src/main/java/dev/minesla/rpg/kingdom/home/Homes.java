@@ -27,7 +27,7 @@ public final class Homes {
     /** O que está à venda naquela cidade agora. */
     public static List<HomeListing> offers(ServerPlayer player, Site site) {
         KingdomData data = KingdomData.of(player.serverLevel());
-        return HomeListing.offers(site, lot -> data.owner(site, lot.id()) != null);
+        return HomeListing.offers(site, lot -> data.owner(site, lot.id()) != null || HouseTour.isOccupied(site, lot));
     }
 
     /** Cobra, passa a casa para o nome do jogador e entrega as chaves. Devolve se deu certo. */

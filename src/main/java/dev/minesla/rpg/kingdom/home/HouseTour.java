@@ -1,6 +1,7 @@
 package dev.minesla.rpg.kingdom.home;
 
 import dev.minesla.rpg.kingdom.KingdomData;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import dev.minesla.rpg.kingdom.city.CityPlan;
 import dev.minesla.rpg.kingdom.city.HomeListing;
 import dev.minesla.rpg.kingdom.city.Lot;
@@ -13,9 +14,11 @@ import dev.minesla.rpg.network.HouseTourPayload.Step;
 import dev.minesla.rpg.network.SpeechPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -49,6 +52,8 @@ public final class HouseTour {
     private static final int LIGHT_TICKS = 600;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("minesla_house_tour", (one, two) -> Long.compare(one.toLong(), two.toLong()), LIFESPAN);
     private static final Map<UUID, Visit> VISITS = new HashMap<>();
+    /** Parques em que um jogador já construiu: nenhuma mansão é erguida por cima. Conferido de novo a cada vez que o mundo abre. */
+    private static final Set<String> OCCUPIED = new HashSet<>();
 
     private static final class Visit {
         private final ServerPlayer player;
@@ -89,6 +94,11 @@ public final class HouseTour {
 
     public static void clear() {
         VISITS.clear();
+        OCCUPIED.clear();
+    }
+
+    static boolean isOccupied(Site site, Lot lot) {
+        return OCCUPIED.contains(KingdomData.place(site.key(), lot.id()));
     }
 
     public static boolean isVisiting(ServerPlayer player) {
@@ -177,10 +187,48 @@ public final class HouseTour {
             return visit.moved;
         }
         if (!visit.work.isEmpty()) {
+            Lot lot = visit.lot();
+            if (visit.work.size() == Mansion.chunks(CityPlan.of(visit.site), lot).size() && !isWorkLoaded(visit)) {
+                return false;
+            }
+            if (visit.joins.isEmpty() && isBuiltOver(visit, lot)) {
+                OCCUPIED.add(KingdomData.place(visit.site.key(), lot.id()));
+                refresh(visit);
+                return false;
+            }
             raise(visit);
             return false;
         }
         return visit.moved && (late || isLoaded(visit.level, center, 3));
+    }
+
+    private static boolean isWorkLoaded(Visit visit) {
+        return visit.work.stream().allMatch(at -> visit.level.getChunkSource().getChunkNow(at.x, at.z) != null);
+    }
+
+    private static boolean isBuiltOver(Visit visit, Lot lot) {
+        Site site = visit.site;
+        BlockPos from = new BlockPos(site.minX() + lot.u(), 0, site.minZ() + lot.v());
+        return PlayerBlocks.anyBetween(visit.level, from, from.offset(lot.sizeU() - 1, 0, lot.sizeV() - 1));
+    }
+
+    /** Refaz a lista e continua na mesma altura dela. Sem mais nenhuma casa, a visita volta para onde começou. */
+    private static void refresh(Visit visit) {
+        List<HomeListing> left = Homes.offers(visit.player, visit.site);
+        if (left.isEmpty()) {
+            goBack(visit);
+        } else {
+            visit.offers = left;
+            go(visit, Math.min(visit.index, left.size() - 1));
+        }
+    }
+
+    private static void goBack(Visit visit) {
+        visit.step = Step.RETURN;
+        visit.age = 0;
+        visit.moved = false;
+        visit.work = List.of();
+        send(visit);
     }
 
     private static void raise(Visit visit) {
@@ -227,11 +275,9 @@ public final class HouseTour {
                 }
             }
             case "tour_close" -> {
-                if (visit.work.isEmpty()) {
-                    visit.step = Step.RETURN;
-                    visit.age = 0;
-                    visit.moved = false;
-                    send(visit);
+                // Uma mansão pela metade é terminada antes; uma que nem começou pode esperar a próxima visita.
+                if (visit.work.isEmpty() || visit.joins.isEmpty()) {
+                    goBack(visit);
                 }
             }
             default -> { }
@@ -245,13 +291,7 @@ public final class HouseTour {
         if (!Homes.buy(player, visit.site, home.lot().id())) {
             player.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
             // Outro jogador pode ter comprado antes: a lista é refeita.
-            visit.offers = Homes.offers(player, visit.site);
-            if (visit.offers.isEmpty()) {
-                VISITS.remove(player.getUUID());
-                end(visit);
-            } else {
-                go(visit, Math.min(visit.index, visit.offers.size() - 1));
-            }
+            refresh(visit);
             return;
         }
         VISITS.remove(player.getUUID());

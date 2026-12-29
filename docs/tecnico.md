@@ -44,12 +44,13 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `dungeon` | Geração das estruturas, salas trancadas, altar, baús e proteção da sala | `DungeonChestBlock`, `DungeonStructure`, `DungeonPiece`, `SealBlockEntity`, `AltarBlockEntity` |
 | `dungeon.quest` | Dungeons das missões: surgir, desmoronar, fuga e saque guardado | `QuestDungeons`, `QuestDungeon`, `Escape`, `Spoils`, `QuestCrew` |
 | `mob` | Mobs das dungeons e os golpes deles | `MobKind`, `MobAttacks`, `DungeonMob` |
-| `kingdom` | Progresso do jogador nos reinos, borda e proteção das cidades | `Journey`, `KingdomEvents` |
+| `kingdom` | Progresso do jogador nos reinos, borda, proteção das cidades e o que jogadores constroem nelas | `Journey`, `KingdomEvents`, `PlayerBlocks` |
 | `kingdom.world` | Países, biomas, terreno, estradas, a caverna de Cindária, as ilhas de Estelária e onde fica cada cidade | `KingdomMap`, `Country`, `Site`, `Cavern`, `Isles`, `OldDimensions` |
 | `kingdom.city` | A planta de cada cidade e a construção, chunk por chunk | `CityPlan`, `CityBuilder`, `Landmarks` |
 | `kingdom.people` | Moradores como dados, a rotina e as criaturas perto do jogador | `Resident`, `CityLife`, `Talk` |
 | `kingdom.guild`, `kingdom.travel` | Missões, ranks, condições de luta e a viagem de carruagem | `Guild`, `QuestScenes`, `Challenge`, `Travel` |
 | `kingdom.fame`, `kingdom.court` | Reputação, títulos, audiências, histórias, cenas, emissário e casa de Lorde | `Reputation`, `Title`, `Court`, `RoyalScenes` |
+| `kingdom.home` | Casas à venda: preços, compra e a visita com a câmera | `HomeKind`, `Homes`, `HouseTour`; a lista e a mansão ficam em `kingdom.city` (`HomeListing`, `Mansion`) |
 | `kingdom.adventure` | Aventureiros, procurados, contratos, caçadores e notícias | `Life`, `Adventures`, `Fighter`, `Wits`, `Pack`, `Outfit`, `HeroTrade`, `HeroTalk`, `Contracts` |
 | `kingdom.border` | Caravanas, postos de fronteira e guerras | `Borders`, `CaravanLife`, `Convoy`, `Wars`, `Battle`, `Soldier` |
 | `kingdom.trade` | Lojas, serviços, preços vivos, banco e moedas | `Shop`, `Services`, `Market`, `Bank`, `CrownItem` |

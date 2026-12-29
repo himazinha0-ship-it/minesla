@@ -35,6 +35,7 @@ import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.atlas.TravelerAtlasItem;
 import dev.minesla.rpg.kingdom.crime.HouseKeyItem;
+import dev.minesla.rpg.kingdom.crime.PersonalKeyItem;
 import dev.minesla.rpg.kingdom.trade.CrownItem;
 import dev.minesla.rpg.utility.FeltBootsItem;
 import dev.minesla.rpg.utility.Gadget;
@@ -87,6 +88,7 @@ public final class ModItems {
             SealBreakerItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
     public static final DeferredItem<HouseKeyItem> HOUSE_KEY = ITEMS.registerItem("house_key", HouseKeyItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<PersonalKeyItem> PERSONAL_KEY = ITEMS.registerItem("personal_key", PersonalKeyItem::new, new Item.Properties().stacksTo(16));
 
     private static final List<ArmorItem.Type> ARMOR_PIECES =
             List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS);
@@ -343,6 +345,7 @@ public final class ModItems {
                 case GadgetItem gadget -> UTILITY;
                 case FeltBootsItem boots -> UTILITY;
                 case HouseKeyItem key -> UTILITY;
+                case PersonalKeyItem key -> UTILITY;
                 case SpawnEggItem egg -> CREATURES;
                 default -> MATERIALS;
             };

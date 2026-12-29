@@ -55,3 +55,7 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
 - **Versão 0.16.1 (pedido do Ever em 29/12/2026):** setas na tela da mochila para trocar entre as que estão no inventário.
 - **Versão 0.17.0 (pedidos do Ever em 29/12/2026):** chips de melhoria nas mochilas (12 tipos, 12 níveis), abas, busca e rolagem. Falta o Ever testar. Não conferido: som,
   vários jogadores, Windows e o equilíbrio jogando.
+- **Versão 0.18.0 (pedidos do Ever em 29/12/2026):** construir dentro das cidades, quebrando só o que jogadores colocaram, e a Chave Pessoal. Vale nos mundos que já existem. Falta o Ever testar.
+  Não conferido: vários jogadores pela rede, som e Windows.
+- **Versão 0.19.0 (pedido do Ever em 29/12/2026):** corretor em cada cidade, visita às casas com a câmera girando por cima, nove tipos de casa e mansões nos parques. Vale nos mundos que já existem.
+  Preços são escolha do Claude. Falta o Ever testar. Não conferido: vários jogadores pela rede, som e Windows.
