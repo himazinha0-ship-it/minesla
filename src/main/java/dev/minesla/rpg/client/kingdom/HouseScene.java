@@ -90,7 +90,7 @@ public final class HouseScene implements Cinema.Shot {
 
     private Vec3 camera(float angle, float slope) {
         HouseTourPayload.View house = tour.offers().get(tour.index()).view();
-        double far = house.reach() * 1.9 + house.height() * 0.7 + 8;
+        double far = house.reach() * 1.6 + house.height() * 0.7 + 9;
         double away = far * Mth.cos(slope * Mth.DEG_TO_RAD);
         return middle().add(-Mth.sin(angle) * away, far * Mth.sin(slope * Mth.DEG_TO_RAD), Mth.cos(angle) * away);
     }
