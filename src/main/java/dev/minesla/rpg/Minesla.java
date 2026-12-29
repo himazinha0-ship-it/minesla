@@ -37,6 +37,8 @@ import dev.minesla.rpg.kingdom.travel.Travel;
 import dev.minesla.rpg.mount.MountSpawner;
 import dev.minesla.rpg.mount.Stables;
 import dev.minesla.rpg.network.ModNetwork;
+import dev.minesla.rpg.party.Parties;
+import dev.minesla.rpg.party.PartyCommands;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModBlocks;
@@ -115,7 +117,9 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(Angling.class);
         NeoForge.EVENT_BUS.register(Stables.class);
         NeoForge.EVENT_BUS.register(MountSpawner.class);
+        NeoForge.EVENT_BUS.register(Parties.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
+        NeoForge.EVENT_BUS.addListener(PartyCommands::register);
     }
 
     public static ResourceLocation id(String path) {

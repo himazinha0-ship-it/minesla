@@ -40,7 +40,7 @@ public final class Talk {
         Resident person = citizen.resident();
         for (Quest quest : Journey.get(player).quests()) {
             if (quest.type() == QuestType.PARCEL && !quest.isDone() && quest.place().equals(person.key())) {
-                Guild.deliver(player, quest);
+                Guild.deliverTogether(player, quest);
                 if (quest.id().equals(Wars.TRUCE)) {
                     Wars.agree(player);
                 }

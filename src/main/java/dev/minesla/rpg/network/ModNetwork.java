@@ -14,6 +14,7 @@ import dev.minesla.rpg.client.kingdom.KingdomClient;
 import dev.minesla.rpg.client.kingdom.RideScene;
 import dev.minesla.rpg.client.kingdom.RoyalScene;
 import dev.minesla.rpg.client.magic.ClientMagic;
+import dev.minesla.rpg.client.party.PartyClient;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -40,7 +41,9 @@ public final class ModNetwork {
                 .playToServer(SpeedInputPayload.TYPE, SpeedInputPayload.STREAM_CODEC, SpeedInputPayload::handle)
                 .playToServer(MountActionPayload.TYPE, MountActionPayload.STREAM_CODEC, MountActionPayload::handle)
                 .playToServer(KingdomActionPayload.TYPE, KingdomActionPayload.STREAM_CODEC, KingdomActionPayload::handle)
+                .playToServer(PartyActionPayload.TYPE, PartyActionPayload.STREAM_CODEC, PartyActionPayload::handle)
                 // Dentro de um lambda, a classe do cliente nunca é carregada em um servidor dedicado.
+                .playToClient(PartyPayload.TYPE, PartyPayload.STREAM_CODEC, (payload, context) -> PartyClient.onParty(payload))
                 .playToClient(SpeechPayload.TYPE, SpeechPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onSpeech(payload))
                 .playToClient(GuildPayload.TYPE, GuildPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onGuild(payload))
                 .playToClient(ShopPayload.TYPE, ShopPayload.STREAM_CODEC, (payload, context) -> KingdomClient.onShop(payload))

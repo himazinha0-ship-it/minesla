@@ -4,8 +4,11 @@ import dev.minesla.rpg.Minesla;
 import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.enchant.Enchant;
+import dev.minesla.rpg.party.Parties;
 import dev.minesla.rpg.registry.ModAttributes;
 import dev.minesla.rpg.registry.ModDataMaps;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -32,6 +35,9 @@ public final class StatEvents {
 
     /** Um boss vale várias vezes o que a vida dele sugere. */
     private static final int BOSS_XP = 2;
+
+    /** Cada amigo do grupo por perto aumenta o XP total nisto, o mesmo que aumenta a resistência dos bosses. */
+    private static final double PARTY_BONUS = 0.5;
 
     private StatEvents() {}
 
@@ -67,8 +73,22 @@ public final class StatEvents {
     public static void onKill(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (event.getSource().getEntity() instanceof ServerPlayer player && !(victim instanceof Player)) {
-            award(player, killXp(victim) * Hunting.xp(player, victim));
+            shareXp(player, victim);
         }
+    }
+
+    /** O XP de uma vitória é do grupo todo que está perto. Quem já está no nível máximo não tira a parte de ninguém. */
+    private static void shareXp(ServerPlayer player, LivingEntity victim) {
+        List<ServerPlayer> team = new ArrayList<>(Parties.near(player));
+        team.add(player);
+        team.removeIf(each -> StatService.get(each).isMaxLevel());
+        double share = partyShare(killXp(victim), team.size());
+        team.forEach(each -> award(each, share * Hunting.xp(each, victim)));
+    }
+
+    /** A parte de cada um: com 2 pessoas, 75%; com 3, 67%; com 6, 58%. */
+    static double partyShare(int xp, int people) {
+        return people < 2 ? xp : xp * (1 + PARTY_BONUS * (people - 1)) / people;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

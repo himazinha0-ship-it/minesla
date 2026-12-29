@@ -44,7 +44,7 @@ public record Quest(String id, QuestType type, int rank, String giver, boolean l
         return new Quest(id, type, rank, giver, located, x, z, place, Math.min(needed, amount), needed, points, coins, limit);
     }
 
-    Quest at(int newX, int newZ) {
+    public Quest at(int newX, int newZ) {
         return new Quest(id, type, rank, giver, true, newX, newZ, place, progress, needed, points, coins, limit);
     }
 

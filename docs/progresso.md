@@ -67,3 +67,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   testar. Não conferido: som, vários jogadores de verdade, Windows e o equilíbrio jogando.
 - **Montarias (pedido do Ever em 29/12/2026):** seis criaturas, uma por reino, para domar, evoluir até o nível 30, viajar e lutar. Medido na nuvem, correndo: lobo a 14 e 23 blocos por segundo (níveis 1 e
   30), também sobre a água; raptor a 17 e 26; cervo a 14 e 22; arraia voando a 19. A pé são 5,6. Falta o Ever testar. Não conferido: som, vários jogadores, Windows, Nether e End de verdade e o equilíbrio jogando.
+- **Grupo de amigos (pedido do Ever em 29/12/2026):** tecla `O`, vida do time na tela, XP dividido e missões juntas. Conferido com dois jogos ligados pela rede: convite, XP,
+  dungeon, fuga, saque, sair e voltar. Entra no próximo jar. Não conferido: som, Windows, internet de verdade, servidor dedicado e mais de dois jogos ao mesmo tempo.
