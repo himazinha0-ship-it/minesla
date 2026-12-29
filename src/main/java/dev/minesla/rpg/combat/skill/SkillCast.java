@@ -2,6 +2,7 @@ package dev.minesla.rpg.combat.skill;
 
 import dev.minesla.rpg.gear.SetPower;
 import dev.minesla.rpg.network.ImpactPayload;
+import dev.minesla.rpg.party.Parties;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -109,11 +110,11 @@ public abstract class SkillCast {
         return ground == null ? point : new Vec3(point.x, ground.getY() + 1, point.z);
     }
 
-    /** Aliados, o próprio jogador e os animais domesticados dele ficam de fora. */
+    /** Aliados, amigos do grupo, o próprio jogador e os animais domesticados dele ficam de fora. */
     public static boolean isEnemy(ServerPlayer player, LivingEntity entity) {
         return entity != player && entity.isAlive() && entity.isAttackable() && !entity.isSpectator()
                 && !(entity instanceof ArmorStand)
-                && !player.isAlliedTo(entity) && !player.isPassengerOfSameVehicle(entity)
+                && !player.isAlliedTo(entity) && !Parties.spares(player, entity) && !player.isPassengerOfSameVehicle(entity)
                 && !(entity instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID()))
                 && !(entity instanceof Player other && !player.canHarmPlayer(other));
     }

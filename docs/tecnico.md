@@ -64,6 +64,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `enchant` | Os 30 encantamentos: números, efeitos na luta e na sobrevivência e de onde vêm os livros | `Enchant`, `EnchantCombat`, `EnchantSurvival`, `EnchantBooks` |
 | `decor` | Móveis, enfeites, assentos, bebidas, barril, quadro de missões e boneco de treino | `DecorBlocks`, `DecorSpec`, `DecorBlock`, `Drink`, `Seat` |
 | `backpack` | Mochilas e chips: `Backpacks` guarda o conteúdo no mundo, `ChipType` tem os números, `BackpackTicker` faz os chips agirem | `Backpack`, `BackpackMenu`, `Crafting` |
+| `party`, `client/party` | Grupo de amigos: quem está nele, convites, dano entre amigos e missões juntas | `Parties`, `SharedQuests`, `PartyScreen`, `PartyHud` |
 | `network` | Mensagens entre cliente e servidor | `ModNetwork` |
 | `registry` | Registro de itens, blocos, atributos e efeitos | `ModItems`, `ModBlocks` |
 | `client` | Telas, HUD, teclas, animações e desenho | `MineslaClient` |

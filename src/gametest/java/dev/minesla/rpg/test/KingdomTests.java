@@ -81,7 +81,7 @@ public final class KingdomTests {
     }
 
     /** Uma missão com o objetivo bem no lugar do teste. */
-    private static Quest here(GameTestHelper helper, String id) {
+    static Quest here(GameTestHelper helper, String id) {
         QuestDef def = QuestDef.get(id);
         BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
         int needed = switch (def.type()) {
@@ -370,7 +370,7 @@ public final class KingdomTests {
     }
 
     /** Vence quem apareceu na cena, um por vez. */
-    private static void beat(GameTestHelper helper, ServerPlayer player, int left, Runnable then) {
+    static void beat(GameTestHelper helper, ServerPlayer player, int left, Runnable then) {
         List<LivingEntity> foes = helper.getLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(40),
                 entity -> entity.getTags().contains("minesla_quest") && !(entity instanceof Lost) && entity.isAlive());
         if (foes.isEmpty() || left == 0) {

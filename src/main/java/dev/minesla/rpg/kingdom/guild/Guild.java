@@ -17,16 +17,19 @@ import dev.minesla.rpg.kingdom.people.Residents;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.party.SharedQuests;
 import dev.minesla.rpg.stats.StatService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -185,7 +188,11 @@ public final class Guild {
     }
 
     private static String taken(Resident clerk, String id) {
-        return "q:" + clerk.key() + ":" + id;
+        return taken(clerk.key(), id);
+    }
+
+    private static String taken(String clerk, String id) {
+        return "q:" + clerk + ":" + id;
     }
 
     /** O teste que o jogador já pode fazer, ou {@code null}. */
@@ -279,6 +286,38 @@ public final class Guild {
         });
     }
 
+    /** Entra na missão de um amigo do grupo, do começo. Vale qualquer rank, porque só o teste, que é sozinho, faz alguém subir. */
+    public static boolean acceptShared(ServerPlayer player, Quest quest) {
+        Journey journey = Journey.get(player);
+        long day = Journey.today(player);
+        QuestDef def = QuestDef.get(quest.id());
+        boolean legend = quest.type() == QuestType.LEGEND;
+        String problem = def == null || find(player, quest.id()).isPresent() || def.contract() && !Contracts.isOpen(player.server.overworld(), def) ? "quest_gone"
+                : journey.count(taken(quest.giver(), quest.id()), day) > 0 || legend && journey.fame().feat(LEGEND_WEEK) == week(day) ? "quest_repeated"
+                : journey.quests().stream().filter(open -> !open.isTrial() && !open.isStory()).count() >= Journey.MAX_QUESTS ? "quest_no_room" : null;
+        if (problem != null) {
+            player.sendSystemMessage(Component.translatable("message.minesla.party." + problem, Journey.MAX_QUESTS).withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        Journey.change(player, before -> before.with(quest.withProgress(0)).counted(taken(quest.giver(), quest.id()), 1, day));
+        if (legend) {
+            Reputation.feat(player, LEGEND_WEEK, week(day));
+        }
+        player.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
+        return true;
+    }
+
+    /** Muda o lugar de uma missão, sempre perto da mesma cidade, quando o de antes já foi usado por outra pessoa. */
+    public static void moveElsewhere(ServerPlayer player, Quest quest) {
+        ServerLevel level = player.server.overworld();
+        KingdomMap.sites(level).stream().filter(site -> quest.place().equals(site.key())).findFirst().ifPresent(site -> {
+            RandomSource random = player.getRandom();
+            BlockPos next = KingdomMap.of(level).wild(level, site, site.size() / 2 + 160 + random.nextInt(140) + 90 * quest.rank(), random);
+            Journey.change(player, before -> before.replace(quest, quest.at(next.getX(), next.getZ())));
+            player.sendSystemMessage(Component.translatable("message.minesla.dungeon.moved", quest.title(), Component.keybind("key.minesla.quests")).withStyle(ChatFormatting.YELLOW));
+        });
+    }
+
     public static void abandon(ServerPlayer player, String id) {
         find(player, id).ifPresent(quest -> {
             Journey.change(player, before -> before.without(quest));
@@ -298,6 +337,13 @@ public final class Guild {
 
     public static void deliver(ServerPlayer player, Quest quest) {
         advance(player, quest, 1);
+    }
+
+    /** Como {@link #deliver}, e vale também para os amigos do grupo que estão perto com a mesma missão. */
+    public static void deliverTogether(ServerPlayer player, Quest quest) {
+        List<ServerPlayer> partners = SharedQuests.partners(player, quest);
+        advance(player, quest, 1);
+        partners.forEach(mate -> advance(mate, Objects.requireNonNull(SharedQuests.open(mate, quest)), 1));
     }
 
     /** Entrega em qualquer guilda do mesmo reino. */

@@ -71,7 +71,7 @@ public final class QuestDungeonTests {
     private static final int GROUND_Y = 82;
 
     /** O mundo dos testes continua de uma execução para a outra: cada uma usa um lugar novo, longe das ruínas da anterior. */
-    private static final int FRESH = 4000 + (int) (System.currentTimeMillis() / 1000 % 60_000) * 400;
+    static final int FRESH = 4000 + (int) (System.currentTimeMillis() / 1000 % 60_000) * 400;
 
     private QuestDungeonTests() {}
 
@@ -257,7 +257,7 @@ public final class QuestDungeonTests {
         helper.succeed();
     }
 
-    private static QuestDungeon place(ServerLevel level, ServerPlayer owner, DungeonTheme theme, int x, int z, long seed) {
+    static QuestDungeon place(ServerLevel level, ServerPlayer owner, DungeonTheme theme, int x, int z, long seed) {
         QuestDungeon dungeon = new QuestDungeon(owner.getUUID(), "dungeon_" + theme.getSerializedName(), theme, new BlockPos(x, FLOOR_Y, z), GROUND_Y, seed);
         QuestDungeons.of(level).place(dungeon);
         Journey.change(owner, before -> before.with(new Quest(dungeon.quest(), QuestType.DUNGEON, theme.rank().ordinal(), "nevaria:0:1", true, x, z,
@@ -265,12 +265,12 @@ public final class QuestDungeonTests {
         return dungeon;
     }
 
-    private static void waitFor(GameTestHelper helper, QuestDungeon dungeon, State state, Runnable then) {
+    static void waitFor(GameTestHelper helper, QuestDungeon dungeon, State state, Runnable then) {
         waitFor(helper, () -> dungeon.state() == state, dungeon.theme() + " nao chegou a " + state, System.currentTimeMillis() + 60_000, then);
     }
 
     /** Conta em segundos: o servidor de testes roda os ticks sem pausa, e o terreno demora o mesmo tempo para carregar. */
-    private static void waitFor(GameTestHelper helper, BooleanSupplier ready, String what, long limit, Runnable then) {
+    static void waitFor(GameTestHelper helper, BooleanSupplier ready, String what, long limit, Runnable then) {
         if (ready.getAsBoolean()) {
             then.run();
             return;
