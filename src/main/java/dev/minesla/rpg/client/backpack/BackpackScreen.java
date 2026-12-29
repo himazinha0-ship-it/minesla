@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -106,6 +107,22 @@ public final class BackpackScreen extends AbstractContainerScreen<BackpackMenu> 
             recipesFrom = payload.menu();
             recipes = new ArrayList<>(payload.recipes().stream().map(id -> minecraft.level.getRecipeManager().byKey(id).orElse(null)).filter(Objects::nonNull).toList());
         }
+    }
+
+    /** O que aparece fora da janela, para outras listas (como a do JEI) não ficarem por cima. */
+    public List<Rect2i> sideAreas() {
+        List<Rect2i> areas = new ArrayList<>();
+        areas.add(new Rect2i(chips.x, chips.y, chips.width, chips.height));
+        if (menu.tab() != null) {
+            areas.add(new Rect2i(panel.x, panel.y, panel.width, panel.height));
+        }
+        tabs.stream().filter(tab -> tab.visible).forEach(tab -> areas.add(new Rect2i(tab.getX(), tab.getY(), tab.getWidth(), tab.getHeight())));
+        return areas;
+    }
+
+    /** Se a bancada desta mochila tem tudo para a receita, pela última lista que o servidor mandou. */
+    public static boolean canMake(BackpackMenu menu, ResourceLocation recipe) {
+        return recipesFrom == menu.containerId && recipes.stream().anyMatch(known -> known.id().equals(recipe));
     }
 
     @Override

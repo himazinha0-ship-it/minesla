@@ -57,3 +57,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   vários jogadores, Windows e o equilíbrio jogando.
 - **Versão 0.18.0 (pedidos do Ever em 29/12/2026):** construir dentro das cidades, quebrando só o que jogadores colocaram, e a Chave Pessoal. Vale nos mundos que já existem. Falta o Ever testar.
   Não conferido: vários jogadores pela rede, som e Windows.
+- **Apoio ao JEI (pedido do Ever em 29/12/2026):** as 641 receitas e os 818 itens do mod aparecem no JEI, e o botão de mover itens funciona na mesa, na ferraria, na fornalha e na bancada da mochila.
+  Não conferido: vários jogadores pela rede e Windows.

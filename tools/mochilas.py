@@ -65,6 +65,9 @@ CHIPS = {
 }
 
 TEXTS = {
+    "gui.minesla.jei.open_bench": ("Abra a aba da bancada na mochila", "Open the crafting tab of the backpack"),
+    "gui.minesla.jei.special": ("Esta receita precisa ser montada à mão", "This recipe has to be laid out by hand"),
+    "gui.minesla.jei.missing": ("Faltam itens", "Missing items"),
     "tooltip.minesla.chip": ("Vai nos espaços do lado da mochila. Repetidos somam.", "Goes in the slots beside the backpack. Duplicates add up."),
     "tooltip.minesla.chip.grab.smart": ("O que você pega vai para a mochila que já tem aquele item. Sem nenhuma, vai para uma ao acaso.",
                                         "What you pick up goes to the backpack that already has it. If none does, to a random one."),
