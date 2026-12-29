@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -69,6 +70,47 @@ public final class Backpacks extends SavedData {
             carried.add(new Carried(slot, stack, get(player.server, stack)));
         }
         return carried;
+    }
+
+    /** Quantos destes o jogador tem para entregar: no inventário, guardados nas mochilas e prontos nas fornalhas delas. */
+    public static int held(ServerPlayer player, Predicate<ItemStack> wanted) {
+        int total = 0;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            total += wanted.test(inventory.getItem(i)) ? inventory.getItem(i).getCount() : 0;
+        }
+        for (Carried each : carriedBy(player)) {
+            for (ItemStack stack : each.data.ready()) {
+                total += wanted.test(stack) ? stack.getCount() : 0;
+            }
+        }
+        return total;
+    }
+
+    /** Tira o que {@link #held} conta. As mochilas só são usadas quando o inventário não basta. */
+    public static void take(ServerPlayer player, Predicate<ItemStack> wanted, int count) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize() && count > 0; i++) {
+            count -= shrink(inventory.getItem(i), wanted, count);
+        }
+        for (Carried each : carriedBy(player)) {
+            int before = count;
+            for (ItemStack stack : each.data.ready()) {
+                count -= shrink(stack, wanted, count);
+            }
+            if (count < before) {
+                each.data.tidy();
+                summarize(each.stack, each.data);
+                of(player.server).setDirty();
+            }
+        }
+        inventory.setChanged();
+    }
+
+    private static int shrink(ItemStack stack, Predicate<ItemStack> wanted, int count) {
+        int amount = wanted.test(stack) ? Math.min(count, stack.getCount()) : 0;
+        stack.shrink(amount);
+        return amount;
     }
 
     /** Atualiza o resumo que o cliente mostra ao passar o mouse. */

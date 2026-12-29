@@ -209,7 +209,9 @@ public final class BackpackTicker {
         if (module.items.get(slot).isEmpty()) {
             module.items.set(slot, ItemStack.EMPTY);
         }
-        ItemStack rest = one.finishUsingItem(player.level(), player);
+        ItemStack used = one.copy();
+        // O aviso é o que faz a comida e a poção contarem nos contratos que as proíbem.
+        ItemStack rest = EventHooks.onItemUseFinish(player, used, 0, one.finishUsingItem(player.level(), player));
         if (!rest.isEmpty()) {
             player.getInventory().placeItemBackInInventory(rest);
         }

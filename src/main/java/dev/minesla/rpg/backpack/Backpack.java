@@ -295,6 +295,24 @@ public final class Backpack {
         return spilled;
     }
 
+    /** O que está pronto para usar: os itens guardados e as saídas das fornalhas, mas não o que ainda vai assar, a comida e as curas. */
+    List<ItemStack> ready() {
+        List<ItemStack> ready = new ArrayList<>(items);
+        for (Module module : modules) {
+            if (module.type() == ChipType.FURNACE) {
+                ready.addAll(module.items.subList(1 + ChipType.FURNACE_LANES, module.items.size()));
+            }
+        }
+        ready.removeIf(ItemStack::isEmpty);
+        return ready;
+    }
+
+    /** Troca as pilhas que acabaram por espaços vazios. */
+    void tidy() {
+        items.replaceAll(stack -> stack.isEmpty() ? ItemStack.EMPTY : stack);
+        modules.forEach(module -> module.items.replaceAll(stack -> stack.isEmpty() ? ItemStack.EMPTY : stack));
+    }
+
     /** Todas as pilhas de verdade, sem os lembretes do filtro. */
     public List<ItemStack> everything() {
         List<ItemStack> all = new ArrayList<>(items);
