@@ -272,6 +272,8 @@ public final class ModItems {
         for (Country country : Country.values()) {
             ITEMS.registerItem("grilled_" + country.id() + "_fish", properties -> KingdomFoodItem.grilledFish(country, properties));
         }
+        ModEntities.MOUNTS.forEach((kind, type) -> ITEMS.registerItem(kind.id() + "_spawn_egg",
+                properties -> new DeferredSpawnEggItem(type, kind.color, kind.spots, properties)));
         for (WildKind kind : WildKind.values()) {
             ITEMS.registerItem(kind.id() + "_spawn_egg", properties ->
                     new DeferredSpawnEggItem(() -> ModEntities.wild(kind), kind.color(), kind.spots(), properties));

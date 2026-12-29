@@ -18,7 +18,7 @@ import net.minecraft.world.entity.EntityType;
 /** O livro: {@code bestiario} mostra os estados de uma página e uma criatura por capítulo; {@code bestiario:todas}, todas as páginas. */
 final class BestiarySmoke {
     /** Páginas de cada capítulo. O roteiro é montado antes de o jogo ler os dados. */
-    private static final int[] SIZES = {24, 12, 9, 9, 9, 9, 3, 3, 24, 19};
+    private static final int[] SIZES = {24, 12, 10, 10, 10, 10, 4, 4, 24, 20};
 
     private BestiarySmoke() {}
 

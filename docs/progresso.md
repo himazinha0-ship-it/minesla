@@ -65,3 +65,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   Naufrágio. Entra no próximo jar. Não conferido: som, vários jogadores, Windows e a dificuldade da barra com uma pessoa jogando.
 - **Bestiário (pedido do Ever em 29/12/2026, entra no próximo jar):** 121 criaturas em 10 capítulos, fraquezas que valem na luta, drops lidos das tabelas, bônus por página e por capítulo. Falta o Ever
   testar. Não conferido: som, vários jogadores de verdade, Windows e o equilíbrio jogando.
+- **Montarias (pedido do Ever em 29/12/2026):** seis criaturas, uma por reino, para domar, evoluir até o nível 30, viajar e lutar. Medido na nuvem, correndo: lobo a 14 e 23 blocos por segundo (níveis 1 e
+  30), também sobre a água; raptor a 17 e 26; cervo a 14 e 22; arraia voando a 19. A pé são 5,6. Falta o Ever testar. Não conferido: som, vários jogadores, Windows, Nether e End de verdade e o equilíbrio jogando.

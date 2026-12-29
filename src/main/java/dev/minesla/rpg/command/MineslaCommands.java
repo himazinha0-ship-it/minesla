@@ -33,6 +33,10 @@ import dev.minesla.rpg.kingdom.world.KingdomMap;
 import dev.minesla.rpg.kingdom.world.OldDimensions;
 import dev.minesla.rpg.kingdom.world.Outpost;
 import dev.minesla.rpg.kingdom.world.Site;
+import dev.minesla.rpg.mount.MountKind;
+import dev.minesla.rpg.mount.MountSpawner;
+import dev.minesla.rpg.mount.Stables;
+import dev.minesla.rpg.mount.Steed;
 import dev.minesla.rpg.stats.PlayerStats;
 import dev.minesla.rpg.stats.StatService;
 import java.util.Arrays;
@@ -51,7 +55,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|festival|batalha|pesca|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
+/** {@code /minesla xp|pontos|nivel|coroas|guilda|rank|artefatos|livros|reputacao|cidade|posto|caravana|guerra|montaria|festival|batalha|pesca|recriar|aventureiro|procurado|cacadores|redefinir}, para administradores e testes. */
 public final class MineslaCommands {
     private MineslaCommands() {}
 
@@ -90,6 +94,7 @@ public final class MineslaCommands {
                             Wars.stop(context.getSource().getServer().overworld());
                             return 1;
                         })))
+                .then(mounts())
                 .then(festival())
                 .then(finale())
                 .then(fishing())
@@ -114,6 +119,20 @@ public final class MineslaCommands {
             }));
         }
         return names;
+    }
+
+    /** {@code montaria <espécie> <nível>|selvagem}: dá uma já domada ou faz uma selvagem aparecer por perto. */
+    private static LiteralArgumentBuilder<CommandSourceStack> mounts() {
+        LiteralArgumentBuilder<CommandSourceStack> all = literal("montaria");
+        for (MountKind kind : MountKind.values()) {
+            all.then(literal(kind.id()).then(amount(1, Steed.MAX_LEVEL).executes(context ->
+                    Stables.grant(context.getSource().getPlayerOrException(), kind, value(context)) == null ? 0 : 1)));
+        }
+        return all.then(literal("selvagem").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            MountKind kind = MountSpawner.kindAt(player.serverLevel(), player.blockPosition());
+            return kind != null && MountSpawner.spawnNear(player, kind) != null ? 1 : 0;
+        }));
     }
 
     /** {@code festival <reino>}: a festa daquele reino passa a ser hoje, e quem usou vai até ela. */

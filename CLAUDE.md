@@ -38,6 +38,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   tags e textos. `-Proteiro=decoracao` (ou `:reinos`, `:comuns`, `:uso`, `:baus`) mostra as peças; `reino:moveis`, as cidades mobiliadas; `reino:casas`, as casas; `reino:placas`, as placas e o Atlas de perto; `reino:guilda` e `reino:castelo`, a sede da guilda e o castelo.
 - `python3 tools/utilidades.py`: itens utilitários, chave, trancas e venda na guilda. Rode depois de `baus.py`. `-Proteiro=reino:roubo`, `reino:rotina` e `reino:lojas` mostram.
 - `python3 tools/pesca.py`: peixes, pratos, isca, ícones da barra, receitas, preços e textos da pesca. Rode por último, depois de `mochilas.py`. `-Proteiro=pesca` joga e mostra.
+- `python3 tools/montarias.py`: modelos, animações, ovos, comidas e textos das montarias. Rode depois de `mochilas.py`. `-Proteiro=montarias:modelos` mostra as formas, `montarias:luta`, os golpes e o
+  estábulo, e `montarias:mundo` mede a velocidade nos reinos.
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
@@ -227,6 +229,9 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
   que deixaria itens sem lugar. `-Proteiro=mochilas:setas` e `mochilas:chips` conferem pela tela.
 - **JEI (pedido do Ever em 29/12/2026):** usamos o JEI original, instalado à parte, e não um menu nosso. As receitas aparecem sozinhas; `JeiSupport` só ensina a tela da mochila. O JEI é opcional:
   nenhuma outra classe pode citar `JeiSupport`. Tela nova com peças fora da janela precisa entrar em `getGuiExtraAreas`. `-Pjei -Proteiro=jei` confere receitas, itens e o botão de mover (linhas `[jei]`).
+- **Montarias (pedido do Ever em 29/12/2026):** números em `MountKind`. A domada é um dado (`Steed`, em `Stable`), que só `Stables` muda; a criatura nunca é salva, some longe do dono e, em vez de morrer,
+  descansa 2 minutos. Quem conduz é o cliente do dono, como nos cavalos. A velocidade passa por `Mount.speedFor`: pelo menos 1,25x a do dono a pé, no máximo 30 blocos por segundo, 13 perto de boss e menos sem
+  terreno pronto. As selvagens vêm de `MountSpawner`, e não dos biomas, para existirem também em mundos antigos. Montado não se rola nem se usa habilidade de arma. Os ticks de impacto acompanham `montarias.py`.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
   Só artefatos mudam `crit_chance` e `crit_damage`. `Criticals.forceNext` garante o próximo e `wasCritical` avisa quem desenha. Nos testes, `StatTests.player` zera a chance.
 - **Artefatos (pedido do Ever em 26/12/2026):** `Artifact` (sorteio, nível) é um componente do item, imutável; os cinco equipados ficam no attachment `artifacts`. Nenhuma

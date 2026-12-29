@@ -17,6 +17,8 @@ NAMES = json.loads((ASSETS / "lang/pt_br.json").read_text(encoding="utf-8"))
 # Abates para completar a página.
 CALM, COMMON, ROOM, STRONG, RARE = 8, 20, 15, 6, 5
 WORLD_BOSS, QUEST_BOSS = 3, 2
+# Montarias: domar uma também conta como um abate, então ninguém precisa matá-las.
+TAMED = 1
 
 PAGES = {
     "overworld": {
@@ -69,6 +71,7 @@ PAGES = {
         "snow_troll": (RARE, "fire slash", "Raro, enorme e mal-humorado desde a última era do gelo.", "Rare, huge and grumpy since the last ice age."),
         "frozen_zombie": (COMMON, "fire crush", "Conservado no gelo. Continua com fome.", "Kept on ice. Still hungry."),
         "ice_spider": (COMMON, "fire crush", "A teia dela congela. A mordida também.", "Its web freezes. So does its bite."),
+        "snow_wolf": (TAMED, "fire crush", "Corre por cima da água e dorme em cima do dono. Dê carne, não espada.", "Runs on water and sleeps on its owner. Offer meat, not a sword."),
     },
     "trovalia": {
         "shock_ram": (CALM, "ice slash", "Dá choque em quem encosta. A lã é ótima, a tosa é um risco.", "Shocks whoever touches it. Great wool, risky shearing."),
@@ -80,6 +83,7 @@ PAGES = {
         "broken_copper_golem": (RARE, "crush ice", "Ninguém lembra quem o quebrou. Ele lembra.", "Nobody recalls who broke it. It does."),
         "lightning_skeleton": (COMMON, "crush fire", "Um raio caiu nele e ele gostou.", "Lightning struck it, and it liked that."),
         "storm_creeper": (COMMON, "ice pierce", "Um abraço de alta tensão. Um parry cancela a explosão.", "A high-voltage hug. A parry cancels the blast."),
+        "storm_griffin": (TAMED, "pierce ice", "Metade águia, metade leão, inteiramente vaidoso. Aceita peixe.", "Half eagle, half lion, entirely vain. Takes fish."),
     },
     "solaria": {
         "pack_camel": (CALM, "pierce ice", "Carrega a casa inteira nas costas e reclama com razão.", "Carries a whole house on its back and rightly complains."),
@@ -91,6 +95,7 @@ PAGES = {
         "fire_lion": (RARE, "ice pierce", "O rei do deserto. A juba está mesmo em chamas.", "King of the desert. Yes, the mane is really on fire."),
         "mummified_zombie": (COMMON, "fire slash", "Embrulhado para presente há três mil anos.", "Gift-wrapped three thousand years ago."),
         "dune_spider": (COMMON, "ice crush", "Espera enterrada na areia. Olhe onde pisa.", "Waits buried in the sand. Mind your step."),
+        "dune_raptor": (TAMED, "ice pierce", "O mais veloz do deserto. Só para se houver frango.", "The fastest thing in the desert. Only stops for chicken."),
     },
     "umbralia": {
         "violet_deer": (CALM, "pierce fire", "Os chifres brilham no escuro, o que não ajuda a se esconder.", "Its antlers glow in the dark, which doesn't help it hide."),
@@ -102,16 +107,19 @@ PAGES = {
         "awakened_tree": (RARE, "fire slash", "Dormia muito bem até alguém chegar com um machado.", "Was sleeping soundly until someone came with an axe."),
         "fungal_zombie": (COMMON, "fire slash", "Metade zumbi, metade jantar duvidoso.", "Half zombie, half questionable dinner."),
         "marsh_witch": (COMMON, "slash lightning", "Atira frascos com pontaria de quem treinou em sapos.", "Throws flasks with an aim practiced on toads."),
+        "moon_stag": (TAMED, "fire void", "Anda onde a lua alcança e adora maçã. Seja gentil.", "Walks wherever the moon reaches and loves apples. Be kind."),
     },
     "cindaria": {
         "basalt_armadillo": (CALM, "crush ice", "Enrola-se e espera você ir embora. É um bom plano.", "Curls up and waits for you to leave. It's a good plan."),
         "ash_bat": (COMMON, "ice pierce", "Vem em nuvem. A nuvem morde.", "Comes as a cloud. The cloud bites."),
         "lava_serpent": (RARE, "ice pierce", "Nada na lava e salta para a margem. É aí que ela fica ao alcance.", "Swims in lava and leaps ashore. That's when you can reach it."),
+        "magma_salamander": (TAMED, "ice slash", "Passeia na lava como quem vai à praia.", "Strolls on lava like a day at the beach."),
     },
     "estelaria": {
         "drifting_jellyfish": (CALM, "lightning slash", "Boia sobre o vazio sem nenhuma preocupação.", "Floats over the void without a care."),
         "eclipse_hunter": (COMMON, "fire slash", "Some na sombra e volta com a foice.", "Fades into shadow and returns with the scythe."),
         "star_whale": (3, "lightning pierce", "Canta entre as ilhas e só luta com quem a fere. Pense bem.", "Sings between the islands and only fights those who hurt it. Think twice."),
+        "void_ray": (TAMED, "lightning pierce", "Nada no céu entre as ilhas. Uma fruta do coro e ela leva você junto.", "Swims the sky between islands. One chorus fruit and it takes you along."),
     },
     "dungeons": {
         "grave_soldier": (ROOM, "crush fire", "Morreu em serviço e não foi dispensado.", "Died on duty and was never dismissed."),

@@ -34,6 +34,8 @@ import dev.minesla.rpg.kingdom.guild.Challenge;
 import dev.minesla.rpg.kingdom.guild.QuestScenes;
 import dev.minesla.rpg.kingdom.home.HouseTour;
 import dev.minesla.rpg.kingdom.travel.Travel;
+import dev.minesla.rpg.mount.MountSpawner;
+import dev.minesla.rpg.mount.Stables;
 import dev.minesla.rpg.network.ModNetwork;
 import dev.minesla.rpg.registry.ModAttachments;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -111,6 +113,8 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(LastBattle.class);
         NeoForge.EVENT_BUS.register(AtlasService.class);
         NeoForge.EVENT_BUS.register(Angling.class);
+        NeoForge.EVENT_BUS.register(Stables.class);
+        NeoForge.EVENT_BUS.register(MountSpawner.class);
         NeoForge.EVENT_BUS.addListener(MineslaCommands::register);
     }
 

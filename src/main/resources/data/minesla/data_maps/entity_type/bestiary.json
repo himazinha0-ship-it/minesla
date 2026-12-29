@@ -363,6 +363,14 @@
         "crush"
       ]
     },
+    "minesla:snow_wolf": {
+      "chapter": "nevaria",
+      "kills": 1,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
     "minesla:shock_ram": {
       "chapter": "trovalia",
       "kills": 8,
@@ -433,6 +441,14 @@
       "weaknesses": [
         "ice",
         "pierce"
+      ]
+    },
+    "minesla:storm_griffin": {
+      "chapter": "trovalia",
+      "kills": 1,
+      "weaknesses": [
+        "pierce",
+        "ice"
       ]
     },
     "minesla:pack_camel": {
@@ -507,6 +523,14 @@
         "crush"
       ]
     },
+    "minesla:dune_raptor": {
+      "chapter": "solaria",
+      "kills": 1,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
     "minesla:violet_deer": {
       "chapter": "umbralia",
       "kills": 8,
@@ -579,6 +603,14 @@
         "lightning"
       ]
     },
+    "minesla:moon_stag": {
+      "chapter": "umbralia",
+      "kills": 1,
+      "weaknesses": [
+        "fire",
+        "void"
+      ]
+    },
     "minesla:basalt_armadillo": {
       "chapter": "cindaria",
       "kills": 8,
@@ -603,6 +635,14 @@
         "pierce"
       ]
     },
+    "minesla:magma_salamander": {
+      "chapter": "cindaria",
+      "kills": 1,
+      "weaknesses": [
+        "ice",
+        "slash"
+      ]
+    },
     "minesla:drifting_jellyfish": {
       "chapter": "estelaria",
       "kills": 8,
@@ -622,6 +662,14 @@
     "minesla:star_whale": {
       "chapter": "estelaria",
       "kills": 3,
+      "weaknesses": [
+        "lightning",
+        "pierce"
+      ]
+    },
+    "minesla:void_ray": {
+      "chapter": "estelaria",
+      "kills": 1,
       "weaknesses": [
         "lightning",
         "pierce"
@@ -961,6 +1009,14 @@
       "weaknesses": [
         "void",
         "pierce"
+      ]
+    },
+    "minesla:drowned_admiral": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "lightning",
+        "slash"
       ]
     },
     "minesla:void_dragon": {

@@ -128,6 +128,8 @@ final class SmokeClient {
             FishingSmoke.script();
         } else if (script.startsWith("bestiario")) {
             BestiarySmoke.script(script);
+        } else if (script.startsWith("montarias")) {
+            MountSmoke.script(script);
         } else if (script.startsWith("missao")) {
             DungeonSmoke.script(script);
         } else if (script.startsWith("reino")) {
@@ -229,10 +231,23 @@ final class SmokeClient {
     }
 
     static void firstPerson() {
-        step(1, () -> {
-            studio = null;
-            Minecraft.getInstance().options.hideGui = false;
-            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        step(1, SmokeClient::firstPersonNow);
+    }
+
+    static void firstPersonNow() {
+        studio = null;
+        Minecraft.getInstance().options.hideGui = false;
+        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+    }
+
+    /** Leva o jogador a um ponto do mundo sem prender o servidor. */
+    static void arrive(int x, int z) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.serverLevel();
+            level.getChunk(x >> 4, z >> 4);
+            player.teleportTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 0.1, z + 0.5);
         });
     }
 
@@ -1316,7 +1331,7 @@ final class SmokeClient {
     }
 
     private static boolean naturalWorld() {
-        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
+        return System.getProperty("minesla.smoke").matches("dungeons.*|salas|velocidade:mundo|montarias:mundo|reino.*|batalha(?!:arma).*|atlas|missao.*");
     }
 
     private static void tick() {

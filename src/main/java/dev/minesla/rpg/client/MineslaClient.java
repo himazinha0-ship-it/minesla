@@ -30,6 +30,7 @@ import dev.minesla.rpg.client.magic.SpellProjectileRenderer;
 import dev.minesla.rpg.client.magic.SpellZoneRenderer;
 import dev.minesla.rpg.client.mob.DungeonMobRenderer;
 import dev.minesla.rpg.client.mob.WildRenderer;
+import dev.minesla.rpg.client.mount.ClientMounts;
 import dev.minesla.rpg.entity.ModEntities;
 import dev.minesla.rpg.kingdom.wild.WildKind;
 import dev.minesla.rpg.network.OpenBackpackPayload;
@@ -68,6 +69,7 @@ public final class MineslaClient {
         CombatAnimations.register();
         KingdomClient.register(modBus);
         DecorClient.register(modBus);
+        ClientMounts.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerBlockEntityRenderer(DungeonChestBlock.BOX.get(), context -> new ChestRenderer()));
         LevelHud hud = new LevelHud();
