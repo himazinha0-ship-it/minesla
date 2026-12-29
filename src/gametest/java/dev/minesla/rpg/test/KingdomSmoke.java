@@ -167,6 +167,7 @@ final class KingdomSmoke {
             case "lojas" -> shops();
             case "roubo" -> robbery();
             case "rotina" -> routines();
+            case "construir" -> building();
             case "placas" -> signs();
             case "guilda" -> guildhall();
             case "castelo" -> {
@@ -1198,6 +1199,118 @@ final class KingdomSmoke {
         step(100, () -> talk(Job.CLERK));
         step(20, () -> press(2));
         shot(10, "roubo-8-vender-cidade");
+    }
+
+    private static void check(boolean fine, String what) {
+        System.out.println("[construir] " + (fine ? "ok     " : "FALHOU ") + what);
+    }
+
+    /** Um jogador constrói, quebra, tranca e dorme em uma cidade de verdade. Cada linha {@code [construir]} é uma conferência. */
+    private static void building() {
+        command(1, "gamemode survival");
+        command(1, "gamerule doDaylightCycle true");
+        command(1, "time set 14000");
+        BlockPos[] spot = new BlockPos[1];
+        look(1, () -> SmokeClient.show(true));
+        look(1, () -> stand(sites.getFirst().center().offset(-14, 0, 10), sites.getFirst().center()));
+        settle();
+        step(20, () -> SmokeClient.onServer(player -> {
+            var level = player.serverLevel();
+            BlockPos from = player.blockPosition();
+            BlockPos at = BlockPos.betweenClosedStream(from.offset(-20, -3, -20), from.offset(20, 3, 20)).map(BlockPos::immutable).filter(pos ->
+                    BlockPos.betweenClosedStream(pos, pos.offset(5, 3, 4)).allMatch(each -> level.getBlockState(each).isAir())
+                    && BlockPos.betweenClosedStream(pos.below(), pos.offset(5, -1, 4)).allMatch(each -> level.getBlockState(each).isCollisionShapeFullBlock(level, each)))
+                    .min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(from))).orElseThrow();
+            spot[0] = at;
+            BlockPos floor = at.below();
+            var paving = level.getBlockState(floor);
+            player.connection.teleport(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0, 40);
+            player.gameMode.destroyBlock(floor);
+            check(level.getBlockState(floor) == paving, "o chao da cidade nao quebra");
+            KeyTests.place(player, new ItemStack(Items.OAK_PLANKS), floor, net.minecraft.core.Direction.UP);
+            check(level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS), "coloca tabuas");
+            check(dev.minesla.rpg.kingdom.PlayerBlocks.isPlaced(level, at), "as tabuas ficam anotadas");
+            var other = StatTests.stranger(level);
+            other.moveTo(player.position());
+            other.gameMode.destroyBlock(at);
+            check(level.getBlockState(at).isAir() && !dev.minesla.rpg.kingdom.PlayerBlocks.isPlaced(level, at), "outro jogador quebra as tabuas");
+            other.gameMode.destroyBlock(floor);
+            check(level.getBlockState(floor) == paving, "outro jogador nao quebra o chao");
+            level.getServer().getPlayerList().remove(other);
+            KeyTests.place(player, new ItemStack(Items.FLINT_AND_STEEL), floor, net.minecraft.core.Direction.UP);
+            KeyTests.place(player, new ItemStack(Items.DISPENSER), floor, net.minecraft.core.Direction.UP);
+            check(level.getBlockState(at).isAir(), "fogo e ejetor recusados");
+            player.setXRot(90);
+            player.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 90);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+            player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            check(level.getBlockState(at).isAir() && player.getMainHandItem().is(Items.LAVA_BUCKET), "lava recusada");
+            player.connection.teleport(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0, 40);
+            // Uma laje da cidade não vira laje dupla.
+            BlockPos slab = at.offset(5, 0, 0);
+            level.setBlockAndUpdate(slab, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
+            KeyTests.place(player, new ItemStack(Items.STONE_SLAB), slab, net.minecraft.core.Direction.UP);
+            check(level.getBlockState(slab).getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM, "laje da cidade intacta");
+            // Um pistão não empurra a laje da cidade, mas empurra o bloco do jogador.
+            level.removeBlock(slab, false);
+            KeyTests.place(player, new ItemStack(Items.SAND), floor, net.minecraft.core.Direction.UP);
+            KeyTests.place(player, new ItemStack(Items.OAK_PLANKS), at, net.minecraft.core.Direction.UP);
+            player.gameMode.destroyBlock(at);
+            check(level.getBlockState(at).isAir(), "quebra a propria areia");
+            KeyTests.place(player, new ItemStack(Items.SAND), at.above(), net.minecraft.core.Direction.UP);
+            player.gameMode.destroyBlock(at.above());
+        }));
+        step(40, () -> SmokeClient.onServer(player -> {
+            var level = player.serverLevel();
+            BlockPos at = spot[0];
+            check(level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.SAND) && dev.minesla.rpg.kingdom.PlayerBlocks.isPlaced(level, at), "a areia que caiu continua do jogador");
+            player.gameMode.destroyBlock(at);
+            check(level.getBlockState(at).isAir(), "quebra a areia que caiu");
+            // Cama, baú e porta.
+            player.setYRot(0);
+            KeyTests.place(player, new ItemStack(Items.RED_BED), at.offset(1, -1, 1), net.minecraft.core.Direction.UP);
+            check(level.getBlockState(at.offset(1, 0, 2)).is(net.minecraft.world.level.block.Blocks.RED_BED)
+                    && dev.minesla.rpg.kingdom.PlayerBlocks.isPlaced(level, at.offset(1, 0, 2)), "coloca a cama inteira");
+            KeyTests.place(player, new ItemStack(Items.CHEST), at.offset(3, -1, 1), net.minecraft.core.Direction.UP);
+            KeyTests.place(player, new ItemStack(Items.OAK_DOOR), at.offset(4, -1, 2), net.minecraft.core.Direction.UP);
+            var other = StatTests.stranger(level);
+            for (BlockPos thing : new BlockPos[] {at.offset(3, 0, 1), at.offset(4, 0, 2)}) {
+                KeyTests.place(player, thing.equals(at.offset(3, 0, 1)) ? dev.minesla.rpg.registry.ModItems.PERSONAL_KEY.toStack() : player.getMainHandItem(), thing, net.minecraft.core.Direction.NORTH);
+                check(dev.minesla.rpg.kingdom.crime.Locks.isLocked(level, thing), "tranca " + level.getBlockState(thing).getBlock());
+                KeyTests.place(other, ItemStack.EMPTY, thing, net.minecraft.core.Direction.NORTH);
+                other.gameMode.destroyBlock(thing);
+                check(other.containerMenu == other.inventoryMenu && dev.minesla.rpg.kingdom.crime.Locks.isLocked(level, thing), "outro nao abre nem quebra");
+            }
+            ItemStack key = player.getMainHandItem().copy();
+            other.getInventory().setItem(15, key);
+            KeyTests.place(other, ItemStack.EMPTY, at.offset(3, 0, 1), net.minecraft.core.Direction.NORTH);
+            check(other.containerMenu != other.inventoryMenu, "outro com a chave abre o bau");
+            other.closeContainer();
+            var before = dev.minesla.rpg.kingdom.fame.Reputation.of(player).in(country);
+            KeyTests.place(player, ItemStack.EMPTY, at.offset(3, 0, 1), net.minecraft.core.Direction.NORTH);
+            check(player.containerMenu != player.inventoryMenu && player.containerMenu.slots.stream().limit(27).noneMatch(slot -> slot.hasItem()), "o bau do jogador abre vazio");
+            check(dev.minesla.rpg.kingdom.fame.Reputation.of(player).in(country) == before, "abrir o proprio bau nao e roubo");
+            player.closeContainer();
+            player.getInventory().add(key);
+            player.getInventory().add(dev.minesla.rpg.registry.ModItems.PERSONAL_KEY.toStack(2));
+            level.getServer().getPlayerList().remove(other);
+            SmokeClient.show(true);
+        }));
+        look(1, () -> SmokeClient.view(Vec3.atBottomCenterOf(spot[0]).add(2.5, 3, -4), spot[0].offset(2, 0, 2)));
+        shot(30, "construir-1");
+        step(1, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
+        shot(10, "construir-2-chave");
+        step(1, () -> Minecraft.getInstance().setScreen(null));
+        command(1, "gamemode survival");
+        step(5, () -> SmokeClient.onServer(player -> {
+            player.connection.teleport(spot[0].getX() + 2.5, spot[0].getY(), spot[0].getZ() + 1.5, 0, 40);
+            KeyTests.place(player, ItemStack.EMPTY, spot[0].offset(1, 0, 1), net.minecraft.core.Direction.UP);
+            check(player.isSleeping(), "dorme na cama dentro da cidade");
+        }));
+        step(140, () -> SmokeClient.onServer(player -> {
+            check(!player.isSleeping() && player.serverLevel().isDay(), "acorda de manha");
+            check(spot[0].offset(1, 0, 1).closerThan(player.getRespawnPosition(), 2), "renasce na cama");
+        }));
     }
 
     /** A praça e uma rua em quatro horas do dia, e o gancho puxando o jogador até um telhado. */

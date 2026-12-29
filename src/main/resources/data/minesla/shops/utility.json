@@ -59,6 +59,12 @@
       "count": 1,
       "price": 380,
       "limit": 1
+    },
+    {
+      "item": "minesla:personal_key",
+      "count": 1,
+      "price": 40,
+      "limit": 6
     }
   ],
   "buys": [

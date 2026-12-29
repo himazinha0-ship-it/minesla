@@ -1,6 +1,6 @@
 package dev.minesla.rpg.decor;
 
-import dev.minesla.rpg.kingdom.KingdomEvents;
+import dev.minesla.rpg.kingdom.PlayerBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -38,7 +38,7 @@ public final class DisplayBlock extends DecorBlock implements EntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (KingdomEvents.isCity(level, pos) || stack.isEmpty() || isPlate() && !stack.has(DataComponents.FOOD) || !(level.getBlockEntity(pos) instanceof Shown shown) || !shown.item().isEmpty()) {
+        if (PlayerBlocks.isCitys(level, pos) || stack.isEmpty() || isPlate() && !stack.has(DataComponents.FOOD) || !(level.getBlockEntity(pos) instanceof Shown shown) || !shown.item().isEmpty()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {

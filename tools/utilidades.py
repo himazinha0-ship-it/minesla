@@ -37,6 +37,8 @@ ICONS = {
                                                   poly(d, (8, 4.6), (12, 8), (4, 8)), poly(c, (5.4, 8), (10.6, 8), (10.6, 11.4), (5.4, 11.4)), poly(w, (7.2, 9), (8.8, 9), (8.8, 11.4), (7.2, 11.4))]),
     "repair_kit": ("steel", lambda d, c, l, w: [poly(LEATHER, (1.4, 6.6), (14.6, 6.6), (14.6, 14.6), (1.4, 14.6)), poly(LEATHER_DARK, (1.4, 9.6), (14.6, 9.6), (14.6, 10.8), (1.4, 10.8)), poly(GOLD, (6.8, 9), (9.2, 9), (9.2, 12), (6.8, 12)),
                                                 line(WOOD, 1.5, (4, 6.6), (4, 2.6)), poly(c, (1.8, 1), (6.4, 1), (6.4, 3.4), (1.8, 3.4)), line(l, 0.8, (2, 1.4), (6, 1.4)), line(c, 1.6, (11, 6.6), (11, 3)), arc(l, 1.4, 11, 2.6, 1.8, 120, 60)]),
+    "personal_key": ("ice", lambda d, c, l, w: [poly(c, (5, 0.8), (9.2, 5), (5, 9.2), (0.8, 5)), poly(d, (5, 3), (7, 5), (5, 7), (3, 5)), line(c, 2.2, (7.2, 7.2), (14, 14)), line(l, 0.9, (7.4, 6.8), (13.6, 13)),
+                                                line(c, 1.7, (10, 10.4), (8, 12.4)), line(c, 1.7, (13, 13.4), (11, 15.4)), line(w, 0.8, (2.4, 4.6), (5, 2)), disc(w, 5, 5, 0.7)]),
     "house_key": ("steel", lambda d, c, l, w: [arc(GOLD, 2, 5, 5, 3.8, 0, 360), line(GOLD, 2, (7.2, 7.2), (14, 14)), line(GOLD_LIGHT, 0.8, (7.4, 6.9), (13.4, 12.9)), line(GOLD, 1.6, (10.4, 10.8), (8.6, 12.6)),
                                                line(GOLD, 1.6, (13, 13.4), (11, 15.4)), line(GOLD_DARK, 0.7, (2.4, 7.6), (5, 8.8)), line(RED, 1.1, (2.4, 4), (1, 9), (2.6, 11))]),
 }
@@ -51,6 +53,7 @@ ITEMS = {
     "padlock": ("Cadeado", "Padlock", "Clique em uma porta ou baú seu para trancar. Só você abre. Agache e clique de mãos vazias para tirar.",
                 "Click your own door or chest to lock it. Only you can open it. Sneak-click with an empty hand to remove it.",
                 [" I ", "IRI", "III"], {"I": MC + "iron_nugget", "R": MC + "iron_ingot"}, 1),
+    "personal_key": ("Chave Pessoal", "Personal Key", None, None, ["NI", "N "], {"N": MC + "iron_nugget", "I": MC + "iron_ingot"}, 2),
     "smoke_bomb": ("Bomba de Fumaça", "Smoke Bomb", "Você some por 6 segundos e quem o perseguia desiste. Não engana bosses.",
                    "You vanish for 6 seconds and pursuers give up. Bosses aren't fooled.", ["PGP"], {"P": MC + "paper", "G": MC + "gunpowder"}, 2),
     "noise_maker": ("Estalinho", "Noisemaker", "Estala onde você mira. Todos por perto olham para lá por 7 segundos.", "Pops where you aim. Everyone nearby looks that way for 7 seconds.",
@@ -70,6 +73,18 @@ ITEMS = {
 TEXTS = {
     "item.minesla.house_key": ("Chave de Casa", "House Key"), "item.minesla.house_key.of": ("Chave de %s", "%s's Key"),
     "item.minesla.house_key.where": ("Porta em %s, X %s, Z %s", "Door in %s, X %s, Z %s"),
+    "item.minesla.personal_key.of": ("Chave de %s", "%s's Key"),
+    "item.minesla.personal_key.blank": ("Em branco. Clique em uma porta, baú ou outra coisa sua para trancar: a chave ganha o seu id.",
+                                        "Blank. Click a door, chest or other thing of yours to lock it: the key takes your id."),
+    "item.minesla.personal_key.id": ("ID: %s", "ID: %s"),
+    "item.minesla.personal_key.desc": ("Quem a carrega abre tudo o que %s trancou. Clique para trancar; o dono agacha e clica para destrancar.",
+                                       "Whoever carries it opens everything %s locked. Click to lock; the owner sneak-clicks to unlock."),
+    "message.minesla.key.placed": ("Trancado com a chave de %s.", "Locked with %s's key."),
+    "message.minesla.key.copied": ("A chave ganhou o seu id.", "The key now carries your id."),
+    "message.minesla.key.unlocked": ("Destrancado.", "Unlocked."),
+    "message.minesla.key.locked": ("Trancado por %s. Só abre com uma chave dessa pessoa.", "Locked by %s. Only their key opens it."),
+    "message.minesla.city.break": ("Isto é da cidade. Só dá para quebrar o que um jogador colocou.", "This belongs to the city. You can only break what a player placed."),
+    "message.minesla.city.place": ("Isto não pode ser colocado aqui, na cidade.", "You can't place this here, in the city."),
     "gui.minesla.pocket": ("Bolso de %s", "%s's pocket"),
     "message.minesla.theft.watching": ("Esta pessoa está olhando para você. Chegue pelas costas.", "This person is looking at you. Come from behind."),
     "message.minesla.theft.empty": ("Não há nada neste bolso. Tente de novo em alguns dias.", "Nothing in this pocket. Try again in a few days."),
@@ -102,7 +117,8 @@ def texts():
     text = dict(TEXTS)
     for name, (pt, en, desc_pt, desc_en, *_) in ITEMS.items():
         text[f"item.minesla.{name}"] = (pt, en)
-        text[f"item.minesla.{name}.desc"] = (desc_pt, desc_en)
+        if desc_pt:
+            text[f"item.minesla.{name}.desc"] = (desc_pt, desc_en)
     for kind, lines in SPEECH.items():
         text.update({f"talk.minesla.{kind}.{i}": row for i, row in enumerate(lines)})
     return text
@@ -117,7 +133,7 @@ def write(data, path):
 if __name__ == "__main__":
     for name, (palette, recipe) in ICONS.items():
         save_image(render(palette, recipe, background=False), f"textures/item/{name}.png")
-        parent = "handheld" if name in ("lockpick", "arcane_key", "grappling_hook", "house_key") else "generated"
+        parent = "handheld" if name in ("lockpick", "arcane_key", "grappling_hook", "house_key", "personal_key") else "generated"
         (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": f"minecraft:item/{parent}", "textures": {"layer0": f"minesla:item/{name}"}}, indent=2) + "\n")
     for name, (*_, pattern, keys, count) in ITEMS.items():
         write({"type": MC + "crafting_shaped", "category": "misc", "pattern": pattern, "key": {key: {"item": item} for key, item in keys.items()},

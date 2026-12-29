@@ -1002,7 +1002,10 @@ Cada país tem 700 moradores e 175 guardas, com nome, profissão e três rotinas
 
 - Quem fere um morador é perseguido pelos guardas por 30 segundos. Um morador vencido volta no dia seguinte.
 - As tavernas e guildas têm fregueses sentados às mesas, que mudam ao longo do dia. Eles também conversam.
-- Ninguém quebra nem coloca blocos dentro das cidades, exceto no criativo.
+- Dá para construir dentro das cidades: coloque blocos, camas, baús e portas onde houver espaço. Só se quebra o que um jogador colocou, seu ou de outro; o que é da cidade não quebra.
+- Na cidade não dá para colocar fogo, ejetores, água nem lava, e as mudas não viram árvores. Pistões só movem blocos de jogadores.
+- Uma cama sua funciona na cidade como em qualquer lugar. Em Cindária e Estelária ela explode, como sempre no Nether e no End.
+- Na casa que um Lorde ganhou, só o dono constrói e quebra.
 
 ### Bolsos e roubos
 
@@ -1032,7 +1035,18 @@ Parte das casas fica trancada, e as lojas trancam à noite. Os baús e guarda-ro
 - A chave diz de quem é e onde fica a porta. As trancas mágicas são mais comuns nos bairros nobres e arcanos; à noite, as lojas de magia e de joias também usam uma.
 - Arrombar com Força faz barulho: quem estiver por perto ouve, mesmo de costas. Abrir os móveis dos outros à vista de alguém também conta como roubo.
 - O que há nos móveis volta em 3 dias.
-- O **Cadeado** tranca uma porta ou um baú seu; só você abre. Agache e clique de mãos vazias para tirar.
+- O **Cadeado** tranca uma porta ou um baú seu; só você abre, ou quem tiver uma chave sua. Agache e clique de mãos vazias para tirar. Ele cede a gazuas, magia e Força, como uma tranca comum.
+
+### Chave Pessoal
+
+Tranca o que é seu, na cidade ou fora dela: portas, alçapões, porteiras, baús, barris, fornalhas, caixas de shulker e os móveis que guardam coisas.
+
+- **Trancar:** com a chave na mão, clique no que quer trancar. Na primeira vez, a chave em branco ganha o seu id e passa a se chamar "Chave de" e o seu nome.
+- **Abrir:** você abre o que trancou mesmo sem a chave. Qualquer jogador que leve uma chave com o seu id no inventário abre tudo o que você trancou, inclusive portas de ferro.
+- **Dar uma chave a alguém:** clique com outra chave em branco em algo que você já trancou. Ela ganha o seu id, e você a entrega.
+- **Destrancar:** agache e clique com a sua chave ou de mãos vazias. Só o dono destranca de vez.
+- Sem a chave, nada abre: nem gazua, nem Chave Arcana, nem magia, nem Força. Ninguém quebra o que está trancado, explosões e funis não passam, e alavancas não abrem a porta. As paredes em volta não ficam protegidas.
+- Dentro da cidade, você só tranca o que um jogador colocou ou o que fica na sua casa.
 
 ### Itens utilitários
 
@@ -1042,6 +1056,7 @@ São vendidos na loja de utilidades (`Utilidades`); nas cidades de mundos antigo
 | --- | --- | --- | --- |
 | Gazua | Abre trancas comuns | 30 | Pepita e barra de ferro (rende 3) |
 | Cadeado | Tranca uma porta ou baú seu | 25 | 5 pepitas e 1 barra de ferro |
+| Chave Pessoal | Tranca suas coisas e abre as de quem tem o id dela | 40 | 2 pepitas e 1 barra de ferro (rende 2) |
 | Bomba de Fumaça | Você some por 6 s e quem o perseguia desiste, menos bosses | 35 | Pólvora entre 2 papéis (rende 2) |
 | Estalinho | Todos perto de onde você mira olham para lá por 7 s | 16 por 2 | Pólvora e linha (rende 4) |
 | Bandagem | Cura 20% da vida, com espera de 10 s | 24 por 2 | Linha entre 2 papéis (rende 2) |

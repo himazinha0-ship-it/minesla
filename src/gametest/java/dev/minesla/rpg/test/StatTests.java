@@ -21,6 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
@@ -49,11 +50,17 @@ public final class StatTests {
     private static final PlayerStats LEVEL_100 = PlayerStats.NEW.withLevel(100);
 
     static ServerPlayer player(GameTestHelper helper) {
+        ServerPlayer player = stranger(helper.getLevel());
+        player.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 2.5)));
+        return player;
+    }
+
+    static ServerPlayer stranger(ServerLevel level) {
         // O jogador simulado do Minecraft é sempre criativo e recusa pacotes de mods.
-        MinecraftServer server = helper.getLevel().getServer();
+        MinecraftServer server = level.getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
                 new GameProfile(UUID.randomUUID(), "teste"), false);
-        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
@@ -61,7 +68,6 @@ public final class StatTests {
         player.setGameMode(GameType.SURVIVAL);
         // Os testes medem dano exato: o crítico só acontece onde ele é o assunto.
         player.getAttribute(ModAttributes.CRIT_CHANCE).setBaseValue(0);
-        player.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 2.5)));
         return player;
     }
 
