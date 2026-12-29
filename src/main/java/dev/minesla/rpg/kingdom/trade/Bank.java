@@ -86,10 +86,6 @@ public final class Bank {
         player.displayClientMessage(Component.translatable("message.minesla.bank." + action, total), true);
     }
 
-    public static void take(ServerPlayer player, Item item, int count) {
-        player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), count, player.inventoryMenu.getCraftSlots());
-    }
-
     public static void give(ServerPlayer player, Item item, int count) {
         for (int left = count; left > 0; ) {
             ItemStack stack = new ItemStack(item);

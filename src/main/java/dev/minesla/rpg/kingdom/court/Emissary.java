@@ -1,10 +1,10 @@
 package dev.minesla.rpg.kingdom.court;
 
+import dev.minesla.rpg.backpack.Backpacks;
 import dev.minesla.rpg.kingdom.Journey;
 import dev.minesla.rpg.kingdom.fame.Reputation;
 import dev.minesla.rpg.kingdom.people.Citizen;
 import dev.minesla.rpg.kingdom.people.Dialogue;
-import dev.minesla.rpg.kingdom.trade.Bank;
 import dev.minesla.rpg.kingdom.world.Country;
 import dev.minesla.rpg.network.SpeechPayload;
 import java.util.ArrayList;
@@ -74,7 +74,7 @@ public final class Emissary {
     }
 
     private static int held(ServerPlayer player, Gift gift) {
-        return player.getInventory().countItem(gift.item);
+        return Backpacks.held(player, stack -> stack.is(gift.item));
     }
 
     public static void act(ServerPlayer player, Citizen emissary, String action, String detail) {
@@ -95,7 +95,7 @@ public final class Emissary {
             Gift gift = today(player, country).get(index);
             long day = Journey.today(player);
             if (Journey.get(player).count(used(country, index), day) == 0 && held(player, gift) >= gift.count) {
-                Bank.take(player, gift.item, gift.count);
+                Backpacks.take(player, stack -> stack.is(gift.item), gift.count);
                 Journey.change(player, before -> before.counted(used(country, index), 1, day));
                 forgive(player, emissary, country, Math.min(-points, PARDON));
             }

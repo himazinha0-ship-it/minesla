@@ -13,6 +13,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import dev.minesla.rpg.utility.Gadget;
+import net.neoforged.neoforge.event.EventHooks;
 
 /** Os tipos de espaço da tela da mochila. A posição de cada um é decidida pela tela. */
 public final class BackpackSlots {
@@ -112,6 +113,9 @@ public final class BackpackSlots {
         @Override
         public void onTake(Player player, ItemStack stack) {
             taken.run();
+            // Como na fornalha comum: conta nas estatísticas e avisa os progressos e os outros mods.
+            stack.onCraftedBy(player.level(), player, stack.getCount());
+            EventHooks.firePlayerSmeltedEvent(player, stack);
             super.onTake(player, stack);
         }
     }

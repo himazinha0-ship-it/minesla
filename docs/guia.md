@@ -603,7 +603,7 @@ Os chips vão nos espaços à esquerda da mochila. Dá para repetir, e os efeito
 | Cura | Com menos de 40% da vida, usa uma poção de cura, de regeneração ou bandagem. Espera de 60 a 5 segundos | 12 |
 | Coleta | O que você pega vai para a mochila. O de diamante escolhe a que já tem o item, ou uma ao acaso | Inicial e diamante |
 | Bancada | Usa o inventário, a mochila e os baús a até 10 blocos. Clique em uma receita da lista para montar | Diamante |
-| Refeição | Come sozinho o que você deixar nele | Único |
+| Refeição | Come sozinho o que você deixar nele, assim que a barra de fome baixa. Entre várias comidas, escolhe a que desperdiça menos | Único |
 | Organização | Botões para organizar por tipo ou por nome, e repete ao abrir | Único |
 | Reposição | Completa a mão quando o item acaba e mantém flechas para o arco | Único |
 | Alma Presa | A mochila continua com você depois da morte | Único |
@@ -1123,7 +1123,7 @@ O banqueiro também troca Coroas da carteira por moedas de verdade, para dar a a
 
 ### Guilda dos Aventureiros
 
-Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
+Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 que o país tem, uma [dungeon](#dungeons-das-missões) e contratos de caça. Você pode ter 5 abertas e receber 6 prêmios por dia em cada reino, e pode entregar em qualquer guilda do reino que deu a missão. Os itens de uma entrega podem estar no inventário, guardados em uma mochila que você carrega ou prontos no chip de Fornalha dela; o inventário é usado primeiro. Os lugares aparecem no diário (`L`) e no Atlas. As missões de Cindária e Estelária que têm cenário, como acampamentos e testes de rank, acontecem no mundo normal, perto de outro reino; o diário avisa em qual mundo é.
 
 | Rank | Missões | Pontos por missão | Coroas | XP |
 | --- | --- | --- | --- | --- |
@@ -1137,7 +1137,7 @@ Fale com quem atende no balcão. Cada guilda oferece 3 missões por dia, das 24 
 
 O XP é o do mod e vem na entrega. Dungeons e contratos pagam o mesmo XP do rank deles; as missões do trono e os testes de rank não dão XP.
 
-A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
+A condição do boss muda em cada país: em Nevária, não beber poção; em Trovália, vencer em menos de 5 minutos; em Solária, não conjurar magia; em Umbrália, não comer nem beber; em Cindária, não beber poção; em Estelária, não conjurar magia. O que os chips da mochila comem ou bebem por você também conta. Vale do momento em que o boss aparece até o golpe final, que precisa ser seu.
 
 Com os pontos certos, faça o **teste de rank**: uma luta sozinho, com tempo contado. Se falhar ou morrer, é só pedir de novo. O rank vale em todos os reinos e nunca cai.
 
@@ -1190,7 +1190,7 @@ Cada reino tem a própria opinião sobre você, de -300 a 1.000. A tela de títu
 | Boa resposta à pergunta do dia no castelo: 5 | |
 | Vencer um aventureiro em duelo: 5, uma vez por dia com cada um | |
 
-Se for procurado, fale com o **emissário**, do lado de fora do portão da capital. Ele aceita uma multa de 2 Coroas por ponto ou até 3 entregas por dia, que valem 50 pontos cada. O tempo também perdoa 10 pontos por dia, até zero.
+Se for procurado, fale com o **emissário**, do lado de fora do portão da capital. Ele aceita uma multa de 2 Coroas por ponto ou até 3 entregas por dia, que valem 50 pontos cada e podem sair da mochila. O tempo também perdoa 10 pontos por dia, até zero.
 
 ### Reis e rainhas
 

@@ -26,7 +26,7 @@ public enum Challenge implements StringRepresentable {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    boolean isMet(ServerPlayer player, LivingEntity victim, int minutes) {
+    public boolean isMet(ServerPlayer player, LivingEntity victim, int minutes) {
         if (this == FAST) {
             return victim.tickCount < minutes * 1200;
         }

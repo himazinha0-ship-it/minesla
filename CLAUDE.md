@@ -219,7 +219,7 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Mochilas:** o conteúdo fica em `Backpacks` (`SavedData`) e o item leva só um id e um resumo, porque com chips passam de dois mil espaços. O que era salvo no item até a
   0.16 (`DataComponents.CONTAINER`) é passado para lá em `Backpacks.get`. O espaço da mochila aberta fica travado e a tela só vale enquanto for a mesma pilha; é o que impede
   duplicar ou perder itens. Pilhas passam de 99: a quantidade é salva à parte e nada sai do espaço acima de uma pilha normal. Setas, abas e mudança de tamanho abrem outro
-  `BackpackMenu` sem mandar fechar a tela e levam o item do cursor.
+  `BackpackMenu` sem mandar fechar a tela e levam o item do cursor. Entregas de missão usam `Backpacks.held` e `take`, que olham o inventário e as mochilas; lojas e a venda na guilda só olham o inventário.
 - **Chips (pedido do Ever em 29/12/2026):** números em `ChipType`; ícones, receitas e textos em `tools/mochilas.py`, que roda depois de `utilidades.py`. Repetidos somam. `canReplace` recusa tirar um chip
   que deixaria itens sem lugar. `-Proteiro=mochilas:setas` e `mochilas:chips` conferem pela tela.
 - **Crítico (pedido do Ever em 26/12/2026):** sorteado por acerto em `Criticals`, no evento de dano, para arma, habilidade, magia e flecha; o de pulo está desligado.
