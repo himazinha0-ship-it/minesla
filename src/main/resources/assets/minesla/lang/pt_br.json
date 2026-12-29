@@ -3436,5 +3436,8 @@
   "message.minesla.key.locked": "Trancado por %s. Só abre com uma chave dessa pessoa.",
   "message.minesla.city.break": "Isto é da cidade. Só dá para quebrar o que um jogador colocou.",
   "message.minesla.city.place": "Isto não pode ser colocado aqui, na cidade.",
-  "item.minesla.personal_key": "Chave Pessoal"
+  "item.minesla.personal_key": "Chave Pessoal",
+  "gui.minesla.jei.open_bench": "Abra a aba da bancada na mochila",
+  "gui.minesla.jei.special": "Esta receita precisa ser montada à mão",
+  "gui.minesla.jei.missing": "Faltam itens"
 }

@@ -120,6 +120,8 @@ final class SmokeClient {
             backpackChipScript();
         } else if (script.equals("mochilas:setas")) {
             backpackArrowScript();
+        } else if (script.equals("jei")) {
+            JeiSmoke.script();
         } else if (script.equals("mochilas")) {
             backpackScript();
         } else if (script.startsWith("missao")) {
@@ -948,7 +950,7 @@ final class SmokeClient {
     }
 
     /** Põe o ponteiro em um pixel da janela, para os textos que só aparecem com o mouse em cima. */
-    private static void pointAt(double x, double y) {
+    static void pointAt(double x, double y) {
         try {
             for (var entry : Map.of("xpos", x, "ypos", y).entrySet()) {
                 Field field = MouseHandler.class.getDeclaredField(entry.getKey());
@@ -965,7 +967,7 @@ final class SmokeClient {
         minecraft.gameMode.handleInventoryButtonClick(minecraft.player.containerMenu.containerId, button);
     }
 
-    private static void shiftClick(int slot) {
+    static void shiftClick(int slot) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
     }
@@ -999,16 +1001,16 @@ final class SmokeClient {
     }
 
     /** Clica em um espaço, como o jogador faria. */
-    private static void pick(int slot, int button, ClickType type) {
+    static void pick(int slot, int button, ClickType type) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gameMode.handleInventoryMouseClick(minecraft.player.containerMenu.containerId, slot, button, type, minecraft.player);
     }
 
-    private static dev.minesla.rpg.backpack.BackpackMenu bag() {
+    static dev.minesla.rpg.backpack.BackpackMenu bag() {
         return (dev.minesla.rpg.backpack.BackpackMenu) Minecraft.getInstance().player.containerMenu;
     }
 
-    private static void bagButton(int button) {
+    static void bagButton(int button) {
         Minecraft.getInstance().gameMode.handleInventoryButtonClick(bag().containerId, button);
     }
 
