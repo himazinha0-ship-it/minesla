@@ -1,6 +1,7 @@
 package dev.minesla.rpg.stats;
 
 import dev.minesla.rpg.Minesla;
+import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.boss.BossEntity;
 import dev.minesla.rpg.enchant.Enchant;
 import dev.minesla.rpg.registry.ModAttributes;
@@ -66,7 +67,7 @@ public final class StatEvents {
     public static void onKill(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (event.getSource().getEntity() instanceof ServerPlayer player && !(victim instanceof Player)) {
-            award(player, killXp(victim));
+            award(player, killXp(victim) * Hunting.xp(player, victim));
         }
     }
 
@@ -118,7 +119,7 @@ public final class StatEvents {
     }
 
     /** O Aprendiz vale na arma, no cajado ou na ferramenta em qualquer uma das mãos. */
-    private static void award(ServerPlayer player, int xp) {
+    private static void award(ServerPlayer player, double xp) {
         int level = Math.max(Enchant.APPRENTICE.level(player.getMainHandItem()), Enchant.APPRENTICE.level(player.getOffhandItem()));
         int amount = StatService.scaled(xp * (1 + Enchant.APPRENTICE.share(level)));
         if (amount > 0 && !(player instanceof FakePlayer)) {

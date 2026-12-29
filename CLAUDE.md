@@ -41,6 +41,8 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - `python3 tools/gerar_dados.py`: receitas, saques, tags, minérios no mundo e textos dos itens. Um minério novo entra em
   `conteudo.py` e em `OreMaterial`, com o mesmo id.
 
+- `python3 tools/bestiario.py`: páginas, fraquezas e textos do Bestiário. Rode por último. `-Proteiro=bestiario` mostra uma página se escrevendo; `bestiario:todas`, todas.
+
 ## Como trabalhamos
 
 - Fases: 1) status e níveis 2) combate 3) itens e magias 4) dungeons e bosses 5) documentação 6) mod de otimização, separado
@@ -258,6 +260,10 @@ O nome oficial (Ever, 25/12/2026) aparece para o jogador; o mod id não muda. Te
 - **Fregueses** (`Job.PATRON`) entram por último em `Residents`, só sentam em cadeira livre (`Seat.isFree`) e não contam na população. As cadeiras vêm de `Landmarks.chairs`, que precisa bater
   com o que `Landmarks.tables` constrói.
 - **Baús das dungeons:** `DungeonChestBlock`, um por tema, com GeckoLib. O do boss é o mesmo bloco com `BOSS`, e abre em `openForVictory`. Dungeons já construídas ficam com o baú antigo.
+- **Bestiário (pedido do Ever em 29/12/2026):** `Bestiary` (attachment) só guarda abates por tipo; o resto sai do data map `minesla:bestiary` (`Creature`). Ao entrar, vale o maior entre ele e as estatísticas
+  do jogo, para mundos antigos e criaturas novas. `Hunting.damage` entra em `Criticals`: fraqueza +20% (+10% em bosses), página completa +10%. Cada capítulo soma 1% em `StatService.honor`, menos Defesa.
+  `Drop` lê os drops da tabela de saque. Magia passa a escola em `MagicService.hurt`; sem escola não acerta fraqueza. Criatura nova: uma linha em `tools/bestiario.py`, e um teste cobra.
+  `/minesla bestiario <jogadores>` completa tudo.
 - **Abas do criativo:** nove, no enum `Tab` de `ModItems`. Todo item precisa estar em exatamente uma (há um teste).
 - **Armas de boss** (`BossWeaponItem`) não têm receita e não são `WeaponItem`. O Olho do Arquimago é um cajado do Vazio.
 - **Testes** ficam em `src/gametest`, um mod separado que não entra no jar.

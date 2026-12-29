@@ -1,0 +1,975 @@
+{
+  "values": {
+    "minecraft:bogged": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minecraft:breeze": {
+      "chapter": "overworld",
+      "kills": 5,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minecraft:cave_spider": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minecraft:creeper": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minecraft:drowned": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "lightning",
+        "slash"
+      ]
+    },
+    "minecraft:elder_guardian": {
+      "chapter": "overworld",
+      "kills": 3,
+      "weaknesses": [
+        "lightning",
+        "crush"
+      ]
+    },
+    "minecraft:evoker": {
+      "chapter": "overworld",
+      "kills": 5,
+      "weaknesses": [
+        "slash",
+        "void"
+      ]
+    },
+    "minecraft:guardian": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "lightning",
+        "crush"
+      ]
+    },
+    "minecraft:husk": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "slash"
+      ]
+    },
+    "minecraft:phantom": {
+      "chapter": "overworld",
+      "kills": 10,
+      "weaknesses": [
+        "fire",
+        "pierce"
+      ]
+    },
+    "minecraft:pillager": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minecraft:ravager": {
+      "chapter": "overworld",
+      "kills": 6,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minecraft:silverfish": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minecraft:skeleton": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minecraft:slime": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "fire"
+      ]
+    },
+    "minecraft:spider": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minecraft:stray": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minecraft:vex": {
+      "chapter": "overworld",
+      "kills": 10,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minecraft:vindicator": {
+      "chapter": "overworld",
+      "kills": 10,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minecraft:warden": {
+      "chapter": "overworld",
+      "kills": 2,
+      "weaknesses": [
+        "lightning",
+        "pierce"
+      ]
+    },
+    "minecraft:witch": {
+      "chapter": "overworld",
+      "kills": 10,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minecraft:zombie": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minecraft:zombie_villager": {
+      "chapter": "overworld",
+      "kills": 10,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:bandit": {
+      "chapter": "overworld",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minecraft:blaze": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minecraft:enderman": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minecraft:endermite": {
+      "chapter": "beyond",
+      "kills": 3,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minecraft:ghast": {
+      "chapter": "beyond",
+      "kills": 10,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minecraft:hoglin": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minecraft:magma_cube": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "slash"
+      ]
+    },
+    "minecraft:piglin": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minecraft:piglin_brute": {
+      "chapter": "beyond",
+      "kills": 5,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minecraft:shulker": {
+      "chapter": "beyond",
+      "kills": 10,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minecraft:wither": {
+      "chapter": "beyond",
+      "kills": 2,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ],
+      "extra": [
+        "minecraft:nether_star"
+      ]
+    },
+    "minecraft:wither_skeleton": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minecraft:zombified_piglin": {
+      "chapter": "beyond",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minesla:moose": {
+      "chapter": "nevaria",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minesla:penguin": {
+      "chapter": "nevaria",
+      "kills": 8,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minesla:giant_hare": {
+      "chapter": "nevaria",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minesla:musk_ox": {
+      "chapter": "nevaria",
+      "kills": 8,
+      "weaknesses": [
+        "fire",
+        "pierce"
+      ]
+    },
+    "minesla:ice_wolf": {
+      "chapter": "nevaria",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:cave_bear": {
+      "chapter": "nevaria",
+      "kills": 10,
+      "weaknesses": [
+        "fire",
+        "pierce"
+      ]
+    },
+    "minesla:snow_troll": {
+      "chapter": "nevaria",
+      "kills": 5,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:frozen_zombie": {
+      "chapter": "nevaria",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minesla:ice_spider": {
+      "chapter": "nevaria",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minesla:shock_ram": {
+      "chapter": "trovalia",
+      "kills": 8,
+      "weaknesses": [
+        "ice",
+        "slash"
+      ]
+    },
+    "minesla:silver_heron": {
+      "chapter": "trovalia",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minesla:wind_horse": {
+      "chapter": "trovalia",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:copper_lizard": {
+      "chapter": "trovalia",
+      "kills": 8,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minesla:storm_falcon": {
+      "chapter": "trovalia",
+      "kills": 20,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:electric_boar": {
+      "chapter": "trovalia",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:broken_copper_golem": {
+      "chapter": "trovalia",
+      "kills": 5,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minesla:lightning_skeleton": {
+      "chapter": "trovalia",
+      "kills": 20,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:storm_creeper": {
+      "chapter": "trovalia",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:pack_camel": {
+      "chapter": "solaria",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:antelope": {
+      "chapter": "solaria",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "lightning"
+      ]
+    },
+    "minesla:meerkat": {
+      "chapter": "solaria",
+      "kills": 8,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minesla:toucan": {
+      "chapter": "solaria",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:ember_scorpion": {
+      "chapter": "solaria",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minesla:hyena": {
+      "chapter": "solaria",
+      "kills": 20,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:fire_lion": {
+      "chapter": "solaria",
+      "kills": 5,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:mummified_zombie": {
+      "chapter": "solaria",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:dune_spider": {
+      "chapter": "solaria",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minesla:violet_deer": {
+      "chapter": "umbralia",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minesla:owl": {
+      "chapter": "umbralia",
+      "kills": 8,
+      "weaknesses": [
+        "pierce",
+        "lightning"
+      ]
+    },
+    "minesla:glow_toad": {
+      "chapter": "umbralia",
+      "kills": 8,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minesla:giant_snail": {
+      "chapter": "umbralia",
+      "kills": 8,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:shadow_spider": {
+      "chapter": "umbralia",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "lightning"
+      ]
+    },
+    "minesla:night_panther": {
+      "chapter": "umbralia",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "pierce"
+      ]
+    },
+    "minesla:awakened_tree": {
+      "chapter": "umbralia",
+      "kills": 5,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:fungal_zombie": {
+      "chapter": "umbralia",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:marsh_witch": {
+      "chapter": "umbralia",
+      "kills": 20,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minesla:basalt_armadillo": {
+      "chapter": "cindaria",
+      "kills": 8,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minesla:ash_bat": {
+      "chapter": "cindaria",
+      "kills": 20,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:lava_serpent": {
+      "chapter": "cindaria",
+      "kills": 5,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:drifting_jellyfish": {
+      "chapter": "estelaria",
+      "kills": 8,
+      "weaknesses": [
+        "lightning",
+        "slash"
+      ]
+    },
+    "minesla:eclipse_hunter": {
+      "chapter": "estelaria",
+      "kills": 20,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:star_whale": {
+      "chapter": "estelaria",
+      "kills": 3,
+      "weaknesses": [
+        "lightning",
+        "pierce"
+      ]
+    },
+    "minesla:grave_soldier": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:gravedigger": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:wailing_soul": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "lightning",
+        "void"
+      ]
+    },
+    "minesla:bone_crawler": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:corrupted_apprentice": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minesla:enchanted_armor": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:living_grimoire": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:homunculus": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:infernal_smith": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:ember_hound": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:slag_golem": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minesla:living_spark": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "ice",
+        "slash"
+      ]
+    },
+    "minesla:ash_acolyte": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "slash",
+        "ice"
+      ]
+    },
+    "minesla:flagellant": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "pierce",
+        "ice"
+      ]
+    },
+    "minesla:charred_gargoyle": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "ice"
+      ]
+    },
+    "minesla:walking_censer": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:void_sentinel": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:wandering_eye": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "pierce",
+        "fire"
+      ]
+    },
+    "minesla:devourer": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:rift_weaver": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "slash",
+        "lightning"
+      ]
+    },
+    "minesla:lost_astronomer": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "slash",
+        "fire"
+      ]
+    },
+    "minesla:celestial_automaton": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:serpent_hatchling": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:crystal_crab": {
+      "chapter": "dungeons",
+      "kills": 15,
+      "weaknesses": [
+        "crush",
+        "void"
+      ]
+    },
+    "minesla:tomb_king": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "crush",
+        "fire"
+      ]
+    },
+    "minesla:corrupted_archmage": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "slash",
+        "void"
+      ]
+    },
+    "minesla:magma_colossus": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minesla:ash_priestess": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:void_guardian": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "lightning",
+        "crush"
+      ]
+    },
+    "minesla:astral_serpent": {
+      "chapter": "bosses",
+      "kills": 3,
+      "weaknesses": [
+        "ice",
+        "pierce"
+      ]
+    },
+    "minesla:rusted_foreman": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:goblin_king": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "slash",
+        "fire"
+      ]
+    },
+    "minesla:fungal_matron": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "fire",
+        "slash"
+      ]
+    },
+    "minesla:headless_executioner": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "crush",
+        "lightning"
+      ]
+    },
+    "minesla:frost_knight": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minesla:silk_weaver": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "fire",
+        "crush"
+      ]
+    },
+    "minesla:iron_general": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "lightning",
+        "crush"
+      ]
+    },
+    "minesla:abyssal_priest": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "lightning",
+        "pierce"
+      ]
+    },
+    "minesla:thunder_herald": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "ice",
+        "crush"
+      ]
+    },
+    "minesla:crimson_count": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "fire",
+        "pierce"
+      ]
+    },
+    "minesla:eternal_clockmaker": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "lightning",
+        "crush"
+      ]
+    },
+    "minesla:eclipse_seraph": {
+      "chapter": "bosses",
+      "kills": 2,
+      "weaknesses": [
+        "void",
+        "pierce"
+      ]
+    },
+    "minesla:void_dragon": {
+      "chapter": "bosses",
+      "kills": 1,
+      "weaknesses": [
+        "lightning",
+        "pierce"
+      ]
+    }
+  }
+}

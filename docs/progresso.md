@@ -63,3 +63,5 @@ Nota curta para quem continuar o trabalho. O plano completo está no documento d
   Não conferido: vários jogadores pela rede e Windows.
 - **Pesca (pedido do Ever em 29/12/2026):** minigame da barra acima da hotbar, 24 peixes dos reinos, pratos, recordes, Isca Abissal e o boss Almirante Afogado, com a Âncora do
   Naufrágio. Entra no próximo jar. Não conferido: som, vários jogadores, Windows e a dificuldade da barra com uma pessoa jogando.
+- **Bestiário (pedido do Ever em 29/12/2026, entra no próximo jar):** 121 criaturas em 10 capítulos, fraquezas que valem na luta, drops lidos das tabelas, bônus por página e por capítulo. Falta o Ever
+  testar. Não conferido: som, vários jogadores de verdade, Windows e o equilíbrio jogando.

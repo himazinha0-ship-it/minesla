@@ -37,6 +37,7 @@ Os pacotes abaixo ficam em `src/main/java/dev/minesla/rpg`.
 | `stats` | Níveis, XP e atributos | `StatService`, `PlayerStats`, `Stat` |
 | `combat` | Energia, roll, parry e duas armas | `CombatService`, `CombatEvents` |
 | `combat.skill` | Uma classe por habilidade e a quebra de blocos | `SkillCast`, `TerrainBreaker` |
+| `bestiary` | Abates, fraquezas e bônus do Bestiário | `Hunting`, `Creature` |
 | `gear` | Minérios, armas, armaduras e bônus de conjunto | `OreMaterial`, `WeaponType`, `ArmorSet` |
 | `magic` | Mana, escolas, magias e cajados | `Spell`, `SpellEffects`, `MagicService` |
 | `entity` | Projéteis, áreas de magia e perigos no chão | `SpellZone`, `Hazard`, `BossShot` |
@@ -109,6 +110,7 @@ Modelos, texturas, animações, receitas e saques saem dos scripts Python em `to
 | `utilidades.py` | Itens utilitários, chave, trancas, roubos e venda na guilda: ícones, receitas e textos. Rode por último |
 | `pesca.py` | Peixes, pratos, isca e ícones da barra: desenhos, receitas, tags, preços e textos. Rode depois de `mochilas.py` |
 | `almirante.py` | Nada sozinho: o modelo do Almirante Afogado e a âncora, feitos por `gerar_chefes.py` |
+| `bestiario.py` | Páginas, fraquezas, textos, ícones e receita do Bestiário. Rode depois de todos os que mexem em textos |
 | `textos_reinos.py` | Nada sozinho: tem todos os textos dos reinos, nos dois idiomas |
 | `corte.py`, `aventureiros.py` | Nada sozinhos: falas, histórias dos reis, ranks A e S, aventureiros, procurados, contratos e notícias |
 | `festivais.py` | Textos, comidas e prêmios dos festivais, lidos pelos outros geradores |
@@ -150,6 +152,10 @@ O que é igual em todos os países e o que é de Nevária fica em `SHOPS` e `QUE
 3. Rode `gerar_moradores.py`, `gerar_dados.py` e `gerar_reinos.py`. Os testes dizem se faltar um texto ou um contrato.
 
 O que ele pode achar está em `Goods`, com o preço; a escada de armaduras, em `Outfit`. A loja sempre cobra mais do que um aventureiro paga, e um teste confere isso.
+
+### Pôr uma criatura no Bestiário
+
+Escreva uma linha em `PAGES`, em `tools/bestiario.py`, no capítulo certo: abates para completar, duas fraquezas e a história nos dois idiomas. Rode o script. Os drops vêm da tabela de saque da criatura, então não precisam ser escritos. O teste `everyCreatureHasAPage` falha se uma criatura do mod ficar sem página; gente e bonecos ficam na lista `NOT_CREATURES`. Uma arma nova que não seja `WeaponItem` entra em `STRIKES`.
 
 ### Criar uma habilidade de arma
 
@@ -199,6 +205,8 @@ Os livros entram no saque sozinhos: `EnchantBooks` sorteia entre todos.
 - **Proteger blocos das habilidades e magias:** use a tag de blocos `minesla:skill_immune`.
 - **Dar XP de RPG a um bloco:** use o data map `minesla:mining_xp`.
 - **Aceitar os encantamentos do mod em outro item:** use as tags `minesla:enchantable/<grupo>`, como `weapon`, `staff` e `armor`.
+- **Pôr uma criatura no Bestiário:** use o data map de criaturas `minesla:bestiary`, com `chapter`, `kills`, `weaknesses` e, se ela solta algo fora da tabela de saque, `extra`. A história é o texto `entity.<mod>.<criatura>.bestiary`.
+- **Dizer como uma arma fere:** use as tags `minesla:strike/slash`, `pierce` ou `crush`.
 - **Atributos do mod:** `minesla:resistance`, `minesla:max_mana`, `minesla:spell_power`, `minesla:mana_regen` e `minesla:max_energy`.
 - **Proteção de terreno:** as habilidades disparam o evento normal de quebra de bloco, então respeitam mods de proteção.
 

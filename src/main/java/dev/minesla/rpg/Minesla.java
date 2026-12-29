@@ -2,6 +2,7 @@ package dev.minesla.rpg;
 
 import dev.minesla.rpg.backpack.BackpackTicker;
 import dev.minesla.rpg.artifact.SetPowers;
+import dev.minesla.rpg.bestiary.Hunting;
 import dev.minesla.rpg.combat.CombatEvents;
 import dev.minesla.rpg.combat.Criticals;
 import dev.minesla.rpg.combat.DamageReport;
@@ -81,6 +82,7 @@ public final class Minesla {
         NeoForge.EVENT_BUS.register(SpeedService.class);
         NeoForge.EVENT_BUS.register(CombatEvents.class);
         NeoForge.EVENT_BUS.register(Criticals.class);
+        NeoForge.EVENT_BUS.register(Hunting.class);
         NeoForge.EVENT_BUS.register(SetPowers.class);
         NeoForge.EVENT_BUS.register(GearEvents.class);
         NeoForge.EVENT_BUS.register(SetPowerEvents.class);
